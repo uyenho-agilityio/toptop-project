@@ -63,6 +63,18 @@ describe('usePeriod', () => {
     expect(result.current.period).toBe('weekly');
   });
 
+  it('should keep every value of a repeated param', () => {
+    url.search = 'shop=a&shop=b';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setPeriod('monthly'));
+
+    const [href] = url.replace.mock.calls[0];
+    const params = new URLSearchParams(String(href).split('?')[1]);
+    expect(params.getAll('shop')).toEqual(['a', 'b']);
+    expect(params.get('period')).toBe('monthly');
+  });
+
   it('should write the new period to the URL and keep the other params', () => {
     url.search = 'tab=orders&period=weekly';
     const { result } = renderHook(() => usePeriod(), { wrapper });

@@ -19,11 +19,10 @@ export const usePeriod = () => {
   const range = getPeriodRange(period, vietnamToday(new Date()));
 
   const setPeriod = (next: Period) => {
-    const query = Object.fromEntries(searchParams.entries());
-    router.replace(
-      { pathname, query: { ...query, [PERIOD_PARAM]: next } },
-      { scroll: false },
-    );
+    // A copy keeps every value of a repeated param, such as `shop=a&shop=b`.
+    const query = new URLSearchParams(searchParams);
+    query.set(PERIOD_PARAM, next);
+    router.replace(`${pathname}?${query}`, { scroll: false });
   };
 
   return { period, range, setPeriod };
