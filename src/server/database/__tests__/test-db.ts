@@ -4,11 +4,11 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { resolve } from 'node:path';
-import { tables } from '@/server/db';
+import { tables } from '@/server/database';
 
-const migrationsFolder = resolve(process.cwd(), 'drizzle');
+const migrationsFolder = resolve(process.cwd(), 'migrations');
 
-// In-memory Postgres for tests (PGlite) with every migration in ./drizzle applied.
+// In-memory Postgres for tests (PGlite) with every migration in ./migrations applied.
 // It connects as the superuser, which bypasses RLS: seed data first, then call
 // `actAsApp()` so the rest of the test runs as the app role, as in production.
 export const createTestDb = async () => {

@@ -11,7 +11,7 @@ A tenant is a Business (one Better Auth organization that holds many shops). Rul
 ## Check
 
 1. Every read and write of Business data goes through the shared query helper that requires a Business id. No query on a tenant table bypasses it, and a call without a Business id is rejected.
-2. Every tenant table in the Drizzle schema and `drizzle/` migrations has RLS enabled, and each policy compares the row's Business id with the per-request Business setting, with both `using` and `with check`.
+2. Every tenant table in `src/server/database/tables.ts` and the `migrations/` folder has RLS enabled, and each policy compares the row's Business id with the per-request Business setting, with both `using` and `with check`.
 3. The app connects with a database role that is not the table owner and cannot bypass RLS. The Business context is set per request inside a transaction.
 4. Every API route and server action has an explicit permission check (deny by default) and a Zod schema. A request for a Business the account does not belong to is rejected, not answered with an empty list.
 5. A User (view-only) cannot write. Tax data is never returned to a User, and the System Admin has no automatic access to finance or tax data.

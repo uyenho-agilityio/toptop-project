@@ -5,7 +5,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
 import { organization } from 'better-auth/plugins';
 import type { ServerEnv } from '@/types';
-import type { Db } from './db';
+import type { Db } from './database';
 
 // Each Business is one Better Auth organization that holds many shops.
 // Roles, invitations, rate limits and the auth tables arrive with the M1 auth tickets.

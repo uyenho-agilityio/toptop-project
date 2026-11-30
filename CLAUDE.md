@@ -16,7 +16,7 @@ Online shop management SaaS for TikTok Shop and Shopee sellers in Vietnam. Read 
 - Tests first: a file in `src/constants`, `src/schemas`, `src/stores`, `src/hooks`, `src/services`, `src/utils`, `src/components/<Name>` or `src/components/commons/<Name>` needs its test file before it is written (hook `require-test-first`). `src/components/ui`, `src/types`, `src/themes`, `src/server` and `src/i18n` are not checked.
 - Tenant isolation is mandatory: every query goes through the shared Business-scoped helper, and tenant tables have RLS (spec Q-FND-2).
 - Server-side authorization, Zod validation and secrets from environment variables only (spec Q-SEC-1 to Q-SEC-7).
-- Never edit an existing file in `drizzle/`; generate a new migration. `docs/intent` and `docs/spec` are approved docs: ask before changing them.
+- Never edit an existing file in `migrations/`; generate a new migration. `docs/intent` and `docs/spec` are approved docs: ask before changing them.
 
 ## Sub-agents
 
