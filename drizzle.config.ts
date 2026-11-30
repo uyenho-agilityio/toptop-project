@@ -1,10 +1,10 @@
 import { defineConfig } from 'drizzle-kit';
 
-// `server-only` in the schema needs the react-server condition: run through `pnpm db:generate`.
+// `server-only` in the tables file needs the react-server condition: run through `pnpm db:generate`.
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './src/server/db/schema/index.ts',
+  schema: './src/server/db/tables.ts',
   casing: 'snake_case',
   out: './drizzle',
   // Migrations run as the table owner; the app's DATABASE_URL is the app role.

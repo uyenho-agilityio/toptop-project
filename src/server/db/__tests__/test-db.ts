@@ -4,7 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { resolve } from 'node:path';
-import { schema } from '@/server/db';
+import { tables } from '@/server/db';
 
 const migrationsFolder = resolve(process.cwd(), 'drizzle');
 
@@ -14,7 +14,7 @@ const migrationsFolder = resolve(process.cwd(), 'drizzle');
 export const createTestDb = async () => {
   const client = new PGlite();
   await client.waitReady;
-  const db = drizzle(client, { schema, casing: 'snake_case' });
+  const db = drizzle(client, { schema: tables, casing: 'snake_case' });
   await migrate(db, { migrationsFolder });
 
   const actAsApp = async () => {
@@ -26,7 +26,7 @@ export const createTestDb = async () => {
 
 export type TestDb = Awaited<ReturnType<typeof createTestDb>>;
 
-const { invitation, member, organization, shop, user } = schema;
+const { invitation, member, organization, shop, user } = tables;
 
 const inAWeek = () => new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 

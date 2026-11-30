@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { asc, eq } from 'drizzle-orm';
-import { invitation, member, shop } from './schema';
+import { invitation, member, shop } from './tables';
 import type { BusinessContext } from './scope';
 
 // Business-scoped reads. Each one runs inside `withBusiness` and filters by the

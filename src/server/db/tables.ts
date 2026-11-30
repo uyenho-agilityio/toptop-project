@@ -5,12 +5,52 @@ import {
   boolean,
   check,
   index,
+  integer,
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
+  uuid,
 } from 'drizzle-orm/pg-core';
-import { sellerType } from './lookups';
+import { businessIsolation } from './policies';
+
+// Drizzle tables (design docs/design/m1-data-model.md). Columns are snake_case
+// in the database through Drizzle `casing`.
+
+// ---- Lookup lists ----
+
+// Lookup lists. Rows are filled by migrations and read-only for the app role.
+// Labels are i18n keys in `src/i18n/messages`, not columns.
+
+export const sellerType = pgTable('seller_type', {
+  code: text().primaryKey(),
+  sortOrder: integer().notNull(),
+  isActive: boolean().notNull().default(true),
+});
+
+export const platform = pgTable('platform', {
+  code: text().primaryKey(),
+  sortOrder: integer().notNull(),
+});
+
+export const recordSource = pgTable('record_source', {
+  code: text().primaryKey(),
+});
+
+// `module` is reserved in Next.js lint, so the export is `appModule`.
+export const appModule = pgTable('module', {
+  code: text().primaryKey(),
+  sortOrder: integer().notNull(),
+  grantableToUser: boolean().notNull().default(true),
+});
+
+export const permissionLevel = pgTable('permission_level', {
+  code: text().primaryKey(),
+  rank: integer().notNull(),
+});
+
+// ---- Better Auth ----
 
 // Better Auth tables (core and Organization plugin). The keys keep Better Auth's
 // field names; columns are snake_case through Drizzle `casing`. They have no
@@ -169,5 +209,44 @@ export const invitation = pgTable(
   table => [
     index('invitation_organization_id_idx').on(table.organizationId),
     index('invitation_email_idx').on(table.email),
+  ],
+);
+
+// ---- Tenant tables ----
+
+// Tenant table: RLS by Business (Q-FND-2).
+export const shop = pgTable(
+  'shop',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    name: text().notNull(),
+    platformCode: text()
+      .notNull()
+      .references(() => platform.code, { onDelete: 'restrict' }),
+    status: text().notNull().default('active'),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  table => [
+    index('shop_business_id_idx').on(table.businessId),
+    unique('shop_business_id_name_key').on(table.businessId, table.name),
+    // Targets of composite foreign keys from platform_connection (M2) and orders (M4).
+    unique('shop_business_id_id_key').on(table.businessId, table.id),
+    unique('shop_business_id_id_platform_code_key').on(
+      table.businessId,
+      table.id,
+      table.platformCode,
+    ),
+    check('shop_status_check', sql`${table.status} in ('active', 'inactive')`),
+    businessIsolation('shop_business_isolation'),
   ],
 );

@@ -8,17 +8,17 @@ import type {
 } from 'drizzle-orm/pg-core';
 import { businessScopeSchema } from '@/schemas';
 import type { BusinessScope } from '@/types';
-import * as schema from './schema';
+import * as tables from './tables';
 
-type Schema = typeof schema;
+type Tables = typeof tables;
 
-// Any Drizzle Postgres database on this schema: Neon in the app, PGlite in tests.
-export type TenantDatabase = PgDatabase<PgQueryResultHKT, Schema>;
+// Any Drizzle Postgres database on these tables: Neon in the app, PGlite in tests.
+export type TenantDatabase = PgDatabase<PgQueryResultHKT, Tables>;
 
 export type TenantTransaction = PgTransaction<
   PgQueryResultHKT,
-  Schema,
-  ExtractTablesWithRelations<Schema>
+  Tables,
+  ExtractTablesWithRelations<Tables>
 >;
 
 type TransactionOf<D extends TenantDatabase> = Parameters<
@@ -51,12 +51,12 @@ export const withBusiness = async <D extends TenantDatabase, R>(
 
   return db.transaction(async tx => {
     const membership = await tx
-      .select({ id: schema.member.id })
-      .from(schema.member)
+      .select({ id: tables.member.id })
+      .from(tables.member)
       .where(
         and(
-          eq(schema.member.organizationId, businessId),
-          eq(schema.member.userId, userId),
+          eq(tables.member.organizationId, businessId),
+          eq(tables.member.userId, userId),
         ),
       )
       .limit(1);

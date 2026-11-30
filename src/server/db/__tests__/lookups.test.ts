@@ -8,7 +8,7 @@ import {
   platform,
   recordSource,
   sellerType,
-} from '../schema';
+} from '../tables';
 
 let testDb: TestDb;
 
