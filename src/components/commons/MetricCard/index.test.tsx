@@ -1,21 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
-import type { ComponentProps, ReactNode } from 'react';
+import { cleanup, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { MetricChange } from '@/types';
-import en from '../../../i18n/messages/en.json';
-import vi from '../../../i18n/messages/vi.json';
+import { renderWithIntl } from '../__tests__/intl';
 import { MetricCard } from '.';
-
-const withIntl = (ui: ReactNode, locale: 'en' | 'vi' = 'en') =>
-  render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === 'en' ? en : vi}
-    >
-      {ui}
-    </NextIntlClientProvider>,
-  );
 
 type Props = ComponentProps<typeof MetricCard<number>>;
 
@@ -39,7 +27,7 @@ const base: Props = {
 };
 
 const card = (props: Partial<Props> = {}, locale: 'en' | 'vi' = 'en') =>
-  withIntl(<MetricCard {...base} {...props} />, locale);
+  renderWithIntl(<MetricCard {...base} {...props} />, locale);
 
 afterEach(cleanup);
 
