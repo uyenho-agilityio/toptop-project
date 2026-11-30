@@ -1,0 +1,56 @@
+/* Tokens shared by every theme, and the mapping of the semantic variables to
+   Tailwind tokens. Color values live in the theme files (light.css, dark.css). */
+
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-card: 16px;
+
+  /* Prototype breakpoints: phone below 560, tablet below 900, wide from 1100. */
+  --breakpoint-sm: 560px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1100px;
+
+  --spacing-sidebar: 16rem;
+  --spacing-header: 4rem;
+  --container-content: 1100px;
+}
+
+@theme inline {
+  /* No default palette: only the semantic colors below produce utilities. */
+  --color-*: initial;
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-page: var(--page);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* Names used by shadcn/ui primitives, pointing to the semantic colors. */
+  --color-accent: var(--background);
+  --color-accent-foreground: var(--foreground);
+  --color-input: var(--border);
+  --color-muted: var(--background);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+
+  --shadow-card: var(--shadow-card);
+}

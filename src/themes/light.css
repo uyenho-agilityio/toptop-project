@@ -1,0 +1,26 @@
+/* Light theme, the default. Values from docs/spec/m1-i18n-theme-seed.md, "Color tokens". */
+
+:root,
+[data-theme='light'] {
+  --primary: #ff5a1f;
+  --primary-foreground: #ffffff;
+  --ring: #ff5a1f;
+  --page: #fdede4;
+  --background: #fff8f3;
+  --surface: #ffffff;
+  --border: #f1e6de;
+  --foreground: #1f1a17;
+  --muted-foreground: #756a63;
+  --success: #15803d;
+  --success-soft: #e7f7ee;
+  --warning: #b45309;
+  --warning-soft: #fef3e2;
+  --danger: #b91c1c;
+  --danger-soft: #fde8e8;
+  --chart-1: #ff5a1f;
+  --chart-2: #2f7f86;
+  --chart-3: #8b4f8f;
+  --chart-4: #7a8a2e;
+  --chart-5: #4d607a;
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.06);
+}

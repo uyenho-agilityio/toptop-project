@@ -17,5 +17,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // next-intl's navigation imports `next/navigation` without an extension,
+    // which Node ESM cannot resolve; let Vite resolve it instead.
+    server: { deps: { inline: ['next-intl'] } },
   },
 });

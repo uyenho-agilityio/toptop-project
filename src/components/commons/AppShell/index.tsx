@@ -1,0 +1,99 @@
+'use client';
+
+import { Lock } from 'lucide-react';
+import { useSelectedLayoutSegment } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useState, type ReactNode } from 'react';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from '@/components/ui';
+import type { ShellViewer } from '@/types';
+import { cn, getMenu } from '@/utils';
+import { AppHeader } from '../AppHeader';
+import { Sidebar } from '../Sidebar';
+
+type AppShellProps = {
+  /** Role, grants, Business and profile of the signed-in person (filled by T-14). */
+  viewer: ShellViewer;
+  children: ReactNode;
+  /** Slot for the shared period filter (T-21). */
+  filter?: ReactNode;
+  /** Page quick actions in the header. */
+  actions?: ReactNode;
+  className?: string;
+};
+
+export const AppShell = ({
+  viewer,
+  children,
+  filter,
+  actions,
+  className,
+}: AppShellProps) => {
+  const t = useTranslations('Shell');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const active = useSelectedLayoutSegment();
+  const menu = getMenu(viewer);
+
+  const activeModule = menu.modules.find(code => code === active);
+  const title = activeModule
+    ? t(`modules.${activeModule}`)
+    : active === 'settings' && menu.showSettings
+      ? t('settings')
+      : viewer.business.name;
+  const hasAccess = menu.modules.length > 0;
+
+  return (
+    <div
+      className={cn('min-h-screen bg-page text-foreground md:flex', className)}
+    >
+      <aside className="sticky top-0 hidden h-screen w-sidebar shrink-0 flex-col overflow-y-auto border-r border-border bg-surface md:flex">
+        <Sidebar viewer={viewer} menu={menu} active={active} />
+      </aside>
+
+      {/* Tablet and phone: the same menu in a drawer. */}
+      <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+        <SheetContent side="left" closeLabel={t('closeMenu')}>
+          <SheetTitle className="sr-only">{t('menu')}</SheetTitle>
+          <SheetDescription className="sr-only">
+            {viewer.business.name}
+          </SheetDescription>
+          <Sidebar
+            viewer={viewer}
+            menu={menu}
+            active={active}
+            onNavigate={() => setIsMenuOpen(false)}
+            className="overflow-y-auto pt-12"
+          />
+        </SheetContent>
+      </Sheet>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AppHeader
+          title={title}
+          viewer={viewer}
+          showAskAi={menu.showAskAi}
+          onMenuClick={() => setIsMenuOpen(true)}
+          filter={filter}
+          actions={actions}
+        />
+        <main className="mx-auto w-full max-w-content flex-1 p-4 sm:p-6">
+          {hasAccess ? (
+            children
+          ) : (
+            <section className="flex flex-col items-center gap-3 rounded-card border border-border bg-surface p-10 text-center shadow-card">
+              <Lock className="size-8 text-muted-foreground" aria-hidden />
+              <h2 className="text-xl font-semibold">{t('noAccessTitle')}</h2>
+              <p className="max-w-md text-sm text-muted-foreground">
+                {t('noAccessBody')}
+              </p>
+            </section>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};

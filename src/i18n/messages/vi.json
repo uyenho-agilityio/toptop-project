@@ -14,6 +14,32 @@
     "manual_entry": "Nhập tay",
     "unknown": "Không rõ nguồn"
   },
+  "Shell": {
+    "menu": "Menu chính",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "business": "Doanh nghiệp",
+    "oneBusiness": "Hiện tại mỗi tài khoản thuộc một Doanh nghiệp.",
+    "settings": "Cài đặt",
+    "askAi": "Trợ lý AI",
+    "comingSoonHint": "Sắp ra mắt",
+    "noShops": "Chưa có cửa hàng",
+    "profile": "Hồ sơ",
+    "noAccessTitle": "Chưa có quyền truy cập",
+    "noAccessBody": "Hãy nhờ Admin cấp quyền cho bạn vào một module.",
+    "comingSoonTitle": "Sắp ra mắt",
+    "comingSoonBody": "Trang này chưa sẵn sàng. Trang sẽ mở khi module được phát hành.",
+    "modules": {
+      "overview": "Tổng quan",
+      "sales": "Bán hàng",
+      "marketing": "Marketing",
+      "inventory": "Kho hàng",
+      "supplier": "Nhà cung cấp",
+      "finance": "Tài chính",
+      "tax": "Thuế",
+      "reports": "Báo cáo"
+    }
+  },
   "MetricCard": {
     "vsPrevious": "so với kỳ trước",
     "points": "{value} điểm %"
