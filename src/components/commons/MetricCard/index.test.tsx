@@ -126,7 +126,7 @@ describe('MetricCard', () => {
     expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-danger');
   });
 
-  it('links the whole card to its module in the active locale', () => {
+  it('should link the whole card to its module in the active locale', () => {
     card();
 
     const link = screen.getByRole('link');
@@ -135,7 +135,7 @@ describe('MetricCard', () => {
     expect(link).toHaveTextContent('What the shop really sold.');
   });
 
-  it('writes a loss on profit as an amount of money, not a percentage (T-29)', () => {
+  it('should write a loss on profit as an amount of money, not a percentage (T-29)', () => {
     card({
       label: 'Profit',
       value: -2_000_000,
@@ -164,7 +164,7 @@ describe('MetricCard', () => {
     expect(screen.getByRole('link')).toHaveClass('col-span-2');
   });
 
-  it('follows the active language', () => {
+  it('should follow the active language', () => {
     card({ value: null, change: undefined }, 'vi');
     expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAttribute('href', '/vi/sales');

@@ -53,7 +53,7 @@ describe('computeChange: amount', () => {
     });
   });
 
-  it('reads a deeper loss as a fall, where a percent would show a rise (T-29)', () => {
+  it('should read a deeper loss as a fall, where a percent would show a rise (T-29)', () => {
     const previous = -1_000_000;
     const current = -2_000_000;
 
