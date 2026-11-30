@@ -1,0 +1,137 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ComponentProps, ReactNode } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import en from '../../../i18n/messages/en.json';
+import vi from '../../../i18n/messages/vi.json';
+import { MetricCard } from '.';
+
+const withIntl = (ui: ReactNode, locale: 'en' | 'vi' = 'en') =>
+  render(
+    <NextIntlClientProvider
+      locale={locale}
+      messages={locale === 'en' ? en : vi}
+    >
+      {ui}
+    </NextIntlClientProvider>,
+  );
+
+type Props = ComponentProps<typeof MetricCard<number>>;
+
+const base: Props = {
+  label: 'Net revenue',
+  value: 12_300_000,
+  missingReason: 'notSynced',
+  format: value => `${value / 1e6}M ₫`,
+  sub: 'after cancellations',
+  change: { text: '12.5%', trend: 'up', tone: 'positive' },
+  explanation: 'What the shop really sold.',
+  href: '/en/sales',
+  isOpen: true,
+};
+
+const card = (props: Partial<Props> = {}, locale: 'en' | 'vi' = 'en') =>
+  withIntl(<MetricCard {...base} {...props} />, locale);
+
+afterEach(cleanup);
+
+describe('MetricCard', () => {
+  it('renders the label, value, sub line, change and explanation', () => {
+    card();
+
+    expect(screen.getByText('Net revenue')).toBeInTheDocument();
+    expect(screen.getByText('12.3M ₫')).toBeInTheDocument();
+    expect(screen.getByText('after cancellations')).toBeInTheDocument();
+    expect(screen.getByText(/12\.5%/)).toBeInTheDocument();
+    expect(screen.getByText('vs previous period')).toBeInTheDocument();
+    expect(screen.getByText('What the shop really sold.')).toBeInTheDocument();
+  });
+
+  it('shows "Not available yet" and no change when the value is missing', () => {
+    card({ value: null });
+
+    expect(screen.getByText('Not available yet')).toHaveAttribute(
+      'title',
+      'Not synced yet',
+    );
+    expect(screen.queryByText(/12\.5%/)).not.toBeInTheDocument();
+    expect(screen.queryByText('vs previous period')).not.toBeInTheDocument();
+    expect(screen.getByText('What the shop really sold.')).toBeInTheDocument();
+  });
+
+  it('shows a real 0 as a value, with its change', () => {
+    card({ value: 0, format: undefined });
+
+    expect(screen.getByText('0')).toBeInTheDocument();
+    expect(screen.queryByText('Not available yet')).not.toBeInTheDocument();
+    expect(screen.getByText(/12\.5%/)).toBeInTheDocument();
+  });
+
+  it('shows no change line when no change is given', () => {
+    card({ change: undefined });
+
+    expect(screen.queryByText('vs previous period')).not.toBeInTheDocument();
+  });
+
+  it('shows a dash when the engine could not compute the change', () => {
+    card({ change: null });
+
+    const dash = screen.getByText('–');
+    expect(dash).toHaveClass('text-muted-foreground');
+    expect(screen.getByText('vs previous period')).toBeInTheDocument();
+  });
+
+  it('shows the warning style on the value only when isWarning is set', () => {
+    card({ isWarning: true });
+    expect(screen.getByText('12.3M ₫')).toHaveClass('text-danger');
+    cleanup();
+
+    card();
+    expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-danger');
+  });
+
+  it.each([
+    ['up', 'positive', '▲', 'text-success'],
+    ['down', 'negative', '▼', 'text-danger'],
+    ['flat', 'neutral', '–', 'text-muted-foreground'],
+    ['down', 'positive', '▼', 'text-success'],
+  ] as const)(
+    'shows a %s change with %s tone as %s in %s',
+    (trend, tone, arrow, toneClass) => {
+      card({ change: { text: '3%', trend, tone } });
+
+      const change = screen.getByText(`${arrow} 3%`);
+      expect(change).toHaveClass(toneClass);
+    },
+  );
+
+  it('links the whole card to its module', () => {
+    card();
+
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', '/en/sales');
+    expect(link).toHaveTextContent('Net revenue');
+    expect(link).toHaveTextContent('What the shop really sold.');
+  });
+
+  it('renders nothing when the user cannot open the module', () => {
+    const { container } = card({ isOpen: false });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('merges a className from the caller', () => {
+    card({ className: 'col-span-2' });
+
+    expect(screen.getByRole('link')).toHaveClass('col-span-2');
+  });
+
+  it('follows the active language', () => {
+    card({ value: null, change: undefined }, 'vi');
+    expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument();
+    cleanup();
+
+    card({}, 'vi');
+    expect(screen.getByText('so với kỳ trước')).toBeInTheDocument();
+  });
+});

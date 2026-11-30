@@ -13,5 +13,8 @@
     "import_file": "Nhập từ file",
     "manual_entry": "Nhập tay",
     "unknown": "Không rõ nguồn"
+  },
+  "MetricCard": {
+    "vsPrevious": "so với kỳ trước"
   }
 }

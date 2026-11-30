@@ -13,5 +13,8 @@
     "import_file": "File import",
     "manual_entry": "Manual entry",
     "unknown": "Unknown source"
+  },
+  "MetricCard": {
+    "vsPrevious": "vs previous period"
   }
 }
