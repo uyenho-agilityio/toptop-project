@@ -371,7 +371,7 @@ The design covers everything above. M1 migrations create only what M1 tickets us
 
 Both later tables stay in the ER diagram, fully defined, so the design is complete (decision D-3). See [Adding the later tables without changing M1 tables](#adding-the-later-tables-without-changing-m1-tables).
 
-Planned migration order (Drizzle Kit, each a new file in `drizzle/`, Q-FND-3):
+Planned migration order (Drizzle Kit, each a new file in `migrations/`, Q-FND-3):
 
 1. M1: Better Auth tables with the added fields.
 2. M1: lookup lists and their rows; `shop`, `member_permission`, `system_audit_log`; the app role, grants and RLS policies.

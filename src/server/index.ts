@@ -1,5 +1,5 @@
 import 'server-only';
 
 export * from './auth';
-export * from './db';
+export * from './database';
 export * from './env';

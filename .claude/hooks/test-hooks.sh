@@ -53,8 +53,8 @@ git -C "$TMP/feature" -c user.name=test -c user.email=test@test commit -q --allo
 git -C "$TMP/feature" branch main HEAD
 
 printf 'TRUNCATE orders;\n' > "$TMP/wipe.sql"
-mkdir -p "$TMP/drizzle"
-printf 'create table business (id uuid);\n' > "$TMP/drizzle/0000_init.sql"
+mkdir -p "$TMP/migrations"
+printf 'create table business (id uuid);\n' > "$TMP/migrations/0000_init.sql"
 
 PLAIN="$TMP"
 
@@ -103,8 +103,8 @@ check "Bash pnpm test (no secret)"              allow $H "$(bash_json 'pnpm test
 
 # --- protect-migrations.sh ------------------------------------------------------------------
 H=protect-migrations.sh
-check "Edit existing 0000_init.sql"            block $H "$(file_json Edit "$TMP/drizzle/0000_init.sql")" "$PLAIN"
-check "Write new 0001 migration"               allow $H "$(file_json Write "$TMP/drizzle/0001_add_index.sql")" "$PLAIN"
+check "Edit existing 0000_init.sql"            block $H "$(file_json Edit "$TMP/migrations/0000_init.sql")" "$PLAIN"
+check "Write new 0001 migration"               allow $H "$(file_json Write "$TMP/migrations/0001_add_index.sql")" "$PLAIN"
 check "Edit src schema file"                   allow $H "$(file_json Edit "$TMP/src/db/schema.ts")" "$PLAIN"
 
 # --- approve-merge.sh -----------------------------------------------------------------------

@@ -1,0 +1,252 @@
+import 'server-only';
+
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { businessIsolation } from './policies';
+
+// Drizzle tables (design docs/design/m1-data-model.md). Columns are snake_case
+// in the database through Drizzle `casing`.
+
+// ---- Lookup lists ----
+
+// Lookup lists. Rows are filled by migrations and read-only for the app role.
+// Labels are i18n keys in `src/i18n/messages`, not columns.
+
+export const sellerType = pgTable('seller_type', {
+  code: text().primaryKey(),
+  sortOrder: integer().notNull(),
+  isActive: boolean().notNull().default(true),
+});
+
+export const platform = pgTable('platform', {
+  code: text().primaryKey(),
+  sortOrder: integer().notNull(),
+});
+
+export const recordSource = pgTable('record_source', {
+  code: text().primaryKey(),
+});
+
+// `module` is reserved in Next.js lint, so the export is `appModule`.
+export const appModule = pgTable('module', {
+  code: text().primaryKey(),
+  sortOrder: integer().notNull(),
+  grantableToUser: boolean().notNull().default(true),
+});
+
+export const permissionLevel = pgTable('permission_level', {
+  code: text().primaryKey(),
+  rank: integer().notNull(),
+});
+
+// ---- Better Auth ----
+
+// Better Auth tables (core and Organization plugin). The keys keep Better Auth's
+// field names; columns are snake_case through Drizzle `casing`. They have no
+// tenant RLS (decision D-1): code outside the auth layer reads `member` and
+// `invitation` only through the Business-scoped helper.
+
+const createdAt = () =>
+  timestamp({ withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp({ withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+
+export const user = pgTable(
+  'user',
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean().notNull().default(false),
+    image: text(),
+    // Added by TopTop (T-125).
+    status: text().notNull().default('active'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    check('user_status_check', sql`${table.status} in ('active', 'suspended')`),
+  ],
+);
+
+export const session = pgTable(
+  'session',
+  {
+    id: text().primaryKey(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    token: text().notNull().unique(),
+    ipAddress: text(),
+    userAgent: text(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    // The request's Business, set by the Organization plugin.
+    activeOrganizationId: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [index('session_user_id_idx').on(table.userId)],
+);
+
+export const account = pgTable(
+  'account',
+  {
+    id: text().primaryKey(),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: timestamp({ withTimezone: true }),
+    refreshTokenExpiresAt: timestamp({ withTimezone: true }),
+    scope: text(),
+    password: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [index('account_user_id_idx').on(table.userId)],
+);
+
+export const verification = pgTable(
+  'verification',
+  {
+    id: text().primaryKey(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [index('verification_identifier_idx').on(table.identifier)],
+);
+
+// One Business.
+export const organization = pgTable(
+  'organization',
+  {
+    id: text().primaryKey(),
+    name: text().notNull().unique(),
+    slug: text().notNull().unique(),
+    logo: text(),
+    metadata: text(),
+    // Added by TopTop. Nullable until Business creation (T-122) sets it.
+    sellerTypeCode: text().references(() => sellerType.code, {
+      onDelete: 'restrict',
+    }),
+    status: text().notNull().default('active'),
+    createdAt: createdAt(),
+  },
+  table => [
+    check(
+      'organization_status_check',
+      sql`${table.status} in ('active', 'suspended')`,
+    ),
+  ],
+);
+
+export const member = pgTable(
+  'member',
+  {
+    id: text().primaryKey(),
+    organizationId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    role: text().notNull(),
+    createdAt: createdAt(),
+  },
+  table => [
+    index('member_organization_id_idx').on(table.organizationId),
+    index('member_user_id_idx').on(table.userId),
+    // Target of composite foreign keys from tenant tables (member_permission, T-13).
+    uniqueIndex('member_organization_id_id_key').on(
+      table.organizationId,
+      table.id,
+    ),
+    // One Admin per Business (Q-AUTH-10).
+    uniqueIndex('member_one_admin_per_business')
+      .on(table.organizationId)
+      .where(sql`${table.role} = 'admin'`),
+    check('member_role_check', sql`${table.role} in ('admin', 'user')`),
+  ],
+);
+
+export const invitation = pgTable(
+  'invitation',
+  {
+    id: text().primaryKey(),
+    organizationId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    email: text().notNull(),
+    role: text(),
+    status: text().notNull().default('pending'),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    inviterId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  table => [
+    index('invitation_organization_id_idx').on(table.organizationId),
+    index('invitation_email_idx').on(table.email),
+  ],
+);
+
+// ---- Tenant tables ----
+
+// Tenant table: RLS by Business (Q-FND-2).
+export const shop = pgTable(
+  'shop',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    name: text().notNull(),
+    platformCode: text()
+      .notNull()
+      .references(() => platform.code, { onDelete: 'restrict' }),
+    status: text().notNull().default('active'),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  table => [
+    index('shop_business_id_idx').on(table.businessId),
+    unique('shop_business_id_name_key').on(table.businessId, table.name),
+    // Targets of composite foreign keys from platform_connection (M2) and orders (M4).
+    unique('shop_business_id_id_key').on(table.businessId, table.id),
+    unique('shop_business_id_id_platform_code_key').on(
+      table.businessId,
+      table.id,
+      table.platformCode,
+    ),
+    check('shop_status_check', sql`${table.status} in ('active', 'inactive')`),
+    businessIsolation('shop_business_isolation'),
+  ],
+);

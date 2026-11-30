@@ -7,14 +7,15 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // `server-only` throws outside a React Server build; tests use its empty entry.
       'server-only': fileURLToPath(
-        new URL('./tests/helpers/server-only.ts', import.meta.url),
+        new URL('./node_modules/server-only/empty.js', import.meta.url),
       ),
     },
   },
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 });
