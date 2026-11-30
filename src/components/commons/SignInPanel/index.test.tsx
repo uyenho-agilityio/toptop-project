@@ -1,17 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import en from '../../../i18n/messages/en.json';
+import { renderWithIntl } from '../__tests__/intl';
 import { SignInPanel } from '.';
-
-const withIntl = (ui: ReactNode) =>
-  render(
-    <NextIntlClientProvider locale="en" messages={en}>
-      {ui}
-    </NextIntlClientProvider>,
-  );
 
 const assign = vi.fn();
 const originalLocation = window.location;
@@ -44,7 +35,7 @@ const clickGoogle = () =>
 
 describe('SignInPanel', () => {
   it('shows the Google button and no message by default', () => {
-    withIntl(<SignInPanel />);
+    renderWithIntl(<SignInPanel />);
 
     expect(
       screen.getByRole('heading', { name: 'Sign in to TopTop' }),
@@ -56,7 +47,7 @@ describe('SignInPanel', () => {
   });
 
   it('tells a Google account with no invitation to contact an Admin', () => {
-    withIntl(<SignInPanel error="no_access" />);
+    renderWithIntl(<SignInPanel error="no_access" />);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'This Google account has no access yet. Contact an Admin to get an invitation.',
@@ -64,7 +55,7 @@ describe('SignInPanel', () => {
   });
 
   it('shows a generic message for any other sign-in error', () => {
-    withIntl(<SignInPanel error="state_mismatch" />);
+    renderWithIntl(<SignInPanel error="state_mismatch" />);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Sign-in failed. Please try again.',
@@ -78,7 +69,7 @@ describe('SignInPanel', () => {
         redirect: true,
       }),
     );
-    withIntl(<SignInPanel />);
+    renderWithIntl(<SignInPanel />);
 
     await clickGoogle();
 
@@ -92,7 +83,7 @@ describe('SignInPanel', () => {
 
   it('says to wait when sign-in is over the rate limit', async () => {
     mockFetch(new Response('{}', { status: 429 }));
-    withIntl(<SignInPanel />);
+    renderWithIntl(<SignInPanel />);
 
     await clickGoogle();
 
@@ -104,7 +95,7 @@ describe('SignInPanel', () => {
 
   it('shows the generic message when the request fails', async () => {
     mockFetch(new Response('{}', { status: 500 }));
-    withIntl(<SignInPanel />);
+    renderWithIntl(<SignInPanel />);
 
     await clickGoogle();
 

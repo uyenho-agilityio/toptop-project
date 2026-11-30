@@ -1,0 +1,26 @@
+/* Dark theme. Values from docs/spec/m1-i18n-theme-seed.md, "Color tokens". */
+
+[data-theme='dark'] {
+  --primary: #ff7a45;
+  --primary-foreground: #1a120c;
+  --ring: #ff7a45;
+  --page: #140e0a;
+  --background: #1a120c;
+  --surface: #241913;
+  --border: #3d2c1f;
+  --foreground: #f5ebe0;
+  --muted-foreground: #c2a58c;
+  --success: #56c98b;
+  --success-soft: #173826;
+  --warning: #f0a947;
+  --warning-soft: #3a2c12;
+  --danger: #ff8a80;
+  --danger-soft: #3a1a18;
+  --chart-1: #ff7a45;
+  --chart-2: #5cc0c8;
+  --chart-3: #d08ad4;
+  --chart-4: #b5c65a;
+  --chart-5: #8fa6c4;
+  /* The border carries the card edge in dark. */
+  --shadow-card: 0 0 #0000;
+}

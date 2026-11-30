@@ -1,17 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import en from '../../../i18n/messages/en.json';
+import { renderWithIntl } from '../__tests__/intl';
 import { SignOutButton } from '.';
-
-const withIntl = (ui: ReactNode) =>
-  render(
-    <NextIntlClientProvider locale="en" messages={en}>
-      {ui}
-    </NextIntlClientProvider>,
-  );
 
 const assign = vi.fn();
 const originalLocation = window.location;
@@ -39,7 +30,7 @@ describe('SignOutButton', () => {
       .fn()
       .mockResolvedValue(Response.json({ success: true }));
     vi.stubGlobal('fetch', fetchMock);
-    withIntl(<SignOutButton />);
+    renderWithIntl(<SignOutButton />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
@@ -52,7 +43,7 @@ describe('SignOutButton', () => {
       'fetch',
       vi.fn().mockResolvedValue(new Response('{}', { status: 500 })),
     );
-    withIntl(<SignOutButton />);
+    renderWithIntl(<SignOutButton />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
