@@ -40,7 +40,8 @@
 - By default the theme follows the system setting. A manual toggle overrides it and is remembered (Prototype `ACT.theme`).
 - Every color is a token with a light and a dark value, including the chart series colors `--chart-1` to `--chart-5` (the Prototype's `--c1` to `--c5`). Every chart must stay readable in both themes. No chart ships in M1, so M1 delivers the tokens and a readability check that later chart tickets reuse.
 - The MVP has two themes only: light and dark. There is no color picker and no extra color theme. The theme choice stays in `localStorage` (Q-I18N-2, Q-THEME-1).
-- The tokens are semantic (named by meaning, not by color) and are defined once, in `src/themes/globals.css` (`@theme`), by T-06. T-130 adds the toggle and the readability check on top of them. No file outside `globals.css` hard-codes a color. Orange is only the value of `primary`, so a later color theme is one more block of token values, with no component change.
+- The tokens are semantic (named by meaning, not by color) and are defined once, in the theme files in `src/themes` (see "Theme files"), by T-06. T-130 adds the toggle and the readability check on top of them. No file outside `src/themes` hard-codes a color, font, radius, shadow or size. Orange is only the value of `primary`, so a later color theme is one more theme file with token values, with no component change.
+- The active theme is set by a `data-theme` attribute on `<html>` (`light` or `dark`). The toggle only changes this attribute; components never read which theme is active.
 - The login screen and the blocked screen also follow the theme and language (Prototype `put()` shows the toggles there).
 
 #### Color tokens
@@ -81,6 +82,21 @@ Shape tokens, the same in both themes:
 - Readability: the text tokens above reach at least 4.5:1 on their background. White on the light `primary` is about 3.1:1, enough for button labels (bold or large text, 3:1) but not for small body text, so `primary` is not used as a small text color on light backgrounds. In dark, white on the lighter orange is too faint, so `primary-foreground` is dark ink there.
 - Chart series 2 to 5 keep the Prototype's hues; series 1 uses the primary orange.
 
+#### Theme files
+
+Token values live in CSS, because Tailwind v4 builds its utility classes (`bg-primary`, `rounded-card`) from `@theme`, and switching CSS variables changes the theme without JavaScript or a flash on page load. Each value is written once, in one of these files in `src/themes`:
+
+| File | Holds |
+| --- | --- |
+| `globals.css` | Only CSS that is global and set once: the Tailwind import, the imports of the files below, and base `body` styles. No token values. |
+| `tokens.css` | Tokens that are the same in every theme (fonts, `--radius-card`, sizes), and the `@theme inline` block that maps each semantic variable to a Tailwind token (for example `--color-primary: var(--primary)`). |
+| `light.css` | Light theme values of every color token and of `--shadow-card`, under `:root, [data-theme='light']`. |
+| `dark.css` | Dark theme values of the same tokens, under `[data-theme='dark']`. |
+
+- Every theme file sets the same list of tokens, so no theme falls back to another theme's value.
+- A later color theme (for example blue and white) is one more file, such as `blue.css` under `[data-theme='blue']`, plus its import in `globals.css`. No component changes.
+- TypeScript holds only what code needs to know, never token values: for example the list of theme names for the toggle in `src/constants`. Code that needs a color (a chart) uses the variable, such as `var(--chart-1)`.
+
 ### Sample data and test accounts (T-134)
 
 - A sample dataset that matches the Prototype, for demos and tests (Brief 10: "realistic, consistent sample data").
@@ -104,7 +120,7 @@ Shape tokens, the same in both themes:
 - [ ] The app opens in English by default, and the whole app can be used in Vietnamese and in English, with no hard-coded text, and the language can be switched at any time.
 - [ ] Dates, numbers and money follow the language.
 - [ ] The theme follows the system by default, has a manual toggle, and the choice is remembered.
-- [ ] Every color token in "Color tokens" has a light and a dark value, is defined only in `src/themes/globals.css`, and passes a readability check in both themes; no other file hard-codes a color.
+- [ ] Every color token in "Color tokens" has a light and a dark value, is defined only in the theme files in `src/themes` ("Theme files"), and passes a readability check in both themes; no file outside `src/themes` hard-codes a color.
 - [ ] The seed creates the sample accounts, Businesses and shops listed above, with the module grants shown, and can be re-run safely.
 - [ ] A dev-only account picker lets tests and demos sign in as each sample account, and it is disabled in production (Q-SEED-3).
 
