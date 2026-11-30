@@ -15,6 +15,20 @@
       "when": 1795776384132,
       "tag": "0001_app_role_rls_and_lookups",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796017479831,
+      "tag": "0002_auth_rate_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796017661775,
+      "tag": "0003_rate_limit_grant",
+      "breakpoints": true
     }
   ]
 }
