@@ -14,3 +14,9 @@ export type {
   Shop,
   User,
 } from './models';
+export type {
+  ModuleCode,
+  ShellMenu,
+  ShellViewer,
+  WorkspaceRole,
+} from './shell';
