@@ -14,3 +14,20 @@ export type {
   Shop,
   User,
 } from './models';
+export type {
+  ChangeDirection,
+  ChangeKind,
+  ChangeTone,
+  DateRange,
+  MetricChange,
+  MetricComparison,
+  MetricName,
+  Metrics,
+  MetricsComparison,
+  MetricsInput,
+  MetricValue,
+  MissingReason,
+  OrderRecord,
+  OrderStatus,
+  Unavailable,
+} from './metrics';
