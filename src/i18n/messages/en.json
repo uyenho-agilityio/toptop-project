@@ -43,5 +43,17 @@
   "MetricCard": {
     "vsPrevious": "vs previous period",
     "points": "{value} pp"
+  },
+  "SignIn": {
+    "title": "Sign in to TopTop",
+    "description": "Use your Google account. Only invited people can sign in.",
+    "google": "Continue with Google",
+    "noAccess": "This Google account has no access yet. Contact an Admin to get an invitation.",
+    "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
+    "failed": "Sign-in failed. Please try again."
+  },
+  "SignOut": {
+    "button": "Sign out",
+    "failed": "Sign-out failed. Please try again."
   }
 }

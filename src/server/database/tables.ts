@@ -2,6 +2,7 @@ import 'server-only';
 
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -211,6 +212,15 @@ export const invitation = pgTable(
     index('invitation_email_idx').on(table.email),
   ],
 );
+
+// Better Auth rate limit counters (spec Q-SEC-4): one row per client IP and
+// path, shared by every Worker instance. No Business data, so no tenant RLS.
+export const rateLimit = pgTable('rate_limit', {
+  id: text().primaryKey(),
+  key: text().notNull().unique(),
+  count: integer().notNull(),
+  lastRequest: bigint({ mode: 'number' }).notNull(),
+});
 
 // ---- Tenant tables ----
 
