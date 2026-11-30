@@ -1,34 +1,31 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useFormat } from '@/hooks';
+import type {
+  ChangeDirection,
+  ChangeTone,
+  MetricChange,
+  MissingReason,
+} from '@/types';
 import { cn } from '@/utils';
 import { DataValue } from '../DataValue';
-
-/** The change versus the previous period, as the metrics engine gives it (T-25, T-29). */
-type MetricChange = {
-  /** The formatted change, such as `12.5%` or `1,2 triệu`. */
-  text: string;
-  /** Which way the number moved. Picks the arrow. */
-  trend: 'up' | 'down' | 'flat';
-  /** Whether the move is good for the shop. Picks the color. */
-  tone: 'positive' | 'negative' | 'neutral';
-};
 
 type MetricCardProps<T extends number | string> = {
   label: string;
   /** `null` or `undefined` shows "Not available yet" (T-04). A real 0 is a value. */
   value: T | null | undefined;
-  missingReason: ComponentProps<typeof DataValue>['missingReason'];
+  missingReason: MissingReason;
   /** Formats a present value, for example `formatMoneyCompact` (spec Q-FND-4). */
   format?: (value: T) => string;
   /** Shows the value in the warning style, for example a negative profit. */
   isWarning?: boolean;
   sub?: ReactNode;
   /**
-   * `undefined`: the metric has no change line. `null`: the engine could not compute it
-   * (previous value 0 or unavailable), shown as a dash. Hidden when the value is missing.
+   * The change versus the previous period, as `computeChange` (T-25) returns it.
+   * Omitted: no change line. A null `value`: a dash. Hidden when the value is missing.
    */
-  change?: MetricChange | null;
+  change?: MetricChange;
   /** One line that says what the number means. */
   explanation: string;
   /** The module page the card opens, with the locale. */
@@ -38,15 +35,15 @@ type MetricCardProps<T extends number | string> = {
   className?: string;
 };
 
-const ARROWS: Record<MetricChange['trend'], string> = {
+const ARROWS: Record<ChangeDirection, string> = {
   up: '▲',
   down: '▼',
   flat: '–',
 };
 
-const TONES: Record<MetricChange['tone'], string> = {
-  positive: 'text-success',
-  negative: 'text-danger',
+const TONES: Record<ChangeTone, string> = {
+  good: 'text-success',
+  bad: 'text-danger',
   neutral: 'text-muted-foreground',
 };
 
@@ -64,14 +61,26 @@ export const MetricCard = <T extends number | string>({
   className,
 }: MetricCardProps<T>) => {
   const t = useTranslations('MetricCard');
+  const { formatNumber, formatMoneyCompact } = useFormat();
 
   if (!isOpen) {
     return null;
   }
 
   const isMissing = value === null || value === undefined;
-  /** No line for a metric without a change; a dash when the engine could not compute it. */
   const hasChangeLine = !isMissing && change !== undefined;
+
+  /** Writes the size of the change; the arrow carries its sign. */
+  const changeText = ({ kind, value: amount, direction }: MetricChange) => {
+    if (amount === null) return ARROWS.flat;
+    const size = Math.abs(amount);
+    const written = {
+      percent: () => `${formatNumber(size * 100, 1)}%`,
+      amount: () => formatMoneyCompact(size),
+      points: () => t('points', { value: formatNumber(size, 1) }),
+    }[kind]();
+    return `${ARROWS[direction]} ${written}`;
+  };
 
   return (
     <Link
@@ -101,12 +110,10 @@ export const MetricCard = <T extends number | string>({
               <span
                 className={cn(
                   'text-xs font-semibold',
-                  TONES[change?.tone ?? 'neutral'],
+                  TONES[change.value === null ? 'neutral' : change.tone],
                 )}
               >
-                {change
-                  ? `${ARROWS[change.trend]} ${change.text}`
-                  : ARROWS.flat}
+                {changeText(change)}
               </span>{' '}
               <span className="text-xs">{t('vsPrevious')}</span>
             </>

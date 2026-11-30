@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ComponentProps, ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { MetricChange } from '@/types';
 import en from '../../../i18n/messages/en.json';
 import vi from '../../../i18n/messages/vi.json';
 import { MetricCard } from '.';
@@ -18,13 +19,20 @@ const withIntl = (ui: ReactNode, locale: 'en' | 'vi' = 'en') =>
 
 type Props = ComponentProps<typeof MetricCard<number>>;
 
+const rise: MetricChange = {
+  kind: 'percent',
+  value: 0.125,
+  direction: 'up',
+  tone: 'good',
+};
+
 const base: Props = {
   label: 'Net revenue',
   value: 12_300_000,
   missingReason: 'notSynced',
-  format: value => `${value / 1e6}M ₫`,
+  format: (value: number) => `${value / 1e6}M ₫`,
   sub: 'after cancellations',
-  change: { text: '12.5%', trend: 'up', tone: 'positive' },
+  change: rise,
   explanation: 'What the shop really sold.',
   href: '/en/sales',
   isOpen: true,
@@ -42,7 +50,7 @@ describe('MetricCard', () => {
     expect(screen.getByText('Net revenue')).toBeInTheDocument();
     expect(screen.getByText('12.3M ₫')).toBeInTheDocument();
     expect(screen.getByText('after cancellations')).toBeInTheDocument();
-    expect(screen.getByText(/12\.5%/)).toBeInTheDocument();
+    expect(screen.getByText('▲ 12.5%')).toBeInTheDocument();
     expect(screen.getByText('vs previous period')).toBeInTheDocument();
     expect(screen.getByText('What the shop really sold.')).toBeInTheDocument();
   });
@@ -54,7 +62,7 @@ describe('MetricCard', () => {
       'title',
       'Not synced yet',
     );
-    expect(screen.queryByText(/12\.5%/)).not.toBeInTheDocument();
+    expect(screen.queryByText('▲ 12.5%')).not.toBeInTheDocument();
     expect(screen.queryByText('vs previous period')).not.toBeInTheDocument();
     expect(screen.getByText('What the shop really sold.')).toBeInTheDocument();
   });
@@ -64,7 +72,7 @@ describe('MetricCard', () => {
 
     expect(screen.getByText('0')).toBeInTheDocument();
     expect(screen.queryByText('Not available yet')).not.toBeInTheDocument();
-    expect(screen.getByText(/12\.5%/)).toBeInTheDocument();
+    expect(screen.getByText('▲ 12.5%')).toBeInTheDocument();
   });
 
   it('shows no change line when no change is given', () => {
@@ -74,11 +82,51 @@ describe('MetricCard', () => {
   });
 
   it('shows a dash when the engine could not compute the change', () => {
-    card({ change: null });
+    card({
+      change: {
+        kind: 'percent',
+        value: null,
+        direction: 'flat',
+        tone: 'neutral',
+      },
+    });
 
-    const dash = screen.getByText('–');
-    expect(dash).toHaveClass('text-muted-foreground');
+    expect(screen.getByText('–')).toHaveClass('text-muted-foreground');
     expect(screen.getByText('vs previous period')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['percent', -0.034, 'down', 'bad', '▼ 3.4%', 'en'],
+    ['percent', 0.0004, 'flat', 'neutral', '– 0.0%', 'en'],
+    ['amount', -2_500_000, 'down', 'bad', '▼ 2.5M ₫', 'en'],
+    ['amount', 2_500_000, 'up', 'good', '▲ 2,5 triệu', 'vi'],
+    ['points', 1.25, 'up', 'good', '▲ 1.3 pp', 'en'],
+    ['points', -0.8, 'down', 'bad', '▼ 0,8 điểm %', 'vi'],
+  ] as const)(
+    'writes a %s change of %s (%s, %s) as "%s" in %s',
+    (kind, value, direction, tone, text, locale) => {
+      card({ change: { kind, value, direction, tone } }, locale);
+
+      expect(screen.getByText(text)).toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    ['good', 'text-success'],
+    ['bad', 'text-danger'],
+    ['neutral', 'text-muted-foreground'],
+  ] as const)('colors a %s change with %s', (tone, toneClass) => {
+    card({ change: { ...rise, tone } });
+
+    expect(screen.getByText('▲ 12.5%')).toHaveClass(toneClass);
+  });
+
+  it('takes the arrow from the direction and the color from the tone', () => {
+    card({
+      change: { kind: 'percent', value: -0.1, direction: 'down', tone: 'good' },
+    });
+
+    expect(screen.getByText('▼ 10.0%')).toHaveClass('text-success');
   });
 
   it('shows the warning style on the value only when isWarning is set', () => {
@@ -89,21 +137,6 @@ describe('MetricCard', () => {
     card();
     expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-danger');
   });
-
-  it.each([
-    ['up', 'positive', '▲', 'text-success'],
-    ['down', 'negative', '▼', 'text-danger'],
-    ['flat', 'neutral', '–', 'text-muted-foreground'],
-    ['down', 'positive', '▼', 'text-success'],
-  ] as const)(
-    'shows a %s change with %s tone as %s in %s',
-    (trend, tone, arrow, toneClass) => {
-      card({ change: { text: '3%', trend, tone } });
-
-      const change = screen.getByText(`${arrow} 3%`);
-      expect(change).toHaveClass(toneClass);
-    },
-  );
 
   it('links the whole card to its module', () => {
     card();
@@ -132,6 +165,7 @@ describe('MetricCard', () => {
     cleanup();
 
     card({}, 'vi');
+    expect(screen.getByText('▲ 12,5%')).toBeInTheDocument();
     expect(screen.getByText('so với kỳ trước')).toBeInTheDocument();
   });
 });

@@ -15,6 +15,7 @@
     "unknown": "Unknown source"
   },
   "MetricCard": {
-    "vsPrevious": "vs previous period"
+    "vsPrevious": "vs previous period",
+    "points": "{value} pp"
   }
 }

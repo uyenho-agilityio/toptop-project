@@ -15,6 +15,7 @@
     "unknown": "Không rõ nguồn"
   },
   "MetricCard": {
-    "vsPrevious": "so với kỳ trước"
+    "vsPrevious": "so với kỳ trước",
+    "points": "{value} điểm %"
   }
 }
