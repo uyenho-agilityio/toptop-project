@@ -55,5 +55,12 @@
   "SignOut": {
     "button": "Sign out",
     "failed": "Sign-out failed. Please try again."
+  },
+  "Period": {
+    "label": "Period",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "compared": "{current} vs {previous}"
   }
 }

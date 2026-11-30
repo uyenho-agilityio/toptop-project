@@ -55,5 +55,12 @@
   "SignOut": {
     "button": "Đăng xuất",
     "failed": "Đăng xuất không thành công. Vui lòng thử lại."
+  },
+  "Period": {
+    "label": "Kỳ",
+    "daily": "Ngày",
+    "weekly": "Tuần",
+    "monthly": "Tháng",
+    "compared": "{current} so với {previous}"
   }
 }

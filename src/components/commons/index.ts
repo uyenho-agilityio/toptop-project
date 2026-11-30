@@ -7,3 +7,4 @@ export * from './Sidebar';
 export * from './SignInPanel';
 export * from './SignOutButton';
 export * from './SourceLabel';
+export * from './PeriodFilter';
