@@ -40,11 +40,33 @@ pnpm dev
 | `pnpm dev`, `pnpm build`                   | Next.js dev server and production build                  |
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | ESLint, TypeScript (strict), Vitest                      |
 | `pnpm format`, `pnpm format:check`         | Prettier                                                 |
-| `pnpm db:generate`, `pnpm db:migrate`      | Drizzle Kit migrations (`drizzle/`)                      |
+| `pnpm db:generate`, `pnpm db:migrate`      | Generate and apply database migrations (`migrations/`)   |
 | `pnpm cf:build`, `pnpm cf:preview`         | OpenNext build for Cloudflare Workers, local Workers run |
 | `pnpm cf:deploy`                           | Build and deploy to Cloudflare Workers                   |
 
-Layout under `src/`: `app/[locale]` (pages), `constants`, `schemas` (Zod), `types`, `stores`, `hooks`, `services` (client-side API calls on `httpClient`), `utils`, `server` (server-only: Drizzle `db`, Better Auth, env), `i18n` (next-intl routing and `messages/` for en and vi, default `en`), `themes` (Tailwind and global CSS), `components`, `components/commons` (shared app components), `components/ui` (shadcn/ui primitives). Each folder has an `index.ts`; import with the alias (`@/utils`). Test helpers (PGlite in-memory Postgres) are in `tests/helpers`.
+## Folder structure
+
+```text
+migrations/              Database migrations (SQL), one new file per change
+src/
+├── app/                 Routes: pages per language in [locale], API in api
+├── components/          Feature components, one folder per component
+│   ├── commons/         Components shared across features
+│   └── ui/              Generated UI primitives (shadcn/ui)
+├── constants/           Fixed values shared by the app
+├── hooks/               Reusable React hooks used by components
+├── i18n/                Language routing and translated messages
+├── schemas/             Validation schemas for input and environment (Zod)
+├── server/              Code that runs only on the server
+│   ├── database/        Database connection, tables and Business-scoped queries
+│   ├── auth.ts          Sign-in and Business membership (Better Auth)
+│   └── env.ts           Server environment variables
+├── services/            Browser-side calls to the app's API
+├── stores/              Client-side state shared between components
+├── themes/              Tailwind setup and global CSS
+├── types/               Shared TypeScript types and database models (Business, User, Shop)
+└── utils/               Small shared functions
+```
 
 ## Working with Claude Code
 
