@@ -20,3 +20,21 @@ export type {
   ShellViewer,
   WorkspaceRole,
 } from './shell';
+export type {
+  ChangeDirection,
+  ChangeKind,
+  ChangeTone,
+  DateRange,
+  MetricChange,
+  MetricChangeRules,
+  MetricComparison,
+  MetricName,
+  Metrics,
+  MetricsComparison,
+  MetricsInput,
+  MetricValue,
+  MissingReason,
+  OrderRecord,
+  OrderStatus,
+  Unavailable,
+} from './metrics';
