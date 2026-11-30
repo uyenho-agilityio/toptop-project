@@ -13,6 +13,8 @@ type AppHeaderProps = {
   onMenuClick?: () => void;
   /** Slot for the shared period filter (T-21). */
   filter?: ReactNode;
+  /** Line under the title, such as the compared period (T-21). */
+  context?: ReactNode;
   /** Page quick actions, shown before the AI Assistant button. */
   actions?: ReactNode;
   className?: string;
@@ -24,6 +26,7 @@ export const AppHeader = ({
   showAskAi,
   onMenuClick,
   filter,
+  context,
   actions,
   className,
 }: AppHeaderProps) => {
@@ -51,6 +54,7 @@ export const AppHeader = ({
 
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-lg font-semibold">{title}</h1>
+        {context}
         <p className="hidden truncate text-xs text-muted-foreground sm:block">
           {`${viewer.business.name} · ${shops}`}
         </p>

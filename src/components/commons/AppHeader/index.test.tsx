@@ -49,6 +49,29 @@ describe('AppHeader', () => {
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
   });
 
+  it('should show the context line between the title and the Business', () => {
+    renderWithIntl(
+      <AppHeader
+        title="Sales"
+        viewer={adminViewer}
+        showAskAi={false}
+        context={<span>compared period</span>}
+      />,
+    );
+
+    const title = screen.getByRole('heading', { level: 1, name: 'Sales' });
+    const context = screen.getByText('compared period');
+    const business = screen.getByText(
+      'Hoa Mai Store · Hoa Mai TikTok, Hoa Mai Shopee',
+    );
+    expect(title.compareDocumentPosition(context)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(context.compareDocumentPosition(business)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   it('should hide the AI Assistant button when not allowed', () => {
     renderWithIntl(
       <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
