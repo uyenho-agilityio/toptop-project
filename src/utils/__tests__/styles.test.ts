@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cn } from '../cn';
+import { cn } from '../styles';
 
 describe('cn', () => {
   it('joins class names and drops falsy values', () => {
