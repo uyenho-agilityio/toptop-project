@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { businessScopeSchema } from '../business-scope';
 
 describe('businessScopeSchema', () => {
-  it('accepts a Business id and a user id', () => {
+  it('should accept a Business id and a user id', () => {
     expect(
       businessScopeSchema.safeParse({ businessId: 'biz-a', userId: 'user-a' })
         .success,
     ).toBe(true);
   });
 
-  it('rejects a scope with no Business id', () => {
+  it('should reject a scope with no Business id', () => {
     expect(businessScopeSchema.safeParse({ userId: 'user-a' }).success).toBe(
       false,
     );
@@ -19,14 +19,14 @@ describe('businessScopeSchema', () => {
     ).toBe(false);
   });
 
-  it('rejects a scope with no user id', () => {
+  it('should reject a scope with no user id', () => {
     expect(
       businessScopeSchema.safeParse({ businessId: 'biz-a', userId: ' ' })
         .success,
     ).toBe(false);
   });
 
-  it('drops unknown fields', () => {
+  it('should drop unknown fields', () => {
     const result = businessScopeSchema.parse({
       businessId: 'biz-a',
       userId: 'user-a',

@@ -47,18 +47,18 @@ const sourceFiles = (dir: string): string[] =>
 
 describe('theme files', () => {
   it.each(['light.css', 'dark.css'])(
-    '%s sets every theme token and nothing else',
+    'should set every theme token in %s and nothing else',
     file => {
       expect(declaredTokens(read(file))).toEqual(THEME_TOKENS);
     },
   );
 
-  it('light is the default and dark is set by data-theme', () => {
+  it('should use light by default and dark when data-theme is set', () => {
     expect(read('light.css')).toContain(":root,\n[data-theme='light']");
     expect(read('dark.css')).toContain("[data-theme='dark']");
   });
 
-  it('maps every color token to a Tailwind color and resets the default palette', () => {
+  it('should map every color token to a Tailwind color and reset the default palette', () => {
     const tokens = read('tokens.css');
 
     expect(tokens).toContain('--color-*: initial;');
@@ -69,7 +69,7 @@ describe('theme files', () => {
     expect(tokens).toContain('--shadow-card: var(--shadow-card);');
   });
 
-  it('keeps globals.css free of token values', () => {
+  it('should keep globals.css free of token values', () => {
     const globals = read('globals.css');
 
     expect(declaredTokens(globals)).toEqual([]);
@@ -78,7 +78,7 @@ describe('theme files', () => {
     }
   });
 
-  it('no file outside src/themes hard-codes a color', () => {
+  it('should not hard-code a color in any file outside src/themes', () => {
     const offenders = sourceFiles(srcDir)
       .filter(path => !path.startsWith(themesDir))
       .filter(path => COLOR_LITERAL.test(readFileSync(path, 'utf8')))

@@ -32,7 +32,7 @@ const card = (props: Partial<Props> = {}, locale: 'en' | 'vi' = 'en') =>
 afterEach(cleanup);
 
 describe('MetricCard', () => {
-  it('renders the label, value, sub line, change and explanation', () => {
+  it('should render the label, value, sub line, change and explanation', () => {
     card();
 
     expect(screen.getByText('Net revenue')).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe('MetricCard', () => {
     expect(screen.getByText('What the shop really sold.')).toBeInTheDocument();
   });
 
-  it('shows "Not available yet" and no change when the value is missing', () => {
+  it('should show "Not available yet" and no change when the value is missing', () => {
     card({ value: null });
 
     expect(screen.getByText('Not available yet')).toHaveAttribute(
@@ -55,7 +55,7 @@ describe('MetricCard', () => {
     expect(screen.getByText('What the shop really sold.')).toBeInTheDocument();
   });
 
-  it('shows a real 0 as a value, with its change', () => {
+  it('should show a real 0 as a value, with its change', () => {
     card({ value: 0, format: undefined });
 
     expect(screen.getByText('0')).toBeInTheDocument();
@@ -63,13 +63,13 @@ describe('MetricCard', () => {
     expect(screen.getByText('▲ 12.5%')).toBeInTheDocument();
   });
 
-  it('shows no change line when no change is given', () => {
+  it('should show no change line when no change is given', () => {
     card({ change: undefined });
 
     expect(screen.queryByText('vs previous period')).not.toBeInTheDocument();
   });
 
-  it('shows a dash when the engine could not compute the change', () => {
+  it('should show a dash when the engine could not compute the change', () => {
     card({
       change: {
         kind: 'percent',
@@ -91,7 +91,7 @@ describe('MetricCard', () => {
     ['points', 1.25, 'up', 'good', '▲ 1.3 pp', 'en'],
     ['points', -0.8, 'down', 'bad', '▼ 0,8 điểm %', 'vi'],
   ] as const)(
-    'writes a %s change of %s (%s, %s) as "%s" in %s',
+    'should write a %s change of %s (%s, %s) as "%s" in %s',
     (kind, value, direction, tone, text, locale) => {
       card({ change: { kind, value, direction, tone } }, locale);
 
@@ -103,13 +103,13 @@ describe('MetricCard', () => {
     ['good', 'text-success'],
     ['bad', 'text-danger'],
     ['neutral', 'text-muted-foreground'],
-  ] as const)('colors a %s change with %s', (tone, toneClass) => {
+  ] as const)('should color a %s change with %s', (tone, toneClass) => {
     card({ change: { ...rise, tone } });
 
     expect(screen.getByText('▲ 12.5%')).toHaveClass(toneClass);
   });
 
-  it('takes the arrow from the direction and the color from the tone', () => {
+  it('should take the arrow from the direction and the color from the tone', () => {
     card({
       change: { kind: 'percent', value: -0.1, direction: 'down', tone: 'good' },
     });
@@ -117,7 +117,7 @@ describe('MetricCard', () => {
     expect(screen.getByText('▼ 10.0%')).toHaveClass('text-success');
   });
 
-  it('shows the warning style on the value only when isWarning is set', () => {
+  it('should show the warning style on the value only when isWarning is set', () => {
     card({ isWarning: true });
     expect(screen.getByText('12.3M ₫')).toHaveClass('text-danger');
     cleanup();
@@ -152,13 +152,13 @@ describe('MetricCard', () => {
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
-  it('renders nothing when the user cannot open the module', () => {
+  it('should render nothing when the user cannot open the module', () => {
     const { container } = card({ isOpen: false });
 
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('merges a className from the caller', () => {
+  it('should merge a className from the caller', () => {
     card({ className: 'col-span-2' });
 
     expect(screen.getByRole('link')).toHaveClass('col-span-2');

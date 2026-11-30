@@ -28,7 +28,7 @@ afterAll(async () => {
 });
 
 describe('lookup lists filled by the migrations', () => {
-  it('has the seller types, Company not yet', async () => {
+  it('should have the seller types, Company not yet', async () => {
     const rows = await testDb.db
       .select()
       .from(sellerType)
@@ -40,7 +40,7 @@ describe('lookup lists filled by the migrations', () => {
     ]);
   });
 
-  it('has the platforms', async () => {
+  it('should have the platforms', async () => {
     const rows = await testDb.db
       .select()
       .from(platform)
@@ -49,7 +49,7 @@ describe('lookup lists filled by the migrations', () => {
     expect(rows.map(row => row.code)).toEqual(['tiktok_shop', 'shopee']);
   });
 
-  it('has the record sources, the same as the shared code list', async () => {
+  it('should have the record sources, the same as the shared code list', async () => {
     const rows = await testDb.db.select().from(recordSource);
 
     expect(rows.map(row => row.code).sort()).toEqual([
@@ -62,7 +62,7 @@ describe('lookup lists filled by the migrations', () => {
     );
   });
 
-  it('has the modules in menu order, the same as the shared module list', async () => {
+  it('should have the modules in menu order, the same as the shared module list', async () => {
     const rows = await testDb.db
       .select()
       .from(appModule)
@@ -87,13 +87,13 @@ describe('lookup lists filled by the migrations', () => {
     ).toEqual([...USER_HIDDEN_MODULES]);
   });
 
-  it('has the View permission level only', async () => {
+  it('should have the View permission level only', async () => {
     const rows = await testDb.db.select().from(permissionLevel);
 
     expect(rows.map(row => row.code)).toEqual(['view']);
   });
 
-  it('is read-only for the app role', async () => {
+  it('should be read-only for the app role', async () => {
     await expect(
       testDb.db.insert(platform).values({ code: 'lazada', sortOrder: 3 }),
     ).rejects.toThrow();

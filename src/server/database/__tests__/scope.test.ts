@@ -24,7 +24,7 @@ const adminA = { businessId: 'biz-a', userId: 'user-a' };
 const adminB = { businessId: 'biz-b', userId: 'user-b' };
 
 describe('withBusiness', () => {
-  it('rejects a call with no Business and never runs the queries', async () => {
+  it('should reject a call with no Business and never run the queries', async () => {
     const run = vi.fn();
 
     await expect(
@@ -40,7 +40,7 @@ describe('withBusiness', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  it('rejects a user who is not a member of the Business', async () => {
+  it('should reject a user who is not a member of the Business', async () => {
     const run = vi.fn();
 
     // Admin of Business A asks for Business B.
@@ -50,7 +50,7 @@ describe('withBusiness', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  it('sets app.business_id and app.user_id in the same transaction', async () => {
+  it('should set app.business_id and app.user_id in the same transaction', async () => {
     // set_config(..., true) lasts only until the transaction ends, so a later
     // statement sees the values only when both run in one transaction.
     const settings = await withBusiness(testDb.db, adminA, async ({ tx }) => {
@@ -64,7 +64,7 @@ describe('withBusiness', () => {
     expect(settings).toEqual({ business_id: 'biz-a', user_id: 'user-a' });
   });
 
-  it('clears the Business context when the transaction ends', async () => {
+  it('should clear the Business context when the transaction ends', async () => {
     await withBusiness(testDb.db, adminA, async () => undefined);
 
     const result = await testDb.db.execute<{ business_id: string | null }>(
@@ -76,13 +76,13 @@ describe('withBusiness', () => {
 });
 
 describe('Business isolation (Q-FND-2)', () => {
-  it('lets the Admin of Business A read only Business A shops', async () => {
+  it('should let the Admin of Business A read only Business A shops', async () => {
     const shops = await withBusiness(testDb.db, adminA, listShops);
 
     expect(shops.map(row => row.name).sort()).toEqual(['A Shopee', 'A TikTok']);
   });
 
-  it('does not let the Admin of Business A read Business B data, even with a direct filter', async () => {
+  it('should not let the Admin of Business A read Business B data, even with a direct filter', async () => {
     const rows = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx
         .select()
@@ -93,7 +93,7 @@ describe('Business isolation (Q-FND-2)', () => {
     expect(rows).toEqual([]);
   });
 
-  it('returns only the current Business when a query forgets the filter (RLS)', async () => {
+  it('should return only the current Business when a query forgets the filter (RLS)', async () => {
     const rows = await withBusiness(testDb.db, adminB, ({ tx }) =>
       tx.select().from(shop),
     );
@@ -101,13 +101,13 @@ describe('Business isolation (Q-FND-2)', () => {
     expect(rows.map(row => row.businessId)).toEqual(['biz-b']);
   });
 
-  it('returns no rows for a query with no Business context', async () => {
+  it('should return no rows for a query with no Business context', async () => {
     const rows = await testDb.db.select().from(shop);
 
     expect(rows).toEqual([]);
   });
 
-  it('rejects a write with no Business context', async () => {
+  it('should reject a write with no Business context', async () => {
     await expect(
       testDb.db.insert(shop).values({
         businessId: 'biz-a',
@@ -118,7 +118,7 @@ describe('Business isolation (Q-FND-2)', () => {
     ).rejects.toThrow();
   });
 
-  it('rejects a write into another Business', async () => {
+  it('should reject a write into another Business', async () => {
     await expect(
       withBusiness(testDb.db, adminA, ({ tx }) =>
         tx.insert(shop).values({
@@ -134,7 +134,7 @@ describe('Business isolation (Q-FND-2)', () => {
     expect(bShops.map(row => row.name)).toEqual(['B TikTok']);
   });
 
-  it('lets a Business write its own rows', async () => {
+  it('should let a Business write its own rows', async () => {
     await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx.insert(shop).values({
         businessId: 'biz-a',
@@ -150,13 +150,13 @@ describe('Business isolation (Q-FND-2)', () => {
 });
 
 describe('members and invitations through the helper (decision D-1)', () => {
-  it('returns only the current Business members', async () => {
+  it('should return only the current Business members', async () => {
     const members = await withBusiness(testDb.db, adminA, listMembers);
 
     expect(members.map(row => row.organizationId)).toEqual(['biz-a']);
   });
 
-  it('returns only the current Business invitations', async () => {
+  it('should return only the current Business invitations', async () => {
     const invitations = await withBusiness(testDb.db, adminB, listInvitations);
 
     expect(invitations.map(row => row.email)).toEqual([
@@ -164,7 +164,7 @@ describe('members and invitations through the helper (decision D-1)', () => {
     ]);
   });
 
-  it('keeps the auth tables readable for Better Auth, with no Business context', async () => {
+  it('should keep the auth tables readable for Better Auth, with no Business context', async () => {
     const members = await testDb.db.select().from(member);
     const invitations = await testDb.db.select().from(invitation);
 
@@ -174,7 +174,7 @@ describe('members and invitations through the helper (decision D-1)', () => {
 });
 
 describe('app database role', () => {
-  it('does not own the tables and cannot bypass RLS', async () => {
+  it('should not own the tables or bypass RLS', async () => {
     const result = await testDb.db.execute<{
       bypass: boolean;
       owns_shop: boolean;

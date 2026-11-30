@@ -10,7 +10,7 @@ describe('SourceLabel', () => {
     ['platform_api', 'Platform sync'],
     ['import_file', 'File import'],
     ['manual_entry', 'Manual entry'],
-  ])('shows the label for %s', (source, label) => {
+  ])('should show the label for %s', (source, label) => {
     renderWithIntl(<SourceLabel source={source} />);
 
     expect(screen.getByText(label)).toBeInTheDocument();
@@ -20,13 +20,13 @@ describe('SourceLabel', () => {
     ['null', null],
     ['undefined', undefined],
     ['an unknown code', 'legacy_sync'],
-  ])('shows "Unknown source" for %s, never a blank', (_, source) => {
+  ])('should show "Unknown source" for %s, never a blank', (_, source) => {
     renderWithIntl(<SourceLabel source={source} />);
 
     expect(screen.getByText('Unknown source')).toBeInTheDocument();
   });
 
-  it('follows the active language', () => {
+  it('should follow the active language', () => {
     renderWithIntl(
       <>
         <SourceLabel source="platform_api" />
@@ -43,13 +43,13 @@ describe('SourceLabel', () => {
     expect(screen.getByText('Không rõ nguồn')).toBeInTheDocument();
   });
 
-  it('applies a passed className', () => {
+  it('should apply a passed className', () => {
     renderWithIntl(<SourceLabel source="manual_entry" className="font-bold" />);
 
     expect(screen.getByText('Manual entry')).toHaveClass('font-bold');
   });
 
-  it('shows in a table and in a detail view', () => {
+  it('should show in a table and in a detail view', () => {
     renderWithIntl(
       <>
         <table>

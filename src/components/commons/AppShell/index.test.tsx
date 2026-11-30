@@ -17,7 +17,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AppShell', () => {
-  it('renders the page with the active module as the title', () => {
+  it('should render the page with the active module as the title', () => {
     renderWithIntl(
       <AppShell viewer={adminViewer}>
         <p>page content</p>
@@ -34,7 +34,7 @@ describe('AppShell', () => {
     );
   });
 
-  it('uses Settings as the title on the Settings page', () => {
+  it('should use Settings as the title on the Settings page', () => {
     segment.current = 'settings';
     renderWithIntl(
       <AppShell viewer={adminViewer}>
@@ -47,7 +47,7 @@ describe('AppShell', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the AI Assistant to an Admin only', () => {
+  it('should show the AI Assistant to an Admin only', () => {
     renderWithIntl(
       <AppShell viewer={userViewer(['sales'])}>
         <p>page content</p>
@@ -59,7 +59,7 @@ describe('AppShell', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the shell with an empty state to a User with no module', () => {
+  it('should show the shell with an empty state to a User with no module', () => {
     segment.current = null;
     renderWithIntl(
       <AppShell viewer={userViewer([])}>
@@ -75,7 +75,7 @@ describe('AppShell', () => {
     expect(screen.getByText('Minh Tran')).toBeInTheDocument();
   });
 
-  it('keeps the fixed sidebar for wide screens only', () => {
+  it('should keep the fixed sidebar for wide screens only', () => {
     renderWithIntl(
       <AppShell viewer={adminViewer}>
         <p>page content</p>
@@ -86,7 +86,7 @@ describe('AppShell', () => {
     expect(aside).toHaveClass('hidden', 'md:flex');
   });
 
-  it('opens the menu in a drawer and closes it when an item is chosen', async () => {
+  it('should open the menu in a drawer and close it when an item is chosen', async () => {
     renderWithIntl(
       <AppShell viewer={adminViewer}>
         <p>page content</p>
@@ -104,7 +104,7 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('closes the drawer with its close button', async () => {
+  it('should close the drawer with its close button', async () => {
     renderWithIntl(
       <AppShell viewer={adminViewer}>
         <p>page content</p>
@@ -117,7 +117,7 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('applies a passed className', () => {
+  it('should apply a passed className', () => {
     const { container } = renderWithIntl(
       <AppShell viewer={adminViewer} className="custom-class">
         <p>page content</p>

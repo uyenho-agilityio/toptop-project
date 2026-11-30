@@ -4,7 +4,7 @@ import { computeChange } from '../change';
 const unavailable = { value: null, reason: 'notEntered' } as const;
 
 describe('computeChange: percent', () => {
-  it('returns the change as a ratio with its direction and tone', () => {
+  it('should return the change as a ratio with its direction and tone', () => {
     expect(
       computeChange({ current: 120, previous: 100, kind: 'percent' }),
     ).toEqual({ kind: 'percent', value: 0.2, direction: 'up', tone: 'good' });
@@ -18,7 +18,7 @@ describe('computeChange: percent', () => {
     });
   });
 
-  it('is flat under 0.05%', () => {
+  it('should be flat under 0.05%', () => {
     expect(
       computeChange({ current: 10_004, previous: 10_000, kind: 'percent' })
         .direction,
@@ -29,7 +29,7 @@ describe('computeChange: percent', () => {
     ).toBe('up');
   });
 
-  it('is unavailable, not infinity, when the previous value is 0', () => {
+  it('should be unavailable, not infinity, when the previous value is 0', () => {
     expect(
       computeChange({ current: 500, previous: 0, kind: 'percent' }),
     ).toEqual({
@@ -42,7 +42,7 @@ describe('computeChange: percent', () => {
 });
 
 describe('computeChange: amount', () => {
-  it('returns the difference in VND', () => {
+  it('should return the difference in VND', () => {
     expect(
       computeChange({ current: -2_000_000, previous: 500_000, kind: 'amount' }),
     ).toEqual({
@@ -72,13 +72,13 @@ describe('computeChange: amount', () => {
     });
   });
 
-  it('gives a change from a previous 0, unlike a percent', () => {
+  it('should give a change from a previous 0, unlike a percent', () => {
     expect(
       computeChange({ current: 300, previous: 0, kind: 'amount' }).value,
     ).toBe(300);
   });
 
-  it('is flat under 1 VND', () => {
+  it('should be flat under 1 VND', () => {
     expect(
       computeChange({ current: 1000.5, previous: 1000, kind: 'amount' })
         .direction,
@@ -87,7 +87,7 @@ describe('computeChange: amount', () => {
 });
 
 describe('computeChange: points', () => {
-  it('compares two rates in percentage points', () => {
+  it('should compare two rates in percentage points', () => {
     const change = computeChange({
       current: 0.12,
       previous: 0.1,
@@ -97,7 +97,7 @@ describe('computeChange: points', () => {
     expect(change.direction).toBe('up');
   });
 
-  it('is flat under 0.05 points', () => {
+  it('should be flat under 0.05 points', () => {
     expect(
       computeChange({ current: 0.1004, previous: 0.1, kind: 'points' })
         .direction,
@@ -106,7 +106,7 @@ describe('computeChange: points', () => {
 });
 
 describe('computeChange: tone and missing values', () => {
-  it('reads a rise as bad when the metric is inverse (cost)', () => {
+  it('should read a rise as bad when the metric is inverse (cost)', () => {
     expect(
       computeChange({
         current: 120,
@@ -125,13 +125,13 @@ describe('computeChange: tone and missing values', () => {
     ).toBe('good');
   });
 
-  it('is neutral when flat', () => {
+  it('should be neutral when flat', () => {
     expect(
       computeChange({ current: 100, previous: 100, kind: 'amount' }).tone,
     ).toBe('neutral');
   });
 
-  it('is unavailable when either value is unavailable', () => {
+  it('should be unavailable when either value is unavailable', () => {
     const expected = {
       kind: 'amount',
       value: null,
