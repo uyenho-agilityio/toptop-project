@@ -53,6 +53,25 @@ describe('computeChange: amount', () => {
     });
   });
 
+  it('should read a deeper loss as a fall, where a percent would show a rise (T-29)', () => {
+    const previous = -1_000_000;
+    const current = -2_000_000;
+
+    expect(computeChange({ current, previous, kind: 'amount' })).toEqual({
+      kind: 'amount',
+      value: -1_000_000,
+      direction: 'down',
+      tone: 'bad',
+    });
+    // Why profit is never a percent: the same loss reads as +100%, up and good.
+    expect(computeChange({ current, previous, kind: 'percent' })).toEqual({
+      kind: 'percent',
+      value: 1,
+      direction: 'up',
+      tone: 'good',
+    });
+  });
+
   it('gives a change from a previous 0, unlike a percent', () => {
     expect(
       computeChange({ current: 300, previous: 0, kind: 'amount' }).value,

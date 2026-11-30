@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useFormat } from '@/hooks';
+import { Link } from '@/i18n';
 import type {
   ChangeDirection,
   ChangeTone,
@@ -28,7 +28,7 @@ type MetricCardProps<T extends number | string> = {
   change?: MetricChange;
   /** One line that says what the number means. */
   explanation: string;
-  /** The module page the card opens, with the locale. */
+  /** The module page the card opens, without the locale (`/sales`); `Link` adds the active one. */
   href: string;
   /** Whether the user may open the module. When false, the card is not rendered. */
   isOpen: boolean;
