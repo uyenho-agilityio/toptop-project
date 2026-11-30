@@ -3,24 +3,25 @@
 import { Lock } from 'lucide-react';
 import { useSelectedLayoutSegment } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetTitle,
 } from '@/components/ui';
+import { PERIOD_FILTER_MODULES } from '@/constants';
 import type { ShellViewer } from '@/types';
 import { cn, getMenu } from '@/utils';
 import { AppHeader } from '../AppHeader';
+import { PeriodCompare } from '../PeriodCompare';
+import { PeriodFilter } from '../PeriodFilter';
 import { Sidebar } from '../Sidebar';
 
 type AppShellProps = {
   /** Role, grants, Business and profile of the signed-in person (filled by T-14). */
   viewer: ShellViewer;
   children: ReactNode;
-  /** Slot for the shared period filter (T-21). */
-  filter?: ReactNode;
   /** Page quick actions in the header. */
   actions?: ReactNode;
   className?: string;
@@ -29,7 +30,6 @@ type AppShellProps = {
 export const AppShell = ({
   viewer,
   children,
-  filter,
   actions,
   className,
 }: AppShellProps) => {
@@ -45,6 +45,13 @@ export const AppShell = ({
       ? t('settings')
       : viewer.business.name;
   const hasAccess = menu.modules.length > 0;
+  // The shared period filter shows on these modules only (Q-PER-2). Suspense
+  // lets the rest of a prerendered page render while it reads the URL.
+  const hasPeriodFilter =
+    hasAccess &&
+    (PERIOD_FILTER_MODULES as readonly (string | null)[]).includes(
+      activeModule ?? null,
+    );
 
   return (
     <div
@@ -77,7 +84,20 @@ export const AppShell = ({
           viewer={viewer}
           showAskAi={menu.showAskAi}
           onMenuClick={() => setIsMenuOpen(true)}
-          filter={filter}
+          filter={
+            hasPeriodFilter && (
+              <Suspense>
+                <PeriodFilter />
+              </Suspense>
+            )
+          }
+          context={
+            hasPeriodFilter && (
+              <Suspense>
+                <PeriodCompare />
+              </Suspense>
+            )
+          }
           actions={actions}
         />
         <main className="mx-auto w-full max-w-content flex-1 p-4 sm:p-6">
