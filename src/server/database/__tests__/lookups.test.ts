@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { asc } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RECORD_SOURCE_CODES } from '@/constants';
+import {
+  APP_MODULES,
+  RECORD_SOURCE_CODES,
+  USER_HIDDEN_MODULES,
+} from '@/constants';
 import { createTestDb, type TestDb } from './test-db';
 import {
   appModule,
@@ -58,7 +62,7 @@ describe('lookup lists filled by the migrations', () => {
     );
   });
 
-  it('has the modules in menu order, Tax not grantable to a User', async () => {
+  it('has the modules in menu order, the same as the shared module list', async () => {
     const rows = await testDb.db
       .select()
       .from(appModule)
@@ -74,9 +78,13 @@ describe('lookup lists filled by the migrations', () => {
       'tax',
       'reports',
     ]);
+    expect(rows.map(row => row.code)).toEqual([...APP_MODULES]);
     expect(
       rows.filter(row => !row.grantableToUser).map(row => row.code),
     ).toEqual(['tax']);
+    expect(
+      rows.filter(row => !row.grantableToUser).map(row => row.code),
+    ).toEqual([...USER_HIDDEN_MODULES]);
   });
 
   it('has the View permission level only', async () => {

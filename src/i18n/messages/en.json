@@ -13,5 +13,31 @@
     "import_file": "File import",
     "manual_entry": "Manual entry",
     "unknown": "Unknown source"
+  },
+  "Shell": {
+    "menu": "Main menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "business": "Business",
+    "oneBusiness": "An account belongs to one Business for now.",
+    "settings": "Settings",
+    "askAi": "AI Assistant",
+    "comingSoonHint": "Coming soon",
+    "noShops": "No shops yet",
+    "profile": "Profile",
+    "noAccessTitle": "No access yet",
+    "noAccessBody": "Ask your Admin to give you access to a module.",
+    "comingSoonTitle": "Coming soon",
+    "comingSoonBody": "This page is not ready yet. It opens when its module ships.",
+    "modules": {
+      "overview": "Overview",
+      "sales": "Sales",
+      "marketing": "Marketing",
+      "inventory": "Inventory",
+      "supplier": "Supplier",
+      "finance": "Finance",
+      "tax": "Tax",
+      "reports": "Reports"
+    }
   }
 }

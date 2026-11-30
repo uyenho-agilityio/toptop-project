@@ -15,6 +15,12 @@ export type {
   User,
 } from './models';
 export type {
+  ModuleCode,
+  ShellMenu,
+  ShellViewer,
+  WorkspaceRole,
+} from './shell';
+export type {
   ChangeDirection,
   ChangeKind,
   ChangeTone,
