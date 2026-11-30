@@ -22,7 +22,7 @@ const base: Props = {
   sub: 'after cancellations',
   change: rise,
   explanation: 'What the shop really sold.',
-  href: '/en/sales',
+  href: '/sales',
   isOpen: true,
 };
 
@@ -126,7 +126,7 @@ describe('MetricCard', () => {
     expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-danger');
   });
 
-  it('links the whole card to its module', () => {
+  it('links the whole card to its module in the active locale', () => {
     card();
 
     const link = screen.getByRole('link');
@@ -167,6 +167,7 @@ describe('MetricCard', () => {
   it('follows the active language', () => {
     card({ value: null, change: undefined }, 'vi');
     expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument();
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/vi/sales');
     cleanup();
 
     card({}, 'vi');
