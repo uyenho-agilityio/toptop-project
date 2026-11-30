@@ -38,3 +38,4 @@ export type {
   OrderStatus,
   Unavailable,
 } from './metrics';
+export type { Period, PeriodRange } from './period';

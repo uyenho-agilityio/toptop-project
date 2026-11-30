@@ -99,7 +99,7 @@ export const formatMoneyCompact = (value: Amount, locale: Locale) => {
 };
 
 /** Year, month and day of a moment in Vietnam time (spec Q-FND-5). */
-const vietnamDay = (moment: Date) => {
+export const vietnamDay = (moment: Date) => {
   if (Number.isNaN(moment.getTime())) {
     throw new RangeError('Cannot format an invalid date');
   }
