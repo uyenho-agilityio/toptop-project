@@ -1,0 +1,19 @@
+// Sign-in limits and codes (spec Q-AUTH-1, Q-SEC-4).
+
+// Sign-in attempts per client IP: 10 per 60 seconds (M1 default, Q-SEC-4).
+export const SIGN_IN_RATE_LIMIT = { window: 60, max: 10 } as const;
+
+// The page a signed-out visitor is sent to, without the locale prefix.
+export const SIGN_IN_PATH = '/sign-in';
+
+// Error code for a Google account with no invitation (Q-AUTH-1, Q-SYS-2).
+export const NO_ACCESS_ERROR = 'no_access';
+
+// Better Auth endpoints the app uses (deny by default, Q-SEC-1). Any other
+// path, such as the Organization plugin's, answers 404 until a ticket opens it.
+export const AUTH_ALLOWED_PATHS = [
+  '/sign-in/social',
+  '/callback/:id',
+  '/get-session',
+  '/sign-out',
+] as const;

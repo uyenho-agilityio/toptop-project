@@ -2,14 +2,23 @@ import 'server-only';
 
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { organization } from 'better-auth/plugins';
+import { headers } from 'next/headers';
+import {
+  AUTH_ALLOWED_PATHS,
+  NO_ACCESS_ERROR,
+  SIGN_IN_RATE_LIMIT,
+} from '@/constants';
 import type { ServerEnv } from '@/types';
-import type { Db } from './database';
+import { isSignIn } from './access';
+import { createDb, type TenantDatabase } from './database';
+import { getServerEnv } from './env';
 
 // Each Business is one Better Auth organization that holds many shops.
-// Roles, invitations, rate limits and the auth tables arrive with the M1 auth tickets.
-export const createAuth = (db: Db, env: ServerEnv) =>
+// Google is the only sign-in method, and only for invited people (Q-AUTH-1).
+export const createAuth = (db: TenantDatabase, env: ServerEnv) =>
   betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
@@ -20,5 +29,65 @@ export const createAuth = (db: Db, env: ServerEnv) =>
         clientSecret: env.GOOGLE_CLIENT_SECRET,
       },
     },
+    user: {
+      // Runs before a new user is created and on every Google sign-in. A
+      // refused account gets no user or session row and is sent to the error
+      // URL with `?error=no_access`.
+      // Only an email Google has verified counts.
+      validateUserInfo: async ({ user }) => {
+        if (
+          user.emailVerified === true &&
+          user.email &&
+          (await isSignIn(db, user.email))
+        )
+          return;
+        return { error: NO_ACCESS_ERROR };
+      },
+    },
+    // Deny by default (Q-SEC-1): every other Better Auth endpoint is closed.
+    hooks: {
+      before: createAuthMiddleware(async ctx => {
+        if (!(AUTH_ALLOWED_PATHS as readonly string[]).includes(ctx.path)) {
+          throw new APIError('NOT_FOUND');
+        }
+      }),
+    },
+    // Q-SEC-4: 10 sign-in attempts per minute per IP, counted in the database
+    // so that every Worker instance shares the count. Over the limit: 429.
+    rateLimit: {
+      enabled: true,
+      storage: 'database',
+      customRules: {
+        '/sign-in/*': SIGN_IN_RATE_LIMIT,
+        '/callback/*': SIGN_IN_RATE_LIMIT,
+      },
+    },
+    advanced: {
+      // Q-SEC-5: the session cookie is HttpOnly, Secure and SameSite=Lax in
+      // every environment, localhost included.
+      useSecureCookies: true,
+      defaultCookieAttributes: {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+      },
+      // Cloudflare sets the client IP in this header and replaces any value
+      // the client sent.
+      ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
+    },
     plugins: [organization(), nextCookies()],
   });
+
+// One auth instance per request: the Neon Pool is a WebSocket, and Workers do
+// not allow reusing I/O objects across requests.
+export const getAuth = () => {
+  const env = getServerEnv();
+  return createAuth(createDb(env.DATABASE_URL), env);
+};
+
+// The signed-in session for a server component or route, or null. Reading the
+// request headers first makes the page dynamic, so it is never prerendered.
+export const getSession = async () => {
+  const requestHeaders = await headers();
+  return getAuth().api.getSession({ headers: requestHeaders });
+};
