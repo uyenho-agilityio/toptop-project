@@ -33,9 +33,15 @@ describe('getMenu', () => {
   });
 
   it('never shows Tax to a User, even when it is passed in', () => {
-    expect(getMenu({ role: 'user', modules: ALL }).modules).toEqual(
-      ALL.filter(code => code !== 'tax'),
-    );
+    expect(getMenu({ role: 'user', modules: ALL }).modules).toEqual([
+      'overview',
+      'sales',
+      'marketing',
+      'inventory',
+      'supplier',
+      'finance',
+      'reports',
+    ]);
   });
 
   it('drops unknown and repeated codes', () => {
