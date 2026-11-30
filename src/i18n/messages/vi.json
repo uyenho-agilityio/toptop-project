@@ -13,5 +13,17 @@
     "import_file": "Nhập từ file",
     "manual_entry": "Nhập tay",
     "unknown": "Không rõ nguồn"
+  },
+  "SignIn": {
+    "title": "Đăng nhập TopTop",
+    "description": "Dùng tài khoản Google của bạn. Chỉ người được mời mới đăng nhập được.",
+    "google": "Tiếp tục với Google",
+    "noAccess": "Tài khoản Google này chưa có quyền truy cập. Hãy liên hệ Admin để được mời.",
+    "tooManyAttempts": "Bạn đã thử đăng nhập quá nhiều lần. Hãy đợi một phút rồi thử lại.",
+    "failed": "Đăng nhập không thành công. Vui lòng thử lại."
+  },
+  "SignOut": {
+    "button": "Đăng xuất",
+    "failed": "Đăng xuất không thành công. Vui lòng thử lại."
   }
 }
