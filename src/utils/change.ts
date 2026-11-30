@@ -6,6 +6,7 @@ import type {
   MetricValue,
 } from '@/types';
 
+/** For `points`, pass rates as ratios (0.12 for 12%); the change is in percentage points. */
 type ChangeInput = {
   current: MetricValue;
   previous: MetricValue;

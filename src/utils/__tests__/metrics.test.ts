@@ -157,6 +157,16 @@ describe('computeMetrics guards', () => {
     );
   });
 
+  it('rejects a total too large to stay exact', () => {
+    const orders = [
+      order({ id: 'a', price: Number.MAX_SAFE_INTEGER }),
+      order({ id: 'b', price: Number.MAX_SAFE_INTEGER }),
+    ];
+    expect(() => computeMetrics({ scope, range: thisWeek, orders })).toThrow(
+      RangeError,
+    );
+  });
+
   it('rejects a range that ends before it starts', () => {
     expect(() =>
       computeMetrics({
@@ -187,15 +197,13 @@ describe('compareMetrics', () => {
       previous: 31,
       change: { kind: 'percent', direction: 'down', tone: 'bad' },
     });
-    expect(comparison.orderCount.change.value).toBeCloseTo(-8 / 31);
+    expect(comparison.orderCount.change.value).toBeCloseTo(-0.258, 3);
     expect(comparison.netRevenue).toMatchObject({
       current: 7_816_000,
       previous: 6_439_000,
       change: { kind: 'percent', direction: 'up', tone: 'good' },
     });
-    expect(comparison.netRevenue.change.value).toBeCloseTo(
-      1_377_000 / 6_439_000,
-    );
+    expect(comparison.netRevenue.change.value).toBeCloseTo(0.2139, 4);
   });
 
   it('gives an unavailable percent when the previous range had no orders', () => {

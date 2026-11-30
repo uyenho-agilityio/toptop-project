@@ -8,8 +8,9 @@ import { describe, expect, it } from 'vitest';
 
 const SRC = join(__dirname, '..', '..');
 const ENGINE = 'utils/metrics.ts';
+// A comparison, a `switch` case or a list lookup on either status.
 const STATUS_CHECK =
-  /(===|!==)\s*['"](cancelled|returned)['"]|['"](cancelled|returned)['"]\s*(===|!==)/;
+  /(===|!==)\s*['"](cancelled|returned)['"]|['"](cancelled|returned)['"]\s*(===|!==)|case\s+['"](cancelled|returned)['"]|\.includes\(\s*['"](cancelled|returned)['"]/;
 
 const sourceFiles = (folder: string): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap(entry => {
