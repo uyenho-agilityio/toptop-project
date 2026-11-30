@@ -1,20 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import en from '../../../i18n/messages/en.json';
-import vi from '../../../i18n/messages/vi.json';
+import { renderWithIntl } from '../__tests__/intl';
 import { SourceLabel } from '.';
-
-const withIntl = (ui: ReactNode, locale: 'en' | 'vi' = 'en') =>
-  render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === 'en' ? en : vi}
-    >
-      {ui}
-    </NextIntlClientProvider>,
-  );
 
 afterEach(cleanup);
 
@@ -24,7 +11,7 @@ describe('SourceLabel', () => {
     ['import_file', 'File import'],
     ['manual_entry', 'Manual entry'],
   ])('shows the label for %s', (source, label) => {
-    withIntl(<SourceLabel source={source} />);
+    renderWithIntl(<SourceLabel source={source} />);
 
     expect(screen.getByText(label)).toBeInTheDocument();
   });
@@ -34,13 +21,13 @@ describe('SourceLabel', () => {
     ['undefined', undefined],
     ['an unknown code', 'legacy_sync'],
   ])('shows "Unknown source" for %s, never a blank', (_, source) => {
-    withIntl(<SourceLabel source={source} />);
+    renderWithIntl(<SourceLabel source={source} />);
 
     expect(screen.getByText('Unknown source')).toBeInTheDocument();
   });
 
   it('follows the active language', () => {
-    withIntl(
+    renderWithIntl(
       <>
         <SourceLabel source="platform_api" />
         <SourceLabel source="import_file" />
@@ -57,13 +44,13 @@ describe('SourceLabel', () => {
   });
 
   it('applies a passed className', () => {
-    withIntl(<SourceLabel source="manual_entry" className="font-bold" />);
+    renderWithIntl(<SourceLabel source="manual_entry" className="font-bold" />);
 
     expect(screen.getByText('Manual entry')).toHaveClass('font-bold');
   });
 
   it('shows in a table and in a detail view', () => {
-    withIntl(
+    renderWithIntl(
       <>
         <table>
           <tbody>

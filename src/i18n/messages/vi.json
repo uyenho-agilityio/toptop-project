@@ -39,5 +39,9 @@
       "tax": "Thuế",
       "reports": "Báo cáo"
     }
+  },
+  "MetricCard": {
+    "vsPrevious": "so với kỳ trước",
+    "points": "{value} điểm %"
   }
 }

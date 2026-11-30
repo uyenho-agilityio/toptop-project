@@ -39,5 +39,9 @@
       "tax": "Tax",
       "reports": "Reports"
     }
+  },
+  "MetricCard": {
+    "vsPrevious": "vs previous period",
+    "points": "{value} pp"
   }
 }
