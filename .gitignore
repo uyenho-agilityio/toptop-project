@@ -51,3 +51,6 @@ pnpm-debug.log*
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# workflow working files (design, plan, reports)
+.workflow/
