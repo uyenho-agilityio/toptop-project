@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "specsDir": ".workflow",
+  "remote": "origin",
+  "baseBranch": "main",
+  "protectedBranches": ["main"],
+  "branchTemplate": "{type}/t-{ticket}-{slug}",
+  "worktree": { "default": "none", "whenParallel": "worktree" },
+  "tracker": {
+    "type": "github-issues",
+    "statuses": {
+      "todo": "status: todo",
+      "in_progress": "status: in progress",
+      "review": "status: in review",
+      "done": "status: done"
+    },
+    "doneBy": "merge",
+    "ticketGlob": "docs/tickets/T-*.md"
+  },
+  "criteriaPattern": "^- \\[[ x]\\] ",
+  "verify": {
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "test": "pnpm test",
+    "build": "pnpm build"
+  },
+  "commit": {
+    "types": [
+      "feat",
+      "fix",
+      "docs",
+      "chore",
+      "refactor",
+      "test",
+      "style",
+      "perf",
+      "ci",
+      "build"
+    ],
+    "maxSummary": 72
+  },
+  "sensitivePaths": [
+    "src/server/**",
+    "src/proxy.ts",
+    "src/app/api/**",
+    "migrations/**"
+  ],
+  "review": { "extraAgents": ["rls-auditor"] }
+}

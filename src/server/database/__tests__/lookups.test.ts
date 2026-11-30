@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { asc } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { RECORD_SOURCE_CODES } from '@/constants';
 import { createTestDb, type TestDb } from './test-db';
 import {
   appModule,
@@ -44,7 +45,7 @@ describe('lookup lists filled by the migrations', () => {
     expect(rows.map(row => row.code)).toEqual(['tiktok_shop', 'shopee']);
   });
 
-  it('has the record sources', async () => {
+  it('has the record sources, the same as the shared code list', async () => {
     const rows = await testDb.db.select().from(recordSource);
 
     expect(rows.map(row => row.code).sort()).toEqual([
@@ -52,6 +53,9 @@ describe('lookup lists filled by the migrations', () => {
       'manual_entry',
       'platform_api',
     ]);
+    expect(rows.map(row => row.code).sort()).toEqual(
+      [...RECORD_SOURCE_CODES].sort(),
+    );
   });
 
   it('has the modules in menu order, Tax not grantable to a User', async () => {

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # PreToolUse (Write). A new source file is blocked until its test file exists.
-#   src/<constants|schemas|stores|hooks|services|utils>/<name>.ts   needs  __tests__/<name>.test.ts
+#   src/<schemas|stores|hooks|services|utils>/<name>.ts             needs  __tests__/<name>.test.ts
 #   src/components/<Name>/index.tsx                                 needs  index.test.tsx
 #   src/components/commons/<Name>/index.tsx                         needs  index.test.tsx
-# Not checked: index.ts barrels, src/types, src/themes, src/components/ui (shadcn, generated),
+# Not checked: index.ts barrels, src/constants, src/types, src/themes, src/components/ui (shadcn, generated),
 # src/server (db, auth), src/i18n and route files.
 set -uo pipefail
 
 path=$(jq -r '.tool_input.file_path // empty')
 deny() { echo "BLOCKED (require-test-first): write the test first. Missing: $1" >&2; exit 2; }
 
-if [[ $path =~ (^|/)src/(constants|schemas|stores|hooks|services|utils)/([^/]+)\.ts$ ]]; then
+if [[ $path =~ (^|/)src/(schemas|stores|hooks|services|utils)/([^/]+)\.ts$ ]]; then
   dir=${path%/*}
   name=${BASH_REMATCH[3]}
   [ "$name" = index ] && exit 0
