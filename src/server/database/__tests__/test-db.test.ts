@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 it(
-  'runs SQL against an in-memory Postgres',
+  'should run SQL against an in-memory Postgres',
   async () => {
     testDb = await createTestDb();
 
@@ -27,7 +27,7 @@ it(
 );
 
 it(
-  'applies the migrations and switches to the app role',
+  'should apply the migrations and switch to the app role',
   async () => {
     testDb = await createTestDb();
     await testDb.actAsApp();

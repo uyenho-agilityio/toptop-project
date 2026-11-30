@@ -7,7 +7,7 @@ import { AppHeader } from '.';
 afterEach(cleanup);
 
 describe('AppHeader', () => {
-  it('shows the page title, the Business and its shops', () => {
+  it('should show the page title, the Business and its shops', () => {
     renderWithIntl(
       <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
     );
@@ -20,7 +20,7 @@ describe('AppHeader', () => {
     ).toBeInTheDocument();
   });
 
-  it('says when the Business has no shop yet', () => {
+  it('should say when the Business has no shop yet', () => {
     renderWithIntl(
       <AppHeader
         title="Sales"
@@ -34,7 +34,7 @@ describe('AppHeader', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the filter and actions slots', () => {
+  it('should render the filter and actions slots', () => {
     renderWithIntl(
       <AppHeader
         title="Sales"
@@ -49,7 +49,7 @@ describe('AppHeader', () => {
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
   });
 
-  it('hides the AI Assistant button when not allowed', () => {
+  it('should hide the AI Assistant button when not allowed', () => {
     renderWithIntl(
       <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
     );
@@ -59,7 +59,7 @@ describe('AppHeader', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the AI Assistant button when allowed, marked coming soon', () => {
+  it('should show the AI Assistant button when allowed, marked coming soon', () => {
     renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} showAskAi />);
 
     const ai = screen.getByRole('button', { name: /AI Assistant/ });
@@ -67,7 +67,7 @@ describe('AppHeader', () => {
     expect(ai).toHaveAttribute('title', 'Coming soon');
   });
 
-  it('opens the menu from the menu button', async () => {
+  it('should open the menu from the menu button', async () => {
     const onMenuClick = vi.fn();
     renderWithIntl(
       <AppHeader
@@ -83,7 +83,7 @@ describe('AppHeader', () => {
     expect(onMenuClick).toHaveBeenCalledOnce();
   });
 
-  it('hides the menu button from the sidebar width up', () => {
+  it('should hide the menu button from the sidebar width up', () => {
     renderWithIntl(
       <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
     );

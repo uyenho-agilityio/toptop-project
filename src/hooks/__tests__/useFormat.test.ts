@@ -17,7 +17,7 @@ const wrapperFor = (locale: string) => {
 };
 
 describe('useFormat', () => {
-  it('follows the active language: Vietnamese', () => {
+  it('should follow the active language: Vietnamese', () => {
     const { result } = renderHook(() => useFormat(), {
       wrapper: wrapperFor('vi'),
     });
@@ -28,7 +28,7 @@ describe('useFormat', () => {
     expect(result.current.formatDate('2026-01-05')).toBe('5/1/2026');
   });
 
-  it('follows the active language: English', () => {
+  it('should follow the active language: English', () => {
     const { result } = renderHook(() => useFormat(), {
       wrapper: wrapperFor('en'),
     });

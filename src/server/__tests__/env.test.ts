@@ -10,11 +10,11 @@ const valid = {
 };
 
 describe('parseServerEnv', () => {
-  it('returns the parsed variables when all are set', () => {
+  it('should return the parsed variables when all are set', () => {
     expect(parseServerEnv(valid)).toEqual(valid);
   });
 
-  it('throws and names the missing variable', () => {
+  it('should throw and name the missing variable', () => {
     const withoutUrl: Record<string, string | undefined> = {
       ...valid,
       DATABASE_URL: undefined,

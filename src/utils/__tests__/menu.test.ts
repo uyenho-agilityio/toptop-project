@@ -14,7 +14,7 @@ const ALL: ModuleCode[] = [
 ];
 
 describe('getMenu', () => {
-  it('gives an Admin the 8 modules in order, Settings and the AI Assistant', () => {
+  it('should give an Admin the 8 modules in order, Settings and the AI Assistant', () => {
     expect(getMenu({ role: 'admin', modules: [] })).toEqual({
       modules: ALL,
       showSettings: true,
@@ -22,7 +22,7 @@ describe('getMenu', () => {
     });
   });
 
-  it('gives a User only the granted modules, in menu order', () => {
+  it('should give a User only the granted modules, in menu order', () => {
     expect(
       getMenu({ role: 'user', modules: ['reports', 'sales', 'overview'] }),
     ).toEqual({
@@ -32,7 +32,7 @@ describe('getMenu', () => {
     });
   });
 
-  it('never shows Tax to a User, even when it is passed in', () => {
+  it('should never show Tax to a User, even when it is passed in', () => {
     expect(getMenu({ role: 'user', modules: ALL }).modules).toEqual([
       'overview',
       'sales',
@@ -44,13 +44,13 @@ describe('getMenu', () => {
     ]);
   });
 
-  it('drops unknown and repeated codes', () => {
+  it('should drop unknown and repeated codes', () => {
     expect(
       getMenu({ role: 'user', modules: ['sales', 'crm', 'sales'] }).modules,
     ).toEqual(['sales']);
   });
 
-  it('gives a User with no grant an empty menu', () => {
+  it('should give a User with no grant an empty menu', () => {
     expect(getMenu({ role: 'user', modules: [] }).modules).toEqual([]);
   });
 });
