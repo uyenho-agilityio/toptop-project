@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { asc } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestDb, type TestDb } from '../../../../tests/helpers/db';
+import { createTestDb, type TestDb } from './test-db';
 import {
   appModule,
   permissionLevel,

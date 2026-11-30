@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, expect, it } from 'vitest';
-import { createTestDb, type TestDb } from './db';
+import { createTestDb, type TestDb } from './test-db';
 
 // Booting PGlite and applying the migrations takes a few seconds.
 const bootTimeout = 30_000;

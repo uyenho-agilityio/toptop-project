@@ -1,11 +1,7 @@
 // @vitest-environment node
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  createTestDb,
-  seedTwoBusinesses,
-  type TestDb,
-} from '../../../../tests/helpers/db';
+import { createTestDb, seedTwoBusinesses, type TestDb } from './test-db';
 import { listInvitations, listMembers, listShops } from '../queries';
 import { invitation, member, shop } from '../schema';
 import { withBusiness } from '../scope';
