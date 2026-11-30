@@ -38,4 +38,19 @@ describe('useFormat', () => {
     expect(result.current.formatNumber(1234.5, 1)).toBe('1,234.5');
     expect(result.current.formatDate('2026-01-05')).toBe('Jan 5, 2026');
   });
+
+  it('should write a date range in the active language', () => {
+    const range = { from: '2026-11-17', to: '2026-11-23' };
+    const { result: en } = renderHook(() => useFormat(), {
+      wrapper: wrapperFor('en'),
+    });
+    const { result: vi } = renderHook(() => useFormat(), {
+      wrapper: wrapperFor('vi'),
+    });
+
+    expect(en.current.formatRangeLabel(range)).toBe(
+      'Nov 17, 2026 – Nov 23, 2026',
+    );
+    expect(vi.current.formatRangeLabel(range)).toBe('17/11/2026 – 23/11/2026');
+  });
 });

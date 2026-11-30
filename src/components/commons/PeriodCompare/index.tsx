@@ -1,9 +1,8 @@
 'use client';
 
-import { hasLocale, useLocale, useTranslations } from 'next-intl';
-import { DEFAULT_LOCALE, LOCALES } from '@/constants';
-import { usePeriod } from '@/hooks';
-import { cn, formatRangeLabel } from '@/utils';
+import { useTranslations } from 'next-intl';
+import { useFormat, usePeriod } from '@/hooks';
+import { cn } from '@/utils';
 
 type PeriodCompareProps = {
   className?: string;
@@ -13,15 +12,14 @@ type PeriodCompareProps = {
 // header (Q-PER-6, Prototype `headHtml()`).
 export const PeriodCompare = ({ className }: PeriodCompareProps) => {
   const t = useTranslations('Period');
-  const active = useLocale();
-  const locale = hasLocale(LOCALES, active) ? active : DEFAULT_LOCALE;
+  const { formatRangeLabel } = useFormat();
   const { range } = usePeriod();
 
   return (
     <p className={cn('truncate text-xs text-muted-foreground', className)}>
       {t('compared', {
-        current: formatRangeLabel(range.current, locale),
-        previous: formatRangeLabel(range.previous, locale),
+        current: formatRangeLabel(range.current),
+        previous: formatRangeLabel(range.previous),
       })}
     </p>
   );
