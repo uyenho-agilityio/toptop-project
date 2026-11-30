@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe('httpClient', () => {
-  it('returns the parsed JSON body of a GET', async () => {
+  it('should return the parsed JSON body of a GET', async () => {
     mockFetch(Response.json({ name: 'TopTop' }));
 
     await expect(
@@ -22,7 +22,7 @@ describe('httpClient', () => {
     });
   });
 
-  it('sends a POST body as JSON', async () => {
+  it('should send a POST body as JSON', async () => {
     const fetchMock = mockFetch(Response.json({ ok: true }));
 
     await httpClient.post('/api/shop', { name: 'TopTop' });
@@ -32,13 +32,13 @@ describe('httpClient', () => {
     expect(init.body).toBe(JSON.stringify({ name: 'TopTop' }));
   });
 
-  it('returns undefined for 204 No Content', async () => {
+  it('should return undefined for 204 No Content', async () => {
     mockFetch(new Response(null, { status: 204 }));
 
     await expect(httpClient.delete('/api/shop/1')).resolves.toBeUndefined();
   });
 
-  it('throws an HttpError carrying the status on a failed response', async () => {
+  it('should throw an HttpError carrying the status on a failed response', async () => {
     mockFetch(new Response('nope', { status: 403 }));
 
     await expect(httpClient.get('/api/shop')).rejects.toMatchObject({

@@ -10,18 +10,18 @@ const valid = {
 };
 
 describe('serverEnvSchema', () => {
-  it('accepts a complete environment', () => {
+  it('should accept a complete environment', () => {
     expect(serverEnvSchema.safeParse(valid).success).toBe(true);
   });
 
-  it('rejects an auth secret shorter than 32 characters', () => {
+  it('should reject an auth secret shorter than 32 characters', () => {
     expect(
       serverEnvSchema.safeParse({ ...valid, BETTER_AUTH_SECRET: 'short' })
         .success,
     ).toBe(false);
   });
 
-  it('rejects a base URL that is not a URL', () => {
+  it('should reject a base URL that is not a URL', () => {
     expect(
       serverEnvSchema.safeParse({ ...valid, BETTER_AUTH_URL: 'localhost' })
         .success,

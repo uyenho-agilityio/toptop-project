@@ -6,7 +6,7 @@ import { ComingSoon } from '.';
 afterEach(cleanup);
 
 describe('ComingSoon', () => {
-  it('names the page and says it is coming soon', () => {
+  it('should name the page and say it is coming soon', () => {
     renderWithIntl(<ComingSoon title="Sales" />);
 
     expect(
@@ -15,13 +15,13 @@ describe('ComingSoon', () => {
     expect(screen.getByText('Coming soon')).toBeInTheDocument();
   });
 
-  it('follows the active language', () => {
+  it('should follow the active language', () => {
     renderWithIntl(<ComingSoon title="Bán hàng" />, 'vi');
 
     expect(screen.getByText('Sắp ra mắt')).toBeInTheDocument();
   });
 
-  it('applies a passed className', () => {
+  it('should apply a passed className', () => {
     renderWithIntl(<ComingSoon title="Sales" className="custom-class" />);
 
     expect(

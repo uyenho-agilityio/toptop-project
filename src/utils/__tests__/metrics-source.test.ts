@@ -24,11 +24,11 @@ const sourceFiles = (folder: string): string[] =>
   });
 
 describe('metrics engine is the only place that applies the valid-order rule', () => {
-  it('finds the rule in the engine', () => {
+  it('should find the rule in the engine', () => {
     expect(readFileSync(join(SRC, ENGINE), 'utf8')).toMatch(STATUS_CHECK);
   });
 
-  it('finds it nowhere else in src', () => {
+  it('should find it nowhere else in src', () => {
     const others = sourceFiles(SRC)
       .map(path => relative(SRC, path))
       .filter(path => path !== ENGINE)

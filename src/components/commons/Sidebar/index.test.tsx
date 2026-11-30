@@ -13,7 +13,7 @@ const menuLinks = () =>
     .map(link => link.textContent);
 
 describe('Sidebar', () => {
-  it('shows an Admin the 8 modules in order, then Settings', () => {
+  it('should show an Admin the 8 modules in order, then Settings', () => {
     renderWithIntl(
       <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
     );
@@ -31,14 +31,14 @@ describe('Sidebar', () => {
     ]);
   });
 
-  it('shows a User only the granted modules, never Tax, no Settings', () => {
+  it('should show a User only the granted modules, never Tax, no Settings', () => {
     const viewer = userViewer(['sales', 'tax', 'reports']);
     renderWithIntl(<Sidebar viewer={viewer} menu={getMenu(viewer)} />);
 
     expect(menuLinks()).toEqual(['Sales', 'Reports']);
   });
 
-  it('links each item to its page and marks the active one', () => {
+  it('should link each item to its page and mark the active one', () => {
     renderWithIntl(
       <Sidebar
         viewer={adminViewer}
@@ -59,7 +59,7 @@ describe('Sidebar', () => {
     );
   });
 
-  it('shows the Business as display only, with the one-Business note', () => {
+  it('should show the Business as display only, with the one-Business note', () => {
     renderWithIntl(
       <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
     );
@@ -73,7 +73,7 @@ describe('Sidebar', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows the user profile last', () => {
+  it('should show the user profile last', () => {
     renderWithIntl(
       <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
     );
@@ -82,7 +82,7 @@ describe('Sidebar', () => {
     expect(screen.getByText('lan@example.com')).toBeInTheDocument();
   });
 
-  it('calls onNavigate when an item is chosen', async () => {
+  it('should call onNavigate when an item is chosen', async () => {
     const onNavigate = vi.fn();
     renderWithIntl(
       <Sidebar
@@ -97,7 +97,7 @@ describe('Sidebar', () => {
     expect(onNavigate).toHaveBeenCalledOnce();
   });
 
-  it('follows the active language', () => {
+  it('should follow the active language', () => {
     renderWithIntl(
       <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
       'vi',
@@ -116,7 +116,7 @@ describe('Sidebar', () => {
     ]);
   });
 
-  it('applies a passed className', () => {
+  it('should apply a passed className', () => {
     renderWithIntl(
       <Sidebar
         viewer={adminViewer}

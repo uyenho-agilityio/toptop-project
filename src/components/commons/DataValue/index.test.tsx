@@ -6,28 +6,28 @@ import { DataValue } from '.';
 afterEach(cleanup);
 
 describe('DataValue', () => {
-  it('shows "Not available yet" when the data was not entered', () => {
+  it('should show "Not available yet" when the data was not entered', () => {
     renderWithIntl(<DataValue value={null} missingReason="notEntered" />);
 
     const missing = screen.getByText('Not available yet');
     expect(missing).toHaveAttribute('title', 'Not entered yet');
   });
 
-  it('shows "Not available yet" when the data was not synced', () => {
+  it('should show "Not available yet" when the data was not synced', () => {
     renderWithIntl(<DataValue value={undefined} missingReason="notSynced" />);
 
     const missing = screen.getByText('Not available yet');
     expect(missing).toHaveAttribute('title', 'Not synced yet');
   });
 
-  it('shows a real 0 as 0', () => {
+  it('should show a real 0 as 0', () => {
     renderWithIntl(<DataValue value={0} missingReason="notSynced" />);
 
     expect(screen.getByText('0')).toBeInTheDocument();
     expect(screen.queryByText('Not available yet')).not.toBeInTheDocument();
   });
 
-  it('passes a present value to the formatter, including 0', () => {
+  it('should pass a present value to the formatter, including 0', () => {
     renderWithIntl(
       <DataValue
         value={0}
@@ -39,7 +39,7 @@ describe('DataValue', () => {
     expect(screen.getByText('0 ₫')).toBeInTheDocument();
   });
 
-  it('does not call the formatter for a missing value', () => {
+  it('should not call the formatter for a missing value', () => {
     renderWithIntl(
       <DataValue
         value={null}
@@ -53,14 +53,14 @@ describe('DataValue', () => {
     expect(screen.getByText('Not available yet')).toBeInTheDocument();
   });
 
-  it('follows the active language', () => {
+  it('should follow the active language', () => {
     renderWithIntl(<DataValue value={null} missingReason="notSynced" />, 'vi');
 
     const missing = screen.getByText('Chưa có dữ liệu');
     expect(missing).toHaveAttribute('title', 'Chưa đồng bộ');
   });
 
-  it('works in a card, a table and a chart', () => {
+  it('should work in a card, a table and a chart', () => {
     renderWithIntl(
       <>
         <section aria-label="card">
