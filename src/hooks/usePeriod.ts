@@ -1,3 +1,5 @@
+'use client';
+
 import { useSearchParams } from 'next/navigation';
 import { PERIOD_PARAM } from '@/constants';
 import { usePathname, useRouter } from '@/i18n';
