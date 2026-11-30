@@ -7,5 +7,11 @@
     "notAvailable": "Chưa có dữ liệu",
     "notEntered": "Chưa nhập",
     "notSynced": "Chưa đồng bộ"
+  },
+  "SourceLabel": {
+    "platform_api": "Đồng bộ từ sàn",
+    "import_file": "Nhập từ file",
+    "manual_entry": "Nhập tay",
+    "unknown": "Không rõ nguồn"
   }
 }
