@@ -135,6 +135,23 @@ describe('MetricCard', () => {
     expect(link).toHaveTextContent('What the shop really sold.');
   });
 
+  it('writes a loss on profit as an amount of money, not a percentage (T-29)', () => {
+    card({
+      label: 'Profit',
+      value: -2_000_000,
+      isWarning: true,
+      change: {
+        kind: 'amount',
+        value: -1_000_000,
+        direction: 'down',
+        tone: 'bad',
+      },
+    });
+
+    expect(screen.getByText('▼ 1.0M ₫')).toHaveClass('text-danger');
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
+  });
+
   it('renders nothing when the user cannot open the module', () => {
     const { container } = card({ isOpen: false });
 

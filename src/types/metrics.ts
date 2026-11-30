@@ -45,7 +45,7 @@ export type Metrics = {
 
 export type MetricName = keyof Metrics;
 
-/** Percent for growing counts and amounts, amount for profit (T-29), points for rates. */
+/** Percent for counts and revenue, amount for a change in money (always for profit, T-29), points for rates. */
 export type ChangeKind = 'percent' | 'amount' | 'points';
 
 export type ChangeDirection = 'up' | 'down' | 'flat';
