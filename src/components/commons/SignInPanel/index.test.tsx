@@ -34,7 +34,7 @@ const clickGoogle = () =>
   userEvent.click(screen.getByRole('button', { name: 'Continue with Google' }));
 
 describe('SignInPanel', () => {
-  it('shows the Google button and no message by default', () => {
+  it('should show the Google button and no message by default', () => {
     renderWithIntl(<SignInPanel />);
 
     expect(
@@ -46,7 +46,7 @@ describe('SignInPanel', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('tells a Google account with no invitation to contact an Admin', () => {
+  it('should tell a Google account with no invitation to contact an Admin', () => {
     renderWithIntl(<SignInPanel error="no_access" />);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -54,7 +54,7 @@ describe('SignInPanel', () => {
     );
   });
 
-  it('shows a generic message for any other sign-in error', () => {
+  it('should show a generic message for any other sign-in error', () => {
     renderWithIntl(<SignInPanel error="state_mismatch" />);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -62,7 +62,7 @@ describe('SignInPanel', () => {
     );
   });
 
-  it('opens the Google page on click, coming back to the locale home', async () => {
+  it('should open the Google page on click, coming back to the locale home', async () => {
     const fetchMock = mockFetch(
       Response.json({
         url: 'https://accounts.google.com/auth',
@@ -81,7 +81,7 @@ describe('SignInPanel', () => {
     expect(assign).toHaveBeenCalledWith('https://accounts.google.com/auth');
   });
 
-  it('says to wait when sign-in is over the rate limit', async () => {
+  it('should say to wait when sign-in is over the rate limit', async () => {
     mockFetch(new Response('{}', { status: 429 }));
     renderWithIntl(<SignInPanel />);
 
@@ -93,7 +93,7 @@ describe('SignInPanel', () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
-  it('shows the generic message when the request fails', async () => {
+  it('should show the generic message when the request fails', async () => {
     mockFetch(new Response('{}', { status: 500 }));
     renderWithIntl(<SignInPanel />);
 

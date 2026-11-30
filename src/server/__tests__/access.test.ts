@@ -57,31 +57,31 @@ afterAll(async () => {
 });
 
 describe('isSignIn', () => {
-  it('allows an email with a pending, unexpired invitation', async () => {
+  it('should allow an email with a pending, unexpired invitation', async () => {
     expect(await isSignIn(testDb.db, 'invitee-a@example.com')).toBe(true);
   });
 
-  it('allows a member of a Business', async () => {
+  it('should allow a member of a Business', async () => {
     expect(await isSignIn(testDb.db, 'admin-b@example.com')).toBe(true);
   });
 
-  it('matches a mixed-case Google email to the lowercase email Better Auth stores', async () => {
+  it('should match a mixed-case Google email to the lowercase email Better Auth stores', async () => {
     expect(await isSignIn(testDb.db, 'Invitee-A@Example.com')).toBe(true);
   });
 
-  it('blocks an email with no invitation', async () => {
+  it('should block an email with no invitation', async () => {
     expect(await isSignIn(testDb.db, 'stranger@example.com')).toBe(false);
   });
 
-  it('blocks an expired invitation', async () => {
+  it('should block an expired invitation', async () => {
     expect(await isSignIn(testDb.db, 'expired@example.com')).toBe(false);
   });
 
-  it('blocks a canceled invitation', async () => {
+  it('should block a canceled invitation', async () => {
     expect(await isSignIn(testDb.db, 'canceled@example.com')).toBe(false);
   });
 
-  it('blocks an account whose invitation was accepted but who is no longer a member', async () => {
+  it('should block an account whose invitation was accepted but who is no longer a member', async () => {
     expect(await isSignIn(testDb.db, 'accepted@example.com')).toBe(false);
   });
 });

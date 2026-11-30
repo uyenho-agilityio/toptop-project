@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 describe('SignOutButton', () => {
-  it('signs out and goes to the sign-in page', async () => {
+  it('should sign out and go to the sign-in page', async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(Response.json({ success: true }));
@@ -38,7 +38,7 @@ describe('SignOutButton', () => {
     expect(assign).toHaveBeenCalledWith('/en/sign-in');
   });
 
-  it('stays on the page and says so when sign-out fails', async () => {
+  it('should stay on the page and say so when sign-out fails', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(new Response('{}', { status: 500 })),

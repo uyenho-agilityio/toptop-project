@@ -31,7 +31,7 @@ afterAll(async () => {
 });
 
 describe('sign-in rate limit (10 attempts per minute per IP)', () => {
-  it('allows 10 attempts from one IP, answers the 11th with 429, and still serves another IP', async () => {
+  it('should allow 10 attempts from one IP, answer the 11th with 429, and still serve another IP', async () => {
     fakeGoogleAccount('someone@example.com');
 
     for (let attempt = 1; attempt <= 10; attempt += 1) {

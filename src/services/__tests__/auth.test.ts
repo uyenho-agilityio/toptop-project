@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 describe('signInWithGoogle', () => {
-  it('asks the auth API for a Google sign-in and returns its URL', async () => {
+  it('should ask the auth API for a Google sign-in and return its URL', async () => {
     const fetchMock = mockFetch(
       Response.json({
         url: 'https://accounts.google.com/o/oauth2/auth?x=1',
@@ -35,7 +35,7 @@ describe('signInWithGoogle', () => {
     });
   });
 
-  it('fails with the HTTP status when the API refuses (429 over the limit)', async () => {
+  it('should fail with the HTTP status when the API refuses (429 over the limit)', async () => {
     mockFetch(new Response('{}', { status: 429 }));
 
     await expect(
@@ -45,7 +45,7 @@ describe('signInWithGoogle', () => {
 });
 
 describe('signOut', () => {
-  it('posts to the sign-out endpoint', async () => {
+  it('should post to the sign-out endpoint', async () => {
     const fetchMock = mockFetch(Response.json({ success: true }));
 
     await signOut();

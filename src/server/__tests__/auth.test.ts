@@ -67,7 +67,7 @@ const getSession = (cookie: string) =>
   );
 
 describe('Google sign-in', () => {
-  it('signs in an invited email and sets a HttpOnly, Secure, SameSite=Lax session cookie', async () => {
+  it('should sign in an invited email and set a HttpOnly, Secure, SameSite=Lax session cookie', async () => {
     const response = await signInWithGoogle(auth, 'invitee-a@example.com');
 
     expect(response.status).toBe(302);
@@ -79,7 +79,7 @@ describe('Google sign-in', () => {
     expect(cookie).toMatch(/;\s*SameSite=Lax/i);
   });
 
-  it('signs a returning member in again, keeps the session on the next requests and ends it on sign-out', async () => {
+  it('should sign a returning member in again, keep the session on the next requests and end it on sign-out', async () => {
     const response = await signInWithGoogle(auth, 'admin-b@example.com');
     const cookie = cookieHeader(response);
 
@@ -103,7 +103,7 @@ describe('Google sign-in', () => {
     expect(await (await getSession(cookie)).json()).toBeNull();
   });
 
-  it('blocks a Google account with no invitation and stores nothing for it', async () => {
+  it('should block a Google account with no invitation and store nothing for it', async () => {
     const response = await signInWithGoogle(auth, 'stranger@example.com');
 
     expect(response.status).toBe(302);
@@ -125,7 +125,7 @@ describe('Google sign-in', () => {
     expect(sessions).toEqual([]);
   });
 
-  it('blocks a returning account that is no longer a member of any Business', async () => {
+  it('should block a returning account that is no longer a member of any Business', async () => {
     const response = await signInWithGoogle(auth, 'removed@example.com');
 
     const location = new URL(response.headers.get('location') ?? '', BASE_URL);
@@ -133,7 +133,7 @@ describe('Google sign-in', () => {
     expect(sessionCookieOf(response)).toBeUndefined();
   });
 
-  it('blocks a Google account whose email is not verified, even when invited', async () => {
+  it('should block a Google account whose email is not verified, even when invited', async () => {
     const response = await signInWithGoogle(
       auth,
       'invitee-b@example.com',
@@ -147,7 +147,7 @@ describe('Google sign-in', () => {
 });
 
 describe('auth endpoints (deny by default, Q-SEC-1)', () => {
-  it('answers 404 for a Better Auth endpoint that no ticket has opened yet, even when signed in', async () => {
+  it('should answer 404 for a Better Auth endpoint that no ticket has opened yet, even when signed in', async () => {
     const signedIn = await signInWithGoogle(auth, 'admin-b@example.com');
     const cookie = cookieHeader(signedIn);
 

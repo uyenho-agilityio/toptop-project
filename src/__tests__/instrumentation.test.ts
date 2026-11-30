@@ -20,13 +20,13 @@ afterEach(() => {
 });
 
 describe('register (server startup)', () => {
-  it('starts when every secret is set', async () => {
+  it('should start when every secret is set', async () => {
     const { register } = await import('../instrumentation');
 
     await expect(register()).resolves.toBeUndefined();
   });
 
-  it('fails at startup and names the missing secret', async () => {
+  it('should fail at startup and name the missing secret', async () => {
     vi.stubEnv('GOOGLE_CLIENT_SECRET', undefined);
     const { register } = await import('../instrumentation');
 
