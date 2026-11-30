@@ -67,3 +67,12 @@ export type MetricComparison = {
 };
 
 export type MetricsComparison = Record<MetricName, MetricComparison>;
+
+/** How each metric is compared. Profit is always compared as an amount of money (T-29). */
+export type MetricChangeRules = {
+  [Name in MetricName]: {
+    kind: Name extends 'profit' ? 'amount' : ChangeKind;
+    /** A rise is bad for this metric. */
+    isInverse: boolean;
+  };
+};

@@ -1,0 +1,260 @@
+import { describe, expect, it } from 'vitest';
+import { ORDER_STATUSES } from '@/constants';
+import type { OrderRecord, Unavailable } from '@/types';
+import { compareMetrics, computeMetrics, isValidOrder } from '../metrics';
+import { SAMPLE_BUSINESS_ID, SAMPLE_ORDERS } from './sample-orders';
+
+const scope = { businessId: SAMPLE_BUSINESS_ID, userId: 'user-lan' };
+const lastWeek = { from: '2026-11-10', to: '2026-11-16' };
+const thisWeek = { from: '2026-11-17', to: '2026-11-23' };
+const unavailable: Unavailable = { value: null, reason: 'notEntered' };
+
+const order = (overrides: Partial<OrderRecord>): OrderRecord => ({
+  id: 'order-x',
+  businessId: SAMPLE_BUSINESS_ID,
+  shopId: 'shop-official',
+  date: '2026-11-20',
+  status: 'completed',
+  quantity: 1,
+  price: 100_000,
+  discount: 0,
+  ...overrides,
+});
+
+describe('sample dataset', () => {
+  it('has every order status, so each rule is exercised', () => {
+    const statuses = new Set(SAMPLE_ORDERS.map(item => item.status));
+    expect([...statuses].sort()).toEqual([...ORDER_STATUSES].sort());
+  });
+});
+
+describe('computeMetrics on the sample dataset', () => {
+  // Expected numbers written down once, from the sample orders (spec Q-ENG-3).
+  it('gives the totals for the whole 14 days', () => {
+    expect(
+      computeMetrics({
+        scope,
+        range: { from: '2026-11-10', to: '2026-11-23' },
+        orders: SAMPLE_ORDERS,
+      }),
+    ).toEqual({
+      orderCount: 54,
+      netRevenue: 14_255_000,
+      cost: unavailable,
+      profit: unavailable,
+    });
+  });
+
+  it('gives the totals for each week', () => {
+    const metrics = (range: typeof thisWeek) =>
+      computeMetrics({ scope, range, orders: SAMPLE_ORDERS });
+    expect(metrics(thisWeek)).toMatchObject({
+      orderCount: 23,
+      netRevenue: 7_816_000,
+    });
+    expect(metrics(lastWeek)).toMatchObject({
+      orderCount: 31,
+      netRevenue: 6_439_000,
+    });
+  });
+
+  it('counts only the selected shops', () => {
+    expect(
+      computeMetrics({
+        scope,
+        range: thisWeek,
+        shopIds: ['shop-shopee'],
+        orders: SAMPLE_ORDERS,
+      }),
+    ).toMatchObject({ orderCount: 8, netRevenue: 3_189_000 });
+  });
+
+  it('includes both ends of the range', () => {
+    expect(
+      computeMetrics({
+        scope,
+        range: { from: '2026-11-23', to: '2026-11-23' },
+        orders: SAMPLE_ORDERS,
+      }),
+    ).toMatchObject({ orderCount: 4, netRevenue: 1_081_000 });
+  });
+});
+
+describe('computeMetrics rules (Q-ENG-4)', () => {
+  it('counts cancelled and returned orders but leaves them out of net revenue', () => {
+    const orders = [
+      order({ id: 'a', status: 'completed' }),
+      order({ id: 'b', status: 'to_ship' }),
+      order({ id: 'c', status: 'shipping' }),
+      order({ id: 'd', status: 'cancelled' }),
+      order({ id: 'e', status: 'returned' }),
+    ];
+    expect(computeMetrics({ scope, range: thisWeek, orders })).toMatchObject({
+      orderCount: 5,
+      netRevenue: 300_000,
+    });
+  });
+
+  it('values an order as quantity x price - discount', () => {
+    const orders = [order({ quantity: 3, price: 129_000, discount: 30_000 })];
+    expect(computeMetrics({ scope, range: thisWeek, orders }).netRevenue).toBe(
+      357_000,
+    );
+  });
+
+  it('gives 0 orders and 0 revenue for a range with no orders', () => {
+    expect(
+      computeMetrics({ scope, range: thisWeek, orders: [] }),
+    ).toMatchObject({ orderCount: 0, netRevenue: 0 });
+  });
+
+  it('gives 0 revenue but a real order count when every order is cancelled or returned', () => {
+    const orders = [
+      order({ id: 'a', status: 'cancelled' }),
+      order({ id: 'b', status: 'returned' }),
+    ];
+    expect(computeMetrics({ scope, range: thisWeek, orders })).toMatchObject({
+      orderCount: 2,
+      netRevenue: 0,
+    });
+  });
+
+  it('returns cost and profit as unavailable, never 0', () => {
+    const metrics = computeMetrics({ scope, range: thisWeek, orders: [] });
+    expect(metrics.cost).toEqual(unavailable);
+    expect(metrics.profit).toEqual(unavailable);
+  });
+
+  it('knows which orders are valid', () => {
+    expect(
+      ORDER_STATUSES.filter(status => isValidOrder(order({ status }))),
+    ).toEqual(['to_ship', 'shipping', 'completed']);
+  });
+});
+
+describe('computeMetrics guards', () => {
+  it('rejects a call without a Business scope', () => {
+    expect(() =>
+      computeMetrics({
+        scope: { businessId: '', userId: 'user-lan' },
+        range: thisWeek,
+        orders: [],
+      }),
+    ).toThrow();
+  });
+
+  it('rejects an order from another Business instead of skipping it', () => {
+    const orders = [order({ businessId: 'biz-sac-viet' })];
+    expect(() => computeMetrics({ scope, range: thisWeek, orders })).toThrow(
+      /another Business/,
+    );
+  });
+
+  it('rejects an amount that is not whole VND (Q-ENG-7)', () => {
+    const orders = [order({ price: 1000.5 })];
+    expect(() => computeMetrics({ scope, range: thisWeek, orders })).toThrow(
+      RangeError,
+    );
+  });
+
+  it('rejects a range that ends before it starts', () => {
+    expect(() =>
+      computeMetrics({
+        scope,
+        range: { from: '2026-11-23', to: '2026-11-17' },
+        orders: [],
+      }),
+    ).toThrow(RangeError);
+  });
+});
+
+describe('compareMetrics', () => {
+  it('gives current, previous and change for every metric', () => {
+    const current = computeMetrics({
+      scope,
+      range: thisWeek,
+      orders: SAMPLE_ORDERS,
+    });
+    const previous = computeMetrics({
+      scope,
+      range: lastWeek,
+      orders: SAMPLE_ORDERS,
+    });
+    const comparison = compareMetrics(current, previous);
+
+    expect(comparison.orderCount).toMatchObject({
+      current: 23,
+      previous: 31,
+      change: { kind: 'percent', direction: 'down', tone: 'bad' },
+    });
+    expect(comparison.orderCount.change.value).toBeCloseTo(-8 / 31);
+    expect(comparison.netRevenue).toMatchObject({
+      current: 7_816_000,
+      previous: 6_439_000,
+      change: { kind: 'percent', direction: 'up', tone: 'good' },
+    });
+    expect(comparison.netRevenue.change.value).toBeCloseTo(
+      1_377_000 / 6_439_000,
+    );
+  });
+
+  it('gives an unavailable percent when the previous range had no orders', () => {
+    const current = computeMetrics({
+      scope,
+      range: thisWeek,
+      orders: [order({})],
+    });
+    const previous = computeMetrics({ scope, range: lastWeek, orders: [] });
+    expect(
+      compareMetrics(current, previous).netRevenue.change.value,
+    ).toBeNull();
+  });
+
+  it('always compares profit as an amount of money, never a percent (T-29)', () => {
+    const withProfit = (profit: number) =>
+      ({
+        orderCount: 1,
+        netRevenue: 1,
+        cost: unavailable,
+        profit,
+      }) as const;
+    const comparison = compareMetrics(
+      withProfit(-500_000),
+      withProfit(2_000_000),
+    );
+    expect(comparison.profit.change).toEqual({
+      kind: 'amount',
+      value: -2_500_000,
+      direction: 'down',
+      tone: 'bad',
+    });
+  });
+
+  it('reads a rise in cost as bad', () => {
+    const withCost = (cost: number) =>
+      ({
+        orderCount: 1,
+        netRevenue: 1,
+        cost,
+        profit: unavailable,
+      }) as const;
+    expect(compareMetrics(withCost(120), withCost(100)).cost.change.tone).toBe(
+      'bad',
+    );
+  });
+
+  it('keeps cost and profit unavailable in M1', () => {
+    const metrics = computeMetrics({ scope, range: thisWeek, orders: [] });
+    const comparison = compareMetrics(metrics, metrics);
+    expect(comparison.profit).toEqual({
+      current: unavailable,
+      previous: unavailable,
+      change: {
+        kind: 'amount',
+        value: null,
+        direction: 'flat',
+        tone: 'neutral',
+      },
+    });
+  });
+});

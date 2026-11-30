@@ -20,6 +20,7 @@ export type {
   ChangeTone,
   DateRange,
   MetricChange,
+  MetricChangeRules,
   MetricComparison,
   MetricName,
   Metrics,
