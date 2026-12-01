@@ -90,7 +90,7 @@ export const InviteUser = ({
         <label htmlFor={emailId} className="text-sm font-medium">
           {t('email')}
         </label>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <input
             id={emailId}
             type="email"
@@ -103,6 +103,7 @@ export const InviteUser = ({
             type="submit"
             isLoading={isPending}
             loadingLabel={t('create')}
+            className="whitespace-nowrap"
           >
             {t('create')}
           </Button>
