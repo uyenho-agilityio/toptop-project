@@ -1,6 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { LanguageSwitch, NoAccessNotice } from '@/components';
+import { LanguageSwitch, NoAccessNotice, ThemeToggle } from '@/components';
 import { getAccess, signOut } from '@/server';
 import { accessRedirect } from '@/utils';
 
@@ -21,7 +21,10 @@ const NoAccessPage = async ({ params }: NoAccessPageProps) => {
 
   return (
     <main className="bg-page text-foreground relative flex min-h-screen items-center justify-center p-6">
-      <LanguageSwitch className="absolute top-4 right-4" />
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        <ThemeToggle />
+        <LanguageSwitch />
+      </div>
       <NoAccessNotice
         title={t('title')}
         body={t('body')}

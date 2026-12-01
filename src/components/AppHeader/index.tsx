@@ -5,6 +5,7 @@ import { Button } from '@/components/commons';
 import type { ShellViewer } from '@/types';
 import { cn } from '@/utils';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 type AppHeaderProps = {
   title: string;
@@ -77,6 +78,7 @@ export const AppHeader = ({
             <span className="max-sm:sr-only">{t('askAi')}</span>
           </Button>
         )}
+        <ThemeToggle />
         <LanguageSwitch />
       </div>
     </header>
