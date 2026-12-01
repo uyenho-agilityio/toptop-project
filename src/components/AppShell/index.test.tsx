@@ -28,10 +28,12 @@ afterEach(() => {
 const WEEK_VS_WEEK =
   'Nov 17, 2026 – Nov 23, 2026 vs Nov 10, 2026 – Nov 16, 2026';
 
+const noop = async () => {};
+
 describe('AppShell', () => {
   it('should render the page with the active module as the title', () => {
     renderWithIntl(
-      <AppShell viewer={adminViewer}>
+      <AppShell viewer={adminViewer} signOutAction={noop}>
         <p>page content</p>
       </AppShell>,
     );
@@ -49,7 +51,7 @@ describe('AppShell', () => {
   it('should use Settings as the title on the Settings page', () => {
     segment.current = 'settings';
     renderWithIntl(
-      <AppShell viewer={adminViewer}>
+      <AppShell viewer={adminViewer} signOutAction={noop}>
         <p>page content</p>
       </AppShell>,
     );
@@ -61,7 +63,7 @@ describe('AppShell', () => {
 
   it('should show Ask AI to an Admin only', () => {
     renderWithIntl(
-      <AppShell viewer={userViewer(['sales'])}>
+      <AppShell viewer={userViewer(['sales'])} signOutAction={noop}>
         <p>page content</p>
       </AppShell>,
     );
@@ -74,7 +76,7 @@ describe('AppShell', () => {
   it('should show the shell with an empty state to a User with no module', () => {
     segment.current = null;
     renderWithIntl(
-      <AppShell viewer={userViewer([])}>
+      <AppShell viewer={userViewer([])} signOutAction={noop}>
         <p>page content</p>
       </AppShell>,
     );
@@ -89,7 +91,7 @@ describe('AppShell', () => {
 
   it('should keep the fixed sidebar for wide screens only', () => {
     renderWithIntl(
-      <AppShell viewer={adminViewer}>
+      <AppShell viewer={adminViewer} signOutAction={noop}>
         <p>page content</p>
       </AppShell>,
     );
@@ -100,7 +102,7 @@ describe('AppShell', () => {
 
   it('should open the menu in a drawer and close it when an item is chosen', async () => {
     renderWithIntl(
-      <AppShell viewer={adminViewer}>
+      <AppShell viewer={adminViewer} signOutAction={noop}>
         <p>page content</p>
       </AppShell>,
     );
@@ -116,9 +118,22 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('should title the profile page "Profile"', () => {
+    segment.current = 'profile';
+    renderWithIntl(
+      <AppShell viewer={adminViewer} signOutAction={noop}>
+        <p>profile content</p>
+      </AppShell>,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Profile' }),
+    ).toBeInTheDocument();
+  });
+
   it('should close the drawer with its close button', async () => {
     renderWithIntl(
-      <AppShell viewer={adminViewer}>
+      <AppShell viewer={adminViewer} signOutAction={noop}>
         <p>page content</p>
       </AppShell>,
     );
@@ -134,7 +149,7 @@ describe('AppShell', () => {
     module => {
       segment.current = module;
       renderWithIntl(
-        <AppShell viewer={adminViewer}>
+        <AppShell viewer={adminViewer} signOutAction={noop}>
           <p>page content</p>
         </AppShell>,
       );
@@ -149,7 +164,7 @@ describe('AppShell', () => {
     module => {
       segment.current = module;
       renderWithIntl(
-        <AppShell viewer={adminViewer}>
+        <AppShell viewer={adminViewer} signOutAction={noop}>
           <p>page content</p>
         </AppShell>,
       );
@@ -163,7 +178,11 @@ describe('AppShell', () => {
 
   it('should apply a passed className', () => {
     const { container } = renderWithIntl(
-      <AppShell viewer={adminViewer} className="custom-class">
+      <AppShell
+        viewer={adminViewer}
+        signOutAction={noop}
+        className="custom-class"
+      >
         <p>page content</p>
       </AppShell>,
     );
