@@ -4,6 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adminViewer, renderWithIntl } from '../__tests__/intl';
 import { AppHeader } from '.';
 
+vi.mock('next/navigation', async importOriginal => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => '/sales',
+}));
+
 afterEach(cleanup);
 
 describe('AppHeader', () => {
@@ -114,5 +120,20 @@ describe('AppHeader', () => {
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveClass(
       'md:hidden',
     );
+  });
+
+  it('should end the header with the language switch', () => {
+    renderWithIntl(
+      <AppHeader
+        title="Sales"
+        viewer={adminViewer}
+        showAskAi
+        actions={<button type="button">Export</button>}
+      />,
+    );
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.at(-1)).toHaveAccessibleName('Switch language');
+    expect(buttons.at(-1)).toHaveTextContent('VI');
   });
 });
