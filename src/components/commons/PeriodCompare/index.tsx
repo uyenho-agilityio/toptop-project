@@ -16,9 +16,8 @@ export const PeriodCompare = ({ className }: PeriodCompareProps) => {
   const { formatMonth, formatRangeLabel } = useFormat();
   const { period, range } = usePeriod();
 
-  // Monthly names the months (Q-PER-7); the compared days are still the same
-  // number of days right before (Q-PER-1), so the previous month is the one
-  // its last day falls in.
+  // Monthly names the months: this month so far against the whole month before
+  // (Q-PER-7). Daily and Weekly name the dates.
   const label = (part: DateRange) => {
     switch (period) {
       case 'monthly':

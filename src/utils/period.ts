@@ -36,17 +36,28 @@ const startOf = (period: Period, today: string) => {
 };
 
 /**
- * The selected range ending today, and the range of the same length right
- * before it (spec Q-PER-1, Prototype `curRange()`).
+ * The range right before the current one: the whole month before for Monthly
+ * (Q-PER-7), else the same number of days (Q-PER-1).
  */
+const previousOf = (period: Period, from: string, days: number): DateRange => {
+  const to = addDays(from, -1);
+  switch (period) {
+    case 'monthly':
+      return { from: `${to.slice(0, 8)}01`, to };
+    case 'daily':
+    case 'weekly':
+      return { from: addDays(to, -(days - 1)), to };
+  }
+};
+
+/** The selected range ending today, and the range it is compared with. */
 export const getPeriodRange = (period: Period, today: string): PeriodRange => {
   const from = startOf(period, today);
   const days = Math.round((Date.parse(today) - Date.parse(from)) / DAY_MS) + 1;
-  const previousTo = addDays(from, -1);
 
   return {
     current: { from, to: today },
-    previous: { from: addDays(previousTo, -(days - 1)), to: previousTo },
+    previous: previousOf(period, from, days),
     days,
   };
 };

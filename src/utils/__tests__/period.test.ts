@@ -23,20 +23,27 @@ describe('getPeriodRange', () => {
     });
   });
 
-  it('should compare Monthly with the same number of days right before', () => {
-    // Spec Q-PER-1: Nov 1 to 23 compares with Oct 9 to 31.
+  it('should compare Monthly with the whole month before', () => {
+    // Spec Q-PER-7: Nov 1 to 23 compares with Oct 1 to 31.
     expect(getPeriodRange('monthly', '2026-11-23')).toEqual({
       current: { from: '2026-11-01', to: '2026-11-23' },
-      previous: { from: '2026-10-09', to: '2026-10-31' },
+      previous: { from: '2026-10-01', to: '2026-10-31' },
       days: 23,
     });
   });
 
-  it('should make Monthly one day on the 1st of the month', () => {
+  it('should make Monthly one day on the 1st and still compare the whole month before', () => {
     expect(getPeriodRange('monthly', '2026-12-01')).toEqual({
       current: { from: '2026-12-01', to: '2026-12-01' },
-      previous: { from: '2026-11-30', to: '2026-11-30' },
+      previous: { from: '2026-11-01', to: '2026-11-30' },
       days: 1,
+    });
+  });
+
+  it('should compare Monthly in January with December of the year before', () => {
+    expect(getPeriodRange('monthly', '2027-01-15').previous).toEqual({
+      from: '2026-12-01',
+      to: '2026-12-31',
     });
   });
 
@@ -54,14 +61,14 @@ describe('getPeriodRange', () => {
       days: 7,
     });
     expect(getPeriodRange('monthly', '2028-03-31').previous).toEqual({
-      from: '2028-01-30',
+      from: '2028-02-01',
       to: '2028-02-29',
     });
   });
 
   it('should skip Feb 29 in a common year', () => {
     expect(getPeriodRange('monthly', '2027-03-31').previous).toEqual({
-      from: '2027-01-29',
+      from: '2027-02-01',
       to: '2027-02-28',
     });
   });

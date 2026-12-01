@@ -58,8 +58,8 @@ describe('PeriodCompare', () => {
     expect(screen.getByText('12/2026 so với 11/2026')).toBeInTheDocument();
   });
 
-  it('should name the month before even when the compared days start earlier', () => {
-    // Mar 1 to 31, 2027 compares with Jan 29 to Feb 28.
+  it('should name the month before at the end of a long month', () => {
+    // Mar 1 to 31, 2027 compares with Feb 1 to 28.
     vi.setSystemTime(new Date('2027-03-31T03:00:00Z'));
     url.search = 'period=monthly';
     renderWithIntl(<PeriodCompare />);
