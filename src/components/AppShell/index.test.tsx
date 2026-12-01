@@ -118,6 +118,18 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('should run the sign-out action it is given from the sidebar', async () => {
+    const signOutAction = vi.fn(async () => {});
+    renderWithIntl(
+      <AppShell viewer={adminViewer} signOutAction={signOutAction}>
+        <p>page content</p>
+      </AppShell>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(signOutAction).toHaveBeenCalledOnce();
+  });
+
   it('should title the profile page "Profile"', () => {
     segment.current = 'profile';
     renderWithIntl(
