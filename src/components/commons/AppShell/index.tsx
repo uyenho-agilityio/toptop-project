@@ -39,11 +39,17 @@ export const AppShell = ({
   const menu = getMenu(viewer);
 
   const activeModule = menu.modules.find(code => code === active);
-  const title = activeModule
-    ? t(`modules.${activeModule}`)
-    : active === 'settings' && menu.showSettings
-      ? t('settings')
-      : viewer.business.name;
+  const getTitle = () => {
+    switch (true) {
+      case !!activeModule:
+        return t(`modules.${activeModule}`);
+      case active === 'settings' && menu.showSettings:
+        return t('settings');
+      default:
+        return viewer.business.name;
+    }
+  };
+  const title = getTitle();
   const hasAccess = menu.modules.length > 0;
   // The shared period filter shows on these modules only (Q-PER-2). Suspense
   // lets the rest of a prerendered page render while it reads the URL.
