@@ -14,3 +14,4 @@ export * from './Sidebar';
 export * from './SignInPanel';
 export * from './SourceLabel';
 export * from './ThemeToggle';
+export * from './InviteUser';
