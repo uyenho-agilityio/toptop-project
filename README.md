@@ -51,7 +51,7 @@ migrations/              Database migrations (SQL), one new file per change
 src/
 ├── app/                 Routes: pages per language in [locale], API in api
 ├── components/          Feature components, one folder per component
-│   ├── commons/         Components shared across features
+│   ├── commons/         Generic primitives (Button, Card, Heading, Text...)
 │   └── ui/              Generated UI primitives (shadcn/ui)
 ├── constants/           Fixed values shared by the app
 ├── hooks/               Reusable React hooks used by components
