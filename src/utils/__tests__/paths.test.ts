@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { isPublicPath, signInPath, signInRedirect } from '../paths';
+import {
+  accessRedirect,
+  isPublicPath,
+  noAccessPath,
+  signInPath,
+  signInRedirect,
+} from '../paths';
 
 describe('isPublicPath', () => {
   it.each(['/sign-in', '/sign-in/', '/en/sign-in', '/vi/sign-in'])(
@@ -40,6 +46,53 @@ describe('signInRedirect', () => {
   it('should never redirect the sign-in page itself', () => {
     expect(
       signInRedirect({ pathname: '/sign-in', isSignedIn: false }),
+    ).toBeNull();
+  });
+});
+
+describe('noAccessPath', () => {
+  it('should point to the no-access page without a locale prefix', () => {
+    expect(noAccessPath()).toBe('/no-access');
+  });
+});
+
+describe('accessRedirect', () => {
+  it('should send a signed-out person to the sign-in page', () => {
+    expect(
+      accessRedirect({
+        status: 'signed_out',
+        isNoAccessPage: false,
+      }),
+    ).toBe('/sign-in');
+  });
+
+  it('should send a blocked person to the no-access page', () => {
+    expect(
+      accessRedirect({
+        status: 'blocked',
+        isNoAccessPage: false,
+      }),
+    ).toBe('/no-access');
+  });
+
+  it('should keep a blocked person on the no-access page', () => {
+    expect(
+      accessRedirect({ status: 'blocked', isNoAccessPage: true }),
+    ).toBeNull();
+  });
+
+  it('should send an allowed person away from the no-access page to home', () => {
+    expect(
+      accessRedirect({ status: 'allowed', isNoAccessPage: true }),
+    ).toBe('/');
+  });
+
+  it('should let an allowed person stay on an app page', () => {
+    expect(
+      accessRedirect({
+        status: 'allowed',
+        isNoAccessPage: false,
+      }),
     ).toBeNull();
   });
 });

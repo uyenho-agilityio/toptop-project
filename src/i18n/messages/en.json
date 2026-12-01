@@ -55,8 +55,7 @@
     "failed": "Sign-in failed. Please try again."
   },
   "SignOut": {
-    "button": "Sign out",
-    "failed": "Sign-out failed. Please try again."
+    "button": "Sign out"
   },
   "Period": {
     "label": "Period",
@@ -64,5 +63,9 @@
     "weekly": "Weekly",
     "monthly": "Monthly",
     "compared": "{current} vs {previous}"
+  },
+  "NoAccess": {
+    "title": "No access yet",
+    "body": "Your account is signed in but has no access to TopTop yet. Contact your shop's Admin to get access."
   }
 }

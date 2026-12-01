@@ -55,8 +55,7 @@
     "failed": "Đăng nhập không thành công. Vui lòng thử lại."
   },
   "SignOut": {
-    "button": "Đăng xuất",
-    "failed": "Đăng xuất không thành công. Vui lòng thử lại."
+    "button": "Đăng xuất"
   },
   "Period": {
     "label": "Kỳ",
@@ -64,5 +63,9 @@
     "weekly": "Tuần",
     "monthly": "Tháng",
     "compared": "{current} so với {previous}"
+  },
+  "NoAccess": {
+    "title": "Chưa có quyền truy cập",
+    "body": "Tài khoản của bạn đã đăng nhập nhưng chưa có quyền dùng TopTop. Hãy liên hệ Admin của shop để được cấp quyền."
   }
 }

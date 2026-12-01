@@ -1,5 +1,6 @@
 'use client';
 
+import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui';
@@ -58,9 +59,13 @@ export const SignInPanel = ({ error, className }: SignInPanelProps) => {
       {message && (
         <p
           role="alert"
-          className="bg-accent text-accent-foreground rounded-md p-3 text-sm"
+          className="border-warning bg-warning-soft text-foreground flex items-start gap-2 rounded-md border border-l-4 p-3 text-sm"
         >
-          {t(message)}
+          <TriangleAlert
+            className="text-warning mt-0.5 size-4 shrink-0"
+            aria-hidden
+          />
+          <span>{t(message)}</span>
         </p>
       )}
       <Button onClick={handleSignIn} disabled={isPending} size="lg">

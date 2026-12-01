@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../httpClient';
-import { signInWithGoogle, signOut } from '../auth';
+import { signInWithGoogle } from '../auth';
 
 const mockFetch = (response: Response) => {
   const fetchMock = vi.fn().mockResolvedValue(response);
@@ -41,17 +41,5 @@ describe('signInWithGoogle', () => {
     await expect(
       signInWithGoogle({ callbackURL: '/', errorCallbackURL: '/sign-in' }),
     ).rejects.toMatchObject({ status: 429 } satisfies Partial<HttpError>);
-  });
-});
-
-describe('signOut', () => {
-  it('should post to the sign-out endpoint', async () => {
-    const fetchMock = mockFetch(Response.json({ success: true }));
-
-    await signOut();
-
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('/api/auth/sign-out');
-    expect(init.method).toBe('POST');
   });
 });

@@ -3,7 +3,7 @@ import 'server-only';
 import { and, eq, gt } from 'drizzle-orm';
 import { tables, type TenantDatabase } from './database';
 
-const { invitation, member, user } = tables;
+const { invitation, member, organization, user } = tables;
 
 // Invite-only sign-in (spec Q-AUTH-1): a Google account may sign in only when
 // its email has a pending, unexpired invitation or it is already a member of a
@@ -36,4 +36,29 @@ export const isSignIn = async (
     .where(eq(user.email, normalized))
     .limit(1);
   return membership.length > 0;
+};
+
+// Whether a signed-in account may use the app (T-10): the account is active
+// and it is a member of an active Business. A removed member, a suspended
+// account or a member of a suspended Business gets `false` and sees the
+// no-access page (Q-AUTH-7, Q-SYS-2). Like `isSignIn`, it reads the auth
+// tables directly and returns only a yes or no.
+export const hasAccess = async (
+  db: TenantDatabase,
+  userId: string,
+): Promise<boolean> => {
+  const rows = await db
+    .select({ id: member.id })
+    .from(member)
+    .innerJoin(user, eq(member.userId, user.id))
+    .innerJoin(organization, eq(member.organizationId, organization.id))
+    .where(
+      and(
+        eq(member.userId, userId),
+        eq(user.status, 'active'),
+        eq(organization.status, 'active'),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
 };
