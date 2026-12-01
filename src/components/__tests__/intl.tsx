@@ -2,8 +2,8 @@ import { render } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import type { ShellViewer } from '@/types';
-import en from '../../../i18n/messages/en.json';
-import vi from '../../../i18n/messages/vi.json';
+import en from '../../i18n/messages/en.json';
+import vi from '../../i18n/messages/vi.json';
 
 // Test helpers for the shared components.
 

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui';
 import type { ShellViewer } from '@/types';
 import { cn } from '@/utils';
-import { LanguageSwitch } from '../LanguageSwitch';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 
 type AppHeaderProps = {
   title: string;

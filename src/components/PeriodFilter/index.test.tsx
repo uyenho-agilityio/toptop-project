@@ -1,7 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderWithIntl } from '../commons/__tests__/intl';
+import { renderWithIntl } from '../__tests__/intl';
 import { PeriodFilter } from '.';
 
 const url = vi.hoisted(() => ({ search: '', replace: vi.fn() }));

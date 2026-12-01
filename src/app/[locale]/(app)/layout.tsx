@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { AppShell } from '@/components/commons';
+import { AppShell } from '@/components';
 import { SAMPLE_VIEWER } from './sample-viewer';
 
 type AppLayoutProps = {

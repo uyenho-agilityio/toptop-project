@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { LanguageSwitch, SignInPanel } from '@/components/commons';
+import { LanguageSwitch, SignInPanel } from '@/components';
 
 type SignInPageProps = {
   params: Promise<{ locale: string }>;
