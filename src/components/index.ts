@@ -7,6 +7,7 @@ export * from './MetricCard';
 export * from './NoAccessNotice';
 export * from './PeriodCompare';
 export * from './PeriodFilter';
+export * from './ProfileCard';
 export * from './Sidebar';
 export * from './SignInPanel';
 export * from './SourceLabel';

@@ -22,6 +22,8 @@ type AppShellProps = {
   /** Role, grants, Business and profile of the signed-in person (filled by T-14). */
   viewer: ShellViewer;
   children: ReactNode;
+  /** The Server Action that signs the person out (T-10), passed to the sidebar. */
+  signOutAction: () => Promise<void>;
   /** Page quick actions in the header. */
   actions?: ReactNode;
   className?: string;
@@ -30,6 +32,7 @@ type AppShellProps = {
 export const AppShell = ({
   viewer,
   children,
+  signOutAction,
   actions,
   className,
 }: AppShellProps) => {
@@ -45,6 +48,8 @@ export const AppShell = ({
         return t(`modules.${activeModule}`);
       case active === 'settings' && menu.showSettings:
         return t('settings');
+      case active === 'profile':
+        return t('profile');
       default:
         return viewer.business.name;
     }
@@ -64,7 +69,12 @@ export const AppShell = ({
       className={cn('min-h-screen bg-page text-foreground md:flex', className)}
     >
       <aside className="sticky top-0 hidden h-screen w-sidebar shrink-0 flex-col overflow-y-auto border-r border-border bg-surface md:flex">
-        <Sidebar viewer={viewer} menu={menu} active={active} />
+        <Sidebar
+          viewer={viewer}
+          menu={menu}
+          active={active}
+          signOutAction={signOutAction}
+        />
       </aside>
 
       {/* Tablet and phone: the same menu in a drawer. */}
@@ -79,6 +89,7 @@ export const AppShell = ({
             menu={menu}
             active={active}
             onNavigate={() => setIsMenuOpen(false)}
+            signOutAction={signOutAction}
             className="overflow-y-auto pt-12"
           />
         </SheetContent>

@@ -6,4 +6,5 @@ export * from './auth';
 export * from './database';
 export * from './env';
 export * from './guard';
+export * from './profile';
 export * from './session';

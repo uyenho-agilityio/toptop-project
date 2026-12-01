@@ -7,6 +7,8 @@ import { Sidebar } from '.';
 
 afterEach(cleanup);
 
+const noop = async () => {};
+
 const menuLinks = () =>
   within(screen.getByRole('navigation'))
     .getAllByRole('link')
@@ -15,7 +17,11 @@ const menuLinks = () =>
 describe('Sidebar', () => {
   it('should show an Admin the 8 modules in order, then Settings', () => {
     renderWithIntl(
-      <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
     );
 
     expect(menuLinks()).toEqual([
@@ -33,7 +39,9 @@ describe('Sidebar', () => {
 
   it('should show a User only the granted modules, never Tax, no Settings', () => {
     const viewer = userViewer(['sales', 'tax', 'reports']);
-    renderWithIntl(<Sidebar viewer={viewer} menu={getMenu(viewer)} />);
+    renderWithIntl(
+      <Sidebar viewer={viewer} menu={getMenu(viewer)} signOutAction={noop} />,
+    );
 
     expect(menuLinks()).toEqual(['Sales', 'Reports']);
   });
@@ -44,6 +52,7 @@ describe('Sidebar', () => {
         viewer={adminViewer}
         menu={getMenu(adminViewer)}
         active="sales"
+        signOutAction={noop}
       />,
     );
 
@@ -61,7 +70,11 @@ describe('Sidebar', () => {
 
   it('should show the Business as display only, with the one-Business note', () => {
     renderWithIntl(
-      <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
     );
 
     expect(screen.getByText('Hoa Mai Store')).toBeInTheDocument();
@@ -73,9 +86,42 @@ describe('Sidebar', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('should link the user block to the profile page', () => {
+    renderWithIntl(
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: /Lan Nguyen/ })).toHaveAttribute(
+      'href',
+      '/profile',
+    );
+  });
+
+  it('should show a sign-out icon on the user row that runs the given action', async () => {
+    const signOutAction = vi.fn(async () => {});
+    renderWithIntl(
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={signOutAction}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(signOutAction).toHaveBeenCalledOnce();
+  });
+
   it('should show the user profile last', () => {
     renderWithIntl(
-      <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
     );
 
     expect(screen.getByText('Lan Nguyen')).toBeInTheDocument();
@@ -89,6 +135,7 @@ describe('Sidebar', () => {
         viewer={adminViewer}
         menu={getMenu(adminViewer)}
         onNavigate={onNavigate}
+        signOutAction={noop}
       />,
     );
 
@@ -99,7 +146,11 @@ describe('Sidebar', () => {
 
   it('should follow the active language', () => {
     renderWithIntl(
-      <Sidebar viewer={adminViewer} menu={getMenu(adminViewer)} />,
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
       'vi',
     );
 
@@ -122,6 +173,7 @@ describe('Sidebar', () => {
         viewer={adminViewer}
         menu={getMenu(adminViewer)}
         className="custom-class"
+        signOutAction={noop}
       />,
     );
 

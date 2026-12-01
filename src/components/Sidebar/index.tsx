@@ -1,5 +1,12 @@
-import { Building2, Settings, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  Building2,
+  LogOut,
+  Settings,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Button } from '@/components/commons';
 import { Link } from '@/i18n';
 import type { ShellMenu, ShellViewer } from '@/types';
 import { cn } from '@/utils';
@@ -12,6 +19,8 @@ type SidebarProps = {
   active?: string | null;
   /** Called when an item is chosen, for example to close the drawer. */
   onNavigate?: () => void;
+  /** The Server Action that signs the person out (T-10), passed by the shell. */
+  signOutAction: () => Promise<void>;
   className?: string;
 };
 
@@ -52,9 +61,11 @@ export const Sidebar = ({
   menu,
   active,
   onNavigate,
+  signOutAction,
   className,
 }: SidebarProps) => {
   const t = useTranslations('Shell');
+  const tSignOut = useTranslations('SignOut');
 
   return (
     <div className={cn('flex h-full flex-col gap-6 p-4', className)}>
@@ -101,17 +112,34 @@ export const Sidebar = ({
         )}
       </nav>
 
-      <div className="flex items-center gap-3 border-t border-border pt-4">
-        <UserRound
-          className="size-8 shrink-0 rounded-full bg-background p-1.5 text-muted-foreground"
-          aria-hidden
-        />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{viewer.user.name}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {viewer.user.email}
-          </p>
-        </div>
+      <div className="flex items-center gap-2 border-t border-border pt-4">
+        <Link
+          href="/profile"
+          onClick={onNavigate}
+          className="hover:bg-background flex min-w-0 flex-1 items-center gap-3 rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <UserRound
+            className="size-8 shrink-0 rounded-full bg-background p-1.5 text-muted-foreground"
+            aria-hidden
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{viewer.user.name}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {viewer.user.email}
+            </p>
+          </div>
+        </Link>
+        <form action={signOutAction}>
+          <Button
+            variant="ghost"
+            size="sm"
+            type="submit"
+            aria-label={tSignOut('button')}
+            title={tSignOut('button')}
+          >
+            <LogOut className="size-4" aria-hidden />
+          </Button>
+        </form>
       </div>
     </div>
   );
