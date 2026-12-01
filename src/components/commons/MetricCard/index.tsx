@@ -9,7 +9,7 @@ import type {
   MissingReason,
 } from '@/types';
 import { cn } from '@/utils';
-import { DataValue } from '../DataValue';
+import { DataValue } from '@/components/DataValue';
 
 type MetricCardProps<T extends number | string> = {
   label: string;
@@ -61,6 +61,7 @@ export const MetricCard = <T extends number | string>({
   className,
 }: MetricCardProps<T>) => {
   const t = useTranslations('MetricCard');
+  const tDataValue = useTranslations('DataValue');
   const { formatNumber, formatMoneyCompact } = useFormat();
 
   if (!isOpen) {
@@ -97,6 +98,11 @@ export const MetricCard = <T extends number | string>({
       <DataValue
         value={value}
         missingReason={missingReason}
+        labels={{
+          notAvailable: tDataValue('notAvailable'),
+          notEntered: tDataValue('notEntered'),
+          notSynced: tDataValue('notSynced'),
+        }}
         format={format}
         className={cn(
           'mt-1 text-2xl leading-tight font-bold tabular-nums',

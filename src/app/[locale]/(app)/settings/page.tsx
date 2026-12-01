@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ComingSoon } from '@/components/commons';
+import { ComingSoon } from '@/components';
 import { requireAccess } from '@/server';
 
 type SettingsPageProps = {
@@ -12,7 +12,13 @@ const SettingsPage = async ({ params }: SettingsPageProps) => {
   await requireAccess(locale);
   const t = await getTranslations('Shell');
 
-  return <ComingSoon title={t('settings')} />;
+  return (
+    <ComingSoon
+      title={t('settings')}
+      status={t('comingSoonTitle')}
+      body={t('comingSoonBody')}
+    />
+  );
 };
 
 export default SettingsPage;
