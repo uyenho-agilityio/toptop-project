@@ -53,6 +53,17 @@ describe('LanguageSwitch', () => {
     expect(document.cookie).toContain('NEXT_LOCALE=vi');
   });
 
+  it('should keep the hash of the page', async () => {
+    window.history.pushState({}, '', '/sales?period=weekly#top');
+    renderWithIntl(<LanguageSwitch />, 'en');
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Switch language' }),
+    );
+
+    expect(router.replace.mock.calls[0][0]).toBe('/vi/sales?period=weekly#top');
+  });
+
   it('should switch back to English from Vietnamese', async () => {
     renderWithIntl(<LanguageSwitch />, 'vi');
 

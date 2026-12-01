@@ -23,7 +23,8 @@ export const LanguageSwitch = ({ className }: LanguageSwitchProps) => {
 
   const handleSwitch = () => {
     // Read at click time so the page needs no `useSearchParams` boundary.
-    router.replace(`${pathname}${window.location.search}`, { locale: other });
+    const { search, hash } = window.location;
+    router.replace(`${pathname}${search}${hash}`, { locale: other });
   };
 
   return (
