@@ -7,6 +7,8 @@ const isCatalog = (value: unknown): value is Catalog =>
 /**
  * The active catalog with every key it lacks filled from `fallback`
  * (English), so a missing translation shows English text (spec T-129 edge cases).
+ * Keys that only the active catalog has are dropped; the catalog parity test
+ * keeps both catalogs on the same keys.
  */
 export const withFallback = (messages: Catalog, fallback: Catalog): Catalog =>
   Object.fromEntries(
