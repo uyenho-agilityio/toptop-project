@@ -17,13 +17,14 @@ export const PeriodCompare = ({ className }: PeriodCompareProps) => {
   const { period, range } = usePeriod();
 
   // Monthly names the months: this month so far against the whole month before
-  // (Q-PER-7). Daily and Weekly name the dates.
+  // (Q-PER-7). Daily, Weekly and Custom name the dates.
   const label = (part: DateRange) => {
     switch (period) {
       case 'monthly':
         return formatMonth(part.to);
       case 'daily':
       case 'weekly':
+      case 'custom':
         return formatRangeLabel(part);
     }
   };

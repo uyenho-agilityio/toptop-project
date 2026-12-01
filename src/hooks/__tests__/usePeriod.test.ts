@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
+import { createElement, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePeriod } from '../usePeriod';
 
@@ -16,11 +16,14 @@ vi.mock('next/navigation', async importOriginal => ({
   useRouter: () => ({ replace: url.replace, push: vi.fn(), prefetch: vi.fn() }),
 }));
 
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <NextIntlClientProvider locale="en" messages={{}}>
-    {children}
-  </NextIntlClientProvider>
-);
+const wrapper = ({ children }: { children: ReactNode }) => {
+  const props: ComponentProps<typeof NextIntlClientProvider> = {
+    locale: 'en',
+    messages: {},
+    children,
+  };
+  return createElement(NextIntlClientProvider, props);
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -90,5 +93,43 @@ describe('usePeriod', () => {
       period: 'daily',
     });
     expect(options).toMatchObject({ scroll: false });
+  });
+
+  it('should read the custom range from the URL', () => {
+    url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    expect(result.current.period).toBe('custom');
+    expect(result.current.range).toEqual({
+      current: { from: '2026-11-05', to: '2026-11-10' },
+      previous: { from: '2026-10-30', to: '2026-11-04' },
+      days: 6,
+    });
+  });
+
+  it('should write the custom range and custom period to the URL', () => {
+    url.search = 'tab=orders';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setCustomRange('2026-11-02', '2026-11-08'));
+
+    const [href] = url.replace.mock.calls[0];
+    const [pathname, search] = String(href).split('?');
+    expect(pathname).toBe('/sales');
+    expect(Object.fromEntries(new URLSearchParams(search))).toEqual({
+      tab: 'orders',
+      period: 'custom',
+      from: '2026-11-02',
+      to: '2026-11-08',
+    });
+  });
+
+  it('should remove the custom dates when a quick period is pressed', () => {
+    url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setPeriod('monthly'));
+
+    expect(String(url.replace.mock.calls[0][0])).toBe('/sales?period=monthly');
   });
 });

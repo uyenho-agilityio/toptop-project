@@ -1,8 +1,20 @@
-import { DEFAULT_PERIOD, PERIODS } from '@/constants';
-import type { DateRange, Locale, Period, PeriodRange } from '@/types';
+import { CUSTOM_PERIOD, DEFAULT_PERIOD, PERIODS } from '@/constants';
+import type {
+  DateRange,
+  Locale,
+  Period,
+  PeriodMode,
+  PeriodRange,
+} from '@/types';
 import { formatDate, vietnamDay } from './format';
 
 const DAY_MS = 86_400_000;
+
+// The custom range shown when its dates are missing: today minus 13 days to
+// today, as in the Prototype `curRange()` (spec m1-period-filter, edge cases).
+const CUSTOM_FALLBACK_DAYS = 13;
+
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
@@ -24,7 +36,49 @@ export const parsePeriod = (value: string | null | undefined): Period =>
     ? (value as Period)
     : DEFAULT_PERIOD;
 
-const startOf = (period: Period, today: string) => {
+/** The mode in the URL: custom, or a quick period (Weekly when invalid). */
+export const parsePeriodMode = (
+  value: string | null | undefined,
+): PeriodMode => (value === CUSTOM_PERIOD ? CUSTOM_PERIOD : parsePeriod(value));
+
+/** A `yyyy-mm-dd` day that is a real calendar day and not after today. */
+const parseDay = (value: string | null | undefined, today: string) => {
+  if (!value || !DAY_PATTERN.test(value)) return undefined;
+  const [year, month, day] = value.split('-').map(Number);
+  const check = new Date(Date.UTC(year, month - 1, day));
+  const isRealDay =
+    check.getUTCFullYear() === year &&
+    check.getUTCMonth() === month - 1 &&
+    check.getUTCDate() === day;
+  return isRealDay && value <= today ? value : undefined;
+};
+
+/**
+ * The custom range from the URL dates (T-22). The dates are swapped when the
+ * start is after the end; a missing or invalid date gives the default range.
+ * The range before it has the same number of days (Q-PER-1).
+ */
+export const getCustomPeriodRange = (
+  fromValue: string | null | undefined,
+  toValue: string | null | undefined,
+  today: string,
+): PeriodRange => {
+  const from = parseDay(fromValue, today);
+  const to = parseDay(toValue, today);
+  const [start, end] =
+    from && to
+      ? [from, to].sort()
+      : [addDays(today, -CUSTOM_FALLBACK_DAYS), today];
+  const days = Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS) + 1;
+
+  return {
+    current: { from: start, to: end },
+    previous: getSameDaysBefore(start, days),
+    days,
+  };
+};
+
+const getStartOf = (period: Period, today: string) => {
   switch (period) {
     case 'daily':
       return today;
@@ -35,29 +89,39 @@ const startOf = (period: Period, today: string) => {
   }
 };
 
+/** The same number of days directly before `from` (Q-PER-1). */
+const getSameDaysBefore = (from: string, days: number): DateRange => {
+  const to = addDays(from, -1);
+  return { from: addDays(to, -(days - 1)), to };
+};
+
 /**
  * The range right before the current one: the whole month before for Monthly
  * (Q-PER-7), else the same number of days (Q-PER-1).
  */
-const previousOf = (period: Period, from: string, days: number): DateRange => {
+const getPreviousRange = (
+  period: Period,
+  from: string,
+  days: number,
+): DateRange => {
   const to = addDays(from, -1);
   switch (period) {
     case 'monthly':
       return { from: `${to.slice(0, 8)}01`, to };
     case 'daily':
     case 'weekly':
-      return { from: addDays(to, -(days - 1)), to };
+      return getSameDaysBefore(from, days);
   }
 };
 
 /** The selected range ending today, and the range it is compared with. */
 export const getPeriodRange = (period: Period, today: string): PeriodRange => {
-  const from = startOf(period, today);
+  const from = getStartOf(period, today);
   const days = Math.round((Date.parse(today) - Date.parse(from)) / DAY_MS) + 1;
 
   return {
     current: { from, to: today },
-    previous: previousOf(period, from, days),
+    previous: getPreviousRange(period, from, days),
     days,
   };
 };
