@@ -14,8 +14,8 @@ import { PERIOD_FILTER_MODULES } from '@/constants';
 import type { ShellViewer } from '@/types';
 import { cn, getMenu } from '@/utils';
 import { AppHeader } from '../AppHeader';
-import { PeriodCompare } from '../PeriodCompare';
-import { PeriodFilter } from '../PeriodFilter';
+import { PeriodCompare } from '@/components/PeriodCompare';
+import { PeriodFilter } from '@/components/PeriodFilter';
 import { Sidebar } from '../Sidebar';
 
 type AppShellProps = {

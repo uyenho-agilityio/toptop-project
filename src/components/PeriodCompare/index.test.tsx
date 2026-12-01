@@ -1,6 +1,6 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderWithIntl } from '../__tests__/intl';
+import { renderWithIntl } from '../commons/__tests__/intl';
 import { PeriodCompare } from '.';
 
 const url = vi.hoisted(() => ({ search: '' }));

@@ -5,8 +5,6 @@ export * from './Card';
 export * from './Heading';
 export * from './LoadingIndicator';
 export * from './MetricCard';
-export * from './PeriodCompare';
-export * from './PeriodFilter';
 export * from './Sidebar';
 export * from './SignInPanel';
 export * from './Text';
