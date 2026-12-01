@@ -91,7 +91,7 @@
 
 ### Personal profile and sign out (T-19)
 
-- Shows name, email, role and Business. The user can change language and theme (see `m1-i18n-theme-seed.md`) and sign out.
+- Shows name, email, role and Business. Language and theme are changed from the global header control (see `m1-i18n-theme-seed.md`); sign-out is on the user row in the sidebar.
 - Priority P1 in the Plan.
 
 ## Edge cases
@@ -117,7 +117,7 @@
 - [ ] A User cannot reach Tax by menu, URL or API, and no Tax grant can be stored.
 - [ ] A System Admin cannot read any Business Finance or Tax data; the test is automated.
 - [ ] The member list shows role and access and supports edit, revoke and remove.
-- [ ] The profile shows name, email, role and Business, and offers language, theme and sign out.
+- [ ] The profile shows name, email, role and Business. Language and theme are changed from the global header control, and sign-out is on the user row in the sidebar.
 
 ## Out of scope for M1
 

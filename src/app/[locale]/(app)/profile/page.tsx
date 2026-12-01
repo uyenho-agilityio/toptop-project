@@ -1,15 +1,14 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Button } from '@/components/commons';
-import { LanguageSwitch, ProfileCard } from '@/components';
-import { getCurrentProfile, requireAccess, signOut } from '@/server';
+import { ProfileCard } from '@/components';
+import { getCurrentProfile, requireAccess } from '@/server';
 
 type ProfilePageProps = {
   params: Promise<{ locale: string }>;
 };
 
-// The signed-in person's profile (T-19): name, email, role and Business, with
-// the language switch and sign-out. Theme is added by T-130.
+// The signed-in person's profile (T-19): name, email, role and Business.
+// Language and theme are in the header; sign-out is on the sidebar user row.
 const ProfilePage = async ({ params }: ProfilePageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -18,7 +17,6 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
   // the type.
   const profile = (await getCurrentProfile()) ?? notFound();
   const t = await getTranslations('Profile');
-  const tSignOut = await getTranslations('SignOut');
 
   return (
     <main className="bg-page text-foreground flex min-h-screen items-start justify-center p-6 pt-12">
@@ -33,14 +31,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
           role: t('role'),
           business: t('business'),
         }}
-      >
-        <LanguageSwitch />
-        <form action={signOut}>
-          <Button variant="outline" type="submit">
-            {tSignOut('button')}
-          </Button>
-        </form>
-      </ProfileCard>
+      />
     </main>
   );
 };

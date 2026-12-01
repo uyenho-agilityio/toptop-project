@@ -40,17 +40,12 @@ describe('ProfileCard', () => {
     ]);
   });
 
-  it('should render the actions it is given', () => {
-    render(
-      <ProfileCard {...props}>
-        <button type="button">Sign out</button>
-      </ProfileCard>,
-    );
+  it('should show identity only, with no buttons or links', () => {
+    render(<ProfileCard {...props} />);
 
     const card = screen.getByRole('region', { name: 'Lan Nguyen' });
-    expect(
-      within(card).getByRole('button', { name: 'Sign out' }),
-    ).toBeInTheDocument();
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(card).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('should apply a passed className', () => {
