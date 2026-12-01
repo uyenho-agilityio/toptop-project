@@ -59,7 +59,7 @@ describe('NoAccess messages', () => {
   });
 
   it('should tell the person to contact an Admin in both languages (Q-SYS-2)', () => {
-    expect(en.NoAccess.body).toMatch(/contact your Admin/i);
+    expect(en.NoAccess.body).toMatch(/contact your shop's Admin/i);
     expect(vi_.NoAccess.body).toMatch(/liên hệ Admin/i);
   });
 });

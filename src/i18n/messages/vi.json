@@ -64,6 +64,6 @@
   },
   "NoAccess": {
     "title": "Chưa có quyền truy cập",
-    "body": "Tài khoản Google của bạn đã đăng nhập nhưng chưa có quyền dùng TopTop. Hãy liên hệ Admin để được mời."
+    "body": "Tài khoản của bạn đã đăng nhập nhưng chưa có quyền dùng TopTop. Hãy liên hệ Admin của shop để được cấp quyền."
   }
 }
