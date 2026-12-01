@@ -6,3 +6,5 @@ export * from './metrics';
 export * from './paths';
 export * from './period';
 export * from './messages';
+export * from './contrast';
+export * from './theme';

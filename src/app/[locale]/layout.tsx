@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n';
+import { themeScript } from '@/utils';
 import '@/themes/globals.css';
 
 export const metadata: Metadata = {
@@ -23,7 +24,12 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale}>
+    // The inline script sets `data-theme` before the first paint, so React
+    // must not warn that the attribute differs from the server HTML.
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
