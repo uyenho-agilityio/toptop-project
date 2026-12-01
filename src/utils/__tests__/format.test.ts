@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDate,
+  formatMonth,
   formatMoney,
   formatMoneyCompact,
   formatNumber,
@@ -108,5 +109,17 @@ describe('formatDate', () => {
     expect(() => formatDate('not a date', 'en')).toThrow(RangeError);
     expect(() => formatDate('2026-02-30', 'en')).toThrow(RangeError);
     expect(() => formatDate(new Date(Number.NaN), 'vi')).toThrow(RangeError);
+  });
+});
+
+describe('formatMonth', () => {
+  it('should write m/yyyy in Vietnamese and Mon yyyy in English', () => {
+    expect(formatMonth('2026-12-01', 'vi')).toBe('12/2026');
+    expect(formatMonth('2026-11-23', 'en')).toBe('Nov 2026');
+    expect(formatMonth('2027-01-31', 'vi')).toBe('1/2027');
+  });
+
+  it('should refuse a day that does not exist', () => {
+    expect(() => formatMonth('2026-02-30', 'en')).toThrow(RangeError);
   });
 });

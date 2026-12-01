@@ -53,4 +53,16 @@ describe('useFormat', () => {
     );
     expect(vi.current.formatRangeLabel(range)).toBe('17/11/2026 – 23/11/2026');
   });
+
+  it('should write a month in the active language', () => {
+    const { result: en } = renderHook(() => useFormat(), {
+      wrapper: wrapperFor('en'),
+    });
+    const { result: vi } = renderHook(() => useFormat(), {
+      wrapper: wrapperFor('vi'),
+    });
+
+    expect(en.current.formatMonth('2026-12-01')).toBe('Dec 2026');
+    expect(vi.current.formatMonth('2026-12-01')).toBe('12/2026');
+  });
 });

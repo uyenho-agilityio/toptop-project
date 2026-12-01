@@ -143,3 +143,14 @@ export const formatDate = (value: Date | string, locale: Locale) => {
     ? `${day}/${month}/${year}`
     : `${MONTHS_EN[month - 1]} ${day}, ${year}`;
 };
+
+/** The month of a `yyyy-mm-dd` day as `m/yyyy` (vi) or `Mon yyyy` (en). */
+export const formatMonth = (value: string, locale: Locale) => {
+  const plain = PLAIN_DATE.exec(value);
+  if (!plain) throw new RangeError(`Cannot format an invalid date: ${value}`);
+  const { year, month } = calendarDay(plain);
+
+  return locale === 'vi'
+    ? `${month}/${year}`
+    : `${MONTHS_EN[month - 1]} ${year}`;
+};

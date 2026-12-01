@@ -42,4 +42,28 @@ describe('PeriodCompare', () => {
       screen.getByText('23/11/2026 so với 22/11/2026'),
     ).toBeInTheDocument();
   });
+
+  it('should name the months for Monthly', () => {
+    url.search = 'period=monthly';
+    renderWithIntl(<PeriodCompare />);
+
+    expect(screen.getByText('Nov 2026 vs Oct 2026')).toBeInTheDocument();
+  });
+
+  it('should name the months for Monthly in Vietnamese on the 1st', () => {
+    vi.setSystemTime(new Date('2026-12-01T03:00:00Z'));
+    url.search = 'period=monthly';
+    renderWithIntl(<PeriodCompare />, 'vi');
+
+    expect(screen.getByText('12/2026 so với 11/2026')).toBeInTheDocument();
+  });
+
+  it('should name the month before even when the compared days start earlier', () => {
+    // Mar 1 to 31, 2027 compares with Jan 29 to Feb 28.
+    vi.setSystemTime(new Date('2027-03-31T03:00:00Z'));
+    url.search = 'period=monthly';
+    renderWithIntl(<PeriodCompare />);
+
+    expect(screen.getByText('Mar 2027 vs Feb 2027')).toBeInTheDocument();
+  });
 });
