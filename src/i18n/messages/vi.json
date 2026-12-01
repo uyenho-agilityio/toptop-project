@@ -55,5 +55,9 @@
   "SignOut": {
     "button": "Đăng xuất",
     "failed": "Đăng xuất không thành công. Vui lòng thử lại."
+  },
+  "NoAccess": {
+    "title": "Chưa có quyền truy cập",
+    "body": "Tài khoản Google của bạn đã đăng nhập nhưng chưa có quyền dùng TopTop. Hãy liên hệ Admin để được mời."
   }
 }
