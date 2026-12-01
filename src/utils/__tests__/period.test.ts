@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatRangeLabel,
+  getCustomPeriodRange,
   getPeriodRange,
   parsePeriod,
+  parsePeriodMode,
   vietnamToday,
 } from '../period';
 
@@ -109,5 +111,87 @@ describe('formatRangeLabel', () => {
     const week = { from: '2026-11-17', to: '2026-11-23' };
     expect(formatRangeLabel(week, 'en')).toBe('Nov 17, 2026 – Nov 23, 2026');
     expect(formatRangeLabel(week, 'vi')).toBe('17/11/2026 – 23/11/2026');
+  });
+});
+
+describe('parsePeriodMode', () => {
+  it('should read custom and each quick period', () => {
+    expect(parsePeriodMode('custom')).toBe('custom');
+    expect(parsePeriodMode('daily')).toBe('daily');
+  });
+
+  it('should fall back to Weekly for a missing or invalid value', () => {
+    expect(parsePeriodMode(null)).toBe('weekly');
+    expect(parsePeriodMode('Custom')).toBe('weekly');
+  });
+});
+
+describe('getCustomPeriodRange', () => {
+  const today = '2026-11-23';
+
+  it('should compare a custom range with the same number of days before it', () => {
+    expect(getCustomPeriodRange('2026-11-05', '2026-11-10', today)).toEqual({
+      current: { from: '2026-11-05', to: '2026-11-10' },
+      previous: { from: '2026-10-30', to: '2026-11-04' },
+      days: 6,
+    });
+  });
+
+  it('should swap the dates when the start is after the end', () => {
+    expect(
+      getCustomPeriodRange('2026-11-10', '2026-11-05', today).current,
+    ).toEqual({ from: '2026-11-05', to: '2026-11-10' });
+  });
+
+  it('should make a one-day range when both dates are the same day', () => {
+    expect(getCustomPeriodRange('2026-11-05', '2026-11-05', today)).toEqual({
+      current: { from: '2026-11-05', to: '2026-11-05' },
+      previous: { from: '2026-11-04', to: '2026-11-04' },
+      days: 1,
+    });
+  });
+
+  it('should cross a year boundary when comparing', () => {
+    expect(
+      getCustomPeriodRange('2027-01-03', '2027-01-05', '2027-01-20').previous,
+    ).toEqual({ from: '2026-12-31', to: '2027-01-02' });
+  });
+
+  it('should count Feb 29 in a leap year when comparing', () => {
+    expect(
+      getCustomPeriodRange('2028-03-01', '2028-03-01', '2028-03-10').previous,
+    ).toEqual({ from: '2028-02-29', to: '2028-02-29' });
+  });
+
+  it('should compare a 30-day range that spans February in a leap year', () => {
+    expect(
+      getCustomPeriodRange('2028-02-01', '2028-03-01', '2028-03-10'),
+    ).toEqual({
+      current: { from: '2028-02-01', to: '2028-03-01' },
+      previous: { from: '2028-01-02', to: '2028-01-31' },
+      days: 30,
+    });
+  });
+
+  it('should fall back to today minus 13 days to today when a date is missing', () => {
+    expect(getCustomPeriodRange(null, '2026-11-10', today).current).toEqual({
+      from: '2026-11-10',
+      to: '2026-11-23',
+    });
+    expect(getCustomPeriodRange('2026-11-10', undefined, today).days).toBe(14);
+  });
+
+  it('should fall back to the default range for an invalid or future date', () => {
+    const fallback = { from: '2026-11-10', to: '2026-11-23' };
+
+    expect(
+      getCustomPeriodRange('2026-02-30', '2026-11-10', today).current,
+    ).toEqual(fallback);
+    expect(
+      getCustomPeriodRange('2026-11-10', '2026-11-24', today).current,
+    ).toEqual(fallback);
+    expect(getCustomPeriodRange('nov', 'oops', today).current).toEqual(
+      fallback,
+    );
   });
 });

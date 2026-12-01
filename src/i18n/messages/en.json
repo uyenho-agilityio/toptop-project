@@ -63,6 +63,12 @@
     "daily": "Daily",
     "weekly": "Weekly",
     "monthly": "Monthly",
+    "custom": "Custom",
+    "pickRange": "Pick a date range",
+    "hint": "Pick a start date, then an end date",
+    "apply": "OK",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
     "compared": "{current} vs {previous}"
   },
   "NoAccess": {

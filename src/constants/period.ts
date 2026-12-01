@@ -7,6 +7,13 @@ export const DEFAULT_PERIOD = 'weekly';
 // The URL query parameter that holds the period (Q-PER-4).
 export const PERIOD_PARAM = 'period';
 
+// The period value that means the custom range picked in the calendar (T-22).
+export const CUSTOM_PERIOD = 'custom';
+
+// The URL query parameters that hold the custom start and end days (T-22).
+export const FROM_PARAM = 'from';
+export const TO_PARAM = 'to';
+
 // Modules whose header shows the period filter (Q-PER-2).
 export const PERIOD_FILTER_MODULES = [
   'overview',

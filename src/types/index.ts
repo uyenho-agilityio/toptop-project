@@ -41,5 +41,5 @@ export type {
   OrderStatus,
   Unavailable,
 } from './metrics';
-export type { Period, PeriodRange } from './period';
+export type { Period, PeriodMode, PeriodRange, RangeDraft } from './period';
 export type { InvitationStatus, InvitationView } from './invitation';

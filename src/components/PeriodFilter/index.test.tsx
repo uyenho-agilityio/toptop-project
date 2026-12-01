@@ -20,7 +20,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('PeriodFilter', () => {
-  it('should show the three quick periods and no Custom button', () => {
+  it('should show the three quick periods and the Custom button', () => {
     renderWithIntl(<PeriodFilter />);
 
     const group = screen.getByRole('group', { name: 'Period' });
@@ -28,10 +28,30 @@ describe('PeriodFilter', () => {
       within(group)
         .getAllByRole('button')
         .map(button => button.textContent),
-    ).toEqual(['Daily', 'Weekly', 'Monthly']);
-    expect(
-      screen.queryByRole('button', { name: 'Custom' }),
-    ).not.toBeInTheDocument();
+    ).toEqual(['Daily', 'Weekly', 'Monthly', 'Custom']);
+  });
+
+  it('should press Custom and no quick period while the custom range is in the URL', () => {
+    url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
+    renderWithIntl(<PeriodFilter />);
+
+    expect(screen.getByRole('button', { name: 'Custom' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Weekly' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  it('should return to a quick period when a quick period is pressed in Custom', async () => {
+    url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
+    renderWithIntl(<PeriodFilter />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Monthly' }));
+
+    expect(String(url.replace.mock.calls[0][0])).toBe('/sales?period=monthly');
   });
 
   it('should press Weekly when the URL has no period', () => {
@@ -78,6 +98,6 @@ describe('PeriodFilter', () => {
       within(group)
         .getAllByRole('button')
         .map(button => button.textContent),
-    ).toEqual(['Ngày', 'Tuần', 'Tháng']);
+    ).toEqual(['Ngày', 'Tuần', 'Tháng', 'Tùy chỉnh']);
   });
 });
