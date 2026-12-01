@@ -1,5 +1,4 @@
 import { UserRound } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { Card, Heading, Text } from '@/components/commons';
 import { cn } from '@/utils';
 
@@ -8,17 +7,16 @@ type Field = 'name' | 'email' | 'role' | 'business';
 type ProfileCardProps = Record<Field, string> & {
   /** Translated field names, passed in by the page. */
   labels: Record<Field, string>;
-  /** Actions under the details, such as the language switch and sign-out. */
-  children?: ReactNode;
   className?: string;
 };
 
 const FIELDS: readonly Field[] = ['name', 'email', 'role', 'business'];
 
-// The signed-in person's profile (T-19): name, email, role and Business.
+// The signed-in person's identity (T-19): name, email, role and Business.
+// Controls live elsewhere: language and theme in the header, sign-out in the
+// sidebar user row.
 export const ProfileCard = ({
   labels,
-  children,
   className,
   ...values
 }: ProfileCardProps) => (
@@ -51,10 +49,5 @@ export const ProfileCard = ({
         </div>
       ))}
     </dl>
-    {children && (
-      <div className="border-border flex flex-wrap items-center gap-3 border-t pt-4">
-        {children}
-      </div>
-    )}
   </Card>
 );
