@@ -67,5 +67,15 @@
   "NoAccess": {
     "title": "No access yet",
     "body": "Your account is signed in but has no access to TopTop yet. Contact your shop's Admin to get access."
+  },
+  "Profile": {
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "business": "Business",
+    "roles": {
+      "admin": "Admin",
+      "user": "User"
+    }
   }
 }

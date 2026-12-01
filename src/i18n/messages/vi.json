@@ -67,5 +67,15 @@
   "NoAccess": {
     "title": "Chưa có quyền truy cập",
     "body": "Tài khoản của bạn đã đăng nhập nhưng chưa có quyền dùng TopTop. Hãy liên hệ Admin của shop để được cấp quyền."
+  },
+  "Profile": {
+    "name": "Tên",
+    "email": "Email",
+    "role": "Vai trò",
+    "business": "Doanh nghiệp",
+    "roles": {
+      "admin": "Quản trị viên",
+      "user": "Thành viên"
+    }
   }
 }
