@@ -17,3 +17,7 @@ export const AUTH_ALLOWED_PATHS = [
   '/get-session',
   '/sign-out',
 ] as const;
+
+// The page a signed-in person without access sees (T-10, Q-SYS-2), without
+// the locale prefix.
+export const NO_ACCESS_PATH = '/no-access';
