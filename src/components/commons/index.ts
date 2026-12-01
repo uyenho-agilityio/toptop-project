@@ -1,6 +1,7 @@
 export * from './AppHeader';
 export * from './AppShell';
 export * from './ComingSoon';
+export * from './LanguageSwitch';
 export * from './DataValue';
 export * from './MetricCard';
 export * from './PeriodCompare';
