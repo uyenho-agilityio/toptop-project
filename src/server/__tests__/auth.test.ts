@@ -71,7 +71,7 @@ describe('Google sign-in', () => {
     const response = await signInWithGoogle(auth, 'invitee-a@example.com');
 
     expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toBe('/en');
+    expect(response.headers.get('location')).toBe('/');
     const cookie = sessionCookieOf(response);
     expect(cookie).toBeDefined();
     expect(cookie).toMatch(/;\s*HttpOnly/i);
@@ -108,7 +108,7 @@ describe('Google sign-in', () => {
 
     expect(response.status).toBe(302);
     const location = new URL(response.headers.get('location') ?? '', BASE_URL);
-    expect(location.pathname).toBe('/en/sign-in');
+    expect(location.pathname).toBe('/sign-in');
     expect(location.searchParams.get('error')).toBe('no_access');
     expect(sessionCookieOf(response)).toBeUndefined();
 

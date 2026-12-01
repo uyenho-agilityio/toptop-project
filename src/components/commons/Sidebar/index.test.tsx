@@ -48,14 +48,14 @@ describe('Sidebar', () => {
     );
 
     const sales = screen.getByRole('link', { name: 'Sales' });
-    expect(sales).toHaveAttribute('href', '/en/sales');
+    expect(sales).toHaveAttribute('href', '/sales');
     expect(sales).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute(
       'aria-current',
     );
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
       'href',
-      '/en/settings',
+      '/settings',
     );
   });
 

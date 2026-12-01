@@ -68,8 +68,8 @@ export const startGoogleSignIn = (auth: Auth, ip = '203.0.113.1') =>
       },
       body: JSON.stringify({
         provider: 'google',
-        callbackURL: '/en',
-        errorCallbackURL: '/en/sign-in',
+        callbackURL: '/',
+        errorCallbackURL: '/sign-in',
       }),
     }),
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui';
 import { NO_ACCESS_ERROR } from '@/constants';
@@ -22,7 +22,6 @@ const messageForError = (error?: string): Message | null => {
 
 export const SignInPanel = ({ error, className }: SignInPanelProps) => {
   const t = useTranslations('SignIn');
-  const locale = useLocale();
   const [message, setMessage] = useState<Message | null>(
     messageForError(error),
   );
@@ -33,8 +32,8 @@ export const SignInPanel = ({ error, className }: SignInPanelProps) => {
     setMessage(null);
     try {
       const url = await signInWithGoogle({
-        callbackURL: `/${locale}`,
-        errorCallbackURL: signInPath(locale),
+        callbackURL: '/',
+        errorCallbackURL: signInPath(),
       });
       window.location.assign(url);
     } catch (cause) {

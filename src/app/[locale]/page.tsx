@@ -12,7 +12,7 @@ const HomePage = async ({
   const { locale } = await params;
   setRequestLocale(locale);
   const session = await getSession();
-  if (!session) redirect(signInPath(locale));
+  if (!session) redirect(signInPath());
   const t = await getTranslations('Home');
 
   return (

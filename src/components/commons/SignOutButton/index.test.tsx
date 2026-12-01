@@ -35,7 +35,7 @@ describe('SignOutButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
     expect(fetchMock.mock.calls[0][0]).toBe('/api/auth/sign-out');
-    expect(assign).toHaveBeenCalledWith('/en/sign-in');
+    expect(assign).toHaveBeenCalledWith('/sign-in');
   });
 
   it('should stay on the page and say so when sign-out fails', async () => {

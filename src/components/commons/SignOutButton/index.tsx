@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui';
 import { signOut } from '@/services';
@@ -12,7 +12,6 @@ type SignOutButtonProps = {
 
 export const SignOutButton = ({ className }: SignOutButtonProps) => {
   const t = useTranslations('SignOut');
-  const locale = useLocale();
   const [isFailed, setIsFailed] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
@@ -21,7 +20,7 @@ export const SignOutButton = ({ className }: SignOutButtonProps) => {
     setIsFailed(false);
     try {
       await signOut();
-      window.location.assign(signInPath(locale));
+      window.location.assign(signInPath());
     } catch {
       setIsFailed(true);
       setIsPending(false);
