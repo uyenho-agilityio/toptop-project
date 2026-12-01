@@ -72,20 +72,20 @@ describe('AppHeader', () => {
     );
   });
 
-  it('should hide the AI Assistant button when not allowed', () => {
+  it('should hide the Ask AI button when not allowed', () => {
     renderWithIntl(
       <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
     );
 
     expect(
-      screen.queryByRole('button', { name: /AI Assistant/ }),
+      screen.queryByRole('button', { name: /Ask AI/ }),
     ).not.toBeInTheDocument();
   });
 
-  it('should show the AI Assistant button when allowed, marked coming soon', () => {
+  it('should show the Ask AI button when allowed, marked coming soon', () => {
     renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} showAskAi />);
 
-    const ai = screen.getByRole('button', { name: /AI Assistant/ });
+    const ai = screen.getByRole('button', { name: /Ask AI/ });
     expect(ai).toBeDisabled();
     expect(ai).toHaveAttribute('title', 'Coming soon');
   });

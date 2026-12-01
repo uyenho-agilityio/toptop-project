@@ -8,14 +8,14 @@ import { cn } from '@/utils';
 type AppHeaderProps = {
   title: string;
   viewer: ShellViewer;
-  /** The AI Assistant button is for Admins only (Q-FND-6). */
+  /** The Ask AI button is for Admins only (Q-FND-6). */
   showAskAi: boolean;
   onMenuClick?: () => void;
   /** Slot for the shared period filter (T-21). */
   filter?: ReactNode;
   /** Line under the title, such as the compared period (T-21). */
   context?: ReactNode;
-  /** Page quick actions, shown before the AI Assistant button. */
+  /** Page quick actions, shown before the Ask AI button. */
   actions?: ReactNode;
   className?: string;
 };

@@ -59,7 +59,7 @@ describe('AppShell', () => {
     ).toBeInTheDocument();
   });
 
-  it('should show the AI Assistant to an Admin only', () => {
+  it('should show Ask AI to an Admin only', () => {
     renderWithIntl(
       <AppShell viewer={userViewer(['sales'])}>
         <p>page content</p>
@@ -67,7 +67,7 @@ describe('AppShell', () => {
     );
 
     expect(
-      screen.queryByRole('button', { name: /AI Assistant/ }),
+      screen.queryByRole('button', { name: /Ask AI/ }),
     ).not.toBeInTheDocument();
   });
 
