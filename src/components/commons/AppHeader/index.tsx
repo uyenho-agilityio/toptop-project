@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Button } from '@/components/ui';
 import type { ShellViewer } from '@/types';
 import { cn } from '@/utils';
+import { LanguageSwitch } from '../LanguageSwitch';
 
 type AppHeaderProps = {
   title: string;
@@ -15,7 +16,7 @@ type AppHeaderProps = {
   filter?: ReactNode;
   /** Line under the title, such as the compared period (T-21). */
   context?: ReactNode;
-  /** Page quick actions, shown before the Ask AI button. */
+  /** Page quick actions, shown before the Ask AI button and the language switch. */
   actions?: ReactNode;
   className?: string;
 };
@@ -76,6 +77,7 @@ export const AppHeader = ({
             <span className="max-sm:sr-only">{t('askAi')}</span>
           </Button>
         )}
+        <LanguageSwitch />
       </div>
     </header>
   );

@@ -10,8 +10,8 @@
 | Q-SEED-2 | **The M1 seed holds accounts, Businesses, shops and permissions only.** M1 has no orders or cost tables (decision of 2026-11-26: no cost or profit processing in M1, M4 adds the tables). Order fixtures for the engine tests are a test concern, see Q-ENG-3. | 2026-11-26, product owner |
 | Q-SEED-3 | **Sample accounts sign in through a dev-only account picker**, like the account list in the Prototype (`loginView()`). It is off in production, where only Google sign-in exists. The seed also never runs in production. | 2026-11-26, product owner |
 | Q-SEED-1 | **Keep the Prototype's sample roles as test data**: a System Admin, Admins and Users with different module grants. No new role is added. | 2026-11-26, product owner |
-| Q-I18N-1 | **The default app language is English.** Vietnamese stays available through the language toggle, as in the Prototype. Code, commits and docs are English only. | 2026-11-26, product owner |
-| Q-I18N-2 | Language and theme are stored in the browser in M1 (Prototype `localStorage` keys `tt-lang`, `tt-theme`). | 2026-11-26, product owner accepted the proposed default |
+| Q-I18N-1 | **The default app language is English, unless the browser prefers Vietnamese.** A browser whose preferred language is Vietnamese opens in Vietnamese; any other opens in English. The language toggle switches at any time, as in the Prototype, and the choice it makes is remembered and wins over the browser language. Code, commits and docs are English only. | 2026-11-26, product owner; changed 2026-12-01, product owner (T-129 design: browser language first) |
+| Q-I18N-2 | Language and theme are stored in the browser in M1. The theme uses `localStorage` (Prototype key `tt-theme`). The language uses the `NEXT_LOCALE` cookie for one year instead of `tt-lang`, because the server renders each page in the chosen language. | 2026-11-26, product owner accepted the proposed default; language storage changed 2026-12-01, product owner (T-129 design) |
 | Q-I18N-3 | **Use `next-intl` (Next.js App Router) with exactly two languages: English (`en`) and Vietnamese (`vi`).** English is the default. No other language and no other i18n library. Messages live in one catalog per language. The product serves customers in Vietnam, so two languages are enough; code, commits and docs stay English only. | 2026-11-27, product owner |
 | Q-I18N-4 | Language is a stored setting, not part of the URL. | 2026-11-26, product owner accepted the proposed default |
 | Q-THEME-1 | The theme follows the system until the user toggles; after that the toggle keeps the choice (as in the Prototype). | 2026-11-26, product owner accepted the proposed default |
@@ -26,7 +26,7 @@
 
 ### Multi-language (T-129)
 
-- Two languages: English (EN) and Vietnamese (VI). **English is the default**; Vietnamese is available through the language toggle, as in the Prototype (Q-I18N-1). Code, commits and docs are English only.
+- Two languages: English (EN) and Vietnamese (VI). **English is the default, unless the browser prefers Vietnamese**; the language toggle switches at any time and its choice is remembered, as in the Prototype (Q-I18N-1). Code, commits and docs are English only.
 - All visible text comes from message catalogs. There is no hard-coded text in code (Plan T-129).
 - Dates, numbers and money follow the language (same helper as T-05):
   - Vietnamese: decimal comma, `d/m/yyyy`, amount suffixes "triệu" and "tỷ" for compact money.
@@ -111,13 +111,13 @@ Token values live in CSS, because Tailwind v4 builds its utility classes (`bg-pr
 
 - A translation key is missing for the active language: show the English text, and report the missing key in development and in tests.
 - Text length differs between languages: no clipped or overflowing labels in the shell.
-- A browser blocks local storage: the app still works, with the system theme and the default language. (The Prototype wraps storage access in try/catch.)
+- A browser blocks local storage or cookies: the app still works, with the system theme and the language from the browser (English unless the browser prefers Vietnamese). (The Prototype wraps storage access in try/catch.)
 - A user changes language or theme on the login screen, then signs in: the choice is kept.
 - Seed or account picker reached in production: both refuse to run. (Q-SEED-3)
 
 ## Acceptance criteria
 
-- [ ] The app opens in English by default, and the whole app can be used in Vietnamese and in English, with no hard-coded text, and the language can be switched at any time.
+- [ ] The app opens in English unless the browser prefers Vietnamese, and the whole app can be used in Vietnamese and in English, with no hard-coded text, and the language can be switched at any time.
 - [ ] Dates, numbers and money follow the language.
 - [ ] The theme follows the system by default, has a manual toggle, and the choice is remembered.
 - [ ] Every color token in "Color tokens" has a light and a dark value, is defined only in the theme files in `src/themes` ("Theme files"), and passes a readability check in both themes; no file outside `src/themes` hard-codes a color.

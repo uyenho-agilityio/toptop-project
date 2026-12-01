@@ -20,7 +20,7 @@ const ModulePage = async ({ params }: ModulePageProps) => {
   const { locale, module } = await params;
   if (!isModuleCode(module)) notFound();
   setRequestLocale(locale);
-  await requireAccess(locale);
+  await requireAccess();
   const t = await getTranslations('Shell');
 
   return (

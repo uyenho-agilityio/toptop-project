@@ -78,12 +78,12 @@ export const getAccess = async () => {
 // Called by each page, not the layout: a layout does not run again on a
 // client-side navigation (Next.js authentication guide, "Layouts and auth
 // checks").
-export const requireAccess = async (locale: string): Promise<Access> => {
+export const requireAccess = async (): Promise<Access> => {
   const access = await getAccess();
   if (access.status === 'allowed') return access;
   redirect(
-    accessRedirect({ status: access.status, locale, isNoAccessPage: false }) ??
-      signInPath(locale),
+    accessRedirect({ status: access.status, isNoAccessPage: false }) ??
+      signInPath(),
   );
 };
 

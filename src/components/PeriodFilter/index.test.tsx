@@ -9,7 +9,7 @@ const url = vi.hoisted(() => ({ search: '', replace: vi.fn() }));
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams(url.search),
-  usePathname: () => '/en/sales',
+  usePathname: () => '/sales',
   useRouter: () => ({ replace: url.replace, push: vi.fn(), prefetch: vi.fn() }),
 }));
 
@@ -67,9 +67,7 @@ describe('PeriodFilter', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Monthly' }));
 
     expect(url.replace).toHaveBeenCalledTimes(1);
-    expect(String(url.replace.mock.calls[0][0])).toBe(
-      '/en/sales?period=monthly',
-    );
+    expect(String(url.replace.mock.calls[0][0])).toBe('/sales?period=monthly');
   });
 
   it('should show the Vietnamese labels', () => {

@@ -126,11 +126,11 @@ describe('MetricCard', () => {
     expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-danger');
   });
 
-  it('should link the whole card to its module in the active locale', () => {
+  it('should link the whole card to its module page', () => {
     card();
 
     const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('href', '/en/sales');
+    expect(link).toHaveAttribute('href', '/sales');
     expect(link).toHaveTextContent('Net revenue');
     expect(link).toHaveTextContent('What the shop really sold.');
   });
@@ -167,7 +167,7 @@ describe('MetricCard', () => {
   it('should follow the active language', () => {
     card({ value: null, change: undefined }, 'vi');
     expect(screen.getByText('Chưa có dữ liệu')).toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/vi/sales');
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/sales');
     cleanup();
 
     card({}, 'vi');

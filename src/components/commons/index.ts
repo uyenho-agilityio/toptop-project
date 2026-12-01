@@ -3,6 +3,7 @@ export * from './AppShell';
 export * from './Button';
 export * from './Card';
 export * from './Heading';
+export * from './LanguageSwitch';
 export * from './LoadingIndicator';
 export * from './MetricCard';
 export * from './Sidebar';

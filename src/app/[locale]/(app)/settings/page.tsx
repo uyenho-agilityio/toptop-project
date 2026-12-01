@@ -9,7 +9,7 @@ type SettingsPageProps = {
 const SettingsPage = async ({ params }: SettingsPageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireAccess(locale);
+  await requireAccess();
   const t = await getTranslations('Shell');
 
   return (
