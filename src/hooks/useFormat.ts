@@ -8,6 +8,7 @@ import {
   formatMoneyCompact,
   formatNumber,
   formatRangeLabel,
+  getWeekdayLabels,
 } from '@/utils';
 
 type Amount = number | bigint;
@@ -25,5 +26,6 @@ export const useFormat = () => {
     formatDate: (value: Date | string) => formatDate(value, locale),
     formatMonth: (value: string) => formatMonth(value, locale),
     formatRangeLabel: (range: DateRange) => formatRangeLabel(range, locale),
+    weekdayLabels: () => getWeekdayLabels(locale),
   };
 };

@@ -4,13 +4,15 @@ import { useTranslations } from 'next-intl';
 import { PERIODS } from '@/constants';
 import { usePeriod } from '@/hooks';
 import { cn } from '@/utils';
+import { CustomRangePicker } from '../CustomRangePicker';
 
 type PeriodFilterProps = {
   className?: string;
 };
 
 // The Daily, Weekly and Monthly buttons shared by every module that shows the
-// filter (spec m1-period-filter, Prototype `filterBar()`). Custom comes in T-22.
+// filter, and the Custom button with its calendar (spec m1-period-filter,
+// Prototype `filterBar()`).
 export const PeriodFilter = ({ className }: PeriodFilterProps) => {
   const t = useTranslations('Period');
   const { period, setPeriod } = usePeriod();
@@ -35,6 +37,7 @@ export const PeriodFilter = ({ className }: PeriodFilterProps) => {
           {t(item)}
         </button>
       ))}
+      <CustomRangePicker />
     </div>
   );
 };

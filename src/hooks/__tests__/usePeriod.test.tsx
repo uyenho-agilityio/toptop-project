@@ -91,4 +91,42 @@ describe('usePeriod', () => {
     });
     expect(options).toMatchObject({ scroll: false });
   });
+
+  it('should read the custom range from the URL', () => {
+    url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    expect(result.current.period).toBe('custom');
+    expect(result.current.range).toEqual({
+      current: { from: '2026-11-05', to: '2026-11-10' },
+      previous: { from: '2026-10-30', to: '2026-11-04' },
+      days: 6,
+    });
+  });
+
+  it('should write the custom range and custom period to the URL', () => {
+    url.search = 'tab=orders';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setCustomRange('2026-11-02', '2026-11-08'));
+
+    const [href] = url.replace.mock.calls[0];
+    const [pathname, search] = String(href).split('?');
+    expect(pathname).toBe('/sales');
+    expect(Object.fromEntries(new URLSearchParams(search))).toEqual({
+      tab: 'orders',
+      period: 'custom',
+      from: '2026-11-02',
+      to: '2026-11-08',
+    });
+  });
+
+  it('should remove the custom dates when a quick period is pressed', () => {
+    url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setPeriod('monthly'));
+
+    expect(String(url.replace.mock.calls[0][0])).toBe('/sales?period=monthly');
+  });
 });

@@ -43,6 +43,17 @@ describe('PeriodCompare', () => {
     ).toBeInTheDocument();
   });
 
+  it('should name the dates of a custom range and the range before it', () => {
+    url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
+    renderWithIntl(<PeriodCompare />);
+
+    expect(
+      screen.getByText(
+        'Nov 5, 2026 – Nov 10, 2026 vs Oct 30, 2026 – Nov 4, 2026',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('should name the months for Monthly', () => {
     url.search = 'period=monthly';
     renderWithIntl(<PeriodCompare />);

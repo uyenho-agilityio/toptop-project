@@ -63,6 +63,12 @@
     "daily": "Ngày",
     "weekly": "Tuần",
     "monthly": "Tháng",
+    "custom": "Tùy chỉnh",
+    "pickRange": "Chọn khoảng ngày",
+    "hint": "Chọn ngày bắt đầu, rồi chọn ngày kết thúc",
+    "apply": "OK",
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
     "compared": "{current} so với {previous}"
   },
   "NoAccess": {
