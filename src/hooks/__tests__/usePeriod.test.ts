@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
+import { createElement, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePeriod } from '../usePeriod';
 
@@ -16,11 +16,14 @@ vi.mock('next/navigation', async importOriginal => ({
   useRouter: () => ({ replace: url.replace, push: vi.fn(), prefetch: vi.fn() }),
 }));
 
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <NextIntlClientProvider locale="en" messages={{}}>
-    {children}
-  </NextIntlClientProvider>
-);
+const wrapper = ({ children }: { children: ReactNode }) => {
+  const props: ComponentProps<typeof NextIntlClientProvider> = {
+    locale: 'en',
+    messages: {},
+    children,
+  };
+  return createElement(NextIntlClientProvider, props);
+};
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
