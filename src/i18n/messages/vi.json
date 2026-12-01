@@ -78,5 +78,28 @@
       "admin": "Quản trị viên",
       "user": "Thành viên"
     }
+  },
+  "Invitations": {
+    "title": "Mời người dùng",
+    "description": "Nhập email Google của người đó. Ứng dụng tạo liên kết để bạn sao chép và gửi; ứng dụng không gửi email.",
+    "email": "Email",
+    "create": "Tạo lời mời",
+    "linkLabel": "Liên kết mời",
+    "linkHint": "Chỉ dùng một lần. Hết hạn sau 7 ngày. Chỉ tài khoản Google có email này mới dùng được.",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã sao chép",
+    "listTitle": "Lời mời",
+    "empty": "Chưa có lời mời nào",
+    "expires": "Hết hạn",
+    "revoke": "Thu hồi",
+    "status": {
+      "invited": "Đã mời",
+      "accepted": "Đã chấp nhận",
+      "revoked": "Đã thu hồi",
+      "expired": "Đã hết hạn"
+    },
+    "rateLimited": "Bạn đã đạt giới hạn 20 lời mời mỗi giờ. Vui lòng thử lại sau.",
+    "failed": "Không tạo được lời mời. Vui lòng thử lại.",
+    "revokeFailed": "Không thu hồi được lời mời. Vui lòng thử lại."
   }
 }

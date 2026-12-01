@@ -78,5 +78,28 @@
       "admin": "Admin",
       "user": "User"
     }
+  },
+  "Invitations": {
+    "title": "Invite a User",
+    "description": "Enter the person’s Google email. The app creates a link for you to copy and send; it does not send email.",
+    "email": "Email",
+    "create": "Create invitation",
+    "linkLabel": "Invitation link",
+    "linkHint": "Single use. Expires in 7 days. Only the Google account with this email can use it.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "listTitle": "Invitations",
+    "empty": "No invitations yet",
+    "expires": "Expires",
+    "revoke": "Revoke",
+    "status": {
+      "invited": "Invited",
+      "accepted": "Accepted",
+      "revoked": "Revoked",
+      "expired": "Expired"
+    },
+    "rateLimited": "You have reached the limit of 20 invitations per hour. Try again later.",
+    "failed": "The invitation could not be created. Try again.",
+    "revokeFailed": "The invitation could not be revoked. Try again."
   }
 }

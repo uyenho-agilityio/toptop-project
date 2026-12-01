@@ -205,6 +205,10 @@ export const invitation = pgTable(
     inviterId: text()
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    // SHA-256 (hex) of the random invitation token (T-11). The token itself is
+    // shown once, in the link, and never stored. Nullable only for rows made
+    // before T-11.
+    tokenHash: text().unique(),
     createdAt: createdAt(),
   },
   table => [
