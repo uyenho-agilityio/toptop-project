@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server';
-import { SignInPanel } from '@/components/commons';
+import { LanguageSwitch, SignInPanel } from '@/components/commons';
 
 type SignInPageProps = {
   params: Promise<{ locale: string }>;
@@ -13,7 +13,8 @@ const SignInPage = async ({ params, searchParams }: SignInPageProps) => {
   const { error } = await searchParams;
 
   return (
-    <main className="bg-background text-foreground flex min-h-screen items-center justify-center p-6">
+    <main className="bg-background text-foreground relative flex min-h-screen items-center justify-center p-6">
+      <LanguageSwitch className="absolute top-4 right-4" />
       <SignInPanel error={typeof error === 'string' ? error : undefined} />
     </main>
   );

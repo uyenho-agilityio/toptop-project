@@ -75,8 +75,8 @@ describe('SignInPanel', () => {
 
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
       provider: 'google',
-      callbackURL: '/en',
-      errorCallbackURL: '/en/sign-in',
+      callbackURL: '/',
+      errorCallbackURL: '/sign-in',
     });
     expect(assign).toHaveBeenCalledWith('https://accounts.google.com/auth');
   });

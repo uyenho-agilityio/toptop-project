@@ -4,6 +4,7 @@ export * from './Card';
 export * from './ComingSoon';
 export * from './DataValue';
 export * from './Heading';
+export * from './LanguageSwitch';
 export * from './MetricCard';
 export * from './PeriodCompare';
 export * from './PeriodFilter';

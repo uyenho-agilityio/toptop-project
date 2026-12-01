@@ -1,20 +1,23 @@
 import { LOCALES, NO_ACCESS_PATH, SIGN_IN_PATH } from '@/constants';
 import type { AccessStatus } from '@/types';
 
-// Pages a signed-out visitor may open: only the sign-in page, in each locale.
+// The language is a stored setting, not part of the URL (spec Q-I18N-4).
+
+// Pages a signed-out visitor may open: only the sign-in page. The language
+// switch passes through `/{locale}/sign-in`, which the next-intl middleware
+// then redirects to `/sign-in` with the query kept.
 export const isPublicPath = (pathname: string) => {
-  const [, locale, ...rest] = pathname.replace(/\/+$/, '').split('/');
+  const path = pathname.replace(/\/+$/, '');
   return (
-    (LOCALES as readonly string[]).includes(locale) &&
-    `/${rest.join('/')}` === SIGN_IN_PATH
+    path === SIGN_IN_PATH ||
+    LOCALES.some(locale => path === `/${locale}${SIGN_IN_PATH}`)
   );
 };
 
-export const signInPath = (locale: string) => `/${locale}${SIGN_IN_PATH}`;
+export const signInPath = () => SIGN_IN_PATH;
 
 type SignInRedirectInput = {
   pathname: string;
-  locale: string;
   isSignedIn: boolean;
 };
 
@@ -22,16 +25,14 @@ type SignInRedirectInput = {
 // signed-out visitor of any other page, otherwise nowhere (`null`).
 export const signInRedirect = ({
   pathname,
-  locale,
   isSignedIn,
 }: SignInRedirectInput) =>
-  isSignedIn || isPublicPath(pathname) ? null : signInPath(locale);
+  isSignedIn || isPublicPath(pathname) ? null : signInPath();
 
-export const noAccessPath = (locale: string) => `/${locale}${NO_ACCESS_PATH}`;
+export const noAccessPath = () => NO_ACCESS_PATH;
 
 type AccessRedirectInput = {
   status: AccessStatus;
-  locale: string;
   /** True when the page being rendered is the no-access page itself. */
   isNoAccessPage: boolean;
 };
@@ -41,10 +42,9 @@ type AccessRedirectInput = {
 // allowed on the no-access page -> home.
 export const accessRedirect = ({
   status,
-  locale,
   isNoAccessPage,
 }: AccessRedirectInput) => {
-  if (status === 'signed_out') return signInPath(locale);
-  if (status === 'blocked') return isNoAccessPage ? null : noAccessPath(locale);
-  return isNoAccessPage ? `/${locale}` : null;
+  if (status === 'signed_out') return signInPath();
+  if (status === 'blocked') return isNoAccessPage ? null : noAccessPath();
+  return isNoAccessPage ? '/' : null;
 };

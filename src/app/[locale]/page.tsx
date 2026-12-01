@@ -9,7 +9,7 @@ const HomePage = async ({
 }) => {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { session } = await requireAccess(locale);
+  const { session } = await requireAccess();
   const t = await getTranslations('Home');
   const tSignOut = await getTranslations('SignOut');
 

@@ -5,3 +5,4 @@ export * from './change';
 export * from './metrics';
 export * from './paths';
 export * from './period';
+export * from './messages';

@@ -25,7 +25,6 @@ vi.mock('next/headers', async importOriginal => ({
   ...(await importOriginal<typeof import('next/headers')>()),
   headers: async () => requestHeaders.current,
 }));
-vi.mock('next-intl/server', () => ({ getLocale: async () => 'vi' }));
 const redirect = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ redirect }));
 
@@ -65,6 +64,6 @@ describe('createSignOut', () => {
     expect(
       await auth.api.getSession({ headers: new Headers({ cookie }) }),
     ).toBeNull();
-    expect(redirect).toHaveBeenCalledWith('/vi/sign-in');
+    expect(redirect).toHaveBeenCalledWith('/sign-in');
   });
 });

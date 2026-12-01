@@ -12,7 +12,7 @@ const url = vi.hoisted(() => ({
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams(url.search),
-  usePathname: () => '/en/sales',
+  usePathname: () => '/sales',
   useRouter: () => ({ replace: url.replace, push: vi.fn(), prefetch: vi.fn() }),
 }));
 
@@ -84,7 +84,7 @@ describe('usePeriod', () => {
     expect(url.replace).toHaveBeenCalledTimes(1);
     const [href, options] = url.replace.mock.calls[0];
     const [pathname, search] = String(href).split('?');
-    expect(pathname).toBe('/en/sales');
+    expect(pathname).toBe('/sales');
     expect(Object.fromEntries(new URLSearchParams(search))).toEqual({
       tab: 'orders',
       period: 'daily',

@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { NoAccessNotice } from '@/components';
+import { LanguageSwitch } from '@/components/commons';
 import { getAccess, signOut } from '@/server';
 import { accessRedirect } from '@/utils';
 
@@ -14,13 +15,14 @@ const NoAccessPage = async ({ params }: NoAccessPageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
   const { status } = await getAccess();
-  const target = accessRedirect({ status, locale, isNoAccessPage: true });
+  const target = accessRedirect({ status, isNoAccessPage: true });
   if (target) redirect(target);
   const t = await getTranslations('NoAccess');
   const tSignOut = await getTranslations('SignOut');
 
   return (
-    <main className="bg-page text-foreground flex min-h-screen items-center justify-center p-6">
+    <main className="bg-page text-foreground relative flex min-h-screen items-center justify-center p-6">
+      <LanguageSwitch className="absolute top-4 right-4" />
       <NoAccessNotice
         title={t('title')}
         body={t('body')}
