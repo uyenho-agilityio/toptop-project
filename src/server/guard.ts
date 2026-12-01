@@ -65,8 +65,13 @@ const requestAccessCheck = () => {
   return createAccessCheck(db, createAuth(db, env));
 };
 
-// Access for the current request, for server components and layouts.
-export const getAccess = async () => requestAccessCheck()(await headers());
+// Access for the current request, for server components. Reading the request
+// headers first makes the page dynamic, so it is never prerendered (and the
+// server environment is not needed at build time).
+export const getAccess = async () => {
+  const requestHeaders = await headers();
+  return requestAccessCheck()(requestHeaders);
+};
 
 // For a page of the app: anyone who may not see it is redirected (signed
 // out -> sign-in, blocked -> no-access page); otherwise the allowed access.
