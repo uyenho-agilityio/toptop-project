@@ -1,7 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
-import { NoAccessNotice } from '@/components';
-import { LanguageSwitch } from '@/components/commons';
+import { LanguageSwitch, NoAccessNotice } from '@/components';
 import { getAccess, signOut } from '@/server';
 import { accessRedirect } from '@/utils';
 

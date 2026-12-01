@@ -1,10 +1,11 @@
-import { useTranslations } from 'next-intl';
 import { RECORD_SOURCE_CODES, type RecordSourceCode } from '@/constants';
 import { cn } from '@/utils';
 
 type SourceLabelProps = {
-  /** A `record_source` code. Missing or unknown codes show "Unknown source". */
+  /** A `record_source` code. Missing or unknown codes show the unknown label. */
   source?: string | null;
+  /** Translated texts (the `SourceLabel` messages). */
+  labels: Record<RecordSourceCode | 'unknown', string>;
   className?: string;
 };
 
@@ -15,20 +16,13 @@ const isKnownSource = (
     source,
   );
 
-export const SourceLabel = ({ source, className }: SourceLabelProps) => {
-  const t = useTranslations('SourceLabel');
-
-  if (!isKnownSource(source)) {
-    return (
-      <span className={cn('text-muted-foreground text-xs italic', className)}>
-        {t('unknown')}
-      </span>
-    );
-  }
-
-  return (
+export const SourceLabel = ({ source, labels, className }: SourceLabelProps) =>
+  isKnownSource(source) ? (
     <span className={cn('text-muted-foreground text-xs', className)}>
-      {t(source)}
+      {labels[source]}
+    </span>
+  ) : (
+    <span className={cn('text-muted-foreground text-xs italic', className)}>
+      {labels.unknown}
     </span>
   );
-};

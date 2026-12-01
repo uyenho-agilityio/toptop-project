@@ -1,6 +1,7 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { renderWithIntl } from '../__tests__/intl';
+import en from '../../i18n/messages/en.json';
+import vi from '../../i18n/messages/vi.json';
 import { SourceLabel } from '.';
 
 afterEach(cleanup);
@@ -11,7 +12,7 @@ describe('SourceLabel', () => {
     ['import_file', 'File import'],
     ['manual_entry', 'Manual entry'],
   ])('should show the label for %s', (source, label) => {
-    renderWithIntl(<SourceLabel source={source} />);
+    render(<SourceLabel labels={en.SourceLabel} source={source} />);
 
     expect(screen.getByText(label)).toBeInTheDocument();
   });
@@ -21,20 +22,19 @@ describe('SourceLabel', () => {
     ['undefined', undefined],
     ['an unknown code', 'legacy_sync'],
   ])('should show "Unknown source" for %s, never a blank', (_, source) => {
-    renderWithIntl(<SourceLabel source={source} />);
+    render(<SourceLabel labels={en.SourceLabel} source={source} />);
 
     expect(screen.getByText('Unknown source')).toBeInTheDocument();
   });
 
-  it('should follow the active language', () => {
-    renderWithIntl(
+  it('should show the labels it is given, in any language', () => {
+    render(
       <>
-        <SourceLabel source="platform_api" />
-        <SourceLabel source="import_file" />
-        <SourceLabel source="manual_entry" />
-        <SourceLabel source={null} />
+        <SourceLabel labels={vi.SourceLabel} source="platform_api" />
+        <SourceLabel labels={vi.SourceLabel} source="import_file" />
+        <SourceLabel labels={vi.SourceLabel} source="manual_entry" />
+        <SourceLabel labels={vi.SourceLabel} source={null} />
       </>,
-      'vi',
     );
 
     expect(screen.getByText('Đồng bộ từ sàn')).toBeInTheDocument();
@@ -44,22 +44,28 @@ describe('SourceLabel', () => {
   });
 
   it('should apply a passed className', () => {
-    renderWithIntl(<SourceLabel source="manual_entry" className="font-bold" />);
+    render(
+      <SourceLabel
+        labels={en.SourceLabel}
+        source="manual_entry"
+        className="font-bold"
+      />,
+    );
 
     expect(screen.getByText('Manual entry')).toHaveClass('font-bold');
   });
 
   it('should show in a table and in a detail view', () => {
-    renderWithIntl(
+    render(
       <>
         <table>
           <tbody>
             <tr>
               <td>
-                <SourceLabel source="platform_api" />
+                <SourceLabel labels={en.SourceLabel} source="platform_api" />
               </td>
               <td>
-                <SourceLabel source={null} />
+                <SourceLabel labels={en.SourceLabel} source={null} />
               </td>
             </tr>
           </tbody>
@@ -67,7 +73,7 @@ describe('SourceLabel', () => {
         <dl aria-label="shop details">
           <dt>Source</dt>
           <dd>
-            <SourceLabel source="manual_entry" />
+            <SourceLabel labels={en.SourceLabel} source="manual_entry" />
           </dd>
         </dl>
       </>,

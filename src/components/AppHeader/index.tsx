@@ -1,10 +1,10 @@
 import { Menu, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/commons';
 import type { ShellViewer } from '@/types';
 import { cn } from '@/utils';
-import { LanguageSwitch } from '../LanguageSwitch';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 
 type AppHeaderProps = {
   title: string;

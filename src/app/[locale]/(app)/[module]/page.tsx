@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ComingSoon } from '@/components/commons';
+import { ComingSoon } from '@/components';
 import { APP_MODULES } from '@/constants';
 import { requireAccess } from '@/server';
 import type { ModuleCode } from '@/types';
@@ -23,7 +23,13 @@ const ModulePage = async ({ params }: ModulePageProps) => {
   await requireAccess();
   const t = await getTranslations('Shell');
 
-  return <ComingSoon title={t(`modules.${module}`)} />;
+  return (
+    <ComingSoon
+      title={t(`modules.${module}`)}
+      status={t('comingSoonTitle')}
+      body={t('comingSoonBody')}
+    />
+  );
 };
 
 export default ModulePage;

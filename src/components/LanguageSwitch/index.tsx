@@ -2,7 +2,7 @@
 
 import { Globe } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/commons';
 import { DEFAULT_LOCALE, LOCALES } from '@/constants';
 import { usePathname, useRouter } from '@/i18n';
 

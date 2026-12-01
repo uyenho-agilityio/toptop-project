@@ -1,0 +1,57 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Button } from '.';
+
+afterEach(cleanup);
+
+describe('Button', () => {
+  it('should run its action on click', async () => {
+    const onClick = vi.fn();
+    render(<Button onClick={onClick}>Save</Button>);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('should be a plain button by default so it never submits a form by accident', () => {
+    render(<Button>Save</Button>);
+
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
+  });
+
+  it('should submit its form when it is a submit button', async () => {
+    const onSubmit = vi.fn((event: Event) => event.preventDefault());
+    render(
+      <form onSubmit={e => onSubmit(e.nativeEvent)}>
+        <Button type="submit" variant="outline" size="sm">
+          Sign out
+        </Button>
+      </form>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('should be disabled and show a loading indicator while loading', async () => {
+    const onClick = vi.fn();
+    render(
+      <Button isLoading loadingLabel="Saving" onClick={onClick}>
+        Save
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: /Save/ });
+    expect(button).toBeDisabled();
+    expect(screen.getByRole('status', { name: 'Saving' })).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('should apply a passed className', () => {
+    render(<Button className="custom-class">Save</Button>);
+
+    expect(screen.getByRole('button')).toHaveClass('custom-class');
+  });
+});
