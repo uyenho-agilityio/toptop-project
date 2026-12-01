@@ -90,11 +90,12 @@ export const DateCalendar = ({
                 onClick={() => onPick(day)}
                 className={cn(
                   DAY_BUTTON,
-                  isEdge
-                    ? 'bg-primary font-semibold text-primary-foreground'
-                    : isBetween
-                      ? 'bg-background text-foreground'
-                      : 'text-foreground hover:bg-background',
+                  isEdge || isBetween
+                    ? cn(
+                        'bg-primary text-primary-foreground',
+                        isEdge && 'font-semibold',
+                      )
+                    : 'text-foreground hover:bg-background',
                 )}
               >
                 {Number(day.slice(8))}
