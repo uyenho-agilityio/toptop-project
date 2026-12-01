@@ -10,7 +10,7 @@ vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSelectedLayoutSegment: () => segment.current,
   useSearchParams: () => new URLSearchParams(),
-  usePathname: () => `/en/${segment.current ?? ''}`,
+  usePathname: () => `/${segment.current ?? ''}`,
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
 }));
 

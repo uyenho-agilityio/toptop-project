@@ -8,7 +8,7 @@ const url = vi.hoisted(() => ({ search: '' }));
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams(url.search),
-  usePathname: () => '/en/sales',
+  usePathname: () => '/sales',
   useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
 }));
 

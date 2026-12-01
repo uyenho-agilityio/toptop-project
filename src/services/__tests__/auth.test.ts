@@ -22,7 +22,7 @@ describe('signInWithGoogle', () => {
     );
 
     await expect(
-      signInWithGoogle({ callbackURL: '/en', errorCallbackURL: '/en/sign-in' }),
+      signInWithGoogle({ callbackURL: '/', errorCallbackURL: '/sign-in' }),
     ).resolves.toBe('https://accounts.google.com/o/oauth2/auth?x=1');
 
     const [url, init] = fetchMock.mock.calls[0];
@@ -30,8 +30,8 @@ describe('signInWithGoogle', () => {
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body)).toEqual({
       provider: 'google',
-      callbackURL: '/en',
-      errorCallbackURL: '/en/sign-in',
+      callbackURL: '/',
+      errorCallbackURL: '/sign-in',
     });
   });
 
@@ -39,7 +39,7 @@ describe('signInWithGoogle', () => {
     mockFetch(new Response('{}', { status: 429 }));
 
     await expect(
-      signInWithGoogle({ callbackURL: '/en', errorCallbackURL: '/en/sign-in' }),
+      signInWithGoogle({ callbackURL: '/', errorCallbackURL: '/sign-in' }),
     ).rejects.toMatchObject({ status: 429 } satisfies Partial<HttpError>);
   });
 });
