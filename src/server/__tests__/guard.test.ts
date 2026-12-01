@@ -71,7 +71,7 @@ beforeAll(async () => {
   });
   await testDb.actAsApp();
   auth = createAuth(testDb.db, testEnv);
-  checkAccess = createAccessCheck(testDb.db, auth);
+  checkAccess = createAccessCheck(testDb.db, auth, testEnv.SYSTEM_ADMIN_EMAIL);
 }, 30_000);
 
 afterEach(() => {
@@ -92,6 +92,36 @@ describe('createAccessCheck', () => {
     const { status, session } = await checkAccess(new Headers());
     expect(status).toBe('signed_out');
     expect(session).toBeNull();
+  });
+
+  it('should allow the configured System Admin with no Business and flag the role', async () => {
+    const headers = await signedInHeaders('system-admin@example.com');
+    const result = await checkAccess(headers);
+    expect(result).toMatchObject({ status: 'allowed', isSystemAdmin: true });
+    const memberships = await testDb.db
+      .select({ id: member.id })
+      .from(member)
+      .innerJoin(user, eq(member.userId, user.id))
+      .where(eq(user.email, 'system-admin@example.com'));
+    expect(memberships).toEqual([]);
+  });
+
+  it('should block the previous System Admin on the next request after the configured email changes', async () => {
+    const headers = await signedInHeaders('system-admin@example.com');
+    const checkWithNewAdmin = createAccessCheck(
+      testDb.db,
+      auth,
+      'new-admin@example.com',
+    );
+    expect((await checkWithNewAdmin(headers)).status).toBe('blocked');
+  });
+
+  it('should not flag an ordinary member as System Admin', async () => {
+    const headers = await signedInHeaders('admin-b@example.com');
+    expect(await checkAccess(headers)).toMatchObject({
+      status: 'allowed',
+      isSystemAdmin: false,
+    });
   });
 
   it('should allow an active member of an active Business', async () => {

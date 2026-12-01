@@ -9,6 +9,7 @@ import { hasAccess } from './access';
 import { createAuth } from './auth';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
+import { isSystemAdmin } from './system-admin';
 
 type Auth = ReturnType<typeof createAuth>;
 type Session = NonNullable<Awaited<ReturnType<Auth['api']['getSession']>>>;
@@ -16,23 +17,30 @@ type Session = NonNullable<Awaited<ReturnType<Auth['api']['getSession']>>>;
 export type AccessResult =
   | { status: Extract<AccessStatus, 'signed_out'>; session: null }
   | { status: Extract<AccessStatus, 'blocked'>; session: Session }
-  | { status: Extract<AccessStatus, 'allowed'>; session: Session };
+  | {
+      status: Extract<AccessStatus, 'allowed'>;
+      session: Session;
+      isSystemAdmin: boolean;
+    };
 
 /** What a route handler wrapped by `withAccess` receives: an allowed session. */
 export type Access = Extract<AccessResult, { status: 'allowed' }>;
 
-// The server-side access check (T-10): no session -> `signed_out`; a session
-// whose account is not active, or not a member of an active Business ->
-// `blocked`; otherwise `allowed`. Runs on every request, so a removal or a
-// suspension applies on the next one.
+// The server-side access check (T-10): no session -> `signed_out`; the
+// configured System Admin (T-122) -> `allowed` with no Business needed; a
+// session whose account is not active, or not a member of an active Business
+// -> `blocked`; otherwise `allowed`. The System Admin is read from the
+// configuration on every request, so a changed email takes effect at once.
 export const createAccessCheck =
-  (db: TenantDatabase, auth: Auth) =>
+  (db: TenantDatabase, auth: Auth, systemAdminEmail: string | null) =>
   async (requestHeaders: Headers): Promise<AccessResult> => {
     const session = await auth.api.getSession({ headers: requestHeaders });
     if (!session) return { status: 'signed_out', session: null };
+    if (isSystemAdmin(session.user.email, systemAdminEmail))
+      return { status: 'allowed', session, isSystemAdmin: true };
     if (!(await hasAccess(db, session.user.id)))
       return { status: 'blocked', session };
-    return { status: 'allowed', session };
+    return { status: 'allowed', session, isSystemAdmin: false };
   };
 
 type AccessCheck = ReturnType<typeof createAccessCheck>;
@@ -62,7 +70,7 @@ export const createWithAccess =
 const requestAccessCheck = () => {
   const env = getServerEnv();
   const db = createDb(env.DATABASE_URL);
-  return createAccessCheck(db, createAuth(db, env));
+  return createAccessCheck(db, createAuth(db, env), env.SYSTEM_ADMIN_EMAIL);
 };
 
 // Access for the current request, for server components. Reading the request

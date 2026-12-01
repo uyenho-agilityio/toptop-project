@@ -125,6 +125,19 @@ describe('Google sign-in', () => {
     expect(sessions).toEqual([]);
   });
 
+  it('should sign in the configured System Admin without an invitation and store its account', async () => {
+    const response = await signInWithGoogle(auth, 'system-admin@example.com');
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('/');
+    expect(sessionCookieOf(response)).toBeDefined();
+    const users = await testDb.db
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.email, 'system-admin@example.com'));
+    expect(users).toHaveLength(1);
+  });
+
   it('should block a returning account that is no longer a member of any Business', async () => {
     const response = await signInWithGoogle(auth, 'removed@example.com');
 
