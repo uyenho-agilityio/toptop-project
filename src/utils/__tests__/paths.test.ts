@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { isPublicPath, signInPath, signInRedirect } from '../paths';
 
 describe('isPublicPath', () => {
-  it.each(['/sign-in', '/sign-in/'])('should treat %s as public', pathname => {
-    expect(isPublicPath(pathname)).toBe(true);
-  });
+  it.each(['/sign-in', '/sign-in/', '/en/sign-in', '/vi/sign-in'])(
+    'should treat %s as public',
+    pathname => {
+      expect(isPublicPath(pathname)).toBe(true);
+    },
+  );
 
-  it.each(['/', '/sales', '/sign-in-later', '/en/sign-in', '/settings'])(
+  it.each(['/', '/sales', '/sign-in-later', '/fr/sign-in', '/vi/sales'])(
     'should treat %s as not public',
     pathname => {
       expect(isPublicPath(pathname)).toBe(false);
