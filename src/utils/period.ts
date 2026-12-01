@@ -25,9 +25,14 @@ export const parsePeriod = (value: string | null | undefined): Period =>
     : DEFAULT_PERIOD;
 
 const startOf = (period: Period, today: string) => {
-  if (period === 'daily') return today;
-  if (period === 'weekly') return addDays(today, -6);
-  return `${today.slice(0, 8)}01`;
+  switch (period) {
+    case 'daily':
+      return today;
+    case 'weekly':
+      return addDays(today, -6);
+    case 'monthly':
+      return `${today.slice(0, 8)}01`;
+  }
 };
 
 /**

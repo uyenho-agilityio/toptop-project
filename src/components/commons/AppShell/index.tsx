@@ -84,21 +84,19 @@ export const AppShell = ({
           viewer={viewer}
           showAskAi={menu.showAskAi}
           onMenuClick={() => setIsMenuOpen(true)}
-          filter={
-            hasPeriodFilter && (
+          actions={actions}
+          {...(hasPeriodFilter && {
+            filter: (
               <Suspense>
                 <PeriodFilter />
               </Suspense>
-            )
-          }
-          context={
-            hasPeriodFilter && (
+            ),
+            context: (
               <Suspense>
                 <PeriodCompare />
               </Suspense>
-            )
-          }
-          actions={actions}
+            ),
+          })}
         />
         <main className="mx-auto w-full max-w-content flex-1 p-4 sm:p-6">
           {hasAccess ? (
