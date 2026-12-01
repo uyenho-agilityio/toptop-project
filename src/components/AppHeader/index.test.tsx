@@ -136,4 +136,17 @@ describe('AppHeader', () => {
     expect(buttons.at(-1)).toHaveAccessibleName('Switch language');
     expect(buttons.at(-1)).toHaveTextContent('VI');
   });
+
+  it('should offer the theme switch next to the language switch', () => {
+    renderWithIntl(
+      <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Switch theme' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Switch language' }),
+    ).toBeInTheDocument();
+  });
 });
