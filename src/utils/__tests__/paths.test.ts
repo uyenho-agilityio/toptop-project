@@ -82,9 +82,9 @@ describe('accessRedirect', () => {
   });
 
   it('should send an allowed person away from the no-access page to home', () => {
-    expect(
-      accessRedirect({ status: 'allowed', isNoAccessPage: true }),
-    ).toBe('/');
+    expect(accessRedirect({ status: 'allowed', isNoAccessPage: true })).toBe(
+      '/',
+    );
   });
 
   it('should let an allowed person stay on an app page', () => {

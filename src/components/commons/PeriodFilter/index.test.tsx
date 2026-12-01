@@ -67,9 +67,7 @@ describe('PeriodFilter', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Monthly' }));
 
     expect(url.replace).toHaveBeenCalledTimes(1);
-    expect(String(url.replace.mock.calls[0][0])).toBe(
-      '/sales?period=monthly',
-    );
+    expect(String(url.replace.mock.calls[0][0])).toBe('/sales?period=monthly');
   });
 
   it('should show the Vietnamese labels', () => {
