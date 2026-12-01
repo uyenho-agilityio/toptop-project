@@ -1,8 +1,10 @@
 import 'server-only';
 
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { NO_ACCESS_ERROR, UNAUTHORIZED_ERROR } from '@/constants';
 import type { AccessStatus } from '@/types';
+import { accessRedirect, signInPath } from '@/utils';
 import { hasAccess } from './access';
 import { createAuth } from './auth';
 import { createDb, type TenantDatabase } from './database';
@@ -65,6 +67,20 @@ const requestAccessCheck = () => {
 
 // Access for the current request, for server components and layouts.
 export const getAccess = async () => requestAccessCheck()(await headers());
+
+// For a page of the app: anyone who may not see it is redirected (signed
+// out -> sign-in, blocked -> no-access page); otherwise the allowed access.
+// Called by each page, not the layout: a layout does not run again on a
+// client-side navigation (Next.js authentication guide, "Layouts and auth
+// checks").
+export const requireAccess = async (locale: string): Promise<Access> => {
+  const access = await getAccess();
+  if (access.status === 'allowed') return access;
+  redirect(
+    accessRedirect({ status: access.status, locale, isNoAccessPage: false }) ??
+      signInPath(locale),
+  );
+};
 
 // Every non-auth API route is exported as `withAccess(handler)`.
 export const withAccess =
