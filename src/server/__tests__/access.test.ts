@@ -5,8 +5,8 @@ import {
   seedTwoBusinesses,
   type TestDb,
 } from '../database/__tests__/test-db';
-import { invitation, user } from '../database/tables';
-import { isSignIn } from '../access';
+import { invitation, member, organization, user } from '../database/tables';
+import { hasAccess, isSignIn } from '../access';
 
 let testDb: TestDb;
 
@@ -49,6 +49,40 @@ beforeAll(async () => {
       inviterId: 'user-a',
     },
   ]);
+  // A suspended account that is still a member of an active Business.
+  await testDb.db.insert(user).values({
+    id: 'user-suspended',
+    name: 'Suspended',
+    email: 'suspended@example.com',
+    status: 'suspended',
+  });
+  await testDb.db.insert(organization).values({
+    id: 'biz-locked',
+    name: 'Locked Business',
+    slug: 'locked-business',
+    sellerTypeCode: 'individual',
+    status: 'suspended',
+  });
+  // An active account whose only Business is suspended.
+  await testDb.db.insert(user).values({
+    id: 'user-locked-biz',
+    name: 'Locked Biz',
+    email: 'locked-biz@example.com',
+  });
+  await testDb.db.insert(member).values([
+    {
+      id: 'member-suspended',
+      organizationId: 'biz-a',
+      userId: 'user-suspended',
+      role: 'user',
+    },
+    {
+      id: 'member-locked-biz',
+      organizationId: 'biz-locked',
+      userId: 'user-locked-biz',
+      role: 'admin',
+    },
+  ]);
   await testDb.actAsApp();
 }, 30_000);
 
@@ -83,5 +117,27 @@ describe('isSignIn', () => {
 
   it('should block an account whose invitation was accepted but who is no longer a member', async () => {
     expect(await isSignIn(testDb.db, 'accepted@example.com')).toBe(false);
+  });
+});
+
+describe('hasAccess', () => {
+  it('should allow an active member of an active Business', async () => {
+    expect(await hasAccess(testDb.db, 'user-a')).toBe(true);
+  });
+
+  it('should block an account that is no longer a member', async () => {
+    expect(await hasAccess(testDb.db, 'user-old')).toBe(false);
+  });
+
+  it('should block a suspended account', async () => {
+    expect(await hasAccess(testDb.db, 'user-suspended')).toBe(false);
+  });
+
+  it('should block a member of a suspended Business', async () => {
+    expect(await hasAccess(testDb.db, 'user-locked-biz')).toBe(false);
+  });
+
+  it('should block an unknown account', async () => {
+    expect(await hasAccess(testDb.db, 'user-unknown')).toBe(false);
   });
 });

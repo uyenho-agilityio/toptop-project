@@ -10,6 +10,8 @@ type AppLayoutProps = {
 const AppLayout = async ({ children, params }: AppLayoutProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Access is checked by each page (`requireAccess`), not here: a layout
+  // does not run again on a client-side navigation.
 
   return <AppShell viewer={SAMPLE_VIEWER}>{children}</AppShell>;
 };

@@ -1,8 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { redirect } from 'next/navigation';
-import { SignOutButton } from '@/components/commons';
-import { getSession } from '@/server';
-import { signInPath } from '@/utils';
+import { Button } from '@/components/ui';
+import { requireAccess, signOut } from '@/server';
 
 const HomePage = async ({
   params,
@@ -11,16 +9,20 @@ const HomePage = async ({
 }) => {
   const { locale } = await params;
   setRequestLocale(locale);
-  const session = await getSession();
-  if (!session) redirect(signInPath(locale));
+  const { session } = await requireAccess(locale);
   const t = await getTranslations('Home');
+  const tSignOut = await getTranslations('SignOut');
 
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-4 p-6">
       <h1 className="text-3xl font-semibold">{t('title')}</h1>
       <p className="opacity-70">{t('description')}</p>
       <p>{session.user.name}</p>
-      <SignOutButton />
+      <form action={signOut}>
+        <Button variant="outline" type="submit">
+          {tSignOut('button')}
+        </Button>
+      </form>
     </main>
   );
 };
