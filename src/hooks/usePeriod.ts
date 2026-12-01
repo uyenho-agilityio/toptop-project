@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CUSTOM_PERIOD, FROM_PARAM, PERIOD_PARAM, TO_PARAM } from '@/constants';
 import { usePathname, useRouter } from '@/i18n';
@@ -33,26 +34,35 @@ export const usePeriod = () => {
       : getPeriodRange(period, today);
 
   // A copy keeps every value of a repeated param, such as `shop=a&shop=b`.
-  const replaceQuery = (edit: (query: URLSearchParams) => void) => {
-    const query = new URLSearchParams(searchParams);
-    edit(query);
-    router.replace(`${pathname}?${query}`, { scroll: false });
-  };
+  const replaceQuery = useCallback(
+    (edit: (query: URLSearchParams) => void) => {
+      const query = new URLSearchParams(searchParams);
+      edit(query);
+      router.replace(`${pathname}?${query}`, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
 
   // A quick period leaves Custom, so the custom dates are removed.
-  const setPeriod = (next: Period) =>
-    replaceQuery(query => {
-      query.set(PERIOD_PARAM, next);
-      query.delete(FROM_PARAM);
-      query.delete(TO_PARAM);
-    });
+  const setPeriod = useCallback(
+    (next: Period) =>
+      replaceQuery(query => {
+        query.set(PERIOD_PARAM, next);
+        query.delete(FROM_PARAM);
+        query.delete(TO_PARAM);
+      }),
+    [replaceQuery],
+  );
 
-  const setCustomRange = (from: string, to: string) =>
-    replaceQuery(query => {
-      query.set(PERIOD_PARAM, CUSTOM_PERIOD);
-      query.set(FROM_PARAM, from);
-      query.set(TO_PARAM, to);
-    });
+  const setCustomRange = useCallback(
+    (from: string, to: string) =>
+      replaceQuery(query => {
+        query.set(PERIOD_PARAM, CUSTOM_PERIOD);
+        query.set(FROM_PARAM, from);
+        query.set(TO_PARAM, to);
+      }),
+    [replaceQuery],
+  );
 
   return { period, range, setPeriod, setCustomRange };
 };

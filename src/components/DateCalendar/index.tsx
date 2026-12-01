@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useFormat } from '@/hooks';
-import { cn, getMonthWeeks, monthOf, shiftMonth } from '@/utils';
+import { cn, getMonthOf, getMonthWeeks, shiftMonth } from '@/utils';
 
 type DateCalendarProps = {
   /** The month shown, as `yyyy-mm`. */
@@ -33,7 +33,7 @@ export const DateCalendar = ({
   const t = useTranslations('Period');
   const { formatDate, formatMonth, weekdayLabels } = useFormat();
   const weeks = getMonthWeeks(month);
-  const isNextBlocked = month >= monthOf(today);
+  const isNextBlocked = month >= getMonthOf(today);
 
   return (
     <div className={cn('w-64', className)}>

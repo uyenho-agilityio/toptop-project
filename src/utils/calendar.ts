@@ -12,7 +12,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 export const getWeekdayLabels = (locale: Locale) => [...WEEKDAYS[locale]];
 
 /** The `yyyy-mm` part of a `yyyy-mm-dd` day. */
-export const monthOf = (day: string) => day.slice(0, 7);
+export const getMonthOf = (day: string) => day.slice(0, 7);
 
 /** A `yyyy-mm` month moved by `count` months. */
 export const shiftMonth = (month: string, count: number) => {

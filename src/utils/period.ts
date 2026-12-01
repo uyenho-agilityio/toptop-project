@@ -73,12 +73,12 @@ export const getCustomPeriodRange = (
 
   return {
     current: { from: start, to: end },
-    previous: sameDaysBefore(start, days),
+    previous: getSameDaysBefore(start, days),
     days,
   };
 };
 
-const startOf = (period: Period, today: string) => {
+const getStartOf = (period: Period, today: string) => {
   switch (period) {
     case 'daily':
       return today;
@@ -90,7 +90,7 @@ const startOf = (period: Period, today: string) => {
 };
 
 /** The same number of days directly before `from` (Q-PER-1). */
-const sameDaysBefore = (from: string, days: number): DateRange => {
+const getSameDaysBefore = (from: string, days: number): DateRange => {
   const to = addDays(from, -1);
   return { from: addDays(to, -(days - 1)), to };
 };
@@ -99,25 +99,29 @@ const sameDaysBefore = (from: string, days: number): DateRange => {
  * The range right before the current one: the whole month before for Monthly
  * (Q-PER-7), else the same number of days (Q-PER-1).
  */
-const previousOf = (period: Period, from: string, days: number): DateRange => {
+const getPreviousRange = (
+  period: Period,
+  from: string,
+  days: number,
+): DateRange => {
   const to = addDays(from, -1);
   switch (period) {
     case 'monthly':
       return { from: `${to.slice(0, 8)}01`, to };
     case 'daily':
     case 'weekly':
-      return sameDaysBefore(from, days);
+      return getSameDaysBefore(from, days);
   }
 };
 
 /** The selected range ending today, and the range it is compared with. */
 export const getPeriodRange = (period: Period, today: string): PeriodRange => {
-  const from = startOf(period, today);
+  const from = getStartOf(period, today);
   const days = Math.round((Date.parse(today) - Date.parse(from)) / DAY_MS) + 1;
 
   return {
     current: { from, to: today },
-    previous: previousOf(period, from, days),
+    previous: getPreviousRange(period, from, days),
     days,
   };
 };

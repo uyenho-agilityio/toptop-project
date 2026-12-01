@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/commons';
 import { CUSTOM_PERIOD } from '@/constants';
 import { usePeriod } from '@/hooks';
 import type { RangeDraft } from '@/types';
-import { cn, monthOf, pickDay, vietnamToday } from '@/utils';
+import { cn, getMonthOf, pickDay, vietnamToday } from '@/utils';
 import { DateCalendar } from '../DateCalendar';
 
 // The Custom button of the period filter and the calendar popup behind it
@@ -16,7 +16,7 @@ export const CustomRangePicker = () => {
   const { period, range, setCustomRange } = usePeriod();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState<RangeDraft>({ from: null, to: null });
-  const [month, setMonth] = useState(monthOf(range.current.to));
+  const [month, setMonth] = useState(getMonthOf(range.current.to));
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Escape and a click outside close the popup without applying.
@@ -39,28 +39,39 @@ export const CustomRangePicker = () => {
 
   // Reopening during Custom shows the current range; from a quick period the
   // calendar starts empty, so OK waits for a start date.
-  const open = () => {
+  const { from: currentFrom, to: currentTo } = range.current;
+  const openPopup = useCallback(() => {
     setDraft(
       period === CUSTOM_PERIOD
-        ? { from: range.current.from, to: range.current.to }
+        ? { from: currentFrom, to: currentTo }
         : { from: null, to: null },
     );
-    setMonth(monthOf(range.current.to));
+    setMonth(getMonthOf(currentTo));
     setIsOpen(true);
-  };
+  }, [period, currentFrom, currentTo]);
 
-  const apply = () => {
+  const togglePopup = useCallback(
+    () => (isOpen ? setIsOpen(false) : openPopup()),
+    [isOpen, openPopup],
+  );
+
+  const applyDraft = useCallback(() => {
     if (draft.from === null) return;
     setCustomRange(draft.from, draft.to ?? draft.from);
     setIsOpen(false);
-  };
+  }, [draft.from, draft.to, setCustomRange]);
+
+  const pickInDraft = useCallback(
+    (day: string) => setDraft(current => pickDay(current, day)),
+    [],
+  );
 
   return (
     <div ref={rootRef} className="relative">
       <button
         type="button"
         aria-pressed={period === CUSTOM_PERIOD}
-        onClick={() => (isOpen ? setIsOpen(false) : open())}
+        onClick={togglePopup}
         className="min-h-8 cursor-pointer rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
       >
         {t('custom')}
@@ -80,11 +91,15 @@ export const CustomRangePicker = () => {
             from={draft.from}
             to={draft.to}
             onMonthChange={setMonth}
-            onPick={day => setDraft(current => pickDay(current, day))}
+            onPick={pickInDraft}
           />
           <p className="pt-2 text-xs text-muted-foreground">{t('hint')}</p>
           <div className="flex justify-end pt-2">
-            <Button size="sm" disabled={draft.from === null} onClick={apply}>
+            <Button
+              size="sm"
+              disabled={draft.from === null}
+              onClick={applyDraft}
+            >
               {t('apply')}
             </Button>
           </div>

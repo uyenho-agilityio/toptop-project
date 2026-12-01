@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getMonthWeeks,
   getWeekdayLabels,
-  monthOf,
+  getMonthOf,
   pickDay,
   shiftMonth,
 } from '../calendar';
@@ -70,9 +70,9 @@ describe('shiftMonth', () => {
   });
 });
 
-describe('monthOf', () => {
+describe('getMonthOf', () => {
   it('should give the yyyy-mm part of a day', () => {
-    expect(monthOf('2026-11-23')).toBe('2026-11');
+    expect(getMonthOf('2026-11-23')).toBe('2026-11');
   });
 });
 
