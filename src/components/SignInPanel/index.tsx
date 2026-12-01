@@ -3,7 +3,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/commons';
 import { NO_ACCESS_ERROR } from '@/constants';
 import { HttpError, signInWithGoogle } from '@/services';
 import { cn, signInPath } from '@/utils';
