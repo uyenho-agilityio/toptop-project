@@ -6,7 +6,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
 import { Button } from '@/components/commons';
+import { useFilterQuery } from '@/hooks';
 import { Link } from '@/i18n';
 import type { ShellMenu, ShellViewer } from '@/types';
 import { cn } from '@/utils';
@@ -56,6 +58,42 @@ const MenuLink = ({
   </li>
 );
 
+type ModuleLinksProps = {
+  modules: ShellMenu['modules'];
+  active?: string | null;
+  onNavigate?: () => void;
+  /** The translated label of a module code. */
+  getLabel: (code: string) => string;
+  /** The filter query kept on each module link (T-24). */
+  query: string;
+};
+
+const ModuleLinks = ({
+  modules,
+  active,
+  onNavigate,
+  getLabel,
+  query,
+}: ModuleLinksProps) => (
+  <>
+    {modules.map(code => (
+      <MenuLink
+        key={code}
+        href={`/${code}${query}`}
+        label={getLabel(code)}
+        icon={MODULE_ICONS[code]}
+        isActive={active === code}
+        onNavigate={onNavigate}
+      />
+    ))}
+  </>
+);
+
+// Reads the filter from the URL, so switching module keeps the period (T-24).
+const FilteredModuleLinks = (props: Omit<ModuleLinksProps, 'query'>) => (
+  <ModuleLinks {...props} query={useFilterQuery()} />
+);
+
 export const Sidebar = ({
   viewer,
   menu,
@@ -66,6 +104,12 @@ export const Sidebar = ({
 }: SidebarProps) => {
   const t = useTranslations('Shell');
   const tSignOut = useTranslations('SignOut');
+  const moduleProps = {
+    modules: menu.modules,
+    active,
+    onNavigate,
+    getLabel: (code: string) => t(`modules.${code}`),
+  };
 
   return (
     <div className={cn('flex h-full flex-col gap-6 p-4', className)}>
@@ -88,16 +132,9 @@ export const Sidebar = ({
 
       <nav aria-label={t('menu')} className="flex-1">
         <ul className="flex flex-col gap-1">
-          {menu.modules.map(code => (
-            <MenuLink
-              key={code}
-              href={`/${code}`}
-              label={t(`modules.${code}`)}
-              icon={MODULE_ICONS[code]}
-              isActive={active === code}
-              onNavigate={onNavigate}
-            />
-          ))}
+          <Suspense fallback={<ModuleLinks {...moduleProps} query="" />}>
+            <FilteredModuleLinks {...moduleProps} />
+          </Suspense>
         </ul>
         {menu.showSettings && (
           <ul className="mt-4 border-t border-border pt-4">
