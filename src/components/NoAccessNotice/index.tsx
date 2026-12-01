@@ -1,6 +1,5 @@
 import { LockKeyhole } from 'lucide-react';
-import { Card, Heading, Text } from '@/components/commons';
-import { Button } from '@/components/ui';
+import { Button, Card, Heading, Text } from '@/components/commons';
 
 type NoAccessNoticeProps = {
   /** Translated texts, passed in by the page (design Q11). */
