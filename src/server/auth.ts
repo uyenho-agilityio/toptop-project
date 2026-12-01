@@ -15,6 +15,7 @@ import type { ServerEnv } from '@/types';
 import { isSignIn } from './access';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
+import { isSystemAdmin } from './system-admin';
 
 // Each Business is one Better Auth organization that holds many shops.
 // Google is the only sign-in method, and only for invited people (Q-AUTH-1).
@@ -33,12 +34,14 @@ export const createAuth = (db: TenantDatabase, env: ServerEnv) =>
       // Runs before a new user is created and on every Google sign-in. A
       // refused account gets no user or session row and is sent to the error
       // URL with `?error=no_access`.
-      // Only an email Google has verified counts.
+      // Only an email Google has verified counts. The configured System Admin
+      // signs in without an invitation (T-122).
       validateUserInfo: async ({ user }) => {
         if (
           user.emailVerified === true &&
           user.email &&
-          (await isSignIn(db, user.email))
+          (isSystemAdmin(user.email, env.SYSTEM_ADMIN_EMAIL) ||
+            (await isSignIn(db, user.email)))
         )
           return;
         return { error: NO_ACCESS_ERROR };
