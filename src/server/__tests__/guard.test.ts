@@ -28,6 +28,7 @@ const people = [
   { id: 'user-removed', email: 'removed-later@example.com', biz: 'biz-a' },
   { id: 'user-suspended', email: 'suspended-later@example.com', biz: 'biz-a' },
   { id: 'user-biz-c', email: 'biz-c-admin@example.com', biz: 'biz-c' },
+  { id: 'user-locked', email: 'locked@example.com', biz: 'biz-a' },
 ];
 
 // Booting PGlite and applying the migrations takes a few seconds.
@@ -57,6 +58,11 @@ beforeAll(async () => {
       role: person.biz === 'biz-c' ? 'admin' : 'user',
     });
   }
+  // Suspended from the start: sign-in still lets a member in, the guard does not.
+  await testDb.db
+    .update(user)
+    .set({ status: 'suspended' })
+    .where(eq(user.id, 'user-locked'));
   await testDb.db.insert(account).values({
     id: 'account-b',
     accountId: 'google-admin-b@example.com',
@@ -142,8 +148,7 @@ describe('createWithAccess', () => {
   it('should answer 403 to a blocked person and not run the handler', async () => {
     const { handler, wrapped } = route();
     const response = await wrapped(
-      // Suspended in the test above; sign-in still lets a member in.
-      request(await signedInHeaders('suspended-later@example.com')),
+      request(await signedInHeaders('locked@example.com')),
       {},
     );
     expect(response.status).toBe(403);
