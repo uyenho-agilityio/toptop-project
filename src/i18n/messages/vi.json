@@ -21,7 +21,7 @@
     "business": "Doanh nghiệp",
     "oneBusiness": "Hiện tại mỗi tài khoản thuộc một Doanh nghiệp.",
     "settings": "Cài đặt",
-    "askAi": "Trợ lý AI",
+    "askAi": "Hỏi AI",
     "comingSoonHint": "Sắp ra mắt",
     "noShops": "Chưa có cửa hàng",
     "profile": "Hồ sơ",
@@ -54,6 +54,13 @@
   },
   "SignOut": {
     "button": "Đăng xuất"
+  },
+  "Period": {
+    "label": "Kỳ",
+    "daily": "Ngày",
+    "weekly": "Tuần",
+    "monthly": "Tháng",
+    "compared": "{current} so với {previous}"
   },
   "NoAccess": {
     "title": "Chưa có quyền truy cập",

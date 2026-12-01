@@ -1,0 +1,40 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { PERIODS } from '@/constants';
+import { usePeriod } from '@/hooks';
+import { cn } from '@/utils';
+
+type PeriodFilterProps = {
+  className?: string;
+};
+
+// The Daily, Weekly and Monthly buttons shared by every module that shows the
+// filter (spec m1-period-filter, Prototype `filterBar()`). Custom comes in T-22.
+export const PeriodFilter = ({ className }: PeriodFilterProps) => {
+  const t = useTranslations('Period');
+  const { period, setPeriod } = usePeriod();
+
+  return (
+    <div
+      role="group"
+      aria-label={t('label')}
+      className={cn(
+        'inline-flex rounded-lg border border-border bg-surface p-0.5',
+        className,
+      )}
+    >
+      {PERIODS.map(item => (
+        <button
+          key={item}
+          type="button"
+          aria-pressed={period === item}
+          onClick={() => setPeriod(item)}
+          className="min-h-8 cursor-pointer rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        >
+          {t(item)}
+        </button>
+      ))}
+    </div>
+  );
+};

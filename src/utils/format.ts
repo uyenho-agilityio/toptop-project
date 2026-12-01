@@ -99,7 +99,7 @@ export const formatMoneyCompact = (value: Amount, locale: Locale) => {
 };
 
 /** Year, month and day of a moment in Vietnam time (spec Q-FND-5). */
-const vietnamDay = (moment: Date) => {
+export const vietnamDay = (moment: Date) => {
   if (Number.isNaN(moment.getTime())) {
     throw new RangeError('Cannot format an invalid date');
   }
@@ -142,4 +142,15 @@ export const formatDate = (value: Date | string, locale: Locale) => {
   return locale === 'vi'
     ? `${day}/${month}/${year}`
     : `${MONTHS_EN[month - 1]} ${day}, ${year}`;
+};
+
+/** The month of a `yyyy-mm-dd` day as `m/yyyy` (vi) or `Mon yyyy` (en). */
+export const formatMonth = (value: string, locale: Locale) => {
+  const plain = PLAIN_DATE.exec(value);
+  if (!plain) throw new RangeError(`Cannot format an invalid date: ${value}`);
+  const { year, month } = calendarDay(plain);
+
+  return locale === 'vi'
+    ? `${month}/${year}`
+    : `${MONTHS_EN[month - 1]} ${year}`;
 };

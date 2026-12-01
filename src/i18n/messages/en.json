@@ -21,7 +21,7 @@
     "business": "Business",
     "oneBusiness": "An account belongs to one Business for now.",
     "settings": "Settings",
-    "askAi": "AI Assistant",
+    "askAi": "Ask AI",
     "comingSoonHint": "Coming soon",
     "noShops": "No shops yet",
     "profile": "Profile",
@@ -54,6 +54,13 @@
   },
   "SignOut": {
     "button": "Sign out"
+  },
+  "Period": {
+    "label": "Period",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "compared": "{current} vs {previous}"
   },
   "NoAccess": {
     "title": "No access yet",

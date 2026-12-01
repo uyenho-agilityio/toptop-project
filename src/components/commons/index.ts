@@ -5,6 +5,8 @@ export * from './ComingSoon';
 export * from './DataValue';
 export * from './Heading';
 export * from './MetricCard';
+export * from './PeriodCompare';
+export * from './PeriodFilter';
 export * from './Sidebar';
 export * from './SignInPanel';
 export * from './SourceLabel';

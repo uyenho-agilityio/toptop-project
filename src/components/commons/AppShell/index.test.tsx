@@ -9,12 +9,24 @@ const segment = vi.hoisted(() => ({ current: 'sales' as string | null }));
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useSelectedLayoutSegment: () => segment.current,
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => `/en/${segment.current ?? ''}`,
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
 }));
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  // 10:00 on Nov 23, 2026 in Vietnam.
+  vi.setSystemTime(new Date('2026-11-23T03:00:00Z'));
   segment.current = 'sales';
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const WEEK_VS_WEEK =
+  'Nov 17, 2026 – Nov 23, 2026 vs Nov 10, 2026 – Nov 16, 2026';
 
 describe('AppShell', () => {
   it('should render the page with the active module as the title', () => {
@@ -47,7 +59,7 @@ describe('AppShell', () => {
     ).toBeInTheDocument();
   });
 
-  it('should show the AI Assistant to an Admin only', () => {
+  it('should show Ask AI to an Admin only', () => {
     renderWithIntl(
       <AppShell viewer={userViewer(['sales'])}>
         <p>page content</p>
@@ -55,7 +67,7 @@ describe('AppShell', () => {
     );
 
     expect(
-      screen.queryByRole('button', { name: /AI Assistant/ }),
+      screen.queryByRole('button', { name: /Ask AI/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -116,6 +128,38 @@ describe('AppShell', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it.each(['overview', 'sales', 'marketing', 'finance', 'supplier'])(
+    'should show the period filter and compared period once on %s',
+    module => {
+      segment.current = module;
+      renderWithIntl(
+        <AppShell viewer={adminViewer}>
+          <p>page content</p>
+        </AppShell>,
+      );
+
+      expect(screen.getAllByRole('group', { name: 'Period' })).toHaveLength(1);
+      expect(screen.getAllByText(WEEK_VS_WEEK)).toHaveLength(1);
+    },
+  );
+
+  it.each(['inventory', 'tax', 'reports', 'settings'])(
+    'should show no period filter on %s',
+    module => {
+      segment.current = module;
+      renderWithIntl(
+        <AppShell viewer={adminViewer}>
+          <p>page content</p>
+        </AppShell>,
+      );
+
+      expect(
+        screen.queryByRole('group', { name: 'Period' }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText(WEEK_VS_WEEK)).not.toBeInTheDocument();
+    },
+  );
 
   it('should apply a passed className', () => {
     const { container } = renderWithIntl(
