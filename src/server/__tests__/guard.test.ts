@@ -1,0 +1,164 @@
+// @vitest-environment node
+import { eq } from 'drizzle-orm';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import {
+  createTestDb,
+  seedTwoBusinesses,
+  type TestDb,
+} from '../database/__tests__/test-db';
+import { account, member, organization, user } from '../database/tables';
+import { createAuth } from '../auth';
+import { createAccessCheck, createWithAccess, type Access } from '../guard';
+import { BASE_URL, cookieHeader, signInWithGoogle, testEnv } from './google';
+
+let testDb: TestDb;
+let auth: ReturnType<typeof createAuth>;
+let checkAccess: ReturnType<typeof createAccessCheck>;
+
+// Members who sign in first and then lose access in one of the three ways.
+const people = [
+  { id: 'user-removed', email: 'removed-later@example.com', biz: 'biz-a' },
+  { id: 'user-suspended', email: 'suspended-later@example.com', biz: 'biz-a' },
+  { id: 'user-biz-c', email: 'biz-c-admin@example.com', biz: 'biz-c' },
+];
+
+// Booting PGlite and applying the migrations takes a few seconds.
+beforeAll(async () => {
+  testDb = await createTestDb();
+  await seedTwoBusinesses(testDb.db);
+  await testDb.db.insert(organization).values({
+    id: 'biz-c',
+    name: 'Business C',
+    slug: 'business-c',
+    sellerTypeCode: 'individual',
+  });
+  for (const person of people) {
+    await testDb.db
+      .insert(user)
+      .values({ id: person.id, name: person.id, email: person.email });
+    await testDb.db.insert(account).values({
+      id: `account-${person.id}`,
+      accountId: `google-${person.email}`,
+      providerId: 'google',
+      userId: person.id,
+    });
+    await testDb.db.insert(member).values({
+      id: `member-${person.id}`,
+      organizationId: person.biz,
+      userId: person.id,
+      role: person.biz === 'biz-c' ? 'admin' : 'user',
+    });
+  }
+  await testDb.db.insert(account).values({
+    id: 'account-b',
+    accountId: 'google-admin-b@example.com',
+    providerId: 'google',
+    userId: 'user-b',
+  });
+  await testDb.actAsApp();
+  auth = createAuth(testDb.db, testEnv);
+  checkAccess = createAccessCheck(testDb.db, auth);
+}, 30_000);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+afterAll(async () => {
+  await testDb.client.close();
+});
+
+const signedInHeaders = async (email: string) => {
+  const response = await signInWithGoogle(auth, email);
+  return new Headers({ cookie: cookieHeader(response) });
+};
+
+describe('createAccessCheck', () => {
+  it('should report a request with no session cookie as signed out', async () => {
+    const { status, session } = await checkAccess(new Headers());
+    expect(status).toBe('signed_out');
+    expect(session).toBeNull();
+  });
+
+  it('should allow an active member of an active Business', async () => {
+    const headers = await signedInHeaders('admin-b@example.com');
+    const { status, session } = await checkAccess(headers);
+    expect(status).toBe('allowed');
+    expect(session?.user.email).toBe('admin-b@example.com');
+  });
+
+  it('should block a signed-in member on the next request after removal', async () => {
+    const headers = await signedInHeaders('removed-later@example.com');
+    await testDb.db.delete(member).where(eq(member.userId, 'user-removed'));
+    expect((await checkAccess(headers)).status).toBe('blocked');
+  });
+
+  it('should block a signed-in member on the next request after the account is suspended', async () => {
+    const headers = await signedInHeaders('suspended-later@example.com');
+    await testDb.db
+      .update(user)
+      .set({ status: 'suspended' })
+      .where(eq(user.id, 'user-suspended'));
+    expect((await checkAccess(headers)).status).toBe('blocked');
+  });
+
+  it('should block a signed-in member on the next request after the Business is suspended', async () => {
+    const headers = await signedInHeaders('biz-c-admin@example.com');
+    await testDb.db
+      .update(organization)
+      .set({ status: 'suspended' })
+      .where(eq(organization.id, 'biz-c'));
+    expect((await checkAccess(headers)).status).toBe('blocked');
+  });
+});
+
+describe('createWithAccess', () => {
+  const route = () => {
+    const handler = vi.fn(
+      async (_request: Request, _context: object, access: Access) =>
+        Response.json({ email: access.session.user.email }),
+    );
+    return { handler, wrapped: createWithAccess(checkAccess)(handler) };
+  };
+  const request = (headers = new Headers()) =>
+    new Request(`${BASE_URL}/api/sales`, { headers });
+
+  it('should answer 401 to a request with no session and not run the handler', async () => {
+    const { handler, wrapped } = route();
+    const response = await wrapped(request(), {});
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: 'unauthorized' });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('should answer 403 to a blocked person and not run the handler', async () => {
+    const { handler, wrapped } = route();
+    const response = await wrapped(
+      // Suspended in the test above; sign-in still lets a member in.
+      request(await signedInHeaders('suspended-later@example.com')),
+      {},
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'no_access' });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('should run the handler with the session for an allowed person', async () => {
+    const { handler, wrapped } = route();
+    const response = await wrapped(
+      request(await signedInHeaders('admin-b@example.com')),
+      {},
+    );
+    expect(response.status).toBe(200);
+    expect(handler).toHaveBeenCalledOnce();
+    expect(await response.json()).toEqual({ email: 'admin-b@example.com' });
+  });
+});
