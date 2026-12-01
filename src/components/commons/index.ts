@@ -7,6 +7,5 @@ export * from './Heading';
 export * from './MetricCard';
 export * from './Sidebar';
 export * from './SignInPanel';
-export * from './SignOutButton';
 export * from './SourceLabel';
 export * from './Text';

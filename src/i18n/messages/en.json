@@ -53,8 +53,7 @@
     "failed": "Sign-in failed. Please try again."
   },
   "SignOut": {
-    "button": "Sign out",
-    "failed": "Sign-out failed. Please try again."
+    "button": "Sign out"
   },
   "NoAccess": {
     "title": "No access yet",

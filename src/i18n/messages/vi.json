@@ -53,8 +53,7 @@
     "failed": "Đăng nhập không thành công. Vui lòng thử lại."
   },
   "SignOut": {
-    "button": "Đăng xuất",
-    "failed": "Đăng xuất không thành công. Vui lòng thử lại."
+    "button": "Đăng xuất"
   },
   "NoAccess": {
     "title": "Chưa có quyền truy cập",

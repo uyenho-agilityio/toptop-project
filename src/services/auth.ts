@@ -20,6 +20,3 @@ export const signInWithGoogle = async ({
   );
   return url;
 };
-
-// Ends the session; Better Auth clears the session cookie.
-export const signOut = () => httpClient.post('/api/auth/sign-out', {});
