@@ -3,6 +3,8 @@ export * from './AppShell';
 export * from './ComingSoon';
 export * from './DataValue';
 export * from './MetricCard';
+export * from './PeriodCompare';
+export * from './PeriodFilter';
 export * from './Sidebar';
 export * from './SignInPanel';
 export * from './SignOutButton';

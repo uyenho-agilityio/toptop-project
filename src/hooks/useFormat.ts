@@ -1,10 +1,13 @@
 import { hasLocale, useLocale } from 'next-intl';
 import { DEFAULT_LOCALE, LOCALES } from '@/constants';
+import type { DateRange } from '@/types';
 import {
   formatDate,
+  formatMonth,
   formatMoney,
   formatMoneyCompact,
   formatNumber,
+  formatRangeLabel,
 } from '@/utils';
 
 type Amount = number | bigint;
@@ -20,5 +23,7 @@ export const useFormat = () => {
     formatNumber: (value: Amount, fractionDigits?: number) =>
       formatNumber(value, locale, fractionDigits),
     formatDate: (value: Date | string) => formatDate(value, locale),
+    formatMonth: (value: string) => formatMonth(value, locale),
+    formatRangeLabel: (range: DateRange) => formatRangeLabel(range, locale),
   };
 };
