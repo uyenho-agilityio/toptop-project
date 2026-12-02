@@ -13,6 +13,7 @@ export const testEnv = {
   BETTER_AUTH_URL: BASE_URL,
   GOOGLE_CLIENT_ID: 'test-client-id',
   GOOGLE_CLIENT_SECRET: 'test-client-secret',
+  SYSTEM_ADMIN_EMAIL: 'system-admin@example.com',
 };
 
 const base64url = (value: object) =>

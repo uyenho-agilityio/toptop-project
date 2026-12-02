@@ -9,6 +9,8 @@ export type WorkspaceRole = 'admin' | 'user';
 // from the session; `modules` holds the granted module codes as stored.
 export type ShellViewer = {
   role: WorkspaceRole;
+  // True for the configured System Admin, who has no Business role (T-122).
+  isSystemAdmin?: boolean;
   modules: readonly string[];
   business: { name: string };
   shops: readonly { name: string }[];

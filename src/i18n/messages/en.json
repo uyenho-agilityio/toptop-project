@@ -82,7 +82,8 @@
     "business": "Business",
     "roles": {
       "admin": "Admin",
-      "user": "User"
+      "user": "User",
+      "systemAdmin": "System Admin"
     }
   },
   "Invitations": {

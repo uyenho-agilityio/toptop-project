@@ -1,7 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
 import { AppShell } from '@/components';
-import { getCurrentProfile, signOut } from '@/server';
+import { getAccess, getCurrentProfile, signOut } from '@/server';
 import type { ShellViewer } from '@/types';
+import { systemAdminViewer } from '@/utils';
 import { SAMPLE_VIEWER } from './sample-viewer';
 
 type AppLayoutProps = {
@@ -17,6 +18,7 @@ const AppLayout = async ({ children, params }: AppLayoutProps) => {
   // The signed-in person's name, email, role and Business come from the
   // database (T-19). Modules and shops stay sample data until T-14.
   const profile = await getCurrentProfile();
+  const access = await getAccess();
   const viewer: ShellViewer = profile
     ? {
         ...SAMPLE_VIEWER,
@@ -24,7 +26,9 @@ const AppLayout = async ({ children, params }: AppLayoutProps) => {
         business: { name: profile.businessName },
         user: { name: profile.name, email: profile.email },
       }
-    : SAMPLE_VIEWER;
+    : access.status === 'allowed' && access.isSystemAdmin
+      ? systemAdminViewer(access.session.user)
+      : SAMPLE_VIEWER;
 
   return (
     <AppShell viewer={viewer} signOutAction={signOut}>
