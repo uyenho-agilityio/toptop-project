@@ -4,7 +4,7 @@ import type { ModuleCode, ShellViewer } from '@/types';
 import {
   firstAllowedModule,
   isPermitted,
-  moduleRedirect,
+  getModuleRedirect,
 } from '../permissions';
 
 const admin: ShellViewer = {
@@ -98,21 +98,21 @@ describe('firstAllowedModule', () => {
   });
 });
 
-describe('moduleRedirect', () => {
+describe('getModuleRedirect', () => {
   it('should return null when the module may be opened', () => {
-    expect(moduleRedirect(['sales', 'reports'], 'reports')).toBeNull();
-    expect(moduleRedirect([...APP_MODULES], 'tax')).toBeNull();
+    expect(getModuleRedirect(['sales', 'reports'], 'reports')).toBeNull();
+    expect(getModuleRedirect([...APP_MODULES], 'tax')).toBeNull();
   });
 
   it('should send a User who opens Tax to the first allowed module', () => {
-    expect(moduleRedirect(['reports', 'sales'], 'tax')).toBe('reports');
+    expect(getModuleRedirect(['reports', 'sales'], 'tax')).toBe('reports');
   });
 
   it('should send a User who opens a module without a grant to the first allowed module', () => {
-    expect(moduleRedirect(['sales'], 'finance')).toBe('sales');
+    expect(getModuleRedirect(['sales'], 'finance')).toBe('sales');
   });
 
   it('should return undefined when no module is allowed', () => {
-    expect(moduleRedirect([], 'tax')).toBeUndefined();
+    expect(getModuleRedirect([], 'tax')).toBeUndefined();
   });
 });

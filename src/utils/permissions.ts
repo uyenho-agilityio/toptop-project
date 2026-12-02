@@ -34,7 +34,7 @@ export const firstAllowedModule = (
 // `null` when the module may be opened, the first allowed module otherwise, and
 // `undefined` when the person has no module at all. A User never gets Tax in
 // `allowed`, so a Tax URL always redirects them.
-export const moduleRedirect = (
+export const getModuleRedirect = (
   allowed: readonly ModuleCode[],
   module: ModuleCode,
 ): ModuleCode | null | undefined => {
