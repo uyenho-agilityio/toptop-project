@@ -81,16 +81,16 @@ export const hashToken = async (token: string) => {
   ).join('');
 };
 
-// Fixed-window counter in the shared `rate_limit` table (Q-SEC-4), one row per
-// key. The window starts at its first request. Over the limit: 429. The
-// transaction rolls back on that error, so refused attempts are not counted.
-const consumeInvitationQuota = async (
+// Adds one to a fixed-window counter in the shared `rate_limit` table (Q-SEC-4),
+// one row per key, and returns the count. The window starts at its first request.
+export const bumpCounter = async (
   tx: Context['tx'],
   key: string,
   now: Date,
+  windowSeconds: number,
 ) => {
   const nowMs = now.getTime();
-  const windowStart = nowMs - INVITATION_RATE_LIMIT.window * 1000;
+  const windowStart = nowMs - windowSeconds * 1000;
   const [row] = await tx
     .insert(rateLimit)
     .values({
@@ -107,7 +107,18 @@ const consumeInvitationQuota = async (
       },
     })
     .returning({ count: rateLimit.count });
-  if (row.count > INVITATION_RATE_LIMIT.max)
+  return row.count;
+};
+
+// Invitation creation: over the limit is 429, and the transaction rolls back on
+// that error, so refused attempts are not counted (T-11).
+const consumeInvitationQuota = async (
+  tx: Context['tx'],
+  key: string,
+  now: Date,
+) => {
+  const count = await bumpCounter(tx, key, now, INVITATION_RATE_LIMIT.window);
+  if (count > INVITATION_RATE_LIMIT.max)
     throw new InvitationError(
       429,
       'Too many invitations. Try again in an hour.',
