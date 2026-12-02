@@ -30,6 +30,18 @@ export const firstAllowedModule = (
   return getMenu(viewer).modules[0];
 };
 
+// Where a route sends a person who may not open the module in the URL (T-16).
+// `null` when the module may be opened, the first allowed module otherwise, and
+// `undefined` when the person has no module at all. A User never gets Tax in
+// `allowed`, so a Tax URL always redirects them.
+export const getModuleRedirect = (
+  allowed: readonly ModuleCode[],
+  module: ModuleCode,
+): ModuleCode | null | undefined => {
+  if (allowed.includes(module)) return null;
+  return allowed[0];
+};
+
 // Whether a person may change Business data: add, edit, delete or import (T-15).
 // Only an Admin may; a User is view-only and the System Admin has no Business.
 // Every edit control calls this rule, and the API checks the same `admin`

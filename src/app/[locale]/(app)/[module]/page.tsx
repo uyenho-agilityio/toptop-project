@@ -4,6 +4,7 @@ import { ComingSoon } from '@/components';
 import { APP_MODULES } from '@/constants';
 import { permittedModulesFor, requireAccess } from '@/server';
 import type { ModuleCode } from '@/types';
+import { getModuleRedirect } from '@/utils';
 
 type ModulePageProps = {
   params: Promise<{ locale: string; module: string }>;
@@ -24,12 +25,10 @@ const ModulePage = async ({ params }: ModulePageProps) => {
   if (!isModuleCode(module)) notFound();
   setRequestLocale(locale);
   const access = await requireAccess();
-  const allowed = await permittedModulesFor(access);
-  if (!allowed.includes(module)) {
-    const [first] = allowed;
-    if (first) redirect(`/${first}`);
-    return null;
-  }
+  const target = getModuleRedirect(await permittedModulesFor(access), module);
+  // No module at all: the shell shows its no-access state. Otherwise redirect.
+  if (target === undefined) return null;
+  if (target) redirect(`/${target}`);
   const t = await getTranslations('Shell');
 
   return (
