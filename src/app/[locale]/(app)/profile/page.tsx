@@ -29,7 +29,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
           name: access.session.user.name,
           email: access.session.user.email,
           role: t('roles.systemAdmin'),
-          business: t('noBusiness'),
+          business: '',
         }
       : notFound();
 

@@ -10,7 +10,7 @@ export const systemAdminViewer = (user: {
   role: 'admin',
   isSystemAdmin: true,
   modules: [],
-  business: { name: 'System Console' },
+  business: { name: '' },
   shops: [],
   user: { name: user.name, email: user.email },
 });

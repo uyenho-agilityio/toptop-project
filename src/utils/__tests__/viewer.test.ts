@@ -22,12 +22,12 @@ describe('systemAdminViewer', () => {
     expect(viewer.modules).toEqual([]);
   });
 
-  it('should not show the sample Business name', () => {
+  it('should leave the Business name empty, since a System Admin has no Business', () => {
     const viewer = systemAdminViewer({
       name: 'Ops Person',
       email: 'ops@example.com',
     });
-    expect(viewer.business.name).not.toMatch(/sample/i);
+    expect(viewer.business.name).toBe('');
   });
 });
 
