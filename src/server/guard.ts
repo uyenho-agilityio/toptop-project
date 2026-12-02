@@ -2,13 +2,19 @@ import 'server-only';
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { NO_ACCESS_ERROR, UNAUTHORIZED_ERROR } from '@/constants';
-import type { AccessStatus } from '@/types';
+import {
+  FORBIDDEN_ERROR,
+  NO_ACCESS_ERROR,
+  UNAUTHORIZED_ERROR,
+} from '@/constants';
+import type { AccessStatus, ModuleCode, Permission } from '@/types';
 import { accessRedirect, signInPath } from '@/utils';
 import { hasAccess } from './access';
 import { createAuth } from './auth';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
+import { invitationScopeFor } from './invitations';
+import { isBusinessPermitted, listPermittedModules } from './permissions';
 import { isSystemAdmin } from './system-admin';
 
 type Auth = ReturnType<typeof createAuth>;
@@ -51,26 +57,51 @@ type RouteHandler<Context> = (
   access: Access,
 ) => Response | Promise<Response>;
 
-// Wraps an API route so that it runs only for an allowed person (T-10, "block
-// every other API"): 401 with no session, 403 for a blocked person, and the
-// handler is never called in either case. T-14 adds role and module checks.
+// Whether an allowed person holds a permission (T-14). The System Admin holds
+// only `system-admin`; every Business permission is read from the database on
+// each request, so a changed grant applies on the next request (spec T-13).
+export type Authorize = (
+  access: Access,
+  permission: Permission,
+) => Promise<boolean>;
+
+// Wraps an API route so that it runs only for an allowed person with the
+// permission the route declares (T-14, deny by default): 401 with no session,
+// 403 for a blocked person, 403 for a person without the permission. The
+// handler is never called in any of these cases.
 export const createWithAccess =
-  (check: AccessCheck) =>
-  <Context>(handler: RouteHandler<Context>) =>
+  (check: AccessCheck, authorize: Authorize) =>
+  <Context>(permission: Permission, handler: RouteHandler<Context>) =>
   async (request: Request, context: Context): Promise<Response> => {
     const access = await check(request.headers);
     if (access.status === 'signed_out')
       return Response.json({ error: UNAUTHORIZED_ERROR }, { status: 401 });
     if (access.status === 'blocked')
       return Response.json({ error: NO_ACCESS_ERROR }, { status: 403 });
+    if (!(await authorize(access, permission)))
+      return Response.json({ error: FORBIDDEN_ERROR }, { status: 403 });
     return handler(request, context, access);
   };
 
+// The Business permission check for an allowed person. The System Admin has no
+// Business, so it passes only `system-admin`.
+export const authorizeAccess =
+  (db: TenantDatabase): Authorize =>
+  async (access, permission) => {
+    if (permission === 'system-admin') return access.isSystemAdmin;
+    if (access.isSystemAdmin) return false;
+    const scope = await invitationScopeFor(db, access.session.user.id);
+    return isBusinessPermitted(db, scope, permission);
+  };
+
 // One database and auth instance per request (see `getAuth`).
-const requestAccessCheck = () => {
+const requestGuard = () => {
   const env = getServerEnv();
   const db = createDb(env.DATABASE_URL);
-  return createAccessCheck(db, createAuth(db, env), env.SYSTEM_ADMIN_EMAIL);
+  return {
+    check: createAccessCheck(db, createAuth(db, env), env.SYSTEM_ADMIN_EMAIL),
+    authorize: authorizeAccess(db),
+  };
 };
 
 // Access for the current request, for server components. Reading the request
@@ -78,7 +109,28 @@ const requestAccessCheck = () => {
 // server environment is not needed at build time).
 export const getAccess = async () => {
   const requestHeaders = await headers();
-  return requestAccessCheck()(requestHeaders);
+  return requestGuard().check(requestHeaders);
+};
+
+// Whether an allowed person holds a permission, for a page (T-14).
+export const hasPermission = async (
+  access: Access,
+  permission: Permission,
+): Promise<boolean> => {
+  const env = getServerEnv();
+  return authorizeAccess(createDb(env.DATABASE_URL))(access, permission);
+};
+
+// The modules an allowed person may open, in menu order (T-14). The System
+// Admin has no Business, so it gets none.
+export const permittedModulesFor = async (
+  access: Access,
+): Promise<ModuleCode[]> => {
+  if (access.isSystemAdmin) return [];
+  const env = getServerEnv();
+  const db = createDb(env.DATABASE_URL);
+  const scope = await invitationScopeFor(db, access.session.user.id);
+  return listPermittedModules(db, scope);
 };
 
 // For a page of the app: anyone who may not see it is redirected (signed
@@ -95,8 +147,14 @@ export const requireAccess = async (): Promise<Access> => {
   );
 };
 
-// Every non-auth API route is exported as `withAccess(handler)`.
+// Every non-auth API route is exported as `withAccess(permission, handler)`.
+// The permission is required, so a route cannot be written without one.
 export const withAccess =
-  <Context>(handler: RouteHandler<Context>) =>
-  async (request: Request, context: Context) =>
-    createWithAccess(requestAccessCheck())(handler)(request, context);
+  <Context>(permission: Permission, handler: RouteHandler<Context>) =>
+  async (request: Request, context: Context) => {
+    const { check, authorize } = requestGuard();
+    return createWithAccess(check, authorize)(permission, handler)(
+      request,
+      context,
+    );
+  };

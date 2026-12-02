@@ -12,4 +12,5 @@ export * from './invitation-api';
 export * from './business-api';
 export * from './module-access-api';
 export * from './members-api';
+export * from './permissions';
 export * from './dev-sign-in';
