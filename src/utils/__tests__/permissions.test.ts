@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APP_MODULES } from '@/constants';
 import type { ModuleCode, ShellViewer } from '@/types';
-import { firstAllowedModule, isPermitted } from '../permissions';
+import { firstAllowedModule, isEdit, isPermitted } from '../permissions';
 
 const admin: ShellViewer = {
   role: 'admin',
@@ -91,5 +91,19 @@ describe('firstAllowedModule', () => {
 
   it('should return nothing for the System Admin', () => {
     expect(firstAllowedModule(systemAdmin)).toBeUndefined();
+  });
+});
+
+describe('isEdit', () => {
+  it('should let an Admin edit Business data', () => {
+    expect(isEdit(admin)).toBe(true);
+  });
+
+  it('should never let a User edit, even with every module granted', () => {
+    expect(isEdit(userWith([...APP_MODULES]))).toBe(false);
+  });
+
+  it('should never let the System Admin edit Business data', () => {
+    expect(isEdit(systemAdmin)).toBe(false);
   });
 });

@@ -29,3 +29,10 @@ export const firstAllowedModule = (
   if (viewer.isSystemAdmin) return undefined;
   return getMenu(viewer).modules[0];
 };
+
+// Whether a person may change Business data: add, edit, delete or import (T-15).
+// Only an Admin may; a User is view-only and the System Admin has no Business.
+// Every edit control calls this rule, and the API checks the same `admin`
+// permission on each write.
+export const isEdit = (viewer: PermissionViewer): boolean =>
+  isPermitted(viewer, 'admin');
