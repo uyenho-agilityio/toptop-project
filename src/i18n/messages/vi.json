@@ -81,6 +81,12 @@
     "nextMonth": "Tháng sau",
     "compared": "{current} so với {previous}"
   },
+  "NotFound": {
+    "title": "Không tìm thấy trang",
+    "body": "Liên kết có thể sai hoặc trang đã được chuyển đi. Hãy kiểm tra địa chỉ hoặc quay lại.",
+    "back": "Quay lại",
+    "home": "Về trang chủ"
+  },
   "NoAccess": {
     "title": "Chưa có quyền truy cập",
     "body": "Tài khoản của bạn đã đăng nhập nhưng chưa có quyền dùng TopTop. Hãy liên hệ Admin của shop để được cấp quyền."
