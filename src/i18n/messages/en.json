@@ -81,6 +81,12 @@
     "nextMonth": "Next month",
     "compared": "{current} vs {previous}"
   },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong or the page may have moved. Check the address, or go back.",
+    "back": "Go back",
+    "home": "Back to home"
+  },
   "NoAccess": {
     "title": "No access yet",
     "body": "Your account is signed in but has no access to TopTop yet. Contact your shop's Admin to get access."
