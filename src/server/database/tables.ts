@@ -5,6 +5,7 @@ import {
   bigint,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   pgTable,
@@ -214,6 +215,42 @@ export const invitation = pgTable(
   table => [
     index('invitation_organization_id_idx').on(table.organizationId),
     index('invitation_email_idx').on(table.email),
+  ],
+);
+
+// Per-module access of a User in one Business (T-13, design m1-data-model). One
+// row per (member, module) at View; no row means No Access. An Admin's access
+// comes from the role, so an Admin has no rows. Tenant table: RLS by Business.
+export const memberPermission = pgTable(
+  'member_permission',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'cascade' }),
+    memberId: text().notNull(),
+    moduleCode: text()
+      .notNull()
+      .references(() => appModule.code, { onDelete: 'restrict' }),
+    levelCode: text()
+      .notNull()
+      .references(() => permissionLevel.code, { onDelete: 'restrict' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    // The grant must point at a member of the same Business.
+    foreignKey({
+      columns: [table.businessId, table.memberId],
+      foreignColumns: [member.organizationId, member.id],
+    }).onDelete('cascade'),
+    unique('member_permission_member_id_module_code_key').on(
+      table.memberId,
+      table.moduleCode,
+    ),
+    // Tax is never granted to a User (T-16).
+    check('member_permission_not_tax_check', sql`${table.moduleCode} <> 'tax'`),
+    businessIsolation('member_permission_business_isolation'),
   ],
 );
 

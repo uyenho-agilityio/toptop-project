@@ -2,3 +2,4 @@ export * from './business-scope';
 export * from './env';
 export * from './invitation';
 export * from './business';
+export * from './module-access';
