@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { systemAdminViewer } from '../viewer';
+import { systemAdminViewer, viewerRoleKey } from '../viewer';
 
 describe('systemAdminViewer', () => {
   it('should show the System Admin own name and email', () => {
@@ -28,5 +28,22 @@ describe('systemAdminViewer', () => {
       email: 'ops@example.com',
     });
     expect(viewer.business.name).not.toMatch(/sample/i);
+  });
+});
+
+describe('viewerRoleKey', () => {
+  it('should label the System Admin as systemAdmin', () => {
+    const viewer = systemAdminViewer({ name: 'Ops', email: 'ops@example.com' });
+    expect(viewerRoleKey(viewer)).toBe('systemAdmin');
+  });
+
+  it('should label a Business Admin as admin', () => {
+    expect(viewerRoleKey({ role: 'admin', isSystemAdmin: false })).toBe(
+      'admin',
+    );
+  });
+
+  it('should label a Business member as user', () => {
+    expect(viewerRoleKey({ role: 'user' })).toBe('user');
   });
 });

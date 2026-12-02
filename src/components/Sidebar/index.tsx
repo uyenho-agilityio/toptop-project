@@ -11,7 +11,7 @@ import { Button } from '@/components/commons';
 import { useFilterQuery } from '@/hooks';
 import { Link } from '@/i18n';
 import type { ShellMenu, ShellViewer } from '@/types';
-import { cn } from '@/utils';
+import { cn, viewerRoleKey } from '@/utils';
 import { MODULE_ICONS } from './icons';
 
 type SidebarProps = {
@@ -138,6 +138,7 @@ export const Sidebar = ({
     onNavigate,
     getLabel: (code: string) => t(`modules.${code}`),
   };
+  const tProfile = useTranslations('Profile');
 
   return (
     <div className={cn('flex h-full flex-col gap-6 p-4', className)}>
@@ -198,6 +199,9 @@ export const Sidebar = ({
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{viewer.user.name}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {tProfile(`roles.${viewerRoleKey(viewer)}`)}
+            </p>
             <p className="truncate text-xs text-muted-foreground">
               {viewer.user.email}
             </p>

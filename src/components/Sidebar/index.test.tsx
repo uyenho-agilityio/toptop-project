@@ -57,6 +57,29 @@ describe('Sidebar', () => {
     expect(menuLinks()).toEqual(['Sales', 'Reports']);
   });
 
+  it('should show the Business role under the name in the user row', () => {
+    renderWithIntl(
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
+    );
+
+    const row = screen.getByRole('link', { name: /Lan Nguyen/ });
+    expect(within(row).getByText('Admin')).toBeInTheDocument();
+  });
+
+  it('should show System Admin under the name for the System Admin', () => {
+    const viewer = { ...adminViewer, isSystemAdmin: true, shops: [] };
+    renderWithIntl(
+      <Sidebar viewer={viewer} menu={getMenu(viewer)} signOutAction={noop} />,
+    );
+
+    const row = screen.getByRole('link', { name: /System Admin/ });
+    expect(within(row).getByText('System Admin')).toBeInTheDocument();
+  });
+
   it('should link each item to its page and mark the active one', () => {
     renderWithIntl(
       <Sidebar

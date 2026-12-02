@@ -12,19 +12,34 @@ type ProfilePageProps = {
 const ProfilePage = async ({ params }: ProfilePageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
-  await requireAccess();
-  // Allowed by `requireAccess`, so a profile exists; `notFound` only narrows
-  // the type.
-  const profile = (await getCurrentProfile()) ?? notFound();
+  const access = await requireAccess();
+  const profile = await getCurrentProfile();
   const t = await getTranslations('Profile');
+  // The System Admin has no Business, so its card shows its own account with
+  // the System Admin role and no Business (T-122).
+  const card = profile
+    ? {
+        name: profile.name,
+        email: profile.email,
+        role: t(`roles.${profile.role}`),
+        business: profile.businessName,
+      }
+    : access.isSystemAdmin
+      ? {
+          name: access.session.user.name,
+          email: access.session.user.email,
+          role: t('roles.systemAdmin'),
+          business: t('noBusiness'),
+        }
+      : notFound();
 
   return (
     <main className="bg-page text-foreground flex min-h-screen items-start justify-center p-6 pt-12">
       <ProfileCard
-        name={profile.name}
-        email={profile.email}
-        role={t(`roles.${profile.role}`)}
-        business={profile.businessName}
+        name={card.name}
+        email={card.email}
+        role={card.role}
+        business={card.business}
         labels={{
           name: t('name'),
           email: t('email'),

@@ -82,8 +82,10 @@
     "business": "Doanh nghiệp",
     "roles": {
       "admin": "Quản trị viên",
-      "user": "Thành viên"
-    }
+      "user": "Thành viên",
+      "systemAdmin": "Quản trị hệ thống"
+    },
+    "noBusiness": "Chưa có doanh nghiệp"
   },
   "Invitations": {
     "title": "Mời người dùng",
