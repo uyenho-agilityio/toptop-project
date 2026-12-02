@@ -12,7 +12,7 @@
 | Q-FND-3 | Migrations use Drizzle Kit (the stack already uses Drizzle ORM). | 2026-11-26, product owner accepted the proposed default |
 | Q-FND-4 | Compact amounts on cards and full amounts in tables, as in the Prototype. | 2026-11-26, product owner accepted the proposed default |
 | Q-FND-5 | Fixed Vietnam time for the whole app in M1. | 2026-11-26, product owner accepted the proposed default |
-| Q-FND-6 | The AI entry is a header button shown to Admins only (Brief 9, Prototype); its behavior arrives in M7. | 2026-11-26, product owner accepted the proposed default |
+| Q-FND-6 | **The AI entry is a round icon button fixed to the bottom-right corner of the screen, not in the header, shown to Admins only.** It has an accessible label and a tooltip on hover, and it does not cover the content on phones. Its behavior arrives in M7. This replaces the header button in the Prototype (Brief 9). | 2026-12-02, product owner |
 | Q-FND-7 | Menu items open a "coming soon" placeholder page until their module ships. | 2026-11-26, product owner accepted the proposed default |
 | Q-SEC-1 | **Authorization is checked on the server for every API route and server action.** Deny by default: a route with no explicit permission check is rejected. The UI guard is only a convenience. | 2026-11-27, product owner |
 | Q-SEC-2 | **Input is validated on the server** with a schema (Zod) for every API route and server action: unknown fields are dropped, wrong types are rejected with a clear error. Database access goes through Drizzle with bound parameters; no SQL is built by joining strings. | 2026-11-27, product owner |

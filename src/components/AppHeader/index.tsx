@@ -1,4 +1,4 @@
-import { Menu, Sparkles } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/commons';
@@ -11,7 +11,6 @@ type AppHeaderProps = {
   title: string;
   viewer: ShellViewer;
   /** The Ask AI button is for Admins only (Q-FND-6). */
-  showAskAi: boolean;
   onMenuClick?: () => void;
   /** Slot for the shared period filter (T-21). */
   filter?: ReactNode;
@@ -25,7 +24,6 @@ type AppHeaderProps = {
 export const AppHeader = ({
   title,
   viewer,
-  showAskAi,
   onMenuClick,
   filter,
   context,
@@ -66,18 +64,6 @@ export const AppHeader = ({
 
       <div className="flex items-center gap-2">
         {actions}
-        {showAskAi && (
-          // Its behavior arrives in M7 (Q-FND-6).
-          <Button
-            variant="outline"
-            size="sm"
-            disabled
-            title={t('comingSoonHint')}
-          >
-            <Sparkles className="size-4 text-primary" aria-hidden />
-            <span className="max-sm:sr-only">{t('askAi')}</span>
-          </Button>
-        )}
         <ThemeToggle />
         <LanguageSwitch />
       </div>

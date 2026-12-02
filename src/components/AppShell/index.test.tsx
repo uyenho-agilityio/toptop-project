@@ -73,6 +73,17 @@ describe('AppShell', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('should show the Ask AI button to an Admin, in the bottom-right corner', () => {
+    renderWithIntl(
+      <AppShell viewer={adminViewer} signOutAction={noop}>
+        <p>page content</p>
+      </AppShell>,
+    );
+
+    const button = screen.getByRole('button', { name: /Ask AI/ });
+    expect(button.parentElement).toHaveClass('fixed', 'bottom-6', 'right-6');
+  });
+
   it('should show the shell with an empty state to a User with no module', () => {
     segment.current = null;
     renderWithIntl(

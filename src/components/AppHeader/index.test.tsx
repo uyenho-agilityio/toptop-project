@@ -14,9 +14,7 @@ afterEach(cleanup);
 
 describe('AppHeader', () => {
   it('should show the page title, the Business and its shops', () => {
-    renderWithIntl(
-      <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
-    );
+    renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} />);
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Sales' }),
@@ -28,11 +26,7 @@ describe('AppHeader', () => {
 
   it('should say when the Business has no shop yet', () => {
     renderWithIntl(
-      <AppHeader
-        title="Sales"
-        viewer={{ ...adminViewer, shops: [] }}
-        showAskAi={false}
-      />,
+      <AppHeader title="Sales" viewer={{ ...adminViewer, shops: [] }} />,
     );
 
     expect(
@@ -45,7 +39,7 @@ describe('AppHeader', () => {
       <AppHeader
         title="Sales"
         viewer={adminViewer}
-        showAskAi={false}
+
         filter={<span>period filter</span>}
         actions={<button type="button">Export</button>}
       />,
@@ -60,7 +54,7 @@ describe('AppHeader', () => {
       <AppHeader
         title="Sales"
         viewer={adminViewer}
-        showAskAi={false}
+
         context={<span>compared period</span>}
       />,
     );
@@ -78,22 +72,12 @@ describe('AppHeader', () => {
     );
   });
 
-  it('should hide the Ask AI button when not allowed', () => {
-    renderWithIntl(
-      <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
-    );
+  it('should not show an Ask AI button in the header; it floats in the corner', () => {
+    renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} />);
 
     expect(
       screen.queryByRole('button', { name: /Ask AI/ }),
     ).not.toBeInTheDocument();
-  });
-
-  it('should show the Ask AI button when allowed, marked coming soon', () => {
-    renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} showAskAi />);
-
-    const ai = screen.getByRole('button', { name: /Ask AI/ });
-    expect(ai).toBeDisabled();
-    expect(ai).toHaveAttribute('title', 'Coming soon');
   });
 
   it('should open the menu from the menu button', async () => {
@@ -102,7 +86,7 @@ describe('AppHeader', () => {
       <AppHeader
         title="Sales"
         viewer={adminViewer}
-        showAskAi={false}
+
         onMenuClick={onMenuClick}
       />,
     );
@@ -113,9 +97,7 @@ describe('AppHeader', () => {
   });
 
   it('should hide the menu button from the sidebar width up', () => {
-    renderWithIntl(
-      <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
-    );
+    renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} />);
 
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveClass(
       'md:hidden',
@@ -127,7 +109,6 @@ describe('AppHeader', () => {
       <AppHeader
         title="Sales"
         viewer={adminViewer}
-        showAskAi
         actions={<button type="button">Export</button>}
       />,
     );
@@ -138,9 +119,7 @@ describe('AppHeader', () => {
   });
 
   it('should offer the theme switch next to the language switch', () => {
-    renderWithIntl(
-      <AppHeader title="Sales" viewer={adminViewer} showAskAi={false} />,
-    );
+    renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} />);
 
     expect(
       screen.getByRole('button', { name: 'Switch theme' }),
