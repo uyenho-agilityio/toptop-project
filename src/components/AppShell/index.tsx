@@ -1,6 +1,6 @@
 'use client';
 
-import { Lock } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
 import { useSelectedLayoutSegment } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Suspense, useState, type ReactNode } from 'react';
@@ -14,7 +14,7 @@ import { PERIOD_FILTER_MODULES } from '@/constants';
 import type { ShellViewer } from '@/types';
 import { cn, getMenu } from '@/utils';
 import { AppHeader } from '@/components/AppHeader';
-import { AskAiButton } from '@/components/AskAiButton';
+import { IconButton } from '@/components/commons';
 import { PeriodCompare } from '@/components/PeriodCompare';
 import { PeriodFilter } from '@/components/PeriodFilter';
 import { Sidebar } from '@/components/Sidebar';
@@ -130,7 +130,17 @@ export const AppShell = ({
         </main>
       </div>
       {menu.showAskAi && (
-        <AskAiButton label={t('askAi')} hint={t('comingSoonHint')} />
+        // Ask AI (Q-FND-6): a round icon button in the bottom-right corner; its
+        // behavior arrives in M7.
+        <div className="fixed right-6 bottom-6 z-40">
+          <IconButton
+            icon={<Sparkles aria-hidden />}
+            label={t('askAi')}
+            title={t('comingSoonHint')}
+            size="lg"
+            disabled
+          />
+        </div>
       )}
     </div>
   );

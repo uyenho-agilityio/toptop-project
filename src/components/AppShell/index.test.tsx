@@ -80,11 +80,8 @@ describe('AppShell', () => {
       </AppShell>,
     );
 
-    expect(screen.getByRole('button', { name: /Ask AI/ })).toHaveClass(
-      'fixed',
-      'bottom-6',
-      'right-6',
-    );
+    const button = screen.getByRole('button', { name: /Ask AI/ });
+    expect(button.parentElement).toHaveClass('fixed', 'bottom-6', 'right-6');
   });
 
   it('should show the shell with an empty state to a User with no module', () => {
