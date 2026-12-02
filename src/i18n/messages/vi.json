@@ -55,6 +55,16 @@
     "tooManyAttempts": "Bạn đã thử đăng nhập quá nhiều lần. Hãy đợi một phút rồi thử lại.",
     "failed": "Đăng nhập không thành công. Vui lòng thử lại."
   },
+  "DevAccountPicker": {
+    "title": "Tài khoản mẫu (chỉ dùng khi phát triển)",
+    "roles": {
+      "system_admin": "Quản trị hệ thống",
+      "admin": "Admin",
+      "user": "Người dùng"
+    },
+    "noBusiness": "Chưa thuộc Business nào",
+    "failed": "Đăng nhập tài khoản mẫu không thành công. Vui lòng thử lại."
+  },
   "SignOut": {
     "button": "Đăng xuất"
   },

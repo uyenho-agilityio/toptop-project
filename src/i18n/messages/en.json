@@ -55,6 +55,16 @@
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "failed": "Sign-in failed. Please try again."
   },
+  "DevAccountPicker": {
+    "title": "Sample accounts (development only)",
+    "roles": {
+      "system_admin": "System Admin",
+      "admin": "Admin",
+      "user": "User"
+    },
+    "noBusiness": "No Business",
+    "failed": "Sample sign-in failed. Please try again."
+  },
   "SignOut": {
     "button": "Sign out"
   },
