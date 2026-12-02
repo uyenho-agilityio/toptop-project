@@ -43,6 +43,13 @@
       "when": 1796186102120,
       "tag": "0005_member_permission",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796188027068,
+      "tag": "0006_system_audit_log",
+      "breakpoints": true
     }
   ]
 }
