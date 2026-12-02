@@ -84,6 +84,7 @@ export const acceptInvitation = async (
         id: invitation.id,
         email: invitation.email,
         businessId: invitation.organizationId,
+        role: invitation.role,
       })
       .from(invitation)
       .innerJoin(organization, eq(invitation.organizationId, organization.id))
@@ -113,6 +114,7 @@ export const acceptInvitation = async (
       .where(
         and(
           eq(invitation.id, found.id),
+          eq(invitation.organizationId, found.businessId),
           eq(invitation.status, INVITATION_STORED_STATUS.invited),
         ),
       )
@@ -124,11 +126,13 @@ export const acceptInvitation = async (
       );
 
     // A User with no modules: access is granted only later, by an Admin (Q-AUTH-2).
+    // The invitation's role: a User (T-12), or the Admin of a new Business
+    // (T-124). Only the single Admin role is allowed per Business (Q-AUTH-10).
     await tx.insert(member).values({
       id: crypto.randomUUID(),
       organizationId: found.businessId,
       userId,
-      role: INVITATION_ROLE,
+      role: found.role ?? INVITATION_ROLE,
     });
     return { businessId: found.businessId };
   });
