@@ -78,6 +78,7 @@ describe('AcceptInvitation', () => {
     ],
     [409, 'Your account already belongs to a Business. Contact an Admin.'],
     [404, 'This invitation link is not valid. Ask an Admin for a new one.'],
+    [423, 'This account is locked. Contact an Admin.'],
     [429, 'Too many attempts. Wait a minute and try again.'],
     [500, 'Something went wrong. Please try again.'],
   ])(

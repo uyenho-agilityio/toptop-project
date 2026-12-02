@@ -117,6 +117,7 @@
     "wrongEmail": "This invitation was sent to another email address. Sign in with the Google account that received it.",
     "alreadyMember": "Your account already belongs to a Business. Contact an Admin.",
     "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
-    "failed": "Something went wrong. Please try again."
+    "failed": "Something went wrong. Please try again.",
+    "locked": "This account is locked. Contact an Admin."
   }
 }

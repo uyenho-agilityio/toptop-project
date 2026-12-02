@@ -16,13 +16,20 @@ type AcceptInvitationProps = {
 };
 
 type Message =
-  'invalid' | 'wrongEmail' | 'alreadyMember' | 'tooManyAttempts' | 'failed';
+  | 'invalid'
+  | 'wrongEmail'
+  | 'alreadyMember'
+  | 'locked'
+  | 'tooManyAttempts'
+  | 'failed';
 
 // The message for a refused accept, by HTTP status (T-12).
 const messageForStatus = (status: number): Message => {
   switch (status) {
     case 403:
       return 'wrongEmail';
+    case 423:
+      return 'locked';
     case 404:
       return 'invalid';
     case 409:

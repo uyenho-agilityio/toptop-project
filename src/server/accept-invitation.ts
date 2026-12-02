@@ -56,11 +56,17 @@ export const acceptInvitation = async (
     // Lock the account row, so two accepts by one account run one after the
     // other (Q-AUTH-6). Without the lock, both could pass the check below and
     // both insert a membership.
-    await tx
-      .select({ id: user.id })
+    const [account] = await tx
+      .select({ status: user.status })
       .from(user)
       .where(eq(user.id, userId))
       .for('update');
+    // A suspended account cannot join (T-125); 423 Locked, not the 403 of an email mismatch.
+    if (account?.status !== 'active')
+      throw new InvitationError(
+        423,
+        'This account is locked. Contact an Admin.',
+      );
 
     const [existing] = await tx
       .select({ id: member.id })

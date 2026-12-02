@@ -179,6 +179,31 @@ describe('acceptInvitation', () => {
     expect(await hasAccess(testDb.db, 'user-new')).toBe(true);
   });
 
+  it('should refuse a suspended account with 423 and leave the invitation pending', async () => {
+    await addInvitation();
+    await testDb.client.exec('reset role;');
+    await testDb.db
+      .update(user)
+      .set({ status: 'suspended' })
+      .where(eq(user.id, 'user-new'));
+    await testDb.actAsApp();
+
+    expect(await refusal(accept())).toBe(423);
+
+    await testDb.client.exec('reset role;');
+    const [inv] = await testDb.db
+      .select()
+      .from(invitation)
+      .where(eq(invitation.id, 'invite-new'));
+    const members = await testDb.db
+      .select()
+      .from(member)
+      .where(eq(member.userId, 'user-new'));
+    await testDb.actAsApp();
+    expect(inv.status).toBe('pending');
+    expect(members).toHaveLength(0);
+  });
+
   it('should refuse an unknown token with 404', async () => {
     await addInvitation();
 
