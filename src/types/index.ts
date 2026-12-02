@@ -43,3 +43,4 @@ export type {
 } from './metrics';
 export type { Period, PeriodMode, PeriodRange, RangeDraft } from './period';
 export type { InvitationStatus, InvitationView } from './invitation';
+export type { MemberAccess } from './module-access';
