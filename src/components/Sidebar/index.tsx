@@ -94,6 +94,34 @@ const FilteredModuleLinks = (props: Omit<ModuleLinksProps, 'query'>) => (
   <ModuleLinks {...props} query={useFilterQuery()} />
 );
 
+type SettingsLinkProps = {
+  label: string;
+  isActive: boolean;
+  onNavigate?: () => void;
+  /** The filter query kept on the Settings link (T-24). */
+  query: string;
+};
+
+const SettingsLink = ({
+  label,
+  isActive,
+  onNavigate,
+  query,
+}: SettingsLinkProps) => (
+  <MenuLink
+    href={`/settings${query}`}
+    label={label}
+    icon={Settings}
+    isActive={isActive}
+    onNavigate={onNavigate}
+  />
+);
+
+// Reads the filter from the URL, so Settings keeps the period too (T-24).
+const FilteredSettingsLink = (props: Omit<SettingsLinkProps, 'query'>) => (
+  <SettingsLink {...props} query={useFilterQuery()} />
+);
+
 export const Sidebar = ({
   viewer,
   menu,
@@ -138,13 +166,22 @@ export const Sidebar = ({
         </ul>
         {menu.showSettings && (
           <ul className="mt-4 border-t border-border pt-4">
-            <MenuLink
-              href="/settings"
-              label={t('settings')}
-              icon={Settings}
-              isActive={active === 'settings'}
-              onNavigate={onNavigate}
-            />
+            <Suspense
+              fallback={
+                <SettingsLink
+                  label={t('settings')}
+                  isActive={active === 'settings'}
+                  onNavigate={onNavigate}
+                  query=""
+                />
+              }
+            >
+              <FilteredSettingsLink
+                label={t('settings')}
+                isActive={active === 'settings'}
+                onNavigate={onNavigate}
+              />
+            </Suspense>
           </ul>
         )}
       </nav>
