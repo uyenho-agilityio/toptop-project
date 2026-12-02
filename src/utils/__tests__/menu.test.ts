@@ -53,4 +53,24 @@ describe('getMenu', () => {
   it('should give a User with no grant an empty menu', () => {
     expect(getMenu({ role: 'user', modules: [] }).modules).toEqual([]);
   });
+
+  it('should show the System Admin no Business module, even though its role is admin', () => {
+    expect(
+      getMenu({ role: 'admin', modules: [], isSystemAdmin: true }).modules,
+    ).toEqual([]);
+  });
+
+  it('should never show the System Admin Finance, Tax, Settings or Ask AI', () => {
+    const menu = getMenu({ role: 'admin', modules: [], isSystemAdmin: true });
+    expect(menu.modules).not.toContain('finance');
+    expect(menu.modules).not.toContain('tax');
+    expect(menu.showAskAi).toBe(false);
+    expect(menu.showSettings).toBe(false);
+  });
+
+  it('should keep every module and Ask AI for a Business Admin', () => {
+    const menu = getMenu({ role: 'admin', modules: [], isSystemAdmin: false });
+    expect(menu.modules).toEqual(ALL);
+    expect(menu.showAskAi).toBe(true);
+  });
 });
