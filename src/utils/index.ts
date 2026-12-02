@@ -11,3 +11,4 @@ export * from './contrast';
 export * from './theme';
 export * from './invitation';
 export * from './viewer';
+export * from './permissions';

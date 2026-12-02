@@ -2,7 +2,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { InviteUser, MemberList } from '@/components';
 import {
-  getCurrentProfile,
+  hasPermission,
   loadInvitations,
   loadMembers,
   requireAccess,
@@ -18,8 +18,7 @@ const MembersPage = async ({ params }: MembersPageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
   const access = await requireAccess();
-  const profile = await getCurrentProfile();
-  if (profile?.role !== 'admin') notFound();
+  if (!(await hasPermission(access, 'admin'))) notFound();
 
   const [invitations, members] = await Promise.all([
     loadInvitations(access.session.user.id),

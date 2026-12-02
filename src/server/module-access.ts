@@ -69,6 +69,10 @@ export const assertAdmin = async (context: Context) => {
     throw new ModuleAccessError(403, 'Only an Admin can manage module access');
 };
 
+// Whether the caller is an Admin of the Business (role read on each request).
+export const isAdmin = async (context: Context): Promise<boolean> =>
+  (await findSelf(context))?.role === 'admin';
+
 // The check every module route calls (T-14 uses it too): may the caller open
 // this module now? Read on each request, so a change applies at once (spec T-13).
 export const canOpenModule = async (

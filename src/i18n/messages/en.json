@@ -55,6 +55,16 @@
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "failed": "Sign-in failed. Please try again."
   },
+  "DevAccountPicker": {
+    "title": "Sample accounts (development only)",
+    "roles": {
+      "system_admin": "System Admin",
+      "admin": "Admin",
+      "user": "User"
+    },
+    "noBusiness": "No Business",
+    "failed": "Sample sign-in failed. Please try again."
+  },
   "SignOut": {
     "button": "Sign out"
   },
@@ -70,6 +80,12 @@
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "compared": "{current} vs {previous}"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong or the page may have moved. Check the address, or go back.",
+    "back": "Go back",
+    "home": "Back to home"
   },
   "NoAccess": {
     "title": "No access yet",

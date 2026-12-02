@@ -7,10 +7,14 @@ import { Button } from '@/components/commons';
 import { NO_ACCESS_ERROR } from '@/constants';
 import { HttpError, signInWithGoogle } from '@/services';
 import { cn, signInPath } from '@/utils';
+import type { DevAccountOption } from '@/types';
+import { DevAccountPicker } from '../DevAccountPicker';
 
 type SignInPanelProps = {
   /** The `?error=` code Better Auth adds when sign-in is refused. */
   error?: string;
+  /** Dev-only sample accounts (T-134); empty in production. */
+  devAccounts?: DevAccountOption[];
   className?: string;
 };
 
@@ -21,7 +25,11 @@ const messageForError = (error?: string): Message | null => {
   return error === NO_ACCESS_ERROR ? 'noAccess' : 'failed';
 };
 
-export const SignInPanel = ({ error, className }: SignInPanelProps) => {
+export const SignInPanel = ({
+  error,
+  devAccounts,
+  className,
+}: SignInPanelProps) => {
   const t = useTranslations('SignIn');
   const [message, setMessage] = useState<Message | null>(
     messageForError(error),
@@ -71,6 +79,7 @@ export const SignInPanel = ({ error, className }: SignInPanelProps) => {
       <Button onClick={handleSignIn} disabled={isPending} size="lg">
         {t('google')}
       </Button>
+      <DevAccountPicker accounts={devAccounts ?? []} />
     </section>
   );
 };

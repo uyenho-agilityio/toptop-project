@@ -1,4 +1,4 @@
-export type { AccessStatus } from './access';
+export type { AccessStatus, Permission } from './access';
 export type { BusinessScope } from './business-scope';
 export type { ServerEnv } from './env';
 export type { Locale } from './locale';
@@ -45,3 +45,4 @@ export type { Period, PeriodMode, PeriodRange, RangeDraft } from './period';
 export type { InvitationStatus, InvitationView } from './invitation';
 export type { MemberAccess } from './module-access';
 export type { MemberView } from './members';
+export type { DevAccountOption } from './dev-account';

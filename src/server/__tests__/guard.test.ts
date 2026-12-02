@@ -16,7 +16,12 @@ import {
 } from '../database/__tests__/test-db';
 import { account, member, organization, user } from '../database/tables';
 import { createAuth } from '../auth';
-import { createAccessCheck, createWithAccess, type Access } from '../guard';
+import {
+  createAccessCheck,
+  createWithAccess,
+  type Access,
+  type Authorize,
+} from '../guard';
 import { BASE_URL, cookieHeader, signInWithGoogle, testEnv } from './google';
 
 let testDb: TestDb;
@@ -82,8 +87,16 @@ afterAll(async () => {
   await testDb.client.close();
 });
 
+let signInCount = 0;
+// Each sign-in gets its own IP: the sign-in limit is 10 per minute per IP (Q-SEC-4).
 const signedInHeaders = async (email: string) => {
-  const response = await signInWithGoogle(auth, email);
+  signInCount += 1;
+  const response = await signInWithGoogle(
+    auth,
+    email,
+    true,
+    `203.0.114.${signInCount}`,
+  );
   return new Headers({ cookie: cookieHeader(response) });
 };
 
@@ -174,12 +187,16 @@ describe('createAccessCheck', () => {
 });
 
 describe('createWithAccess', () => {
-  const route = () => {
+  const route = (authorize: Authorize = vi.fn(async () => true)) => {
     const handler = vi.fn(
       async (_request: Request, _context: object, access: Access) =>
         Response.json({ email: access.session.user.email }),
     );
-    return { handler, wrapped: createWithAccess(checkAccess)(handler) };
+    return {
+      handler,
+      authorize,
+      wrapped: createWithAccess(checkAccess, authorize)('admin', handler),
+    };
   };
   const request = (headers = new Headers()) =>
     new Request(`${BASE_URL}/api/sales`, { headers });
@@ -212,5 +229,28 @@ describe('createWithAccess', () => {
     expect(response.status).toBe(200);
     expect(handler).toHaveBeenCalledOnce();
     expect(await response.json()).toEqual({ email: 'admin-b@example.com' });
+  });
+
+  it('should answer 403 without data and not run the handler when the permission is denied', async () => {
+    const authorize = vi.fn(async () => false);
+    const { handler, wrapped } = route(authorize);
+    const response = await wrapped(
+      request(await signedInHeaders('admin-b@example.com')),
+      {},
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'forbidden' });
+    expect(authorize).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'allowed' }),
+      'admin',
+    );
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('should not check the permission for a request with no session', async () => {
+    const authorize = vi.fn(async () => true);
+    const { wrapped } = route(authorize);
+    await wrapped(request(), {});
+    expect(authorize).not.toHaveBeenCalled();
   });
 });
