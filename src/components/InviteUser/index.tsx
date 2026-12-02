@@ -10,6 +10,8 @@ import { cn } from '@/utils';
 type InviteUserProps = {
   /** The Business's invitations when the page loaded. */
   initialInvitations: InvitationView[];
+  /** Whether the viewer may invite or revoke (T-15). A view-only viewer sees the list only. */
+  isEditable: boolean;
   className?: string;
 };
 
@@ -19,6 +21,7 @@ type Failure = 'rateLimited' | 'failed' | 'revokeFailed';
 // the Admin copies it and sends it, and can revoke a pending invitation.
 export const InviteUser = ({
   initialInvitations,
+  isEditable,
   className,
 }: InviteUserProps) => {
   const t = useTranslations('Invitations');
@@ -86,29 +89,31 @@ export const InviteUser = ({
         </Text>
       </div>
 
-      <form onSubmit={handleCreate} className="flex flex-col gap-3">
-        <label htmlFor={emailId} className="text-sm font-medium">
-          {t('email')}
-        </label>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <input
-            id={emailId}
-            type="email"
-            required
-            value={email}
-            onChange={event => setEmail(event.target.value)}
-            className="border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm"
-          />
-          <Button
-            type="submit"
-            isLoading={isPending}
-            loadingLabel={t('create')}
-            className="whitespace-nowrap"
-          >
-            {t('create')}
-          </Button>
-        </div>
-      </form>
+      {isEditable && (
+        <form onSubmit={handleCreate} className="flex flex-col gap-3">
+          <label htmlFor={emailId} className="text-sm font-medium">
+            {t('email')}
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <input
+              id={emailId}
+              type="email"
+              required
+              value={email}
+              onChange={event => setEmail(event.target.value)}
+              className="border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm"
+            />
+            <Button
+              type="submit"
+              isLoading={isPending}
+              loadingLabel={t('create')}
+              className="whitespace-nowrap"
+            >
+              {t('create')}
+            </Button>
+          </div>
+        </form>
+      )}
 
       {failure && (
         <p
@@ -169,7 +174,7 @@ export const InviteUser = ({
                   <span className="text-sm">
                     {t(`status.${invitation.status}`)}
                   </span>
-                  {invitation.status === 'invited' && (
+                  {isEditable && invitation.status === 'invited' && (
                     <Button
                       variant="ghost"
                       size="sm"

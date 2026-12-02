@@ -11,6 +11,8 @@ import { cn } from '@/utils';
 type MemberListProps = {
   /** The Business's members when the page loaded. */
   initialMembers: MemberView[];
+  /** Whether the viewer may change access or remove (T-15). A view-only viewer sees the list only. */
+  isEditable: boolean;
   className?: string;
 };
 
@@ -19,7 +21,11 @@ type Failure = 'accessFailed' | 'removeFailed';
 // The Admin's member list (T-18): each member's role and access. A User has one
 // switch per module (View on, No Access off); an Admin has every module from the
 // role. An Admin can also remove a User, after a confirmation.
-export const MemberList = ({ initialMembers, className }: MemberListProps) => {
+export const MemberList = ({
+  initialMembers,
+  isEditable,
+  className,
+}: MemberListProps) => {
   const t = useTranslations('Members');
   const tModules = useTranslations('Shell.modules');
   const [members, setMembers] = useState(initialMembers);
@@ -105,7 +111,7 @@ export const MemberList = ({ initialMembers, className }: MemberListProps) => {
                   <span className="text-sm">
                     {isAdmin ? t('roleAdmin') : t('roleUser')}
                   </span>
-                  {!isAdmin && pendingRemoveId !== member.id && (
+                  {isEditable && !isAdmin && pendingRemoveId !== member.id && (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -114,7 +120,7 @@ export const MemberList = ({ initialMembers, className }: MemberListProps) => {
                       {t('remove')}
                     </Button>
                   )}
-                  {!isAdmin && pendingRemoveId === member.id && (
+                  {isEditable && !isAdmin && pendingRemoveId === member.id && (
                     <div className="flex items-center gap-2">
                       <Button
                         variant="ghost"
@@ -136,27 +142,29 @@ export const MemberList = ({ initialMembers, className }: MemberListProps) => {
                   {t('allModules')}
                 </Text>
               ) : (
-                <div className="flex flex-wrap gap-x-5 gap-y-2">
-                  {switchable.map(module => {
-                    const isGranted = member.modules.includes(module);
-                    return (
-                      <label
-                        key={module}
-                        className="flex items-center gap-2 text-sm"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isGranted}
-                          onChange={() =>
-                            handleToggle(member, module, isGranted)
-                          }
-                          className="accent-primary h-4 w-4"
-                        />
-                        <span>{tModules(module)}</span>
-                      </label>
-                    );
-                  })}
-                </div>
+                isEditable && (
+                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                    {switchable.map(module => {
+                      const isGranted = member.modules.includes(module);
+                      return (
+                        <label
+                          key={module}
+                          className="flex items-center gap-2 text-sm"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isGranted}
+                            onChange={() =>
+                              handleToggle(member, module, isGranted)
+                            }
+                            className="accent-primary h-4 w-4"
+                          />
+                          <span>{tModules(module)}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )
               )}
             </li>
           );
