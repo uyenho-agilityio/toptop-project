@@ -36,6 +36,13 @@
       "when": 1796123412682,
       "tag": "0004_invitation_token_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796186102120,
+      "tag": "0005_member_permission",
+      "breakpoints": true
     }
   ]
 }
