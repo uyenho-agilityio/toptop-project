@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { APP_MODULES } from '@/constants';
 import type { ModuleCode, ShellViewer } from '@/types';
-import { firstAllowedModule, isPermitted } from '../permissions';
+import {
+  firstAllowedModule,
+  isPermitted,
+  moduleRedirect,
+} from '../permissions';
 
 const admin: ShellViewer = {
   role: 'admin',
@@ -91,5 +95,24 @@ describe('firstAllowedModule', () => {
 
   it('should return nothing for the System Admin', () => {
     expect(firstAllowedModule(systemAdmin)).toBeUndefined();
+  });
+});
+
+describe('moduleRedirect', () => {
+  it('should return null when the module may be opened', () => {
+    expect(moduleRedirect(['sales', 'reports'], 'reports')).toBeNull();
+    expect(moduleRedirect([...APP_MODULES], 'tax')).toBeNull();
+  });
+
+  it('should send a User who opens Tax to the first allowed module', () => {
+    expect(moduleRedirect(['reports', 'sales'], 'tax')).toBe('reports');
+  });
+
+  it('should send a User who opens a module without a grant to the first allowed module', () => {
+    expect(moduleRedirect(['sales'], 'finance')).toBe('sales');
+  });
+
+  it('should return undefined when no module is allowed', () => {
+    expect(moduleRedirect([], 'tax')).toBeUndefined();
   });
 });

@@ -29,3 +29,15 @@ export const firstAllowedModule = (
   if (viewer.isSystemAdmin) return undefined;
   return getMenu(viewer).modules[0];
 };
+
+// Where a route sends a person who may not open the module in the URL (T-16).
+// `null` when the module may be opened, the first allowed module otherwise, and
+// `undefined` when the person has no module at all. A User never gets Tax in
+// `allowed`, so a Tax URL always redirects them.
+export const moduleRedirect = (
+  allowed: readonly ModuleCode[],
+  module: ModuleCode,
+): ModuleCode | null | undefined => {
+  if (allowed.includes(module)) return null;
+  return allowed[0];
+};
