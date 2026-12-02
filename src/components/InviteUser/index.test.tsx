@@ -42,14 +42,14 @@ const clickInvite = () =>
 
 describe('InviteUser', () => {
   it('should list existing invitations with their status', () => {
-    renderWithIntl(<InviteUser initialInvitations={[pending]} />);
+    renderWithIntl(<InviteUser initialInvitations={[pending]} isEditable />);
 
     expect(screen.getByText('minh@example.com')).toBeInTheDocument();
     expect(screen.getByText('Invited')).toBeInTheDocument();
   });
 
   it('should show a message when there are no invitations yet', () => {
-    renderWithIntl(<InviteUser initialInvitations={[]} />);
+    renderWithIntl(<InviteUser initialInvitations={[]} isEditable />);
 
     expect(screen.getByText('No invitations yet')).toBeInTheDocument();
   });
@@ -61,7 +61,7 @@ describe('InviteUser', () => {
         link: 'https://toptop.example/invite/tok',
       }),
     );
-    renderWithIntl(<InviteUser initialInvitations={[]} />);
+    renderWithIntl(<InviteUser initialInvitations={[]} isEditable />);
 
     await typeEmail('lan@example.com');
     await clickInvite();
@@ -79,7 +79,7 @@ describe('InviteUser', () => {
         link: 'https://toptop.example/invite/tok',
       }),
     );
-    renderWithIntl(<InviteUser initialInvitations={[]} />);
+    renderWithIntl(<InviteUser initialInvitations={[]} isEditable />);
     await typeEmail('minh@example.com');
     await clickInvite();
 
@@ -90,7 +90,7 @@ describe('InviteUser', () => {
 
   it('should tell the Admin to wait when the hourly limit is reached', async () => {
     mockFetchOnce(new Response('{}', { status: 429 }));
-    renderWithIntl(<InviteUser initialInvitations={[]} />);
+    renderWithIntl(<InviteUser initialInvitations={[]} isEditable />);
     await typeEmail('minh@example.com');
     await clickInvite();
 
@@ -103,12 +103,24 @@ describe('InviteUser', () => {
     mockFetchOnce(
       Response.json({ invitation: { ...pending, status: 'revoked' } }),
     );
-    renderWithIntl(<InviteUser initialInvitations={[pending]} />);
+    renderWithIntl(<InviteUser initialInvitations={[pending]} isEditable />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Revoke' }));
 
     await waitFor(() =>
       expect(screen.getByText('Revoked')).toBeInTheDocument(),
     );
+  });
+});
+
+describe('InviteUser when it is not editable', () => {
+  it('should hide the invite form and the revoke buttons for a view-only viewer', () => {
+    renderWithIntl(
+      <InviteUser initialInvitations={[pending]} isEditable={false} />,
+    );
+
+    expect(screen.getByText('minh@example.com')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

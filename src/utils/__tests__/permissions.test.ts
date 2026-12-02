@@ -3,8 +3,9 @@ import { APP_MODULES } from '@/constants';
 import type { ModuleCode, ShellViewer } from '@/types';
 import {
   firstAllowedModule,
-  isPermitted,
   getModuleRedirect,
+  isEdit,
+  isPermitted,
 } from '../permissions';
 
 const admin: ShellViewer = {
@@ -114,5 +115,19 @@ describe('getModuleRedirect', () => {
 
   it('should return undefined when no module is allowed', () => {
     expect(getModuleRedirect([], 'tax')).toBeUndefined();
+  });
+});
+
+describe('isEdit', () => {
+  it('should let an Admin edit Business data', () => {
+    expect(isEdit(admin)).toBe(true);
+  });
+
+  it('should never let a User edit, even with every module granted', () => {
+    expect(isEdit(userWith([...APP_MODULES]))).toBe(false);
+  });
+
+  it('should never let the System Admin edit Business data', () => {
+    expect(isEdit(systemAdmin)).toBe(false);
   });
 });
