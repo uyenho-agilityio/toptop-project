@@ -10,3 +10,4 @@ export * from './profile';
 export * from './session';
 export * from './invitation-api';
 export * from './module-access-api';
+export * from './members-api';

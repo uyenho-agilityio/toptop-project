@@ -63,7 +63,7 @@ const findMember = async ({ tx, businessId }: Context, memberId: string) => {
 };
 
 // Only an Admin changes or reads module access (Q-AUTH-2: a User has no say in access).
-const assertAdmin = async (context: Context) => {
+export const assertAdmin = async (context: Context) => {
   const self = await findSelf(context);
   if (self?.role !== 'admin')
     throw new ModuleAccessError(403, 'Only an Admin can manage module access');
@@ -116,14 +116,20 @@ export const getMemberModules = async (
         eq(memberPermission.levelCode, MODULE_ACCESS_LEVEL.view),
       ),
     );
-  const granted = new Set<string>(rows.map(row => row.moduleCode));
-  return {
-    memberId,
-    role: 'user',
-    modules: APP_MODULES.filter(
-      module => granted.has(module) && !isUserHidden(module),
-    ),
-  };
+  const granted = rows.map(row => row.moduleCode);
+  return { memberId, role: 'user', modules: modulesOf('user', granted) };
+};
+
+// The modules a role may open, in menu order: an Admin has all of them; a User
+// has the granted ones, never Tax.
+export const modulesOf = (
+  role: WorkspaceRole,
+  granted: readonly string[],
+): ModuleCode[] => {
+  if (role === 'admin') return [...APP_MODULES];
+  return APP_MODULES.filter(
+    module => granted.includes(module) && !isUserHidden(module),
+  );
 };
 
 // Grants View on a module, or removes the grant for No Access (T-13). Changing
