@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatRangeLabel,
   getCustomPeriodRange,
+  getFilterQuery,
   getPeriodRange,
   parsePeriod,
   parsePeriodMode,
@@ -193,5 +194,28 @@ describe('getCustomPeriodRange', () => {
     expect(getCustomPeriodRange('nov', 'oops', today).current).toEqual(
       fallback,
     );
+  });
+});
+
+describe('getFilterQuery', () => {
+  it('should keep only the period and custom date params', () => {
+    const params = new URLSearchParams(
+      'period=custom&from=2026-11-01&to=2026-11-23&shop=a&tab=x',
+    );
+
+    expect(getFilterQuery(params)).toBe(
+      '?period=custom&from=2026-11-01&to=2026-11-23',
+    );
+  });
+
+  it('should keep a quick period without custom dates', () => {
+    expect(getFilterQuery(new URLSearchParams('period=monthly'))).toBe(
+      '?period=monthly',
+    );
+  });
+
+  it('should return an empty string when no filter param is set', () => {
+    expect(getFilterQuery(new URLSearchParams('shop=a'))).toBe('');
+    expect(getFilterQuery(new URLSearchParams(''))).toBe('');
   });
 });

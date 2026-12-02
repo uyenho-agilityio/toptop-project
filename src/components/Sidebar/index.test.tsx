@@ -1,9 +1,20 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMenu } from '@/utils';
 import { adminViewer, renderWithIntl, userViewer } from '../__tests__/intl';
 import { Sidebar } from '.';
+
+const url = vi.hoisted(() => ({ search: '' }));
+
+vi.mock('next/navigation', async importOriginal => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useSearchParams: () => new URLSearchParams(url.search),
+}));
+
+beforeEach(() => {
+  url.search = '';
+});
 
 afterEach(cleanup);
 
@@ -179,6 +190,42 @@ describe('Sidebar', () => {
 
     expect(screen.getByRole('navigation').parentElement).toHaveClass(
       'custom-class',
+    );
+  });
+
+  it('should keep the period filter in the module links', () => {
+    url.search = 'period=monthly';
+    renderWithIntl(
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Sales' })).toHaveAttribute(
+      'href',
+      '/sales?period=monthly',
+    );
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
+      'href',
+      '/settings?period=monthly',
+    );
+  });
+
+  it('should keep a custom range in the module links', () => {
+    url.search = 'period=custom&from=2026-11-01&to=2026-11-23&shop=a';
+    renderWithIntl(
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Finance' })).toHaveAttribute(
+      'href',
+      '/finance?period=custom&from=2026-11-01&to=2026-11-23',
     );
   });
 });

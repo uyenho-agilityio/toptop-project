@@ -1,4 +1,11 @@
-import { CUSTOM_PERIOD, DEFAULT_PERIOD, PERIODS } from '@/constants';
+import {
+  CUSTOM_PERIOD,
+  DEFAULT_PERIOD,
+  FROM_PARAM,
+  PERIOD_PARAM,
+  PERIODS,
+  TO_PARAM,
+} from '@/constants';
 import type {
   DateRange,
   Locale,
@@ -40,6 +47,19 @@ export const parsePeriod = (value: string | null | undefined): Period =>
 export const parsePeriodMode = (
   value: string | null | undefined,
 ): PeriodMode => (value === CUSTOM_PERIOD ? CUSTOM_PERIOD : parsePeriod(value));
+
+/**
+ * The filter params of a URL, as a query string for links, so the shared
+ * period moves with the person between modules (T-24). Other params stay out.
+ */
+export const getFilterQuery = (searchParams: URLSearchParams) => {
+  const query = new URLSearchParams();
+  for (const key of [PERIOD_PARAM, FROM_PARAM, TO_PARAM]) {
+    const value = searchParams.get(key);
+    if (value !== null) query.set(key, value);
+  }
+  return query.size > 0 ? `?${query}` : '';
+};
 
 /** A `yyyy-mm-dd` day that is a real calendar day and not after today. */
 const parseDay = (value: string | null | undefined, today: string) => {
