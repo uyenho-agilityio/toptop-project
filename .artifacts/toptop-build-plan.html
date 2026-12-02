@@ -615,7 +615,7 @@ const UI = {
   search:'Tìm theo tên, mã ticket hoặc mã feature, ví dụ T-25, F-10 hoặc tồn kho',allRoles:'Mọi vai trò',allPrio:'Mọi ưu tiên',allMs:'Mọi milestone',copy:'Copy CSV',copied:n=>'Đã copy '+n+' ticket',copyFail:'Không copy được',
   size:'Cỡ',needs:'Cần xong trước:',open:'Còn mở: ',none:'Không có ticket khớp bộ lọc.',stLabel:'Trạng thái',st:{todo:'Chưa làm',ticketed:'Đã tạo ticket',done:'Xong'},stDoneT:'Xong',stTicketT:'Đã tạo ticket',updated:'Cập nhật',foot:'Product Brief quyết định phạm vi, quyền và các luật đã chốt. Prototype quyết định giao diện và cách tương tác. Trang này quyết định thứ tự làm.',savedNote:'Trạng thái ticket chỉ lưu trên trình duyệt này.',
   openH:'Việc còn mở cần chốt trước khi làm',openNote:'Ticket có nhãn “Còn mở” đang chờ một trong các quyết định này. Nếu chưa có user thật kết nối API của sàn, làm M1 đến M8 với nhập CSV hoặc Excel và nhập tay; M9 chờ.',
-  openList:['Quyền API thật của TikTok Shop và Shopee (ảnh hưởng T-31 đến T-35: kết nối ở M2, đồng bộ dữ liệu ở M9). Đồng bộ tự động chỉ làm khi có user thật kết nối API; chưa có thì chờ.'],
+  openList:['Quyền API thật của TikTok Shop và Shopee (ảnh hưởng T-31 đến T-35: kết nối ở M2, đồng bộ dữ liệu ở M9). Đồng bộ tự động chỉ làm khi có user thật kết nối API; chưa có thì chờ.','Màn System Console: đặt như một tab trong sidebar (ý hiện tại) hay màn riêng (spec m1-foundation đang ghi màn riêng; cần duyệt trước khi sửa spec)','Một Business có nhiều Admin hay chỉ một (Q-AUTH-10 ghi một Admin)'],
   csv:['Milestone','ID','Feature','Epic','Tiêu đề','Tiêu chí nghiệm thu','Vai trò','Cỡ','Phụ thuộc','Trạng thái'],langBtn:'EN',themeAria:'Đổi giao diện sáng tối',langAria:'Đổi ngôn ngữ'},
  en:{title:'TopTop Build Plan',sub:'The TopTop build plan, organized by milestone. Each milestone is a delivery step with a done-when check. Tickets sit inside milestones, in a sensible build order (a ticket always comes after the tickets it needs). Ticket codes T-01 and feature codes F-01 match the TopTop Features page.',
   links:[['Product Brief',BRIEF,'product-brief.html'],['Prototype',PROTO,'prototype.html'],['TopTop Features',FEATURES]],snap:'local snapshot',snapNote:'Local snapshots taken on 2026-11-26 from the Prototype (version 1795689261-7f4e) and the Product Brief (version 1795689289-2442), in case the online copies are deleted.',
@@ -624,7 +624,7 @@ const UI = {
   search:'Search by name, ticket or feature ID, for example T-25, F-10 or inventory',allRoles:'All roles',allPrio:'All priorities',allMs:'All milestones',copy:'Copy CSV',copied:n=>'Copied '+n+' tickets',copyFail:'Could not copy',
   size:'Size',needs:'Needs first:',open:'Open: ',none:'No ticket matches the filters.',stLabel:'Status',st:{todo:'To do',ticketed:'Ticketed',done:'Done'},stDoneT:'Done',stTicketT:'Ticketed',updated:'Updated',foot:'The Product Brief decides scope, permissions and the rules already settled. The Prototype decides look and interaction. This page decides the build order.',savedNote:'Ticket status is saved in this browser only.',
   openH:'Open decisions before building',openNote:'Tickets tagged “Open” wait on one of these decisions. If no real user has connected a platform API yet, build M1 to M8 with CSV or Excel import and manual entry; M9 waits.',
-  openList:['Real TikTok Shop and Shopee API access (affects T-31 to T-35: connection in M2, data sync in M9). Automatic sync is only built once a real user connects their API; wait otherwise.'],
+  openList:['Real TikTok Shop and Shopee API access (affects T-31 to T-35: connection in M2, data sync in M9). Automatic sync is only built once a real user connects their API; wait otherwise.','System Console placement: a sidebar tab (the current idea) or a separate screen (the spec says separate; needs approval before a spec change)','One Admin per Business or several (Q-AUTH-10 says one)'],
   csv:['Milestone','ID','Feature','Epic','Title','Acceptance criteria','Role','Size','Depends on','Status'],langBtn:'VI',themeAria:'Toggle light or dark theme',langAria:'Switch language'}
 };
 const S = {q:'', prio:'', ms:'', role:'', lang:'en'};
@@ -651,7 +651,7 @@ MS.forEach(m => {
   const add = k => { if (seen[k] || MOF[k] !== m[0]) return; seen[k] = 1; (tix[k][7] ? tix[k][7].split(',') : []).forEach(add); out.push(k); };
   keys.forEach(add); ORDER[m[0]] = out;
 });
-const UPDATED = '2026-11-26';
+const UPDATED = '2026-12-02';
 let DONE = {};
 try { DONE = JSON.parse(store.get('tt-plan-done') || '{}') || {}; } catch (e) { DONE = {}; }
 
@@ -662,7 +662,8 @@ function visible(t){
   if (S.q){ const q = S.q.toLowerCase(); const fe = FOF[t[0]]; if (!(id.toLowerCase().includes(q) || fe.id.toLowerCase().includes(q) || fName(fe).toLowerCase().includes(q) || tTitle(t).toLowerCase().includes(q) || tAc(t).join(' ').toLowerCase().includes(q))) return false; }
   return true;
 }
-function stOf(k){ const v = DONE[k]; return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
+// Every M1 ticket is done; a saved choice in this browser overrides it.
+function stOf(k){ const v = (k in DONE) ? DONE[k] : (MOF[k] === 'M1' ? 'done' : 'todo'); return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
 function doneCount(m){ const ks = ORDER[m[0]]; return [ks.filter(k => stOf(k) === 'done').length, ks.length]; }
 function render(){
   const u = U(); let html = '';
@@ -927,7 +928,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const c = e.target.closest('select[data-st]'); if (!c) return;
-  if (c.value === 'todo') delete DONE[c.dataset.st]; else DONE[c.dataset.st] = c.value;
+  DONE[c.dataset.st] = c.value;
   store.set('tt-plan-done', JSON.stringify(DONE)); chrome(); render();
 });
 $('q').addEventListener('input', e => { S.q = e.target.value.trim(); render(); });
