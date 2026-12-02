@@ -154,6 +154,31 @@ describe('acceptInvitation', () => {
     expect(await refusal(accept())).toBe(404);
   });
 
+  it('should refuse a second invitation once the account has joined a Business, with 409 (Q-AUTH-6)', async () => {
+    await addInvitation();
+    await accept();
+    await testDb.client.exec('reset role;');
+    await testDb.db.insert(invitation).values({
+      id: 'invite-second',
+      organizationId: 'biz-b',
+      email: 'new@example.com',
+      role: 'user',
+      expiresAt: new Date(NOW.getTime() + 7 * DAY),
+      inviterId: 'user-b',
+      tokenHash: await hashToken(
+        'tok-second-invitee-0123456789-abcdefghijklmn',
+      ),
+    });
+    await testDb.actAsApp();
+
+    expect(
+      await refusal(
+        accept({ token: 'tok-second-invitee-0123456789-abcdefghijklmn' }),
+      ),
+    ).toBe(409);
+    expect(await hasAccess(testDb.db, 'user-new')).toBe(true);
+  });
+
   it('should refuse an unknown token with 404', async () => {
     await addInvitation();
 

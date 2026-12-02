@@ -7,7 +7,7 @@ import {
   INVITATION_STORED_STATUS,
 } from '@/constants';
 import type { TenantDatabase } from './database';
-import { invitation, member, organization } from './database/tables';
+import { invitation, member, organization, user } from './database/tables';
 import { bumpCounter, hashToken, InvitationError } from './invitations';
 
 export type AcceptInput = {
@@ -53,6 +53,15 @@ export const acceptInvitation = async (
   const normalizedEmail = email.toLowerCase();
 
   return db.transaction(async tx => {
+    // Lock the account row, so two accepts by one account run one after the
+    // other (Q-AUTH-6). Without the lock, both could pass the check below and
+    // both insert a membership.
+    await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, userId))
+      .for('update');
+
     const [existing] = await tx
       .select({ id: member.id })
       .from(member)
