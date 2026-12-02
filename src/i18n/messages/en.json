@@ -120,5 +120,17 @@
     "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
     "failed": "Something went wrong. Please try again.",
     "locked": "This account is locked. Contact an Admin."
+  },
+  "Members": {
+    "title": "Members",
+    "description": "Each User has a switch per module. Turn a switch on to give View; off to remove it. Changes apply at once.",
+    "roleAdmin": "Admin",
+    "roleUser": "User",
+    "allModules": "All modules",
+    "remove": "Remove",
+    "confirmRemove": "Confirm remove",
+    "cancel": "Cancel",
+    "accessFailed": "The access could not be changed. Try again.",
+    "removeFailed": "The member could not be removed. Try again."
   }
 }
