@@ -120,5 +120,17 @@
     "tooManyAttempts": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại.",
     "failed": "Đã có lỗi. Vui lòng thử lại.",
     "locked": "Tài khoản này đang bị khóa. Hãy liên hệ Admin."
+  },
+  "Members": {
+    "title": "Thành viên",
+    "description": "Mỗi User có một công tắc cho từng module. Bật để cấp quyền xem; tắt để bỏ quyền. Thay đổi có hiệu lực ngay.",
+    "roleAdmin": "Admin",
+    "roleUser": "User",
+    "allModules": "Tất cả module",
+    "remove": "Xóa",
+    "confirmRemove": "Xác nhận xóa",
+    "cancel": "Hủy",
+    "accessFailed": "Không thể đổi quyền. Thử lại.",
+    "removeFailed": "Không thể xóa thành viên. Thử lại."
   }
 }
