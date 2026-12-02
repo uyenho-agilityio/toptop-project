@@ -4,11 +4,16 @@ import type { ShellMenu, ShellViewer } from '@/types';
 const hiddenFromUser: readonly string[] = USER_HIDDEN_MODULES;
 
 // What the menu shows: an Admin sees every module, Settings and the AI
-// Assistant; a User sees only the granted modules, never Tax (spec T-06).
+// Assistant; a User sees only the granted modules, never Tax (spec T-06). The
+// System Admin has no Business, so it sees no module and no Ask AI, whatever
+// its role says (spec m1-auth-permissions, T-17).
 export const getMenu = ({
   role,
   modules,
-}: Pick<ShellViewer, 'role' | 'modules'>): ShellMenu => {
+  isSystemAdmin,
+}: Pick<ShellViewer, 'role' | 'modules' | 'isSystemAdmin'>): ShellMenu => {
+  if (isSystemAdmin)
+    return { modules: [], showSettings: true, showAskAi: false };
   const isAdmin = role === 'admin';
 
   return {
