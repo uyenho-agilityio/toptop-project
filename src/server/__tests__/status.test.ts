@@ -214,6 +214,34 @@ describe('changeBusinessStatus', () => {
     expect(await logRows()).toEqual([]);
   });
 
+  it('should refuse the Admin of Business A who targets Business B and change nothing', async () => {
+    await expect(
+      changeBusinessStatus(testDb.db, {
+        actorUserId: 'user-a',
+        isSystemAdmin: false,
+        businessId: 'biz-b',
+        status: 'suspended',
+      }),
+    ).rejects.toMatchObject({ status: 403 });
+
+    expect(await businessStatus('biz-b')).toBe('active');
+    expect(await logRows()).toEqual([]);
+  });
+
+  it('should refuse the Admin of Business A who targets a user of Business B and change nothing', async () => {
+    await expect(
+      changeAccountStatus(testDb.db, {
+        actorUserId: 'user-a',
+        isSystemAdmin: false,
+        userId: 'user-b',
+        status: 'suspended',
+      }),
+    ).rejects.toMatchObject({ status: 403 });
+
+    expect(await accountStatus('user-b')).toBe('active');
+    expect(await logRows()).toEqual([]);
+  });
+
   it('should answer 404 for a Business that does not exist', async () => {
     await expect(setBusiness('biz-missing', 'suspended')).rejects.toMatchObject(
       { status: 404 },

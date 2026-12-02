@@ -116,6 +116,23 @@ describe('createAccessCheck', () => {
     expect((await checkWithNewAdmin(headers)).status).toBe('blocked');
   });
 
+  it('should block the System Admin when their account is suspended', async () => {
+    const headers = await signedInHeaders('system-admin@example.com');
+    expect((await checkAccess(headers)).status).toBe('allowed');
+
+    await testDb.db
+      .update(user)
+      .set({ status: 'suspended' })
+      .where(eq(user.email, 'system-admin@example.com'));
+    expect(await checkAccess(headers)).toMatchObject({ status: 'blocked' });
+
+    await testDb.db
+      .update(user)
+      .set({ status: 'active' })
+      .where(eq(user.email, 'system-admin@example.com'));
+    expect((await checkAccess(headers)).status).toBe('allowed');
+  });
+
   it('should not flag an ordinary member as System Admin', async () => {
     const headers = await signedInHeaders('admin-b@example.com');
     expect(await checkAccess(headers)).toMatchObject({

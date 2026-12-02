@@ -38,6 +38,20 @@ export const isSignIn = async (
   return membership.length > 0;
 };
 
+// Whether an account is active (T-125). The System Admin has no membership, so
+// the guard checks their account status with this instead of `hasAccess`.
+export const isAccountActive = async (
+  db: TenantDatabase,
+  userId: string,
+): Promise<boolean> => {
+  const rows = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(and(eq(user.id, userId), eq(user.status, 'active')))
+    .limit(1);
+  return rows.length > 0;
+};
+
 // Whether a signed-in account may use the app (T-10): the account is active
 // and it is a member of an active Business. A removed member, a suspended
 // account or a member of a suspended Business gets `false` and sees the

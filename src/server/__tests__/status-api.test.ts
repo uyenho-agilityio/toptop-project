@@ -69,6 +69,21 @@ describe('businessStatusRoute', () => {
     expect(response.status).toBe(403);
   });
 
+  it('should answer 403 for the Admin of Business A who targets Business B', async () => {
+    const response = await businessStatusRoute(
+      'user-a',
+      false,
+      'biz-b',
+      new Request('https://toptop.example/api/system/businesses/biz-b/status', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ status: 'suspended' }),
+      }),
+    );
+
+    expect(response.status).toBe(403);
+  });
+
   it('should answer 400 for a System Admin with an unknown status', async () => {
     const response = await businessStatusRoute(
       'user-sys',
