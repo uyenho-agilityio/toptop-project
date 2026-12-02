@@ -15,11 +15,21 @@ import type { ServerEnv } from '@/types';
 import { isSignIn } from './access';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
+import {
+  DEV_SIGN_IN_PATH,
+  devSignInPlugin,
+  isDevAccountPickerEnabled,
+} from './dev-sign-in';
 import { isSystemAdmin } from './system-admin';
 
 // Each Business is one Better Auth organization that holds many shops.
 // Google is the only sign-in method, and only for invited people (Q-AUTH-1).
-export const createAuth = (db: TenantDatabase, env: ServerEnv) =>
+// The dev account picker (T-134) adds one endpoint, only when it is enabled.
+export const createAuth = (
+  db: TenantDatabase,
+  env: ServerEnv,
+  devAccountPicker = isDevAccountPickerEnabled(process.env.NODE_ENV),
+) =>
   betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
@@ -50,7 +60,10 @@ export const createAuth = (db: TenantDatabase, env: ServerEnv) =>
     // Deny by default (Q-SEC-1): every other Better Auth endpoint is closed.
     hooks: {
       before: createAuthMiddleware(async ctx => {
-        if (!(AUTH_ALLOWED_PATHS as readonly string[]).includes(ctx.path)) {
+        const allowed: readonly string[] = devAccountPicker
+          ? [...AUTH_ALLOWED_PATHS, DEV_SIGN_IN_PATH]
+          : AUTH_ALLOWED_PATHS;
+        if (!allowed.includes(ctx.path)) {
           throw new APIError('NOT_FOUND');
         }
       }),
@@ -78,7 +91,11 @@ export const createAuth = (db: TenantDatabase, env: ServerEnv) =>
       // the client sent.
       ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] },
     },
-    plugins: [organization(), nextCookies()],
+    plugins: [
+      organization(),
+      nextCookies(),
+      ...(devAccountPicker ? [devSignInPlugin()] : []),
+    ],
   });
 
 // One auth instance per request: the Neon Pool is a WebSocket, and Workers do
