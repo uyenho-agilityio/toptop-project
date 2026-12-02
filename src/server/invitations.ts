@@ -222,7 +222,12 @@ export const revokeInvitation = (
     const [updated] = await context.tx
       .update(invitation)
       .set({ status: INVITATION_STORED_STATUS.revoked })
-      .where(eq(invitation.id, invitationId))
+      .where(
+        and(
+          eq(invitation.id, invitationId),
+          eq(invitation.organizationId, context.businessId),
+        ),
+      )
       .returning();
     return toView(updated, now);
   });
