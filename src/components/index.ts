@@ -1,3 +1,4 @@
+export * from './AcceptInvitation';
 export * from './AppHeader';
 export * from './AppShell';
 export * from './ComingSoon';
