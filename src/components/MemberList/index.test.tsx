@@ -47,14 +47,14 @@ const rowOf = (name: string) =>
 
 describe('MemberList', () => {
   it('should list each member with its role', () => {
-    renderWithIntl(<MemberList initialMembers={[admin, minh]} />);
+    renderWithIntl(<MemberList initialMembers={[admin, minh]} isEditable />);
 
     expect(within(rowOf('Lan Nguyen')).getByText('Admin')).toBeInTheDocument();
     expect(within(rowOf('Minh Tran')).getByText('User')).toBeInTheDocument();
   });
 
   it('should show an Admin as having all modules, with no switches to change', () => {
-    renderWithIntl(<MemberList initialMembers={[admin]} />);
+    renderWithIntl(<MemberList initialMembers={[admin]} isEditable />);
 
     expect(
       within(rowOf('Lan Nguyen')).getByText('All modules'),
@@ -65,7 +65,7 @@ describe('MemberList', () => {
   });
 
   it('should show a User one switch per module, without Tax, and set the granted ones on', () => {
-    renderWithIntl(<MemberList initialMembers={[minh]} />);
+    renderWithIntl(<MemberList initialMembers={[minh]} isEditable />);
     const row = within(rowOf('Minh Tran'));
 
     expect(row.getByRole('checkbox', { name: 'Sales' })).toBeChecked();
@@ -83,7 +83,7 @@ describe('MemberList', () => {
         modules: ['sales', 'reports'],
       }),
     );
-    renderWithIntl(<MemberList initialMembers={[minh]} />);
+    renderWithIntl(<MemberList initialMembers={[minh]} isEditable />);
 
     await userEvent.click(
       within(rowOf('Minh Tran')).getByRole('checkbox', { name: 'Reports' }),
@@ -103,7 +103,7 @@ describe('MemberList', () => {
     const fetchMock = mockFetchOnce(
       Response.json({ memberId: 'member-c', role: 'user', modules: [] }),
     );
-    renderWithIntl(<MemberList initialMembers={[minh]} />);
+    renderWithIntl(<MemberList initialMembers={[minh]} isEditable />);
 
     await userEvent.click(
       within(rowOf('Minh Tran')).getByRole('checkbox', { name: 'Sales' }),
@@ -122,7 +122,7 @@ describe('MemberList', () => {
 
   it('should keep the switch as it was and show a message when the change fails', async () => {
     mockFetchOnce(new Response('{}', { status: 500 }));
-    renderWithIntl(<MemberList initialMembers={[minh]} />);
+    renderWithIntl(<MemberList initialMembers={[minh]} isEditable />);
 
     await userEvent.click(
       within(rowOf('Minh Tran')).getByRole('checkbox', { name: 'Reports' }),
@@ -138,7 +138,7 @@ describe('MemberList', () => {
 
   it('should ask for a confirmation before removing a User, then remove it from the list', async () => {
     const fetchMock = mockFetchOnce(new Response(null, { status: 204 }));
-    renderWithIntl(<MemberList initialMembers={[admin, minh]} />);
+    renderWithIntl(<MemberList initialMembers={[admin, minh]} isEditable />);
 
     await userEvent.click(
       within(rowOf('Minh Tran')).getByRole('button', { name: 'Remove' }),
@@ -156,10 +156,23 @@ describe('MemberList', () => {
   });
 
   it('should not offer to remove an Admin', () => {
-    renderWithIntl(<MemberList initialMembers={[admin]} />);
+    renderWithIntl(<MemberList initialMembers={[admin]} isEditable />);
 
     expect(
       within(rowOf('Lan Nguyen')).queryByRole('button', { name: 'Remove' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('MemberList when it is not editable', () => {
+  it('should hide the switches and the remove button for a view-only viewer', () => {
+    renderWithIntl(
+      <MemberList initialMembers={[admin, minh]} isEditable={false} />,
+    );
+    const row = within(rowOf('Minh Tran'));
+
+    expect(row.getByText('User')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

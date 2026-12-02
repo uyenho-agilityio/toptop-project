@@ -18,7 +18,9 @@ const MembersPage = async ({ params }: MembersPageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
   const access = await requireAccess();
-  if (!(await hasPermission(access, 'admin'))) notFound();
+  // Only an Admin edits Business data (T-15); the page does not exist for anyone else.
+  const isEditable = await hasPermission(access, 'admin');
+  if (!isEditable) notFound();
 
   const [invitations, members] = await Promise.all([
     loadInvitations(access.session.user.id),
@@ -28,8 +30,8 @@ const MembersPage = async ({ params }: MembersPageProps) => {
   return (
     <main className="bg-page text-foreground flex min-h-screen items-start justify-center gap-6 p-6 pt-12">
       <div className="flex w-full max-w-2xl flex-col gap-6">
-        <InviteUser initialInvitations={invitations} />
-        <MemberList initialMembers={members} />
+        <InviteUser initialInvitations={invitations} isEditable={isEditable} />
+        <MemberList initialMembers={members} isEditable={isEditable} />
       </div>
     </main>
   );
