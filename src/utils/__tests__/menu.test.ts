@@ -60,11 +60,12 @@ describe('getMenu', () => {
     ).toEqual([]);
   });
 
-  it('should never show the System Admin Finance or Tax, and no Ask AI', () => {
+  it('should never show the System Admin Finance, Tax, Settings or Ask AI', () => {
     const menu = getMenu({ role: 'admin', modules: [], isSystemAdmin: true });
     expect(menu.modules).not.toContain('finance');
     expect(menu.modules).not.toContain('tax');
     expect(menu.showAskAi).toBe(false);
+    expect(menu.showSettings).toBe(false);
   });
 
   it('should keep every module and Ask AI for a Business Admin', () => {
