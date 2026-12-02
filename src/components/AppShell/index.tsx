@@ -14,6 +14,7 @@ import { PERIOD_FILTER_MODULES } from '@/constants';
 import type { ShellViewer } from '@/types';
 import { cn, getMenu } from '@/utils';
 import { AppHeader } from '@/components/AppHeader';
+import { AskAiButton } from '@/components/AskAiButton';
 import { PeriodCompare } from '@/components/PeriodCompare';
 import { PeriodFilter } from '@/components/PeriodFilter';
 import { Sidebar } from '@/components/Sidebar';
@@ -99,7 +100,6 @@ export const AppShell = ({
         <AppHeader
           title={title}
           viewer={viewer}
-          showAskAi={menu.showAskAi}
           onMenuClick={() => setIsMenuOpen(true)}
           actions={actions}
           {...(hasPeriodFilter && {
@@ -129,6 +129,9 @@ export const AppShell = ({
           )}
         </main>
       </div>
+      {menu.showAskAi && (
+        <AskAiButton label={t('askAi')} hint={t('comingSoonHint')} />
+      )}
     </div>
   );
 };
