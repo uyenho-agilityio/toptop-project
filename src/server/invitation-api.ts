@@ -1,7 +1,10 @@
 import 'server-only';
 
-import { invitationInputSchema } from '@/schemas';
+import { UNAUTHORIZED_ERROR } from '@/constants';
+import { invitationAcceptSchema, invitationInputSchema } from '@/schemas';
 import type { InvitationView } from '@/types';
+import { acceptInvitation } from './accept-invitation';
+import { createAuth } from './auth';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import {
@@ -83,3 +86,31 @@ export const loadInvitations = (userId: string) =>
   withDb(async db =>
     listInvitations(db, await invitationScopeFor(db, userId), new Date()),
   );
+
+// Accepts the invitation behind a link (T-12). Not wrapped by `withAccess`: the
+// invitee is not a member yet, so the blocked check would refuse them. The
+// route reads the session itself and answers 401 with no session.
+export const acceptInvitationRoute = (request: Request) =>
+  answer(async () => {
+    const env = getServerEnv();
+    const db = createDb(env.DATABASE_URL);
+    const session = await createAuth(db, env).api.getSession({
+      headers: request.headers,
+    });
+    if (!session) return json({ error: UNAUTHORIZED_ERROR }, 401);
+
+    const parsed = invitationAcceptSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success)
+      return json({ error: 'This invitation link is not valid.' }, 400);
+
+    const accepted = await acceptInvitation(db, {
+      token: parsed.data.token,
+      userId: session.user.id,
+      email: session.user.email,
+      ip: request.headers.get('cf-connecting-ip') ?? 'unknown',
+      now: new Date(),
+    });
+    return json(accepted);
+  });

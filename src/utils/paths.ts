@@ -1,4 +1,9 @@
-import { LOCALES, NO_ACCESS_PATH, SIGN_IN_PATH } from '@/constants';
+import {
+  INVITE_PATH,
+  LOCALES,
+  NO_ACCESS_PATH,
+  SIGN_IN_PATH,
+} from '@/constants';
 import type { AccessStatus } from '@/types';
 
 // The language is a stored setting, not part of the URL (spec Q-I18N-4).
@@ -6,13 +11,21 @@ import type { AccessStatus } from '@/types';
 // Pages a signed-out visitor may open: only the sign-in page. The language
 // switch passes through `/{locale}/sign-in`, which the next-intl middleware
 // then redirects to `/sign-in` with the query kept.
+const INVITE_PATTERN = new RegExp(
+  `^(/(${LOCALES.join('|')}))?${INVITE_PATH}/[A-Za-z0-9_-]+$`,
+);
+
 export const isPublicPath = (pathname: string) => {
   const path = pathname.replace(/\/+$/, '');
   return (
     path === SIGN_IN_PATH ||
-    LOCALES.some(locale => path === `/${locale}${SIGN_IN_PATH}`)
+    LOCALES.some(locale => path === `/${locale}${SIGN_IN_PATH}`) ||
+    INVITE_PATTERN.test(path)
   );
 };
+
+// The invitation page for a token (T-12). Only the token's characters are used.
+export const invitePath = (token: string) => `${INVITE_PATH}/${token}`;
 
 export const signInPath = () => SIGN_IN_PATH;
 

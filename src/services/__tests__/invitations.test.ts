@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../httpClient';
 import {
+  acceptInvitation,
   createInvitation,
   listInvitations,
   revokeInvitation,
@@ -75,5 +76,28 @@ describe('revokeInvitation', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/invitations/invite-1/revoke');
     expect(init.method).toBe('POST');
+  });
+});
+
+describe('acceptInvitation', () => {
+  it('should post the token to the accept API and return the Business id', async () => {
+    const fetchMock = mockFetch(Response.json({ businessId: 'biz-a' }));
+
+    await expect(acceptInvitation('tok_123')).resolves.toEqual({
+      businessId: 'biz-a',
+    });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/invitations/accept');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ token: 'tok_123' });
+  });
+
+  it('should fail with the HTTP status when the API refuses (404 for an unusable link)', async () => {
+    mockFetch(new Response('{}', { status: 404 }));
+
+    await expect(acceptInvitation('tok_123')).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });

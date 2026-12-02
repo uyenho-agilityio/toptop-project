@@ -108,5 +108,17 @@
     "rateLimited": "You have reached the limit of 20 invitations per hour. Try again later.",
     "failed": "The invitation could not be created. Try again.",
     "revokeFailed": "The invitation could not be revoked. Try again."
+  },
+  "AcceptInvitation": {
+    "title": "Join your Business",
+    "description": "Accept this invitation to join the Business. Your Admin decides what you can see.",
+    "signIn": "Sign in with Google",
+    "accept": "Accept invitation",
+    "invalid": "This invitation link is not valid. Ask an Admin for a new one.",
+    "wrongEmail": "This invitation was sent to another email address. Sign in with the Google account that received it.",
+    "alreadyMember": "Your account already belongs to a Business. Contact an Admin.",
+    "tooManyAttempts": "Too many attempts. Wait a minute and try again.",
+    "failed": "Something went wrong. Please try again.",
+    "locked": "This account is locked. Contact an Admin."
   }
 }

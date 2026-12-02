@@ -6,6 +6,9 @@ export const SIGN_IN_RATE_LIMIT = { window: 60, max: 10 } as const;
 // The page a signed-out visitor is sent to, without the locale prefix.
 export const SIGN_IN_PATH = '/sign-in';
 
+// The page an invited person opens from the invitation link (T-12), without the locale prefix.
+export const INVITE_PATH = '/invite';
+
 // Error code for a Google account with no invitation (Q-AUTH-1, Q-SYS-2).
 export const NO_ACCESS_ERROR = 'no_access';
 

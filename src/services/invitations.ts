@@ -16,3 +16,10 @@ export const listInvitations = async () =>
 export const revokeInvitation = async (id: string) =>
   (await httpClient.post<RevokedInvitation>(`/api/invitations/${id}/revoke`))
     .invitation;
+
+type AcceptedInvitation = { businessId: string };
+
+// Accepts the invitation behind a link (T-12). The API answers with the
+// Business joined, or an error status the page turns into a message.
+export const acceptInvitation = (token: string) =>
+  httpClient.post<AcceptedInvitation>('/api/invitations/accept', { token });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   accessRedirect,
+  invitePath,
   isPublicPath,
   noAccessPath,
   signInPath,
@@ -94,5 +95,18 @@ describe('accessRedirect', () => {
         isNoAccessPage: false,
       }),
     ).toBeNull();
+  });
+});
+
+describe('invite paths (T-12)', () => {
+  it.each(['/invite/abc_-123', '/invite/abc_-123/', '/en/invite/abc_-123'])(
+    'should treat %s as public, so a signed-out visitor keeps the token',
+    pathname => {
+      expect(isPublicPath(pathname)).toBe(true);
+    },
+  );
+
+  it('should build the invite page path from a token', () => {
+    expect(invitePath('abc_-123')).toBe('/invite/abc_-123');
   });
 });

@@ -108,5 +108,17 @@
     "rateLimited": "Bạn đã đạt giới hạn 20 lời mời mỗi giờ. Vui lòng thử lại sau.",
     "failed": "Không tạo được lời mời. Vui lòng thử lại.",
     "revokeFailed": "Không thu hồi được lời mời. Vui lòng thử lại."
+  },
+  "AcceptInvitation": {
+    "title": "Tham gia Business của bạn",
+    "description": "Chấp nhận lời mời để tham gia Business. Admin quyết định bạn được xem những gì.",
+    "signIn": "Đăng nhập bằng Google",
+    "accept": "Chấp nhận lời mời",
+    "invalid": "Liên kết mời này không hợp lệ. Hãy nhờ Admin gửi lại lời mời mới.",
+    "wrongEmail": "Lời mời này được gửi tới một email khác. Hãy đăng nhập bằng tài khoản Google đã nhận lời mời.",
+    "alreadyMember": "Tài khoản của bạn đã thuộc một Business. Hãy liên hệ Admin.",
+    "tooManyAttempts": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại.",
+    "failed": "Đã có lỗi. Vui lòng thử lại.",
+    "locked": "Tài khoản này đang bị khóa. Hãy liên hệ Admin."
   }
 }
