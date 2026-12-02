@@ -80,9 +80,10 @@ export const signInWithGoogle = async (
   auth: Auth,
   email: string,
   isEmailVerified = true,
+  ip = '203.0.113.1',
 ) => {
   fakeGoogleAccount(email, isEmailVerified);
-  const started = await startGoogleSignIn(auth);
+  const started = await startGoogleSignIn(auth, ip);
   const { url } = (await started.json()) as { url: string };
   const state = new URL(url).searchParams.get('state') ?? '';
   return auth.handler(
@@ -91,7 +92,7 @@ export const signInWithGoogle = async (
       {
         headers: {
           cookie: cookieHeader(started),
-          'cf-connecting-ip': '203.0.113.1',
+          'cf-connecting-ip': ip,
         },
       },
     ),

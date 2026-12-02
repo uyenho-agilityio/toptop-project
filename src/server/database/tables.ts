@@ -8,6 +8,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -262,6 +263,32 @@ export const rateLimit = pgTable('rate_limit', {
   count: integer().notNull(),
   lastRequest: bigint({ mode: 'number' }).notNull(),
 });
+
+// What the System Admin did and when (T-125, Q-SYS-6): one row per status change.
+// Not a tenant table: it belongs to the System Console, so no RLS. Written and
+// read only by System Admin code (log viewer in M7).
+export const systemAuditLog = pgTable(
+  'system_audit_log',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    actorUserId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    action: text().notNull(),
+    targetType: text().notNull(),
+    targetId: text().notNull(),
+    // The Business concerned, when the action is about one; reference only.
+    businessId: text(),
+    details: jsonb(),
+    createdAt: createdAt(),
+  },
+  table => [
+    check(
+      'system_audit_log_target_type_check',
+      sql`${table.targetType} in ('user', 'business', 'invitation')`,
+    ),
+  ],
+);
 
 // ---- Tenant tables ----
 

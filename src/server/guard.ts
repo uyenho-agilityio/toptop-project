@@ -9,7 +9,7 @@ import {
 } from '@/constants';
 import type { AccessStatus, ModuleCode, Permission } from '@/types';
 import { accessRedirect, signInPath } from '@/utils';
-import { hasAccess } from './access';
+import { hasAccess, isAccountActive } from './access';
 import { createAuth } from './auth';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
@@ -42,8 +42,12 @@ export const createAccessCheck =
   async (requestHeaders: Headers): Promise<AccessResult> => {
     const session = await auth.api.getSession({ headers: requestHeaders });
     if (!session) return { status: 'signed_out', session: null };
-    if (isSystemAdmin(session.user.email, systemAdminEmail))
+    if (isSystemAdmin(session.user.email, systemAdminEmail)) {
+      // A suspended System Admin account is blocked too (spec m1-system-admin).
+      if (!(await isAccountActive(db, session.user.id)))
+        return { status: 'blocked', session };
       return { status: 'allowed', session, isSystemAdmin: true };
+    }
     if (!(await hasAccess(db, session.user.id)))
       return { status: 'blocked', session };
     return { status: 'allowed', session, isSystemAdmin: false };

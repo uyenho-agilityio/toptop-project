@@ -87,8 +87,16 @@ afterAll(async () => {
   await testDb.client.close();
 });
 
+let signInCount = 0;
+// Each sign-in gets its own IP: the sign-in limit is 10 per minute per IP (Q-SEC-4).
 const signedInHeaders = async (email: string) => {
-  const response = await signInWithGoogle(auth, email);
+  signInCount += 1;
+  const response = await signInWithGoogle(
+    auth,
+    email,
+    true,
+    `203.0.114.${signInCount}`,
+  );
   return new Headers({ cookie: cookieHeader(response) });
 };
 
@@ -119,6 +127,23 @@ describe('createAccessCheck', () => {
       'new-admin@example.com',
     );
     expect((await checkWithNewAdmin(headers)).status).toBe('blocked');
+  });
+
+  it('should block the System Admin when their account is suspended', async () => {
+    const headers = await signedInHeaders('system-admin@example.com');
+    expect((await checkAccess(headers)).status).toBe('allowed');
+
+    await testDb.db
+      .update(user)
+      .set({ status: 'suspended' })
+      .where(eq(user.email, 'system-admin@example.com'));
+    expect(await checkAccess(headers)).toMatchObject({ status: 'blocked' });
+
+    await testDb.db
+      .update(user)
+      .set({ status: 'active' })
+      .where(eq(user.email, 'system-admin@example.com'));
+    expect((await checkAccess(headers)).status).toBe('allowed');
   });
 
   it('should not flag an ordinary member as System Admin', async () => {
