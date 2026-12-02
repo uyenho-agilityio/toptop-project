@@ -1,0 +1,31 @@
+import type { ModuleCode, Permission, ShellViewer } from '@/types';
+import { getMenu } from './menu';
+
+// The permission rules for what a signed-in person sees and may open (T-14).
+// The UI uses them to hide controls and guard routes; the server runs the same
+// rules on every request (`isBusinessPermitted`). The System Admin has no
+// Business, so it passes only the `system-admin` permission.
+
+type PermissionViewer = Pick<ShellViewer, 'role' | 'modules'> & {
+  isSystemAdmin?: boolean;
+};
+
+export const isPermitted = (
+  viewer: PermissionViewer,
+  permission: Permission,
+): boolean => {
+  if (permission === 'system-admin') return viewer.isSystemAdmin === true;
+  if (viewer.isSystemAdmin) return false;
+  if (permission === 'admin' || permission === 'ask-ai')
+    return viewer.role === 'admin';
+  return getMenu(viewer).modules.includes(permission.module);
+};
+
+// The first module the person may open, in menu order, or nothing (T-14). A
+// route redirects to it, so a person never lands on a module they cannot open.
+export const firstAllowedModule = (
+  viewer: PermissionViewer,
+): ModuleCode | undefined => {
+  if (viewer.isSystemAdmin) return undefined;
+  return getMenu(viewer).modules[0];
+};
