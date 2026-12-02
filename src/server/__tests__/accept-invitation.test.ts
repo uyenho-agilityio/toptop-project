@@ -255,3 +255,27 @@ describe('acceptInvitation rate limit (10 per minute per IP)', () => {
     expect(await refusal(accept({ token: 'guess-12', now: later }))).toBe(404);
   });
 });
+
+describe('acceptInvitation for an Admin invitation (T-124)', () => {
+  it('should add the invited person as the Business Admin when the invitation role is admin', async () => {
+    // A new Business with no Admin yet (T-124 creates it this way).
+    await testDb.client.exec('reset role;');
+    await testDb.db.insert(organization).values({
+      id: 'biz-new',
+      name: 'New Business',
+      slug: 'new-business',
+    });
+    await testDb.actAsApp();
+    await addInvitation({ role: 'admin', organizationId: 'biz-new' });
+
+    await expect(accept()).resolves.toEqual({ businessId: 'biz-new' });
+
+    await testDb.client.exec('reset role;');
+    const [row] = await testDb.db
+      .select()
+      .from(member)
+      .where(eq(member.userId, 'user-new'));
+    await testDb.actAsApp();
+    expect(row).toMatchObject({ organizationId: 'biz-new', role: 'admin' });
+  });
+});

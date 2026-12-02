@@ -9,4 +9,5 @@ export * from './guard';
 export * from './profile';
 export * from './session';
 export * from './invitation-api';
+export * from './business-api';
 export * from './module-access-api';

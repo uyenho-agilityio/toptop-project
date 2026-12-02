@@ -8,4 +8,5 @@ export * from './auth';
 export * from './period';
 export * from './theme';
 export * from './invitation';
+export * from './business';
 export * from './module-access';
