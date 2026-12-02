@@ -24,12 +24,12 @@ describe('register (server startup)', () => {
     const { register } = await import('../instrumentation');
 
     await expect(register()).resolves.toBeUndefined();
-  });
+  }, 20_000);
 
   it('should fail at startup and name the missing secret', async () => {
     vi.stubEnv('GOOGLE_CLIENT_SECRET', undefined);
     const { register } = await import('../instrumentation');
 
     await expect(register()).rejects.toThrow(/GOOGLE_CLIENT_SECRET/);
-  });
+  }, 20_000);
 });

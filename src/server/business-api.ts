@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { businessInputSchema } from '@/schemas';
-import { createBusiness } from './business';
+import { assertSystemAdmin, createBusiness } from './business';
 import { createDb } from './database';
 import { getServerEnv } from './env';
 import { InvitationError } from './invitations';
@@ -28,6 +28,9 @@ export const createBusinessRoute = (
   request: Request,
 ) =>
   answer(async () => {
+    // Refused before the body or the database is touched (spec Q-SYS-1).
+    assertSystemAdmin(isSystemAdmin);
+
     const parsed = businessInputSchema.safeParse(
       await request.json().catch(() => null),
     );
