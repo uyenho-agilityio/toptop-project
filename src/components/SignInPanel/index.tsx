@@ -58,12 +58,12 @@ export const SignInPanel = ({
   return (
     <section
       className={cn(
-        'bg-background text-foreground border-input flex w-full max-w-sm flex-col gap-lg rounded-lg border p-xl',
+        'bg-surface text-foreground border-border relative flex w-full max-w-sm flex-col gap-lg rounded-xl border p-xl shadow-lg',
         className,
       )}
     >
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="text-sm opacity-70">{t('description')}</p>
+      <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+      <p className="text-muted-foreground text-sm">{t('description')}</p>
       {message && <Alert icon={<TriangleAlert />}>{t(message)}</Alert>}
       <Button onClick={handleSignIn} disabled={isPending} size="lg">
         {t('google')}
