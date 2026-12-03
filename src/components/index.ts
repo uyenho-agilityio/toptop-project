@@ -1,6 +1,7 @@
 export * from './AcceptInvitation';
 export * from './AppHeader';
 export * from './AppShell';
+export * from './ColorSwitch';
 export * from './ComingSoon';
 export * from './CustomRangePicker';
 export * from './DataValue';

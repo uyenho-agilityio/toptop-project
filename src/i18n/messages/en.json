@@ -101,6 +101,16 @@
       "systemAdmin": "System Admin"
     }
   },
+  "ColorSwitch": {
+    "primary": "Primary color",
+    "secondary": "Secondary color",
+    "colors": {
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "blue": "Blue",
+      "neutral": "Neutral"
+    }
+  },
   "Invitations": {
     "title": "Invite a User",
     "description": "Enter the person’s Google email. The app creates a link for you to copy and send; it does not send email.",

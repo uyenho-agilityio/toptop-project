@@ -101,6 +101,16 @@
       "systemAdmin": "Quản trị hệ thống"
     }
   },
+  "ColorSwitch": {
+    "primary": "Màu chính",
+    "secondary": "Màu phụ",
+    "colors": {
+      "orange": "Cam",
+      "yellow": "Vàng",
+      "blue": "Xanh dương",
+      "neutral": "Trung tính"
+    }
+  },
   "Invitations": {
     "title": "Mời người dùng",
     "description": "Nhập email Google của người đó. Ứng dụng tạo liên kết để bạn sao chép và gửi; ứng dụng không gửi email.",
