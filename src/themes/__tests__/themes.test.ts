@@ -7,7 +7,14 @@ const themesDir = join(__dirname, '..');
 const srcDir = join(themesDir, '..');
 const read = (name: string) => readFileSync(join(themesDir, name), 'utf8');
 
-const VARIANTS = ['primary', 'secondary', 'success', 'warning', 'error'];
+const VARIANTS = [
+  'primary',
+  'secondary',
+  'success',
+  'warning',
+  'error',
+  'info',
+];
 const NEUTRALS = [
   'page',
   'background',

@@ -59,6 +59,7 @@ Palette and status colors, the same in both themes (`palette.css`):
 | `--success` | Positive status | `#22c55e` |
 | `--warning` | Warning status | `#f59e0b` |
 | `--error` | Error status (formerly `danger`) | `#ff3b30` |
+| `--info` | Information status, such as a toast notice | `#0077be` (ocean blue) |
 
 Tokens shared by every theme (`tokens.css`):
 
@@ -78,14 +79,14 @@ Theme tokens, with a light and a dark value (`light.css`, `dark.css`):
 | `--border` | Card and input borders, dividers |
 | `--foreground` | Main text |
 | `--muted-foreground` | Secondary text, labels, hints |
-| `--{variant}-soft` | Tinted background of each variant (`primary`, `secondary`, `success`, `warning`, `error`), derived with `color-mix` from the variant and the surface |
+| `--{variant}-soft` | Tinted background of each variant (`primary`, `secondary`, `success`, `warning`, `error`, `info`), derived with `color-mix` from the variant and the surface |
 | `--{variant}-text` | Text of each variant on a soft or plain background, derived with `color-mix` (darkened in light, lightened in dark) |
 | `--chart-1` to `--chart-5` | Chart series; series 1 follows the primary color, 2 to 5 keep the Prototype's hues |
 | `--shadow-xs` to `--shadow-lg` | Soft shadows in light; none in dark, where the border carries the edge |
 
 Shape and size tokens, the same in both themes (`tokens.css`): one size scale, `2xs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, used for spacing, radius and text; control heights `control-xs` to `control-xl`; icon sizes `icon-2xs` to `icon-2xl`; breakpoints `sm` 560px, `md` 900px, `lg` 1100px; the sidebar width and the header height (88px). Cards use `rounded-xl`, controls `rounded-md`, pills `rounded-full`. The font is Inter with the Vietnamese subset, loaded with `next/font`.
 
-- Components take their look from a variant (`primary`, `secondary`, `success`, `warning`, `error`) and a fill (`solid`, `soft`, `outline`, `ghost`). Every variant x fill class set is written out once, in `src/utils/styles.ts`. A solid fill uses `solid-foreground` text; soft, outline and ghost fills use the variant's `-text` color.
+- Components take their look from a variant (`primary`, `secondary`, `success`, `warning`, `error`, `info`) and a fill (`solid`, `soft`, `outline`, `ghost`). Every variant x fill class set is written out once, in `src/utils/styles.ts`. A solid fill uses `solid-foreground` text; soft, outline and ghost fills use the variant's `-text` color.
 - Readability: a test (`src/themes/__tests__/readability.test.ts`) checks every palette and status color in both themes: `solid-foreground` on each solid fill, each `-text` color on its soft fill and on the surfaces, and the text tokens on the backgrounds.
 
 #### Brand colors

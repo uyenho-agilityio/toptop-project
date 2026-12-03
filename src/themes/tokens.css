@@ -116,6 +116,10 @@
   --color-error-foreground: var(--solid-foreground);
   --color-error-soft: var(--error-soft);
   --color-error-text: var(--error-text);
+  --color-info: var(--info);
+  --color-info-foreground: var(--solid-foreground);
+  --color-info-soft: var(--info-soft);
+  --color-info-text: var(--info-text);
   --color-ring: var(--ring);
   --color-page: var(--page);
   --color-background: var(--background);

@@ -70,6 +70,15 @@ const VARIANT_CLASSES: Record<Variant, Record<Fill, string>> = {
     ghost:
       'border border-transparent bg-transparent text-error-text enabled:hover:bg-error-soft',
   },
+  info: {
+    solid:
+      'border border-transparent bg-info text-info-foreground enabled:hover:bg-info/85',
+    soft: 'border border-transparent bg-info-soft text-info-text enabled:hover:bg-info/25',
+    outline:
+      'border border-info bg-transparent text-info-text enabled:hover:bg-info-soft',
+    ghost:
+      'border border-transparent bg-transparent text-info-text enabled:hover:bg-info-soft',
+  },
 };
 
 /** The color classes of a commons component for its `variant` and `fill`. */
@@ -83,6 +92,7 @@ const VARIANT_TEXT: Record<Variant, string> = {
   success: 'text-success-text',
   warning: 'text-warning-text',
   error: 'text-error-text',
+  info: 'text-info-text',
 };
 
 /** The text color class of a `variant`, without fill, border or hover. */
