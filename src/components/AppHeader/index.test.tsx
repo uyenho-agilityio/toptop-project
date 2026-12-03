@@ -42,7 +42,7 @@ describe('AppHeader', () => {
 
     const title = screen.getByRole('heading', { level: 1, name: 'Sales' });
     const slot = screen.getByText('compared period').parentElement;
-    expect(slot).toHaveClass('absolute', 'top-full');
+    expect(slot).toHaveClass('absolute', 'top-full', 'mt-2xs', 'sm:mt-xs');
     expect(title.compareDocumentPosition(slot as Node)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );

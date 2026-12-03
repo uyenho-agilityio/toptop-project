@@ -52,7 +52,7 @@ export const AppHeader = ({
         <h1 className="truncate text-lg leading-tight font-semibold">
           {title}
         </h1>
-        <div className="absolute inset-x-0 top-full mt-2xs min-w-0">
+        <div className="absolute inset-x-0 top-full mt-2xs min-w-0 sm:mt-xs">
           {context}
         </div>
       </div>
