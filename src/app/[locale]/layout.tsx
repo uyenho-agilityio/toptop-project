@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n';
 import { themeScript } from '@/utils';
 import '@/themes/globals.css';
+
+// Inter with the Vietnamese subset, exposed as a variable for `--font-sans`.
+const inter = Inter({
+  subsets: ['latin', 'vietnamese'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'TopTop',
@@ -26,7 +34,7 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
   return (
     // The inline script sets `data-theme` before the first paint, so React
     // must not warn that the attribute differs from the server HTML.
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

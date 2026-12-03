@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/utils';
 
 const cardVariants = cva(
-  'rounded-card border border-border bg-surface text-foreground shadow-sm',
+  'rounded-xl border border-border bg-surface text-foreground shadow-sm',
   {
     variants: {
       variant: {

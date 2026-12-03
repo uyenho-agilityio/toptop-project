@@ -87,7 +87,7 @@ export const MetricCard = <T extends number | string>({
     <Link
       href={href}
       className={cn(
-        'bg-surface border-border rounded-card shadow-sm text-foreground flex min-w-0 flex-col gap-0.5 border px-4 py-3.5',
+        'bg-surface border-border rounded-xl shadow-sm text-foreground flex min-w-0 flex-col gap-0.5 border px-4 py-3.5',
         'hover:border-primary focus-visible:ring-ring outline-none focus-visible:ring-2',
         className,
       )}

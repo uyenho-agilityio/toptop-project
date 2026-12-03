@@ -143,7 +143,7 @@ export const Sidebar = ({
   return (
     <div className={cn('flex h-full flex-col gap-6 p-4', className)}>
       {/* Display-only in M1: an account belongs to one Business (Brief 2.5). */}
-      <div className="flex items-start gap-3 rounded-card border border-border bg-background p-3">
+      <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
         <Building2
           className="mt-0.5 size-4 shrink-0 text-primary"
           aria-hidden

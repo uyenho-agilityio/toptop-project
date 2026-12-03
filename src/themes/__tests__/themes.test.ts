@@ -42,6 +42,20 @@ const declaredTokens = (css: string) =>
     ),
   ].sort();
 
+const SCALE = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'];
+// Each namespace of the size scale, with the steps it defines.
+const SCALE_TOKENS = [
+  ...SCALE.map(step => `spacing-${step}`),
+  ...SCALE.map(step => `radius-${step}`),
+  ...SCALE.map(step => `text-${step}`),
+  ...['xs', 'sm', 'md', 'lg', 'xl'].map(step => `spacing-control-${step}`),
+  ...SCALE.map(step => `spacing-icon-${step}`),
+];
+
+// An arbitrary value for a size, such as p-[13px] or text-[15px].
+const ARBITRARY_SIZE =
+  /(?<![\w-])-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|w|h|size|min-[wh]|max-[wh]|text|leading|tracking|rounded(?:-[a-z]{1,2})?|shadow|inset(?:-[xy])?|top|right|bottom|left|basis|translate-[xy]|border(?:-[trblxy])?|ring|outline)-\[/;
+
 const COLOR_LITERAL =
   /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb)\(|\[(?:color:)?#/;
 
@@ -100,6 +114,31 @@ describe('theme files', () => {
     for (const shadow of SHADOWS) {
       expect(tokens).toContain(`--${shadow}: var(--${shadow});`);
     }
+  });
+
+  it('should define the size scale and no card-only radius', () => {
+    const tokens = read('tokens.css');
+
+    for (const token of SCALE_TOKENS) {
+      expect(tokens).toMatch(new RegExp(`--${token}: \\d+px;`));
+    }
+    expect(tokens).not.toContain('--radius-card');
+  });
+
+  it('should load Inter as the sans font', () => {
+    expect(read('tokens.css')).toMatch(/--font-sans:\s*var\(--font-inter\)/);
+  });
+
+  it('should not use an arbitrary size value in any file outside src/themes', () => {
+    const offenders = sourceFiles(srcDir)
+      .filter(path => !path.startsWith(themesDir))
+      .filter(
+        path => !path.includes('__tests__') && !/\.test\.tsx?$/.test(path),
+      )
+      .filter(path => ARBITRARY_SIZE.test(readFileSync(path, 'utf8')))
+      .map(path => relative(srcDir, path));
+
+    expect(offenders).toEqual([]);
   });
 
   it('should give every solid fill the one solid-foreground', () => {
