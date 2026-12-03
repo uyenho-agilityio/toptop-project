@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Heading, Text } from '@/components/commons';
+import { Alert, Button, Heading, Text } from '@/components/commons';
 import { APP_MODULES, USER_HIDDEN_MODULES } from '@/constants';
 import { removeMember, setMemberAccess } from '@/services';
 import type { MemberView, ModuleCode } from '@/types';
@@ -83,14 +83,7 @@ export const MemberList = ({
         </Text>
       </div>
 
-      {failure && (
-        <p
-          role="alert"
-          className="border-warning bg-warning-soft text-foreground rounded-md border p-3 text-sm"
-        >
-          {t(failure)}
-        </p>
-      )}
+      {failure && <Alert>{t(failure)}</Alert>}
 
       <ul className="flex flex-col gap-3">
         {members.map(member => {

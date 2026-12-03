@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState, type SyntheticEvent } from 'react';
-import { Button, Heading, Text } from '@/components/commons';
+import { Alert, Button, Heading, Text } from '@/components/commons';
 import { createInvitation, HttpError, revokeInvitation } from '@/services';
 import type { InvitationView } from '@/types';
 import { cn } from '@/utils';
@@ -115,14 +115,7 @@ export const InviteUser = ({
         </form>
       )}
 
-      {failure && (
-        <p
-          role="alert"
-          className="border-warning bg-warning-soft text-foreground rounded-md border p-3 text-sm"
-        >
-          {t(failure)}
-        </p>
-      )}
+      {failure && <Alert>{t(failure)}</Alert>}
 
       {link && (
         <div className="flex flex-col gap-2">
