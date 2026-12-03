@@ -50,7 +50,8 @@ const SampleAccountList = ({ accounts, className }: DevAccountPickerProps) => {
         {accounts.map(account => (
           <li key={account.email}>
             <Button
-              variant="outline"
+              variant="secondary"
+              fill="outline"
               size="sm"
               disabled={isPending}
               onClick={() => handleSelect(account.email)}

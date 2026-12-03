@@ -29,7 +29,8 @@ export const LanguageSwitch = ({ className }: LanguageSwitchProps) => {
 
   return (
     <Button
-      variant="outline"
+      variant="secondary"
+      fill="outline"
       size="sm"
       aria-label={t('switchLanguage')}
       title={t('switchLanguage')}

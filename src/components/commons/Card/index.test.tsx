@@ -11,18 +11,6 @@ describe('Card', () => {
     expect(screen.getByText('Card content')).toBeInTheDocument();
   });
 
-  it('should render a notice card as a section named by its heading', () => {
-    render(
-      <Card variant="notice" aria-labelledby="notice-title">
-        <h1 id="notice-title">No access yet</h1>
-      </Card>,
-    );
-
-    expect(
-      screen.getByRole('region', { name: 'No access yet' }),
-    ).toBeInTheDocument();
-  });
-
   it('should be a rounded surface with md padding by default', () => {
     render(<Card>Card content</Card>);
 

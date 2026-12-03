@@ -139,7 +139,7 @@ export const InviteUser = ({
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input id={`${emailId}-link`} readOnly value={link} />
-            <Button variant="outline" onClick={handleCopy}>
+            <Button variant="secondary" fill="outline" onClick={handleCopy}>
               {isCopied ? t('copied') : t('copy')}
             </Button>
           </div>
@@ -179,7 +179,8 @@ export const InviteUser = ({
                   </Badge>
                   {isEditable && invitation.status === 'invited' && (
                     <Button
-                      variant="ghost"
+                      variant="secondary"
+                      fill="ghost"
                       size="sm"
                       onClick={() => handleRevoke(invitation.id)}
                     >

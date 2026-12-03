@@ -13,26 +13,14 @@ const sizeClasses: Record<CardSize, string> = {
 type CardProps = ComponentProps<'section'> & {
   /** The padding, md by default. */
   size?: CardSize;
-  /**
-   * Temporary: a centered message on its own, such as the no-access notice.
-   * Kept until the features that use it lay out their own content.
-   */
-  variant?: 'notice';
 };
 
 // A surface with the theme's border, radius and shadow.
-export const Card = ({
-  size = 'md',
-  variant,
-  className,
-  ...props
-}: CardProps) => (
+export const Card = ({ size = 'md', className, ...props }: CardProps) => (
   <section
     className={cn(
       'rounded-xl border border-border bg-surface text-foreground shadow-sm',
-      sizeClasses[variant === 'notice' ? 'lg' : size],
-      variant === 'notice' &&
-        'flex w-full max-w-md flex-col items-center gap-lg text-center',
+      sizeClasses[size],
       className,
     )}
     {...props}

@@ -104,7 +104,8 @@ export const MemberList = ({
                   <Badge>{isAdmin ? t('roleAdmin') : t('roleUser')}</Badge>
                   {isEditable && !isAdmin && pendingRemoveId !== member.id && (
                     <Button
-                      variant="ghost"
+                      variant="secondary"
+                      fill="ghost"
                       size="sm"
                       onClick={() => setPendingRemoveId(member.id)}
                     >
@@ -114,7 +115,8 @@ export const MemberList = ({
                   {isEditable && !isAdmin && pendingRemoveId === member.id && (
                     <div className="flex items-center gap-2">
                       <Button
-                        variant="ghost"
+                        variant="secondary"
+                        fill="ghost"
                         size="sm"
                         onClick={() => setPendingRemoveId(null)}
                       >

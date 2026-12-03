@@ -24,7 +24,7 @@ describe('Button', () => {
     const onSubmit = vi.fn((event: Event) => event.preventDefault());
     render(
       <form onSubmit={e => onSubmit(e.nativeEvent)}>
-        <Button type="submit" variant="outline" size="sm">
+        <Button type="submit" variant="secondary" fill="outline" size="sm">
           Sign out
         </Button>
       </form>,
@@ -80,17 +80,6 @@ describe('Button', () => {
 
     expect(screen.getByRole('button')).toHaveClass(height);
   });
-
-  // Temporary: features still pass variant="outline" or "ghost" (see Button).
-  it.each(['outline', 'ghost'] as const)(
-    'should read the old %s variant as a secondary fill',
-    fill => {
-      render(<Button variant={fill}>Back</Button>);
-
-      expect(screen.getByRole('button')).toHaveClass('text-secondary-text');
-      expect(screen.getByRole('button')).toHaveClass('bg-transparent');
-    },
-  );
 
   it('should apply a passed className', () => {
     render(<Button className="custom-class">Save</Button>);

@@ -19,7 +19,8 @@ export const ThemeToggle = ({ className }: ThemeToggleProps) => {
 
   return (
     <Button
-      variant="outline"
+      variant="secondary"
+      fill="outline"
       size="sm"
       aria-label={t('switchTheme')}
       title={t('switchTheme')}

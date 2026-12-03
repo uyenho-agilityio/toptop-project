@@ -24,7 +24,7 @@ export const BackButton = ({ label, homeHref }: BackButtonProps) => {
   };
 
   return (
-    <Button variant="outline" onClick={handleClick}>
+    <Button variant="secondary" fill="outline" onClick={handleClick}>
       {label}
     </Button>
   );

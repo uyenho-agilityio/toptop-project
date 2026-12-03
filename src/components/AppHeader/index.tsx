@@ -43,7 +43,8 @@ export const AppHeader = ({
       )}
     >
       <Button
-        variant="ghost"
+        variant="secondary"
+        fill="ghost"
         size="sm"
         aria-label={t('openMenu')}
         onClick={onMenuClick}

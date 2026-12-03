@@ -3,19 +3,9 @@ import { Button as BaseButton } from '@/components/ui';
 import type { ControlSize, Fill, Variant } from '@/types';
 import { LoadingIndicator } from '../LoadingIndicator';
 
-/**
- * Temporary: `outline` and `ghost` were variants before `fill` existed. They
- * still render (as a secondary outline or ghost) until every feature passes
- * `fill` instead.
- */
-type LegacyVariant = Extract<Fill, 'outline' | 'ghost'>;
-
-const isLegacyVariant = (value: string): value is LegacyVariant =>
-  value === 'outline' || value === 'ghost';
-
 type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   /** The color, primary by default. */
-  variant?: Variant | LegacyVariant;
+  variant?: Variant;
   /** How the color is painted, solid by default. */
   fill?: Fill;
   size?: ControlSize;
@@ -41,8 +31,8 @@ export const Button = ({
   ...props
 }: ButtonProps) => (
   <BaseButton
-    variant={isLegacyVariant(variant) ? 'secondary' : variant}
-    fill={isLegacyVariant(variant) ? variant : fill}
+    variant={variant}
+    fill={fill}
     size={size}
     type={type}
     disabled={disabled || isLoading}

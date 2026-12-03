@@ -209,7 +209,8 @@ export const Sidebar = ({
         </Link>
         <form action={signOutAction}>
           <Button
-            variant="ghost"
+            variant="secondary"
+            fill="ghost"
             size="sm"
             type="submit"
             aria-label={tSignOut('button')}
