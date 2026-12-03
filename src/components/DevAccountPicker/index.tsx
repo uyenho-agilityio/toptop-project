@@ -41,12 +41,12 @@ const SampleAccountList = ({ accounts, className }: DevAccountPickerProps) => {
   return (
     <section
       className={cn(
-        'border-border flex flex-col gap-2 border-t pt-4',
+        'border-border flex flex-col gap-sm border-t pt-lg',
         className,
       )}
     >
       <p className="text-muted-foreground text-sm">{t('title')}</p>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-sm">
         {accounts.map(account => (
           <li key={account.email}>
             <Button
@@ -63,7 +63,7 @@ const SampleAccountList = ({ accounts, className }: DevAccountPickerProps) => {
         ))}
       </ul>
       {hasFailed && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-error-text text-sm">
           {t('failed')}
         </p>
       )}

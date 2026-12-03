@@ -45,7 +45,7 @@ export const NotFound = ({
     <Text size="sm" variant="muted">
       {body}
     </Text>
-    <div className="flex flex-wrap items-center justify-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-lg">
       <BackButton label={backLabel} homeHref={homeHref} />
       <Link
         href={homeHref}

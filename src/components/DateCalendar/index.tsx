@@ -37,7 +37,7 @@ export const DateCalendar = ({
 
   return (
     <div className={cn('w-64', className)}>
-      <div className="flex items-center justify-between pb-2">
+      <div className="flex items-center justify-between pb-sm">
         <button
           type="button"
           aria-label={t('previousMonth')}
@@ -66,14 +66,14 @@ export const DateCalendar = ({
         </button>
       </div>
 
-      <div className="grid grid-cols-7 pb-1 text-center text-xs text-muted-foreground">
+      <div className="grid grid-cols-7 pb-xs text-center text-xs text-muted-foreground">
         {weekdayLabels().map((label, index) => (
           <span key={index}>{label}</span>
         ))}
       </div>
 
       {weeks.map((week, row) => (
-        <div key={row} className="grid grid-cols-7 place-items-center py-0.5">
+        <div key={row} className="grid grid-cols-7 place-items-center py-2xs">
           {week.map((day, column) => {
             if (day === null) return <span key={column} />;
 

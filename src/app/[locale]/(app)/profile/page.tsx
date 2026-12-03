@@ -34,7 +34,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
       : notFound();
 
   return (
-    <main className="bg-page text-foreground flex min-h-screen items-start justify-center p-6 pt-12">
+    <main className="bg-page text-foreground flex min-h-screen items-start justify-center p-xl pt-12">
       <ProfileCard
         name={card.name}
         email={card.email}

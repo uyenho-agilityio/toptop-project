@@ -72,7 +72,7 @@ export const CustomRangePicker = () => {
         type="button"
         aria-pressed={period === CUSTOM_PERIOD}
         onClick={togglePopup}
-        className="min-h-8 cursor-pointer rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        className="min-h-8 cursor-pointer rounded-md px-md text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
       >
         {t('custom')}
       </button>
@@ -82,7 +82,7 @@ export const CustomRangePicker = () => {
           role="dialog"
           aria-label={t('pickRange')}
           className={cn(
-            'absolute right-0 top-full z-20 mt-2 rounded-lg border border-border bg-surface p-3 shadow-sm',
+            'absolute right-0 top-full z-20 mt-sm rounded-lg border border-border bg-surface p-md shadow-sm',
           )}
         >
           <DateCalendar
@@ -93,8 +93,8 @@ export const CustomRangePicker = () => {
             onMonthChange={setMonth}
             onPick={pickInDraft}
           />
-          <p className="pt-2 text-xs text-muted-foreground">{t('hint')}</p>
-          <div className="flex justify-end pt-2">
+          <p className="pt-sm text-xs text-muted-foreground">{t('hint')}</p>
+          <div className="flex justify-end pt-sm">
             <Button
               size="sm"
               disabled={draft.from === null}

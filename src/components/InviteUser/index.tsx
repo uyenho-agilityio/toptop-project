@@ -94,11 +94,11 @@ export const InviteUser = ({
   return (
     <section
       className={cn(
-        'bg-background border-input flex w-full max-w-2xl flex-col gap-6 rounded-lg border p-6',
+        'bg-background border-input flex w-full max-w-2xl flex-col gap-xl rounded-lg border p-xl',
         className,
       )}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-sm">
         <Heading level={2}>{t('title')}</Heading>
         <Text variant="muted" size="sm">
           {t('description')}
@@ -106,11 +106,11 @@ export const InviteUser = ({
       </div>
 
       {isEditable && (
-        <form onSubmit={handleCreate} className="flex flex-col gap-3">
+        <form onSubmit={handleCreate} className="flex flex-col gap-md">
           <label htmlFor={emailId} className="text-sm font-medium">
             {t('email')}
           </label>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex flex-col gap-sm sm:flex-row sm:items-center sm:justify-between sm:gap-lg">
             <Input
               id={emailId}
               type="email"
@@ -133,11 +133,11 @@ export const InviteUser = ({
       {failure && <Alert>{t(failure)}</Alert>}
 
       {link && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-sm">
           <label htmlFor={`${emailId}-link`} className="text-sm font-medium">
             {t('linkLabel')}
           </label>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-sm sm:flex-row">
             <Input id={`${emailId}-link`} readOnly value={link} />
             <Button variant="secondary" fill="outline" onClick={handleCopy}>
               {isCopied ? t('copied') : t('copy')}
@@ -149,18 +149,18 @@ export const InviteUser = ({
         </div>
       )}
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-md">
         <Heading level={3} size="md">
           {t('listTitle')}
         </Heading>
         {invitations.length === 0 ? (
           <Text variant="muted">{t('empty')}</Text>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-sm">
             {invitations.map(invitation => (
               <li
                 key={invitation.id}
-                className="border-input flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="border-input flex flex-col gap-sm rounded-md border p-md sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">
@@ -173,7 +173,7 @@ export const InviteUser = ({
                     })}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-md">
                   <Badge variant={STATUS_VARIANTS[invitation.status]}>
                     {t(`status.${invitation.status}`)}
                   </Badge>

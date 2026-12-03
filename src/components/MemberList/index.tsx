@@ -72,11 +72,11 @@ export const MemberList = ({
   return (
     <section
       className={cn(
-        'bg-background border-input flex w-full max-w-2xl flex-col gap-6 rounded-lg border p-6',
+        'bg-background border-input flex w-full max-w-2xl flex-col gap-xl rounded-lg border p-xl',
         className,
       )}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-sm">
         <Heading level={2}>{t('title')}</Heading>
         <Text variant="muted" size="sm">
           {t('description')}
@@ -85,22 +85,22 @@ export const MemberList = ({
 
       {failure && <Alert>{t(failure)}</Alert>}
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-md">
         {members.map(member => {
           const isAdmin = member.role === 'admin';
           return (
             <li
               key={member.id}
-              className="border-input flex flex-col gap-3 rounded-md border p-3"
+              className="border-input flex flex-col gap-md rounded-md border p-md"
             >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-sm sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{member.name}</span>
                   <span className="text-muted-foreground text-xs">
                     {member.email}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-md">
                   <Badge>{isAdmin ? t('roleAdmin') : t('roleUser')}</Badge>
                   {isEditable && !isAdmin && pendingRemoveId !== member.id && (
                     <Button
@@ -113,7 +113,7 @@ export const MemberList = ({
                     </Button>
                   )}
                   {isEditable && !isAdmin && pendingRemoveId === member.id && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-sm">
                       <Button
                         variant="secondary"
                         fill="ghost"
@@ -136,13 +136,13 @@ export const MemberList = ({
                 </Text>
               ) : (
                 isEditable && (
-                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  <div className="flex flex-wrap gap-x-xl gap-y-sm">
                     {switchable.map(module => {
                       const isGranted = member.modules.includes(module);
                       return (
                         <label
                           key={module}
-                          className="flex items-center gap-2 text-sm"
+                          className="flex items-center gap-sm text-sm"
                         >
                           <input
                             type="checkbox"

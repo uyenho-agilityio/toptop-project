@@ -115,11 +115,11 @@ export const AppShell = ({
             ),
           })}
         />
-        <main className="mx-auto w-full max-w-content flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-content flex-1 p-lg sm:p-xl">
           {hasAccess ? (
             children
           ) : (
-            <section className="flex flex-col items-center gap-3 rounded-xl border border-border bg-surface p-10 text-center shadow-sm">
+            <section className="flex flex-col items-center gap-md rounded-xl border border-border bg-surface p-10 text-center shadow-sm">
               <Lock className="size-8 text-muted-foreground" aria-hidden />
               <h2 className="text-xl font-semibold">{t('noAccessTitle')}</h2>
               <p className="max-w-md text-sm text-muted-foreground">

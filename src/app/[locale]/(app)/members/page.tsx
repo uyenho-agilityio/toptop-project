@@ -28,8 +28,8 @@ const MembersPage = async ({ params }: MembersPageProps) => {
   ]);
 
   return (
-    <main className="bg-page text-foreground flex min-h-screen items-start justify-center gap-6 p-6 pt-12">
-      <div className="flex w-full max-w-2xl flex-col gap-6">
+    <main className="bg-page text-foreground flex min-h-screen items-start justify-center gap-xl p-xl pt-12">
+      <div className="flex w-full max-w-2xl flex-col gap-xl">
         <InviteUser initialInvitations={invitations} isEditable={isEditable} />
         <MemberList initialMembers={members} isEditable={isEditable} />
       </div>

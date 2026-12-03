@@ -87,7 +87,7 @@ export const AcceptInvitation = ({
   return (
     <section
       className={cn(
-        'bg-background text-foreground border-input flex w-full max-w-sm flex-col gap-4 rounded-lg border p-6',
+        'bg-background text-foreground border-input flex w-full max-w-sm flex-col gap-lg rounded-lg border p-xl',
         className,
       )}
     >

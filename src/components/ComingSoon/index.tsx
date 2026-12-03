@@ -20,7 +20,7 @@ export const ComingSoon = ({
 }: ComingSoonProps) => (
   <Card
     className={cn(
-      'flex flex-col items-center gap-3 p-10 text-center',
+      'flex flex-col items-center gap-md p-10 text-center',
       className,
     )}
   >

@@ -38,7 +38,7 @@ export const AppHeader = ({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 flex min-h-header flex-wrap items-center gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6',
+        'sticky top-0 z-40 flex min-h-header flex-wrap items-center gap-md border-b border-border bg-surface px-lg py-md sm:px-xl',
         className,
       )}
     >
@@ -63,7 +63,7 @@ export const AppHeader = ({
 
       {filter}
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-sm">
         {actions}
         <ThemeToggle />
         <LanguageSwitch />

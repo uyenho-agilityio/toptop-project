@@ -22,18 +22,18 @@ export const ProfileCard = ({
 }: ProfileCardProps) => (
   <Card
     aria-labelledby="profile-name"
-    className={cn('flex w-full max-w-lg flex-col gap-5', className)}
+    className={cn('flex w-full max-w-lg flex-col gap-xl', className)}
   >
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-md">
       <UserRound
-        className="bg-primary-soft text-primary-text size-10 shrink-0 rounded-full p-2"
+        className="bg-primary-soft text-primary-text size-10 shrink-0 rounded-full p-sm"
         aria-hidden
       />
       <Heading level={2} id="profile-name" className="truncate">
         {values.name}
       </Heading>
     </div>
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-xl gap-y-md">
       {FIELDS.map(field => (
         <div key={field} className="contents">
           <dt>
