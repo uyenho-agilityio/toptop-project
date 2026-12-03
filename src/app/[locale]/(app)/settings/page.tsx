@@ -1,6 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ComingSoon } from '@/components';
+import { ChevronRight } from 'lucide-react';
+import { Heading } from '@/components/commons';
+import { CHANGE_LOG_PATH } from '@/constants';
+import { Link } from '@/i18n';
 import { hasPermission, requireAccess } from '@/server';
 
 type SettingsPageProps = {
@@ -8,20 +11,41 @@ type SettingsPageProps = {
 };
 
 // Settings is hidden from Users completely (spec Q-AUTH-12): for anyone but an
-// Admin the page does not exist.
+// Admin the page does not exist. Each setting is a row you can click; more rows
+// are added here as the settings grow.
 const SettingsPage = async ({ params }: SettingsPageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
   const access = await requireAccess();
   if (!(await hasPermission(access, 'admin'))) notFound();
   const t = await getTranslations('Shell');
+  const tLog = await getTranslations('ChangeLog');
 
   return (
-    <ComingSoon
-      title={t('settings')}
-      status={t('comingSoonTitle')}
-      body={t('comingSoonBody')}
-    />
+    <div className="flex justify-center">
+      <div className="flex w-full max-w-2xl flex-col gap-xl">
+        <Heading level={1}>{t('settings')}</Heading>
+        <ul className="flex flex-col gap-md">
+          <li>
+            <Link
+              href={CHANGE_LOG_PATH}
+              className="group border-border bg-surface shadow-xs hover:bg-primary-soft focus-visible:ring-ring flex items-center justify-between gap-md rounded-xl border p-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <span className="flex min-w-0 flex-col gap-xs">
+                <span className="font-medium">{tLog('openFromSettings')}</span>
+                <span className="text-muted-foreground text-sm">
+                  {tLog('settingsDescription')}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className="text-muted-foreground size-icon-md shrink-0 transition-transform group-hover:translate-x-xs"
+              />
+            </Link>
+          </li>
+        </ul>
+      </div>
+    </div>
   );
 };
 

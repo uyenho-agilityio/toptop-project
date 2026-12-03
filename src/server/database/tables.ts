@@ -16,7 +16,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { businessIsolation } from './policies';
+import { businessIsolation, businessInsert, businessRead } from './policies';
 
 // Drizzle tables (design docs/design/m1-data-model.md). Columns are snake_case
 // in the database through Drizzle `casing`.
@@ -291,6 +291,40 @@ export const systemAuditLog = pgTable(
 );
 
 // ---- Tenant tables ----
+
+// Who changed what and when, per Business (T-08, Q-LOG-1). Append-only for the
+// app role (Q-LOG-2): it has INSERT and SELECT only. Written in the same
+// transaction as the change it records. Tokens and secrets are never written.
+export const dataChangeLog = pgTable(
+  'data_change_log',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    actorUserId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    action: text().notNull(),
+    recordType: text().notNull(),
+    recordId: text().notNull(),
+    before: jsonb(),
+    after: jsonb(),
+    createdAt: createdAt(),
+  },
+  table => [
+    index('data_change_log_business_created_idx').on(
+      table.businessId,
+      table.createdAt,
+    ),
+    check(
+      'data_change_log_record_type_check',
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation')`,
+    ),
+    businessRead('data_change_log_business_read'),
+    businessInsert('data_change_log_business_insert'),
+  ],
+);
 
 // Tenant table: RLS by Business (Q-FND-2).
 export const shop = pgTable(

@@ -18,6 +18,7 @@ import {
   type BusinessContext,
   type TenantDatabase,
 } from './database';
+import { recordChange } from './change-log';
 import { member, memberPermission } from './database/tables';
 
 // Per-module access of a User (T-13, spec Q-AUTH-2). Every function runs inside
@@ -60,6 +61,26 @@ const findMember = async ({ tx, businessId }: Context, memberId: string) => {
     .where(and(eq(member.organizationId, businessId), eq(member.id, memberId)))
     .limit(1);
   return row ? { id: row.id, role: row.role as WorkspaceRole } : undefined;
+};
+
+// The level a member has for a module: `view` when a grant row exists, else `none`.
+const levelOf = async (
+  { tx, businessId }: Context,
+  memberId: string,
+  module: ModuleCode,
+) => {
+  const [row] = await tx
+    .select({ levelCode: memberPermission.levelCode })
+    .from(memberPermission)
+    .where(
+      and(
+        eq(memberPermission.businessId, businessId),
+        eq(memberPermission.memberId, memberId),
+        eq(memberPermission.moduleCode, module),
+      ),
+    )
+    .limit(1);
+  return row ? MODULE_ACCESS_LEVEL.view : MODULE_ACCESS_LEVEL.none;
 };
 
 // Only an Admin changes or reads module access (Q-AUTH-2: a User has no say in access).
@@ -157,6 +178,7 @@ export const setModuleAccess = (
       );
     if (isUserHidden(module))
       throw new ModuleAccessError(400, 'Tax cannot be granted to a User');
+    const before = await levelOf(context, memberId, module);
 
     if (level === MODULE_ACCESS_LEVEL.view) {
       await context.tx
@@ -185,6 +207,15 @@ export const setModuleAccess = (
           ),
         );
     }
+
+    if (before !== level)
+      await recordChange(context, {
+        action: 'member.access_changed',
+        recordType: 'member',
+        recordId: memberId,
+        before: { module, level: before },
+        after: { module, level },
+      });
 
     return getMemberModules(context, memberId);
   });

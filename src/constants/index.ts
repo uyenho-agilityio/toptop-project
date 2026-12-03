@@ -13,3 +13,4 @@ export * from './module-access';
 export * from './status';
 export * from './security-headers';
 export * from './sample-data';
+export * from './change-log';

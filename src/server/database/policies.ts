@@ -13,3 +13,18 @@ export const businessIsolation = (name: string) =>
     using: sql`business_id = current_setting('app.business_id', true)`,
     withCheck: sql`business_id = current_setting('app.business_id', true)`,
   });
+
+// Split policies for the append-only change log (T-08, Q-LOG-2): a Business reads
+// and inserts its own rows, and no policy lets it update or delete one, even if a
+// grant were added later.
+export const businessRead = (name: string) =>
+  pgPolicy(name, {
+    for: 'select',
+    using: sql`business_id = current_setting('app.business_id', true)`,
+  });
+
+export const businessInsert = (name: string) =>
+  pgPolicy(name, {
+    for: 'insert',
+    withCheck: sql`business_id = current_setting('app.business_id', true)`,
+  });

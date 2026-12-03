@@ -15,3 +15,4 @@ export * from './members-api';
 export * from './status-api';
 export * from './permissions';
 export * from './dev-sign-in';
+export * from './change-log-api';
