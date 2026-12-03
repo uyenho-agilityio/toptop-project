@@ -15,3 +15,7 @@ export type ChangeRecordType = (typeof CHANGE_RECORD_TYPES)[number];
 
 // The page that shows the change log, under the locale prefix.
 export const CHANGE_LOG_PATH = '/settings/change-log';
+
+// The highest page the change log accepts, so a huge page number is refused
+// instead of reaching the database.
+export const CHANGE_LOG_MAX_PAGE = 10_000;

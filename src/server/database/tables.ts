@@ -16,7 +16,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { businessIsolation } from './policies';
+import { businessIsolation, businessInsert, businessRead } from './policies';
 
 // Drizzle tables (design docs/design/m1-data-model.md). Columns are snake_case
 // in the database through Drizzle `casing`.
@@ -321,7 +321,8 @@ export const dataChangeLog = pgTable(
       'data_change_log_record_type_check',
       sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation')`,
     ),
-    businessIsolation('data_change_log_business_isolation'),
+    businessRead('data_change_log_business_read'),
+    businessInsert('data_change_log_business_insert'),
   ],
 );
 

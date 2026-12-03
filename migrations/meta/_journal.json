@@ -64,6 +64,13 @@
       "when": 1796290441298,
       "tag": "0008_data_change_log",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796294803648,
+      "tag": "0009_data_change_log_split_policies",
+      "breakpoints": true
     }
   ]
 }

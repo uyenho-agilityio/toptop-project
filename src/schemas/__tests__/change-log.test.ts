@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CHANGE_LOG_MAX_PAGE } from '@/constants';
 import { changeLogSearchSchema } from '../change-log';
 
 describe('changeLogSearchSchema', () => {
@@ -39,6 +40,17 @@ describe('changeLogSearchSchema', () => {
     expect(
       changeLogSearchSchema.safeParse({ from: '03/12/2026' }).success,
     ).toBe(false);
+  });
+
+  it('should reject a page above the last page the log allows', () => {
+    expect(
+      changeLogSearchSchema.safeParse({ page: String(CHANGE_LOG_MAX_PAGE + 1) })
+        .success,
+    ).toBe(false);
+    expect(
+      changeLogSearchSchema.safeParse({ page: String(CHANGE_LOG_MAX_PAGE) })
+        .success,
+    ).toBe(true);
   });
 
   it('should reject a page below 1', () => {
