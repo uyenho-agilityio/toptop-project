@@ -46,6 +46,17 @@
     "vsPrevious": "so với kỳ trước",
     "points": "{value} điểm %"
   },
+  "Overview": {
+    "platforms": "TikTok Shop · Shopee",
+    "orders": "Đơn hàng",
+    "ordersHint": "Mọi đơn trong kỳ, kể cả đơn hủy và đơn hoàn.",
+    "revenue": "Doanh thu",
+    "revenueHint": "Doanh thu thuần từ đơn hợp lệ, sau giảm giá.",
+    "profit": "Lợi nhuận",
+    "profitHint": "Doanh thu trừ mọi chi phí, khi đã nhập chi phí.",
+    "cost": "Chi phí",
+    "costHint": "Phí sàn, vận chuyển, đóng gói và giá vốn, khi đã nhập."
+  },
   "SignIn": {
     "title": "Đăng nhập TopTop",
     "description": "Dùng tài khoản Google của bạn. Chỉ người được mời mới đăng nhập được.",

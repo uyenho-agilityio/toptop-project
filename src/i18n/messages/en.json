@@ -46,6 +46,17 @@
     "vsPrevious": "vs previous period",
     "points": "{value} pp"
   },
+  "Overview": {
+    "platforms": "TikTok Shop · Shopee",
+    "orders": "Orders",
+    "ordersHint": "Every order in the period, cancelled and returned included.",
+    "revenue": "Revenue",
+    "revenueHint": "Net revenue from valid orders, after discounts.",
+    "profit": "Profit",
+    "profitHint": "Revenue minus every cost, once costs are entered.",
+    "cost": "Cost",
+    "costHint": "Fees, shipping, packaging and goods, once entered."
+  },
   "SignIn": {
     "title": "Sign in to TopTop",
     "description": "Use your Google account. Only invited people can sign in.",

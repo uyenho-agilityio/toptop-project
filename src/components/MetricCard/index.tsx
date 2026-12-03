@@ -122,6 +122,8 @@ export const MetricCard = <T extends number | string>({
         format={format}
         className={cn(
           'text-2xl leading-tight font-bold tabular-nums',
+          // A missing value is a note, not a number: smaller and muted.
+          isMissing && 'text-muted-foreground text-lg font-medium',
           isWarning && !isMissing && 'text-error-text',
         )}
       />
