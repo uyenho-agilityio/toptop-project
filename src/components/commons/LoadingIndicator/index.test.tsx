@@ -19,6 +19,30 @@ describe('LoadingIndicator', () => {
     ).toBeInTheDocument();
   });
 
+  it('should size the spinner from the icon scale, md by default', () => {
+    const { rerender } = render(<LoadingIndicator label="Loading" />);
+    expect(screen.getByRole('status').querySelector('svg')).toHaveClass(
+      'size-icon-md',
+    );
+
+    rerender(<LoadingIndicator label="Loading" size="xl" />);
+    expect(screen.getByRole('status').querySelector('svg')).toHaveClass(
+      'size-icon-xl',
+    );
+  });
+
+  it('should keep the current color unless a variant is given', () => {
+    const { rerender } = render(<LoadingIndicator label="Loading" />);
+    expect(screen.getByRole('status').querySelector('svg')).toHaveClass(
+      'text-current',
+    );
+
+    rerender(<LoadingIndicator label="Loading" variant="primary" />);
+    expect(screen.getByRole('status').querySelector('svg')).toHaveClass(
+      'text-primary-text',
+    );
+  });
+
   it('should apply a passed className', () => {
     render(<LoadingIndicator label="Loading" className="custom-class" />);
 

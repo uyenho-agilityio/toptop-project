@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FILLS, VARIANTS } from '@/constants';
-import { cn, variantClasses } from '../styles';
+import { cn, variantClasses, variantTextClass } from '../styles';
 
 describe('cn', () => {
   it('should join class names and drop falsy values', () => {
@@ -85,6 +85,15 @@ describe('variantClasses', () => {
       expect(hovers.length).toBeGreaterThan(0);
       for (const name of hovers)
         expect(name.startsWith('enabled:hover:')).toBe(true);
+    },
+  );
+});
+
+describe('variantTextClass', () => {
+  it.each(VARIANTS)(
+    'should color plain %s text with its text shade',
+    variant => {
+      expect(variantTextClass(variant)).toBe(`text-${variant}-text`);
     },
   );
 });

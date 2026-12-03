@@ -49,6 +49,49 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('should be a primary solid md button by default', () => {
+    render(<Button>Save</Button>);
+
+    const button = screen.getByRole('button');
+    expect(button).toHaveClass('bg-primary', 'text-primary-foreground');
+    expect(button).toHaveClass('h-control-md', 'rounded-md');
+  });
+
+  it('should paint the variant and fill it is given', () => {
+    render(
+      <Button variant="error" fill="soft">
+        Remove
+      </Button>,
+    );
+
+    expect(screen.getByRole('button')).toHaveClass(
+      'bg-error-soft',
+      'text-error-text',
+    );
+  });
+
+  it.each([
+    ['xs', 'h-control-xs'],
+    ['sm', 'h-control-sm'],
+    ['lg', 'h-control-lg'],
+    ['xl', 'h-control-xl'],
+  ] as const)('should be %s high from the size prop', (size, height) => {
+    render(<Button size={size}>Save</Button>);
+
+    expect(screen.getByRole('button')).toHaveClass(height);
+  });
+
+  // Temporary: features still pass variant="outline" or "ghost" (see Button).
+  it.each(['outline', 'ghost'] as const)(
+    'should read the old %s variant as a secondary fill',
+    fill => {
+      render(<Button variant={fill}>Back</Button>);
+
+      expect(screen.getByRole('button')).toHaveClass('text-secondary-text');
+      expect(screen.getByRole('button')).toHaveClass('bg-transparent');
+    },
+  );
+
   it('should apply a passed className', () => {
     render(<Button className="custom-class">Save</Button>);
 

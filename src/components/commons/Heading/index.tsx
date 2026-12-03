@@ -1,23 +1,19 @@
-import { cva } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
-import { cn } from '@/utils';
+import type { Size, Variant } from '@/types';
+import { cn, variantTextClass } from '@/utils';
 
 type Level = 1 | 2 | 3 | 4 | 5 | 6;
-type Size = 'sm' | 'md' | 'lg' | 'xl';
+type HeadingSize = Extract<Size, 'sm' | 'md' | 'lg' | 'xl'>;
 
-const headingVariants = cva('font-semibold text-foreground', {
-  variants: {
-    size: {
-      sm: 'text-base',
-      md: 'text-lg',
-      lg: 'text-xl',
-      xl: 'text-2xl',
-    },
-  },
-});
+const sizeClasses: Record<HeadingSize, string> = {
+  sm: 'text-md',
+  md: 'text-lg',
+  lg: 'text-xl tracking-tight',
+  xl: 'text-2xl tracking-tight',
+};
 
 // The size each level gets when none is chosen.
-const sizeForLevel: Record<Level, Size> = {
+const sizeForLevel: Record<Level, HeadingSize> = {
   1: 'xl',
   2: 'lg',
   3: 'md',
@@ -30,15 +26,25 @@ type HeadingProps = ComponentProps<'h1'> & {
   /** The heading level: renders `h1` to `h6`. */
   level: Level;
   /** The visual size, when it should differ from the level's default. */
-  size?: Size;
+  size?: HeadingSize;
+  /** A color for the heading; the foreground color when none is given. */
+  variant?: Variant;
 };
 
-export const Heading = ({ level, size, className, ...props }: HeadingProps) => {
+export const Heading = ({
+  level,
+  size,
+  variant,
+  className,
+  ...props
+}: HeadingProps) => {
   const Tag = `h${level}` as const;
   return (
     <Tag
       className={cn(
-        headingVariants({ size: size ?? sizeForLevel[level] }),
+        'font-semibold',
+        sizeClasses[size ?? sizeForLevel[level]],
+        variant ? variantTextClass(variant) : 'text-foreground',
         className,
       )}
       {...props}

@@ -75,3 +75,15 @@ const VARIANT_CLASSES: Record<Variant, Record<Fill, string>> = {
 /** The color classes of a commons component for its `variant` and `fill`. */
 export const variantClasses = (variant: Variant, fill: Fill) =>
   VARIANT_CLASSES[variant][fill];
+
+// The text shade of each variant, for text that has no fill (Heading, Text).
+const VARIANT_TEXT: Record<Variant, string> = {
+  primary: 'text-primary-text',
+  secondary: 'text-secondary-text',
+  success: 'text-success-text',
+  warning: 'text-warning-text',
+  error: 'text-error-text',
+};
+
+/** The text color class of a `variant`, without fill, border or hover. */
+export const variantTextClass = (variant: Variant) => VARIANT_TEXT[variant];

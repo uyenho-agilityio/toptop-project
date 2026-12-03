@@ -1,21 +1,24 @@
 import type { ComponentProps } from 'react';
 import { Button as BaseButton } from '@/components/ui';
+import type { ControlSize, Fill, Variant } from '@/types';
 import { LoadingIndicator } from '../LoadingIndicator';
 
-type Variant = 'primary' | 'outline' | 'ghost';
-type Size = 'sm' | 'md' | 'lg';
+/**
+ * Temporary: `outline` and `ghost` were variants before `fill` existed. They
+ * still render (as a secondary outline or ghost) until every feature passes
+ * `fill` instead.
+ */
+type LegacyVariant = Extract<Fill, 'outline' | 'ghost'>;
 
-// The shadcn/ui names behind each variant and size.
-const baseVariant = {
-  primary: 'default',
-  outline: 'outline',
-  ghost: 'ghost',
-} as const;
-const baseSize = { sm: 'sm', md: 'default', lg: 'lg' } as const;
+const isLegacyVariant = (value: string): value is LegacyVariant =>
+  value === 'outline' || value === 'ghost';
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
-  variant?: Variant;
-  size?: Size;
+  /** The color, primary by default. */
+  variant?: Variant | LegacyVariant;
+  /** How the color is painted, solid by default. */
+  fill?: Fill;
+  size?: ControlSize;
   /** `button` by default, so a button never submits a form by accident. */
   type?: 'button' | 'submit' | 'reset';
   /** Disables the button and shows a spinner, for example while saving. */
@@ -24,10 +27,11 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   loadingLabel?: string;
 };
 
-// The app's button: the look is chosen by `variant` and `size`; behavior
-// (what a click does) comes from the caller.
+// The app's button: the look is chosen by `variant`, `fill` and `size`;
+// behavior (what a click does) comes from the caller.
 export const Button = ({
   variant = 'primary',
+  fill = 'solid',
   size = 'md',
   type = 'button',
   isLoading = false,
@@ -37,8 +41,9 @@ export const Button = ({
   ...props
 }: ButtonProps) => (
   <BaseButton
-    variant={baseVariant[variant]}
-    size={baseSize[size]}
+    variant={isLegacyVariant(variant) ? 'secondary' : variant}
+    fill={isLegacyVariant(variant) ? variant : fill}
+    size={size}
     type={type}
     disabled={disabled || isLoading}
     {...props}

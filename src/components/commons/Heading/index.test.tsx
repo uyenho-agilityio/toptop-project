@@ -28,6 +28,31 @@ describe('Heading', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    [1, 'text-2xl'],
+    [2, 'text-xl'],
+    [3, 'text-lg'],
+    [4, 'text-md'],
+  ] as const)(
+    'should size a level %i heading from the scale',
+    (level, size) => {
+      render(<Heading level={level}>Title</Heading>);
+
+      expect(screen.getByRole('heading')).toHaveClass(size, 'text-foreground');
+    },
+  );
+
+  it('should color the heading from its variant', () => {
+    render(
+      <Heading level={2} variant="primary">
+        Title
+      </Heading>,
+    );
+
+    expect(screen.getByRole('heading')).toHaveClass('text-primary-text');
+    expect(screen.getByRole('heading')).not.toHaveClass('text-foreground');
+  });
+
   it('should apply a passed className', () => {
     render(
       <Heading level={2} className="custom-class">
