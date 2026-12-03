@@ -169,5 +169,56 @@
     "cancel": "Cancel",
     "accessFailed": "The access could not be changed. Try again.",
     "removeFailed": "The member could not be removed. Try again."
+  },
+  "ChangeLog": {
+    "title": "Change log",
+    "description": "Every change to the Business data, newest first. Only an Admin sees this log.",
+    "filterType": "Record type",
+    "allTypes": "All types",
+    "filterFrom": "From",
+    "filterTo": "To",
+    "apply": "Apply",
+    "reset": "Reset filters",
+    "when": "When",
+    "who": "Who",
+    "action": "Action",
+    "record": "Record",
+    "details": "Details",
+    "before": "Before",
+    "after": "After",
+    "empty": "No changes match these filters.",
+    "previous": "Previous",
+    "next": "Next",
+    "pageLabel": "Page {page}",
+    "none": "None",
+    "openFromSettings": "Change log",
+    "recordTypes": {
+      "shop": "Shop",
+      "connection": "Connection",
+      "import": "Import",
+      "manual_entry": "Manual entry",
+      "member": "Member",
+      "invitation": "Invitation"
+    },
+    "actions": {
+      "member_access_changed": "Access changed",
+      "member_removed": "Member removed",
+      "invitation_created": "Invitation created",
+      "invitation_revoked": "Invitation revoked"
+    },
+    "fields": {
+      "email": "Email",
+      "role": "Role",
+      "module": "Module",
+      "level": "Access",
+      "status": "Status",
+      "expiresAt": "Expires"
+    },
+    "notes": "Notes",
+    "levels": {
+      "view": "View",
+      "none": "No access"
+    },
+    "settingsDescription": "See who changed what and when."
   }
 }

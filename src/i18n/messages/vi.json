@@ -169,5 +169,56 @@
     "cancel": "Hủy",
     "accessFailed": "Không thể đổi quyền. Thử lại.",
     "removeFailed": "Không thể xóa thành viên. Thử lại."
+  },
+  "ChangeLog": {
+    "title": "Nhật ký thay đổi",
+    "description": "Mọi thay đổi dữ liệu của Business, mới nhất trước. Chỉ Admin xem được nhật ký này.",
+    "filterType": "Loại dữ liệu",
+    "allTypes": "Tất cả loại",
+    "filterFrom": "Từ ngày",
+    "filterTo": "Đến ngày",
+    "apply": "Áp dụng",
+    "reset": "Xoá bộ lọc",
+    "when": "Thời gian",
+    "who": "Người thực hiện",
+    "action": "Hành động",
+    "record": "Bản ghi",
+    "details": "Chi tiết",
+    "before": "Trước",
+    "after": "Sau",
+    "empty": "Không có thay đổi nào khớp bộ lọc.",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageLabel": "Trang {page}",
+    "none": "Không có",
+    "openFromSettings": "Nhật ký thay đổi",
+    "recordTypes": {
+      "shop": "Shop",
+      "connection": "Kết nối",
+      "import": "Nhập dữ liệu",
+      "manual_entry": "Nhập tay",
+      "member": "Thành viên",
+      "invitation": "Lời mời"
+    },
+    "actions": {
+      "member_access_changed": "Đổi quyền truy cập",
+      "member_removed": "Xoá thành viên",
+      "invitation_created": "Tạo lời mời",
+      "invitation_revoked": "Thu hồi lời mời"
+    },
+    "fields": {
+      "email": "Email",
+      "role": "Vai trò",
+      "module": "Module",
+      "level": "Quyền",
+      "status": "Trạng thái",
+      "expiresAt": "Hết hạn"
+    },
+    "notes": "Ghi chú",
+    "levels": {
+      "view": "Xem",
+      "none": "Không có quyền"
+    },
+    "settingsDescription": "Xem ai đã thay đổi gì và khi nào."
   }
 }
