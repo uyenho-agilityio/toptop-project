@@ -663,7 +663,7 @@ function visible(t){
   return true;
 }
 // Every M1 ticket is done; a saved choice in this browser overrides it.
-function stOf(k){ const v = (k in DONE) ? DONE[k] : (MOF[k] === 'M1' ? 'done' : 'todo'); return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
+function stOf(k){ const v = (k in DONE) ? DONE[k] : (MOF[k] === 'M1' ? 'done' : MOF[k] === 'M2' ? 'ticketed' : 'todo'); return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
 function doneCount(m){ const ks = ORDER[m[0]]; return [ks.filter(k => stOf(k) === 'done').length, ks.length]; }
 function render(){
   const u = U(); let html = '';
