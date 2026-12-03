@@ -8,24 +8,25 @@
 
 | ID | Answer | Date |
 | --- | --- | --- |
-| Q-IMP-1 | **Open.** Which data types M2 brings in. **(a, recommended)** The three the M2 done-when names: orders (with order lines), ad spend and platform settlements. M2 adds their tables. Products, purchases and cost of goods get their import type, template and export with the ticket that adds their table (M3, M4), through the same code. (b) All six types of T-39 in M2, which pulls the product, purchase and cost tables forward from M3 and M4. | 2026-12-03, open |
-| Q-IMP-2 | **Proposed.** One file holds one data type for one shop. The Admin picks both before uploading. If the file has a shop column, each row must match the chosen shop or it is an error row. | 2026-12-03, proposed |
-| Q-IMP-3 | **Open.** Rows with errors. **(a, recommended)** The valid rows are imported and the error rows are skipped; the confirmation says how many are skipped, and the error list can be downloaded as CSV, fixed and imported again (duplicates are safe, T-38). (b) All or nothing: one error row blocks the whole file. File-level errors (wrong type, missing required column, no data rows) always block, as in the Prototype. | 2026-12-03, open |
+| Q-IMP-1 | **M2 imports the report files exactly as the platforms export them.** The Admin downloads a report from TikTok Shop Seller Center (and Shopee Seller Centre) and imports that file unchanged. M2 defines one fixed format per supported file kind (its columns, their types and which are required) so the app can read and understand it, and stores **every column of every row**: the fields needed for keys and filters as columns, the whole row as `raw` data. M2 builds no metrics from it; each module (M3 onward) takes the data it needs from what is stored, so nothing has to be imported again. The list of file kinds and their columns is filled in from real export files before T-37 starts (see "Platform file formats"). | 2026-12-03, product owner |
+| Q-IMP-2 | **Proposed.** One file holds one file kind for one shop. The Admin picks the shop before uploading; the file kind is detected from the column headers (Prototype `IMP_TYPES`). | 2026-12-03, proposed |
+| Q-IMP-3 | **All or nothing.** Every row of the file must be valid before anything is written. If any row or column is wrong, the whole file is refused and every problem is listed (row, column, reason), so the Admin fixes the whole file and imports it in one go. There is no partial import. | 2026-12-03, product owner |
+| Q-IMP-8 | **The file must belong to the chosen shop, or it is refused.** A seller with several shops or accounts must not put shop A's data into shop B. Checks, in order: (1) when the file carries the platform shop id or name, it must match the chosen shop (its connected platform shop, or the identity stored from its first import); (2) a platform order id already stored under another shop of the Business means the file belongs to that shop; (3) on a shop's first import with no identity in the file, the Admin confirms the shop in a separate step and the identity found is stored. Any mismatch refuses the whole file with a message naming the shop the data appears to belong to. Which of these the real files allow is confirmed from the sample files. | 2026-12-03, product owner (rule); method proposed |
 | Q-IMP-4 | **Proposed.** Accepted files: `.csv` (UTF-8, with or without BOM; comma, semicolon or tab, detected) and `.xlsx` (the Admin picks the sheet when there are several). Not `.xls`. Limits: 10 MB and 20,000 data rows per file. | 2026-12-03, proposed |
-| Q-IMP-5 | **Proposed.** The file is read in the browser (Papa Parse for CSV, SheetJS for Excel, as in the Plan's Architecture), mapped and previewed there, then the mapped rows go to the server in one request. The server validates every row again and writes the whole import in one transaction. The original file is never stored. | 2026-12-03, proposed |
-| Q-IMP-6 | **Proposed.** Column mapping is suggested from the header names (English, Vietnamese and the common TikTok Shop and Shopee export headers, case and accents ignored). The Admin can change it. The last confirmed mapping is remembered per Business and data type and suggested next time for a file with the same headers. | 2026-12-03, proposed |
+| Q-IMP-5 | **Proposed.** The file is read in the browser (Papa Parse for CSV, SheetJS for Excel, as in the Plan's Architecture), checked and previewed there, then the rows go to the server in one request. The server validates every row again and writes the whole import in one transaction. The original file is never stored. | 2026-12-03, proposed |
+| Q-IMP-6 | **Proposed.** No manual column mapping: a file must match one of the defined formats (Q-IMP-1). The headers are compared with each format in English and Vietnamese, ignoring case, accents and column order. A missing required column, an unknown file kind or an extra column the format does not know is reported; extra columns are still kept in `raw`. When a platform changes its export, a new format version is added. | 2026-12-03, proposed |
 | Q-IMP-7 | **Proposed.** Values: dates as `d/m/yyyy`, `yyyy-mm-dd` (with an optional time) or an Excel date number, read in Vietnam time (Q-FND-5); money as whole VND, accepting `1.234.567`, `1,234,567`, `1234567` and a `₫` or `VND` mark (a fractional part other than zeros is an error, Q-ENG-7); quantities as whole numbers above 0; order status from a list of English, Vietnamese and platform wordings mapped to `ORDER_STATUSES`. | 2026-12-03, proposed |
 | Q-DUP-1 | **Proposed.** The key that says "the same record": order = shop + platform order id (its lines are replaced as a whole on update); ad spend = shop + date + campaign id (campaign name when there is no id); settlement line = shop + settlement id + platform order id (+ line reference for lines with no order). | 2026-12-03, proposed |
-| Q-DUP-2 | **Proposed.** Each row is classified: **new** (key not stored), **updated** (key stored and a value differs), **skipped** (key stored and every value the same), or **error**. A key that appears twice in one file is an error row for ad spend and settlements; for orders, rows with the same order id are the lines of one order. | 2026-12-03, proposed |
-| Q-DUP-3 | **Open.** An imported row whose key is stored from another source. **(a, recommended)** An import updates records from an earlier import or from manual entry, and the source label becomes `import_file`; it skips records from the platform API (M9), reason "comes from the platform". (b) An import never changes a record from another source. | 2026-12-03, open |
+| Q-DUP-2 | **Proposed.** Each row of a valid file is classified: **new** (key not stored), **updated** (key stored and a value differs), or **unchanged** (key stored and every value the same, so nothing is written). A key that appears twice in one file is a problem that refuses the file (Q-IMP-3), except for orders, where rows with the same order id are the lines of one order. | 2026-12-03, proposed |
+| Q-DUP-3 | **Open.** An imported row whose key is stored from another source. **(a, recommended)** An import updates records from an earlier import or from manual entry, and the source label becomes `import_file`; it leaves records from the platform API (M9) as they are, counted as unchanged. (b) An import never changes a record from another source. | 2026-12-03, open |
 | Q-DUP-4 | **Open.** Undo. **(a, recommended)** No undo in M2: an import never deletes records, and a mistake is fixed by importing the corrected file. The preview names the shop and data type in large type before confirming. (b) "Undo this import" removes its new rows and restores the rows it updated, within 24 hours, and needs the previous values kept per import. | 2026-12-03, open |
-| Q-TPL-1 | **Proposed.** One template per M2 data type, in CSV (UTF-8 with BOM, so Excel shows Vietnamese) and `.xlsx`. The header row only, in the active app language (the import reads both languages); the `.xlsx` adds a "Guide" sheet with each column's meaning, format and whether it is required. Templates are built in the browser; no example rows, so nothing fake is imported by mistake. | 2026-12-03, proposed |
+| Q-TPL-1 | **Open.** The platform files need no template, since they are imported as downloaded (Q-IMP-1). **(a, recommended)** Move T-39 out of M2: a TopTop template is made only for data the platforms do not export (cost of goods, purchases, expenses), with the module that uses it (M3, M4). In M2 the import page instead shows, for each supported file kind, where to download it in Seller Center. (b) Keep T-39 in M2 with templates for those types now. | 2026-12-03, open |
 | Q-MAN-1 | **Proposed.** The standard manual form covers the M2 data types: one order with its lines, one ad spend line, one settlement line. Later milestones add their own record types (product cost, expense, supplier, stock adjustment, Brief 7) with the same form pattern. | 2026-12-03, proposed |
 | Q-MAN-2 | **Open.** **(a, recommended)** M2 creates records only. Editing and deleting a single record come with the module lists (the Sales order list in M4, and so on), because M2 has no screen that lists records. (b) M2 adds a simple record list in Settings > Data with edit and delete for records from manual entry. | 2026-12-03, open |
 | Q-LOG-1 | **Proposed.** The change log records every Admin change to Business data and settings: shops (add, rename, deactivate, reactivate), connections (connect, refresh failure, disconnect, reconnect), imports (one entry per import with its counts, not one per row), manual entries, member access changes, invitations and member removal. Each entry: who, when, action, the record type and id, and the changed fields before and after. Tokens and secrets are never written. | 2026-12-03, proposed |
 | Q-LOG-2 | **Proposed.** The change log is append-only: the app's database role can insert and read it, never update or delete it. It is kept for as long as the Business exists in M2 (a retention rule may come with M8). Only the Admin views it. | 2026-12-03, proposed |
-| Q-EXP-1 | **Open.** Where export lives in M2, since the module screens come in M4 and M5. **(a, recommended)** The placeholder pages of Sales, Marketing and Finance get an "Export CSV" action for orders, ad spend and settlements, following the period, platform and shop filters. Products, expenses, purchases and reports get their export with their screens, through the same helper; T-41 is narrowed to match. (b) One "Export" page listing every type the user may open. | 2026-12-03, open |
-| Q-EXP-2 | **Proposed.** The server checks the module grant and the filters, then returns the rows; the browser builds the CSV (Plan, Architecture "File export"). The file uses the template's columns and formats, so an exported file can be imported again. At most 50,000 rows per file; above that, the user is asked to pick a shorter period. | 2026-12-03, proposed |
+| Q-EXP-1 | **Open.** Export exists because Users are view-only and may still take their modules' data into a spreadsheet (Brief 7, Plan Roles), for example for an accountant or their own analysis. M2 has no module screens yet. **(a, recommended)** Move T-41 out of M2: each module adds "Export CSV" to its own screen when it ships (Sales and Finance in M4, Marketing in M5), using one shared helper built with the first of them. (b) Keep T-41 in M2 with an export action on the placeholder pages of Sales, Marketing and Finance. | 2026-12-03, open |
+| Q-EXP-2 | **Proposed.** The server checks the module grant and the filters, then returns the rows; the browser builds the CSV (Plan, Architecture "File export"). The file uses clear English or Vietnamese headers and whole-number amounts. At most 50,000 rows per file; above that, the user is asked to pick a shorter period. | 2026-12-03, proposed |
 
 ## Sources
 
@@ -34,9 +35,24 @@
 - Plan: Architecture ("File import": Papa Parse and SheetJS in the browser, preview then write, original file not kept; "File export": CSV built in the browser), Testing (Playwright flow "CSV import"), Data rules, milestone M2 done-when.
 - M1: `m1-foundation.md` (T-03 source label, T-04 "not available yet", Q-SEC-*), `m1-metrics-engine.md` (Q-ENG-4 order value, Q-ENG-7 integer VND), `m1-data-model.md` ("Record source", "Extending the model").
 
+## Platform file formats
+
+Filled in before T-37 starts, from real export files downloaded from a seller account (the product owner arranges access). For each file kind: where it is downloaded in Seller Center, the file type (CSV or Excel), the header row in each language, one line per column (name, meaning, type, required), the key that identifies a row, and whether it carries the shop id or name (Q-IMP-8). Expected kinds, to confirm:
+
+| Platform | File kind | Status |
+| --- | --- | --- |
+| TikTok Shop | Orders export | To check with a real export |
+| TikTok Shop | Ads (campaign) report | To check |
+| TikTok Shop | Settlement or income statement | To check |
+| Shopee | Orders export | To check |
+| Shopee | Ads report | To check |
+| Shopee | Income (payout) report | To check |
+
+Real files used for the formats are kept out of the repository, because they hold buyer data; the tests use files rebuilt with fake values.
+
 ## Records added in M2
 
-If Q-IMP-1 (a) is accepted, M2 adds these tenant tables with one new migration. Each has `business_id` with RLS (Q-FND-2), `shop_id` with a composite foreign key to `shop (business_id, id)`, `source_code` (`record_source`), `import_id` (the import that last wrote it, nullable), `created_at`, `updated_at`, and money as `bigint` VND. The exact columns are added to `docs/design/m1-data-model.md` (a new section "M2 tables") as the first step of T-37 and reviewed there.
+M2 adds these tenant tables with one new migration. The fields below are the first guess; they are corrected once the platform file formats are known. Each has `business_id` with RLS (Q-FND-2), `shop_id` with a composite foreign key to `shop (business_id, id)`, `source_code` (`record_source`), `import_id` (the import that last wrote it, nullable), `created_at`, `updated_at`, and money as `bigint` VND. The exact columns are added to `docs/design/m1-data-model.md` (a new section "M2 tables") as the first step of T-37 and reviewed there.
 
 | Table | Fields (required in bold) | Key (Q-DUP-1) |
 | --- | --- | --- |
@@ -44,10 +60,11 @@ If Q-IMP-1 (a) is accepted, M2 adds these tenant tables with one new migration. 
 | `order_line` | **SKU** (platform SKU text; mapped to products in M3), product name, **quantity**, **unit price**, discount (default 0) | replaced with its order |
 | `ad_spend` | **date**, campaign id, **campaign name**, **spend**, impressions, clicks, attributed revenue | shop + date + campaign |
 | `settlement_line` | **settlement id**, **settled date**, platform order id, line reference, gross amount, platform fee, transaction fee, shipping fee, adjustments, withheld tax, **net amount** | shop + settlement id + order id or line reference |
-| `import_batch` | data type, shop, file name, file size, sheet, row counts (total, new, updated, skipped, error), status, imported by, time | (history, T-38) |
-| `import_mapping` | data type, header signature, column mapping | Business + data type (Q-IMP-6) |
+| `import_batch` | file kind and format version, shop, file name, file size, sheet, row counts (total, new, updated, unchanged), status, imported by, time | (history, T-38) |
 | `data_change_log` | actor, action, record type, record id, before and after (`jsonb`), time | (append-only, T-08) |
 
+- Every imported row also keeps its whole original row as `raw` (`jsonb`, column names as in the file), so a later module can use a column M2 did not map (Q-IMP-1).
+- `shop` gains the platform shop identity found in files (Q-IMP-8), in a new migration.
 - `sales_order` avoids the SQL reserved word `order`. Order value stays quantity x unit price - discount (Q-ENG-4); the engine computes it, no total is stored.
 - Withheld tax is stored as the platform reports it; the app calculates no tax.
 - Missing optional numbers are stored as null, not 0, so the screens can show "not available yet" (T-04).
@@ -58,27 +75,26 @@ If Q-IMP-1 (a) is accepted, M2 adds these tenant tables with one new migration. 
 
 Settings > **Data import**, Admin only. The steps, as one page with a step indicator:
 
-1. **Choose:** data type and shop (active shops only). A "Download template" link for the chosen type (T-39).
-2. **Upload:** pick or drop one file (Q-IMP-4). File-level checks run at once: type, size, rows, readable text; a file that fails shows why and cannot continue.
-3. **Map columns:** each field of the data type, required ones marked, with the suggested file column (Q-IMP-6). Continue is disabled until every required field has a column.
-4. **Preview:** the shop and data type in large type, the first 20 mapped rows, and counts: rows read, ready, with errors. Error rows are listed with row number, column and reason in plain words (for example "Row 14, Quantity: must be a whole number above 0"). The error list downloads as CSV.
-5. **Confirm:** a dialog repeats the shop, data type and counts, then "Import N rows" (solid primary). Nothing is written before this.
-6. **Result:** counts of new, updated, skipped and error rows (T-38) and a link to the import history.
+1. **Choose the shop** (active shops only). The platform follows from the shop.
+2. **Upload:** pick or drop one file downloaded from the platform, unchanged (Q-IMP-4). File-level checks run at once: type, size, rows, readable text.
+3. **Check:** the app detects the file kind from its headers (Q-IMP-6), checks that the file belongs to the chosen shop (Q-IMP-8) and validates every row. If anything is wrong, the file is refused (Q-IMP-3): the page lists every problem with row number, column and reason in plain words (for example "Row 14, Quantity: must be a whole number above 0"), the list downloads as CSV, and the Admin fixes the file and uploads it again.
+4. **Preview** (only for a file with no problem): the shop, platform and file kind in large type, the first 20 rows, and the counts the import will give: new, updated, unchanged (T-38).
+5. **Confirm:** a dialog repeats the shop, file kind and counts, then "Import N rows" (solid primary). Nothing is written before this.
+6. **Result:** the counts and a link to the import history.
 
-- The server checks the Admin role, the shop, the data type and every row again with Zod (Q-SEC-2), then writes all rows of the import in one transaction with source `import_file` (Q-IMP-5). A server failure writes nothing and says so.
-- Rows with errors follow Q-IMP-3.
+- The server checks the Admin role, the shop and every row again (Q-SEC-2) and repeats the shop check (Q-IMP-8). It writes all rows of the file in one transaction with source `import_file` (Q-IMP-5), or none: a problem found on the server, or a server failure, writes nothing and says so.
 - One import at a time per Business: a second confirm while one is running gets "An import is already running".
 
 ### Duplicates and import history (T-38)
 
-- Classification and keys: Q-DUP-1, Q-DUP-2, Q-DUP-3. The preview already shows the expected new, updated and skipped counts, computed by the server from the keys without writing.
+- Classification and keys: Q-DUP-1, Q-DUP-2, Q-DUP-3. The preview already shows the expected new, updated and unchanged counts, computed by the server from the keys without writing.
 - An import never deletes a stored record that is missing from the file.
-- **Import history** under the import steps: time, data type, shop, file name, rows, new / updated / skipped / error, who imported (Prototype `IMPORTS`). Newest first, 20 per page.
+- **Import history** under the import steps: time, data type, shop, file name, rows, new / updated / unchanged, who imported (Prototype `IMPORTS`). Newest first, 20 per page.
 - Each import also writes one change-log entry (Q-LOG-1).
 
 ### Template files (T-39)
 
-- Q-TPL-1. The template columns are the data type's fields in the order of the mapping step; required columns come first.
+- Q-TPL-1. If (b) is chosen: CSV (UTF-8 with BOM) and `.xlsx`, the header row only in the active language, and a "Guide" sheet in the `.xlsx` with each column's meaning, format and whether it is required.
 
 ### Standard manual entry form (T-40)
 
@@ -106,11 +122,11 @@ Settings > **Data import**, Admin only. The steps, as one page with a step indic
 Follows `docs/design/ui-ux.md` and the shell in `m1-foundation.md`.
 
 - **Import steps:** one `surface` card; the step indicator is a row of numbered pills, the current step `soft` primary, finished steps with a check. On phones the indicator shows "Step 2 of 6" and the current label only.
-- **One solid primary button per step** (Continue, then Import N rows). Back and Cancel are `ghost`; Download template and Download error list are `outline`.
+- **One solid primary button per step** (Continue, then Import N rows). Back and Cancel are `ghost`; Download problem list is `outline`.
 - **File drop zone:** a dashed-border area that also works as a button (keyboard and screen reader), naming the accepted types and limits.
-- **Mapping:** a two-column list (field, then file column select); below `md` each field becomes its own block. The generic `Select` primitive from `m2-shops-connections.md` is reused.
+- **Problem list:** an error `Alert` at the top ("The file was not imported: 12 problems to fix"), then a table of row, column and reason; below `md` each problem becomes a stacked card. Nothing on this step offers a partial import.
 - **Preview table:** horizontal scroll is allowed inside the table card only, never on the page; numbers use `tabular-nums`; error cells use the `error` text shade with the reason in a `title` and in the error list.
-- **Counts** are `Badge`s: new `success`, updated `secondary` (soft primary is reserved for selection), skipped `secondary`, error `error`.
+- **Counts** are `Badge`s: new `success`, updated `secondary` (soft primary is reserved for selection), unchanged `secondary`.
 - **Source label:** the shared `SourceLabel` (T-03) shows on every record in previews and later lists.
 - **Missing values** in previews and forms show the "not available yet" note (T-04), never 0.
 - **Confirmation dialogs** repeat the shop and data type; the confirm button is solid primary for import and save.
@@ -134,19 +150,22 @@ M1's measures apply unchanged (Q-FND-2, Q-SEC-1 to Q-SEC-7). M2 adds:
 
 Import and duplicates:
 
-- The same file is imported twice: the second import shows every row as skipped and writes nothing new.
+- The same file is imported twice: the second import shows every row as unchanged and writes nothing new.
 - The same order appears in two files with a changed status: the second import updates it and replaces its lines.
 - A row's key exists from manual entry or the platform API: Q-DUP-3.
-- The Admin picks the wrong shop: the preview names the shop in large type; a shop column in the file that disagrees makes those rows errors (Q-IMP-2); otherwise Q-DUP-4.
-- A file with every row in error, or no data rows: blocked at the file check or the preview; nothing to confirm.
+- The Admin picks the wrong shop, or a seller with several shops or accounts mixes up their files: the file is refused with a message naming the shop it appears to belong to (Q-IMP-8).
+- A file that holds rows of two shops: refused (Q-IMP-2, Q-IMP-8).
+- The first import of a shop whose file carries no shop identity: the Admin must confirm the shop in an extra step (Q-IMP-8).
+- One wrong row in a file of 5,000: the whole file is refused with that one problem listed (Q-IMP-3).
+- The platform changes its export columns: the file is refused as an unknown or incomplete format until a new format version is added (Q-IMP-6).
+- A file with no data rows: refused at the file check.
 - A CSV saved by Excel in a legacy Vietnamese encoding (not UTF-8): accented letters break; the preview warns "The file is not UTF-8; save it as CSV UTF-8" when it finds replacement characters.
 - Ambiguous dates such as `03/04/2026`: read as day/month (Q-IMP-7); `yyyy-mm-dd` is never ambiguous.
-- Amounts with decimals (`12.5`), negative quantities, a future order time more than one day ahead, or an unknown status: error rows with their reason.
-- An order with lines spread over non-adjacent rows: grouped by order id; lines of the same order with different order times or statuses are an error for that order.
+- Amounts with decimals (`12.5`), negative quantities, a future order time more than one day ahead, or an unknown status: listed problems that refuse the file.
+- An order with lines spread over non-adjacent rows: grouped by order id; lines of the same order with different order times or statuses are a problem that refuses the file.
 - Very large files (over the limits): refused before reading the whole file.
 - The shop is deactivated between preview and confirm: the confirm is refused, "This shop is inactive".
 - Two Admin tabs confirm imports at once: the second waits or is refused (one import at a time).
-- The mapping remembered for the data type no longer fits the file's headers: the suggestion is used only where headers match; the rest is left for the Admin.
 
 Manual entry, export and change log:
 
@@ -160,14 +179,15 @@ Manual entry, export and change log:
 
 ## Acceptance criteria
 
-- [ ] An Admin can pick a data type and a shop, upload a `.csv` or `.xlsx` file, map columns, preview, and save only after confirming; a User can do none of it, in the UI or the API.
-- [ ] Error rows are reported with row, column and reason, the list downloads as CSV, and they are handled as decided in Q-IMP-3.
+- [ ] An Admin can pick a shop, upload a TikTok Shop or Shopee export file unchanged (`.csv` or `.xlsx`), see its kind detected, preview, and save only after confirming; a User can do none of it, in the UI or the API.
+- [ ] Each supported file kind has a written format (columns, types, required) in this spec, and every column of every row is stored, the unmapped ones in `raw`.
+- [ ] A file with any problem is refused as a whole; every problem is listed with row, column and reason, and the list downloads as CSV; nothing is written.
+- [ ] A file that belongs to another shop is refused with a message naming that shop (Q-IMP-8); an automated test covers each check.
 - [ ] The server re-validates every row and writes an import in one transaction with source `import_file`; the original file is not stored.
-- [ ] Each row is classified new, updated, skipped or error by the keys of Q-DUP-1; importing the same file twice adds nothing; an automated test proves it for each data type.
+- [ ] Each row is classified new, updated or unchanged by the keys of Q-DUP-1; importing the same file twice adds nothing; an automated test proves it for each file kind.
 - [ ] The import history shows time, data type, shop, file, row counts and who imported.
-- [ ] A template downloads for each M2 data type in CSV and `.xlsx`, and a filled template imports with no mapping changes.
 - [ ] The manual form validates with the same schema as the import, shows a confirmation before saving, and stores the source `manual_entry`.
-- [ ] Export CSV gives orders, ad spend and settlements for the selected period, platform and shop, only from granted modules (checked by the API), and an exported file imports again as all skipped.
+- [ ] (If T-41 stays in M2, Q-EXP-1 (b)) Export CSV gives orders, ad spend and settlements for the selected period, platform and shop, only from granted modules, checked by the API.
 - [ ] Every Admin entry and edit listed in Q-LOG-1 writes a change-log entry in the same transaction; the Admin can view and filter the log; the app role cannot update or delete entries.
 - [ ] The new tables have RLS; the isolation test shows an Admin of Business A cannot read or write Business B's records, imports or log.
 - [ ] Every new route has a permission check and a validation schema, and the permission-matrix test covers Admin, User and System Admin.
@@ -176,7 +196,8 @@ Manual entry, export and change log:
 
 ## Out of scope for M2
 
-- Import types, templates and exports for products, purchases, cost of goods and expenses (M3, M4) if Q-IMP-1 (a) is accepted.
+- Metrics and screens built from the imported data: each module does this when it ships (M3 onward).
+- Templates for data the platforms do not export, and CSV export, if Q-TPL-1 (a) and Q-EXP-1 (a) are accepted.
 - Editing and deleting single records, if Q-MAN-2 (a) is accepted.
 - Reports and their export (M7).
 - Platform data pulled by API (M9).
