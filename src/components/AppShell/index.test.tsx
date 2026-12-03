@@ -184,7 +184,14 @@ describe('AppShell', () => {
       expect(screen.getAllByRole('group', { name: 'Period' })).toHaveLength(2);
       expect(inHeader.parentElement).toHaveClass('sm:block');
       expect(inPage.parentElement).toHaveClass('sm:hidden');
-      expect(screen.getAllByText(WEEK_VS_WEEK)).toHaveLength(1);
+      // The compared period follows the filter: in the header from sm up, and
+      // whole in the page below sm, where the header has no room for it.
+      const [compareInHeader, compareInPage] =
+        screen.getAllByText(WEEK_VS_WEEK);
+      expect(screen.getAllByText(WEEK_VS_WEEK)).toHaveLength(2);
+      expect(compareInHeader).toHaveClass('hidden', 'sm:block');
+      expect(compareInPage).not.toHaveClass('hidden');
+      expect(inPage.parentElement).toContainElement(compareInPage);
     },
   );
 
