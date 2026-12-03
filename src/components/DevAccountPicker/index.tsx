@@ -47,20 +47,27 @@ const SampleAccountList = ({ accounts, className }: DevAccountPickerProps) => {
     >
       <p className="text-muted-foreground text-sm">{t('title')}</p>
       <ul className="flex flex-col gap-sm">
-        {accounts.map(account => (
-          <li key={account.email}>
-            <Button
-              variant="secondary"
-              fill="outline"
-              size="sm"
-              disabled={isPending}
-              onClick={() => handleSelect(account.email)}
-              className="w-full justify-start"
-            >
-              {`${account.name} · ${t(`roles.${account.role}`)} · ${account.businessName ?? t('noBusiness')}`}
-            </Button>
-          </li>
-        ))}
+        {accounts.map(account => {
+          const label = `${account.name} · ${t(`roles.${account.role}`)} · ${account.businessName ?? t('noBusiness')}`;
+          return (
+            <li key={account.email}>
+              {/* A long label is cut with an ellipsis; the title shows it whole. */}
+              <Button
+                variant="secondary"
+                fill="outline"
+                size="sm"
+                title={label}
+                disabled={isPending}
+                onClick={() => handleSelect(account.email)}
+                className="w-full min-w-0 justify-start"
+              >
+                <span className="min-w-0 overflow-hidden text-ellipsis">
+                  {label}
+                </span>
+              </Button>
+            </li>
+          );
+        })}
       </ul>
       {hasFailed && (
         <p role="alert" className="text-error-text text-sm">
