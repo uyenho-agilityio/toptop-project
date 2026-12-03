@@ -12,7 +12,7 @@ import {
   THEME_STORAGE_KEY,
   THEMES,
 } from '@/constants';
-import type { Theme } from '@/types';
+import type { PrimaryColor, SecondaryColor, Theme } from '@/types';
 
 const isTheme = (value: unknown): value is Theme =>
   THEMES.some(theme => theme === value);
@@ -49,6 +49,27 @@ export const storeTheme = (theme: Theme) => {
     // The toggle still works for this visit when storage is blocked.
   }
 };
+
+/** A color the role cannot take falls back to the role's default. */
+export const resolvePrimary = (value: string | null): PrimaryColor =>
+  PRIMARY_COLORS.find(color => color === value) ?? DEFAULT_PRIMARY;
+
+export const resolveSecondary = (value: string | null): SecondaryColor =>
+  SECONDARY_COLORS.find(color => color === value) ?? DEFAULT_SECONDARY;
+
+const storeValue = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // The switch still works for this visit when storage is blocked.
+  }
+};
+
+export const storePrimary = (color: PrimaryColor) =>
+  storeValue(PRIMARY_STORAGE_KEY, color);
+
+export const storeSecondary = (color: SecondaryColor) =>
+  storeValue(SECONDARY_STORAGE_KEY, color);
 
 /**
  * Runs in `<head>` before the first paint, so the page never flashes the wrong

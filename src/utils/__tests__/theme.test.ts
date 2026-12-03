@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   nextTheme,
   readStoredTheme,
+  resolvePrimary,
+  resolveSecondary,
   resolveTheme,
+  storePrimary,
+  storeSecondary,
   storeTheme,
   themeScript,
 } from '../theme';
@@ -147,6 +151,36 @@ describe('themeScript', () => {
     system.change(true);
 
     expect(attribute()).toBe('light');
+  });
+});
+
+describe('palette colors', () => {
+  it('should keep a color of its role', () => {
+    expect(resolvePrimary('blue')).toBe('blue');
+    expect(resolveSecondary('yellow')).toBe('yellow');
+  });
+
+  it('should fall back to the default for a missing or foreign color', () => {
+    expect(resolvePrimary(null)).toBe('orange');
+    expect(resolvePrimary('neutral')).toBe('orange');
+    expect(resolveSecondary('orange')).toBe('neutral');
+  });
+
+  it('should store each color under its own key', () => {
+    storePrimary('yellow');
+    storeSecondary('blue');
+
+    expect(localStorage.getItem('tt-primary')).toBe('yellow');
+    expect(localStorage.getItem('tt-secondary')).toBe('blue');
+  });
+
+  it('should not throw when the browser blocks storage', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    expect(() => storePrimary('blue')).not.toThrow();
+    expect(() => storeSecondary('blue')).not.toThrow();
   });
 });
 

@@ -1,4 +1,5 @@
 export * from './useFilterQuery';
 export * from './useFormat';
+export * from './usePalette';
 export * from './usePeriod';
 export * from './useTheme';
