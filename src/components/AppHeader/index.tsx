@@ -2,14 +2,12 @@ import { Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/commons';
-import type { ShellViewer } from '@/types';
 import { cn } from '@/utils';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 type AppHeaderProps = {
   title: string;
-  viewer: ShellViewer;
   /** The Ask AI button is for Admins only (Q-FND-6). */
   onMenuClick?: () => void;
   /** Slot for the shared period filter (T-21). */
@@ -23,7 +21,6 @@ type AppHeaderProps = {
 
 export const AppHeader = ({
   title,
-  viewer,
   onMenuClick,
   filter,
   context,
@@ -31,9 +28,6 @@ export const AppHeader = ({
   className,
 }: AppHeaderProps) => {
   const t = useTranslations('Shell');
-  const shops = viewer.shops.length
-    ? viewer.shops.map(shop => shop.name).join(', ')
-    : t('noShops');
 
   return (
     <header
@@ -53,15 +47,14 @@ export const AppHeader = ({
         <Menu className="size-5" aria-hidden />
       </Button>
 
-      {/* Three fixed lines (title, context, Business) so the header keeps its height on every tab. */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* The title stays centred on every tab; the context line hangs below it in a slot that takes no height, so the header never changes size. */}
+      <div className="relative min-w-0 flex-1">
         <h1 className="truncate text-lg leading-tight font-semibold">
           {title}
         </h1>
-        <div className="h-lg min-w-0">{context}</div>
-        <p className="hidden h-lg truncate text-xs text-muted-foreground sm:block">
-          {`${viewer.business.name} · ${shops}`}
-        </p>
+        <div className="absolute inset-x-0 top-full mt-2xs min-w-0">
+          {context}
+        </div>
       </div>
 
       <div className="shrink-0">{filter}</div>
