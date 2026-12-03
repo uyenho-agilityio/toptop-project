@@ -99,7 +99,6 @@ export const AppShell = ({
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader
           title={title}
-          viewer={viewer}
           onMenuClick={() => setIsMenuOpen(true)}
           actions={actions}
           {...(hasPeriodFilter && {
@@ -110,17 +109,32 @@ export const AppShell = ({
             ),
             context: (
               <Suspense>
-                <PeriodCompare />
+                <PeriodCompare className="hidden sm:block" />
               </Suspense>
             ),
           })}
         />
-        <main className="mx-auto w-full max-w-content flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-content flex-1 p-lg sm:p-xl">
           {hasAccess ? (
-            children
+            <>
+              {/* Phones only: the header has no room for the filter and the
+                  compared period, so they sit above the page, the period whole. */}
+              {hasPeriodFilter && (
+                <div className="mb-lg flex flex-col gap-sm sm:hidden">
+                  <Suspense>
+                    <PeriodFilter />
+                    <PeriodCompare className="whitespace-normal" />
+                  </Suspense>
+                </div>
+              )}
+              {children}
+            </>
           ) : (
-            <section className="flex flex-col items-center gap-3 rounded-card border border-border bg-surface p-10 text-center shadow-card">
-              <Lock className="size-8 text-muted-foreground" aria-hidden />
+            <section className="flex flex-col items-center gap-md rounded-xl border border-border bg-surface p-2xl text-center shadow-sm">
+              <Lock
+                className="size-icon-xl text-muted-foreground"
+                aria-hidden
+              />
               <h2 className="text-xl font-semibold">{t('noAccessTitle')}</h2>
               <p className="max-w-md text-sm text-muted-foreground">
                 {t('noAccessBody')}

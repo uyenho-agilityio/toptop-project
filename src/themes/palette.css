@@ -1,0 +1,40 @@
+/* The brand palette: one value per color, the same in every theme. The role a
+   color plays (primary, secondary) is chosen by an attribute on <html>, so a
+   new brand color is a new line here, not a component change. Status colors
+   are fixed. The soft and text shades of each role are derived in the theme
+   files (light.css, dark.css). */
+
+:root {
+  --palette-orange: #ff8c00;
+  --palette-yellow: #fbbf24;
+  --palette-blue: #3b9cf0;
+  --palette-neutral: #a1a1aa;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ff3b30;
+}
+
+/* Primary: orange by default. */
+:root,
+[data-primary='orange'] {
+  --primary: var(--palette-orange);
+}
+[data-primary='yellow'] {
+  --primary: var(--palette-yellow);
+}
+[data-primary='blue'] {
+  --primary: var(--palette-blue);
+}
+
+/* Secondary: neutral by default. */
+:root,
+[data-secondary='neutral'] {
+  --secondary: var(--palette-neutral);
+}
+[data-secondary='yellow'] {
+  --secondary: var(--palette-yellow);
+}
+[data-secondary='blue'] {
+  --secondary: var(--palette-blue);
+}

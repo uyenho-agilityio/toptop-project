@@ -20,13 +20,13 @@ export const ComingSoon = ({
 }: ComingSoonProps) => (
   <Card
     className={cn(
-      'flex flex-col items-center gap-3 p-10 text-center',
+      'flex flex-col items-center gap-md p-2xl text-center',
       className,
     )}
   >
-    <Hourglass className="text-primary size-8" aria-hidden />
+    <Hourglass className="text-primary size-icon-xl" aria-hidden />
     <Heading level={2}>{title}</Heading>
-    <Text size="sm" className="text-warning font-medium">
+    <Text size="sm" className="text-warning-text font-medium">
       {status}
     </Text>
     <Text size="sm" variant="muted" className="max-w-md">

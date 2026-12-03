@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './palette.css';
 @import './light.css';
 @import './dark.css';
 

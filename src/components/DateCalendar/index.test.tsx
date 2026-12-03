@@ -68,6 +68,22 @@ describe('DateCalendar', () => {
     );
   });
 
+  it('should fill the range ends with primary and tint the days between', () => {
+    renderCalendar({ from: '2026-11-05', to: '2026-11-10' });
+
+    expect(screen.getByRole('button', { name: 'Nov 5, 2026' })).toHaveClass(
+      'bg-primary',
+      'text-primary-foreground',
+    );
+    expect(screen.getByRole('button', { name: 'Nov 7, 2026' })).toHaveClass(
+      'bg-primary-soft',
+      'text-primary-text',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Nov 12, 2026' }),
+    ).not.toHaveClass('bg-primary-soft');
+  });
+
   it('should go to the previous month', async () => {
     const { onMonthChange } = renderCalendar();
 

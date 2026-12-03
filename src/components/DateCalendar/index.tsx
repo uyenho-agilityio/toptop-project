@@ -17,7 +17,7 @@ type DateCalendarProps = {
 };
 
 const DAY_BUTTON =
-  'flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40';
+  'flex size-control-sm cursor-pointer items-center justify-center rounded-full text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40';
 
 // A month of days for the custom range popup (T-22, Prototype `openCal()`).
 // The start and end days are pressed; the days between them are shaded.
@@ -37,17 +37,17 @@ export const DateCalendar = ({
 
   return (
     <div className={cn('w-64', className)}>
-      <div className="flex items-center justify-between pb-2">
+      <div className="flex items-center justify-between pb-sm">
         <button
           type="button"
           aria-label={t('previousMonth')}
           onClick={() => onMonthChange(shiftMonth(month, -1))}
           className={cn(
             DAY_BUTTON,
-            'text-muted-foreground hover:text-foreground',
+            'text-muted-foreground hover:bg-background hover:text-foreground',
           )}
         >
-          <ChevronLeft className="size-4" aria-hidden />
+          <ChevronLeft className="size-icon-sm" aria-hidden />
         </button>
         <span className="text-sm font-semibold text-foreground">
           {formatMonth(`${month}-01`)}
@@ -59,21 +59,21 @@ export const DateCalendar = ({
           onClick={() => onMonthChange(shiftMonth(month, 1))}
           className={cn(
             DAY_BUTTON,
-            'text-muted-foreground hover:text-foreground',
+            'text-muted-foreground hover:bg-background hover:text-foreground',
           )}
         >
-          <ChevronRight className="size-4" aria-hidden />
+          <ChevronRight className="size-icon-sm" aria-hidden />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 pb-1 text-center text-xs text-muted-foreground">
+      <div className="grid grid-cols-7 pb-xs text-center text-xs text-muted-foreground">
         {weekdayLabels().map((label, index) => (
           <span key={index}>{label}</span>
         ))}
       </div>
 
       {weeks.map((week, row) => (
-        <div key={row} className="grid grid-cols-7 place-items-center py-0.5">
+        <div key={row} className="grid grid-cols-7 place-items-center py-2xs">
           {week.map((day, column) => {
             if (day === null) return <span key={column} />;
 
@@ -90,12 +90,11 @@ export const DateCalendar = ({
                 onClick={() => onPick(day)}
                 className={cn(
                   DAY_BUTTON,
-                  isEdge || isBetween
-                    ? cn(
-                        'bg-primary text-primary-foreground',
-                        isEdge && 'font-semibold',
-                      )
-                    : 'text-foreground hover:bg-background',
+                  isEdge
+                    ? 'bg-primary font-semibold text-primary-foreground'
+                    : isBetween
+                      ? 'bg-primary-soft text-primary-text'
+                      : 'text-foreground hover:bg-background',
                 )}
               >
                 {Number(day.slice(8))}

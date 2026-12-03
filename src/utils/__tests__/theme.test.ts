@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   nextTheme,
   readStoredTheme,
+  resolvePrimary,
+  resolveSecondary,
   resolveTheme,
+  storePrimary,
+  storeSecondary,
   storeTheme,
   themeScript,
 } from '../theme';
@@ -31,11 +35,14 @@ const stubSystem = (isDark: boolean) => {
 };
 
 const runScript = () => new Function(themeScript)();
-const attribute = () => document.documentElement.getAttribute('data-theme');
+const attribute = (name = 'data-theme') =>
+  document.documentElement.getAttribute(name);
 
 beforeEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute('data-theme');
+  document.documentElement.removeAttribute('data-primary');
+  document.documentElement.removeAttribute('data-secondary');
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -144,5 +151,80 @@ describe('themeScript', () => {
     system.change(true);
 
     expect(attribute()).toBe('light');
+  });
+});
+
+describe('palette colors', () => {
+  it('should keep a color of its role', () => {
+    expect(resolvePrimary('blue')).toBe('blue');
+    expect(resolveSecondary('yellow')).toBe('yellow');
+  });
+
+  it('should fall back to the default for a missing or foreign color', () => {
+    expect(resolvePrimary(null)).toBe('orange');
+    expect(resolvePrimary('neutral')).toBe('orange');
+    expect(resolveSecondary('orange')).toBe('neutral');
+  });
+
+  it('should store each color under its own key', () => {
+    storePrimary('yellow');
+    storeSecondary('blue');
+
+    expect(localStorage.getItem('tt-primary')).toBe('yellow');
+    expect(localStorage.getItem('tt-secondary')).toBe('blue');
+  });
+
+  it('should not throw when the browser blocks storage', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    expect(() => storePrimary('blue')).not.toThrow();
+    expect(() => storeSecondary('blue')).not.toThrow();
+  });
+});
+
+describe('themeScript palette', () => {
+  it('should set the stored primary and secondary colors', () => {
+    stubSystem(false);
+    localStorage.setItem('tt-primary', 'blue');
+    localStorage.setItem('tt-secondary', 'yellow');
+
+    runScript();
+
+    expect(attribute('data-primary')).toBe('blue');
+    expect(attribute('data-secondary')).toBe('yellow');
+  });
+
+  it('should fall back to orange and neutral when nothing is stored', () => {
+    stubSystem(false);
+
+    runScript();
+
+    expect(attribute('data-primary')).toBe('orange');
+    expect(attribute('data-secondary')).toBe('neutral');
+  });
+
+  it('should ignore a stored value that is not a color of that role', () => {
+    stubSystem(false);
+    localStorage.setItem('tt-primary', 'neutral');
+    localStorage.setItem('tt-secondary', 'red');
+
+    runScript();
+
+    expect(attribute('data-primary')).toBe('orange');
+    expect(attribute('data-secondary')).toBe('neutral');
+  });
+
+  it('should fall back to the defaults when storage is blocked', () => {
+    stubSystem(false);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    runScript();
+
+    expect(attribute('data-primary')).toBe('orange');
+    expect(attribute('data-secondary')).toBe('neutral');
   });
 });

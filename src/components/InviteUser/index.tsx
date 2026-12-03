@@ -2,9 +2,16 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState, type SyntheticEvent } from 'react';
-import { Button, Heading, Text } from '@/components/commons';
+import {
+  Alert,
+  Badge,
+  Button,
+  Heading,
+  Input,
+  Text,
+} from '@/components/commons';
 import { createInvitation, HttpError, revokeInvitation } from '@/services';
-import type { InvitationView } from '@/types';
+import type { InvitationStatus, InvitationView, Variant } from '@/types';
 import { cn } from '@/utils';
 
 type InviteUserProps = {
@@ -16,6 +23,15 @@ type InviteUserProps = {
 };
 
 type Failure = 'rateLimited' | 'failed' | 'revokeFailed';
+
+// The color of each invitation status by its meaning: waiting is a warning,
+// accepted is a success, and a revoked or expired invitation is closed.
+const STATUS_VARIANTS: Record<InvitationStatus, Variant> = {
+  invited: 'warning',
+  accepted: 'success',
+  revoked: 'secondary',
+  expired: 'secondary',
+};
 
 // The Admin's invite form and invitation list (T-11). The app creates the link;
 // the Admin copies it and sends it, and can revoke a pending invitation.
@@ -78,11 +94,11 @@ export const InviteUser = ({
   return (
     <section
       className={cn(
-        'bg-background border-input flex w-full max-w-2xl flex-col gap-6 rounded-lg border p-6',
+        'bg-background border-input flex w-full max-w-2xl flex-col gap-xl rounded-lg border p-xl',
         className,
       )}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-sm">
         <Heading level={2}>{t('title')}</Heading>
         <Text variant="muted" size="sm">
           {t('description')}
@@ -90,18 +106,17 @@ export const InviteUser = ({
       </div>
 
       {isEditable && (
-        <form onSubmit={handleCreate} className="flex flex-col gap-3">
+        <form onSubmit={handleCreate} className="flex flex-col gap-md">
           <label htmlFor={emailId} className="text-sm font-medium">
             {t('email')}
           </label>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <input
+          <div className="flex flex-col gap-sm sm:flex-row sm:items-center sm:justify-between sm:gap-lg">
+            <Input
               id={emailId}
               type="email"
               required
               value={email}
               onChange={event => setEmail(event.target.value)}
-              className="border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm"
             />
             <Button
               type="submit"
@@ -115,28 +130,16 @@ export const InviteUser = ({
         </form>
       )}
 
-      {failure && (
-        <p
-          role="alert"
-          className="border-warning bg-warning-soft text-foreground rounded-md border p-3 text-sm"
-        >
-          {t(failure)}
-        </p>
-      )}
+      {failure && <Alert>{t(failure)}</Alert>}
 
       {link && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-sm">
           <label htmlFor={`${emailId}-link`} className="text-sm font-medium">
             {t('linkLabel')}
           </label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              id={`${emailId}-link`}
-              readOnly
-              value={link}
-              className="border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm"
-            />
-            <Button variant="outline" onClick={handleCopy}>
+          <div className="flex flex-col gap-sm sm:flex-row">
+            <Input id={`${emailId}-link`} readOnly value={link} />
+            <Button variant="secondary" fill="outline" onClick={handleCopy}>
               {isCopied ? t('copied') : t('copy')}
             </Button>
           </div>
@@ -146,18 +149,18 @@ export const InviteUser = ({
         </div>
       )}
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-md">
         <Heading level={3} size="md">
           {t('listTitle')}
         </Heading>
         {invitations.length === 0 ? (
           <Text variant="muted">{t('empty')}</Text>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-sm">
             {invitations.map(invitation => (
               <li
                 key={invitation.id}
-                className="border-input flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between"
+                className="border-input flex flex-col gap-sm rounded-md border p-md sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">
@@ -170,13 +173,14 @@ export const InviteUser = ({
                     })}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm">
+                <div className="flex items-center gap-md">
+                  <Badge variant={STATUS_VARIANTS[invitation.status]}>
                     {t(`status.${invitation.status}`)}
-                  </span>
+                  </Badge>
                   {isEditable && invitation.status === 'invited' && (
                     <Button
-                      variant="ghost"
+                      variant="secondary"
+                      fill="ghost"
                       size="sm"
                       onClick={() => handleRevoke(invitation.id)}
                     >

@@ -1,5 +1,6 @@
 import { Link } from '@/i18n';
 import { Card, Heading, Text } from '@/components/commons';
+import { cn } from '@/utils';
 import { BackButton } from './BackButton';
 
 type NotFoundProps = {
@@ -24,9 +25,12 @@ export const NotFound = ({
   className,
 }: NotFoundProps) => (
   <Card
-    variant="notice"
+    size="lg"
     aria-labelledby="not-found-title"
-    className={className}
+    className={cn(
+      'flex w-full max-w-md flex-col items-center gap-lg text-center',
+      className,
+    )}
   >
     <Text
       as="span"
@@ -41,7 +45,7 @@ export const NotFound = ({
     <Text size="sm" variant="muted">
       {body}
     </Text>
-    <div className="flex flex-wrap items-center justify-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-lg">
       <BackButton label={backLabel} homeHref={homeHref} />
       <Link
         href={homeHref}

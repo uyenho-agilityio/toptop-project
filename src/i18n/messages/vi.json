@@ -26,7 +26,6 @@
     "switchLanguage": "Đổi ngôn ngữ",
     "switchTheme": "Đổi giao diện",
     "otherLanguage": "EN",
-    "noShops": "Chưa có cửa hàng",
     "profile": "Hồ sơ",
     "noAccessTitle": "Chưa có quyền truy cập",
     "noAccessBody": "Hãy nhờ Admin cấp quyền cho bạn vào một module.",
@@ -46,6 +45,17 @@
   "MetricCard": {
     "vsPrevious": "so với kỳ trước",
     "points": "{value} điểm %"
+  },
+  "Overview": {
+    "platforms": "TikTok Shop · Shopee",
+    "orders": "Đơn hàng",
+    "ordersHint": "Mọi đơn trong kỳ, kể cả đơn hủy và đơn hoàn.",
+    "revenue": "Doanh thu",
+    "revenueHint": "Doanh thu thuần từ đơn hợp lệ, sau giảm giá.",
+    "profit": "Lợi nhuận",
+    "profitHint": "Doanh thu trừ mọi chi phí, khi đã nhập chi phí.",
+    "cost": "Chi phí",
+    "costHint": "Phí sàn, vận chuyển, đóng gói và giá vốn, khi đã nhập."
   },
   "SignIn": {
     "title": "Đăng nhập TopTop",
@@ -96,10 +106,21 @@
     "email": "Email",
     "role": "Vai trò",
     "business": "Doanh nghiệp",
+    "colors": "Màu giao diện",
     "roles": {
       "admin": "Quản trị viên",
       "user": "Thành viên",
       "systemAdmin": "Quản trị hệ thống"
+    }
+  },
+  "ColorSwitch": {
+    "primary": "Màu chủ đạo",
+    "secondary": "Màu phụ",
+    "colors": {
+      "orange": "Cam",
+      "yellow": "Vàng",
+      "blue": "Xanh dương",
+      "neutral": "Trung tính"
     }
   },
   "Invitations": {

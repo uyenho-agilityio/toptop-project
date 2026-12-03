@@ -119,3 +119,23 @@ export const SAMPLE_ACCOUNTS: readonly SampleAccount[] = [
 // The System Admin role comes from SYSTEM_ADMIN_EMAIL (Q-SYS-1). Local demos set
 // that variable to the sample System Admin email above.
 export const SAMPLE_SYSTEM_ADMIN_EMAIL = 'sysadmin@toptop.test';
+
+/**
+ * Fixed demo numbers for the Overview cards until orders sync (M2): this
+ * period and the one before. Cost and profit are not processed in M1
+ * (spec Q-ENG-1), so they stay "not entered".
+ */
+export const SAMPLE_OVERVIEW_METRICS = {
+  current: {
+    orderCount: 1_284,
+    netRevenue: 186_450_000,
+    cost: { value: null, reason: 'notEntered' },
+    profit: { value: null, reason: 'notEntered' },
+  },
+  previous: {
+    orderCount: 1_172,
+    netRevenue: 171_300_000,
+    cost: { value: null, reason: 'notEntered' },
+    profit: { value: null, reason: 'notEntered' },
+  },
+} as const;

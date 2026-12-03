@@ -1,26 +1,35 @@
-/* Dark theme. Values from docs/spec/m1-i18n-theme-seed.md, "Color tokens". */
+/* Dark theme: neutrals, shadows, chart colors, and the soft and text shades of
+   each variant, derived from the palette (palette.css). */
 
 [data-theme='dark'] {
-  --primary: #ff7a45;
-  --primary-foreground: #1a120c;
-  --ring: #ff7a45;
-  --page: #140e0a;
-  --background: #1a120c;
-  --surface: #241913;
-  --border: #3d2c1f;
-  --foreground: #f5ebe0;
-  --muted-foreground: #c2a58c;
-  --success: #56c98b;
-  --success-soft: #173826;
-  --warning: #f0a947;
-  --warning-soft: #3a2c12;
-  --danger: #ff8a80;
-  --danger-soft: #3a1a18;
-  --chart-1: #ff7a45;
+  --page: #0a0a0b;
+  --background: #111113;
+  --surface: #18181b;
+  --border: #2a2a2f;
+  --foreground: #f4f4f5;
+  --muted-foreground: #a1a1aa;
+
+  --primary-soft: color-mix(in oklab, var(--primary) 18%, var(--surface));
+  --primary-text: color-mix(in oklab, var(--primary) 80%, white);
+  --secondary-soft: color-mix(in oklab, var(--secondary) 18%, var(--surface));
+  --secondary-text: color-mix(in oklab, var(--secondary) 80%, white);
+  --success-soft: color-mix(in oklab, var(--success) 18%, var(--surface));
+  --success-text: color-mix(in oklab, var(--success) 80%, white);
+  --warning-soft: color-mix(in oklab, var(--warning) 18%, var(--surface));
+  --warning-text: color-mix(in oklab, var(--warning) 80%, white);
+  --error-soft: color-mix(in oklab, var(--error) 18%, var(--surface));
+  --error-text: color-mix(in oklab, var(--error) 80%, white);
+
+  /* The first series follows the primary color. */
+  --chart-1: var(--primary);
   --chart-2: #5cc0c8;
   --chart-3: #d08ad4;
   --chart-4: #b5c65a;
   --chart-5: #8fa6c4;
-  /* The border carries the card edge in dark. */
-  --shadow-card: 0 0 #0000;
+
+  /* The border carries the edge in dark. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
 }

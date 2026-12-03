@@ -24,7 +24,7 @@ describe('Button', () => {
     const onSubmit = vi.fn((event: Event) => event.preventDefault());
     render(
       <form onSubmit={e => onSubmit(e.nativeEvent)}>
-        <Button type="submit" variant="outline" size="sm">
+        <Button type="submit" variant="secondary" fill="outline" size="sm">
           Sign out
         </Button>
       </form>,
@@ -47,6 +47,38 @@ describe('Button', () => {
     expect(screen.getByRole('status', { name: 'Saving' })).toBeInTheDocument();
     await userEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('should be a primary solid md button by default', () => {
+    render(<Button>Save</Button>);
+
+    const button = screen.getByRole('button');
+    expect(button).toHaveClass('bg-primary', 'text-primary-foreground');
+    expect(button).toHaveClass('h-control-md', 'rounded-md');
+  });
+
+  it('should paint the variant and fill it is given', () => {
+    render(
+      <Button variant="error" fill="soft">
+        Remove
+      </Button>,
+    );
+
+    expect(screen.getByRole('button')).toHaveClass(
+      'bg-error-soft',
+      'text-error-text',
+    );
+  });
+
+  it.each([
+    ['xs', 'h-control-xs'],
+    ['sm', 'h-control-sm'],
+    ['lg', 'h-control-lg'],
+    ['xl', 'h-control-xl'],
+  ] as const)('should be %s high from the size prop', (size, height) => {
+    render(<Button size={size}>Save</Button>);
+
+    expect(screen.getByRole('button')).toHaveClass(height);
   });
 
   it('should apply a passed className', () => {

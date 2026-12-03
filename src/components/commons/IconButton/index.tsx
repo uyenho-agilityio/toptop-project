@@ -1,22 +1,15 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { buttonVariants } from '@/components/ui';
+import type { ControlSize, Fill, Variant } from '@/types';
 import { cn } from '@/utils';
 
-type Variant = 'primary' | 'outline' | 'ghost';
-type Size = 'sm' | 'md' | 'lg';
-
-// The shadcn/ui names behind each variant.
-const baseVariant = {
-  primary: 'default',
-  outline: 'outline',
-  ghost: 'ghost',
-} as const;
-
-// A square button and the icon inside it, for each size.
-const sizeClass: Record<Size, string> = {
-  sm: 'size-8 [&_svg]:size-4',
-  md: 'size-10 [&_svg]:size-5',
-  lg: 'size-14 [&_svg]:size-6',
+// A square as high as a control of the same size, and the icon inside it.
+const sizeClasses: Record<ControlSize, string> = {
+  xs: 'size-control-xs [&_svg]:size-icon-xs',
+  sm: 'size-control-sm [&_svg]:size-icon-sm',
+  md: 'size-control-md [&_svg]:size-icon-md',
+  lg: 'size-control-lg [&_svg]:size-icon-lg',
+  xl: 'size-control-xl [&_svg]:size-icon-lg',
 };
 
 type IconButtonProps = Omit<ComponentProps<'button'>, 'type' | 'children'> & {
@@ -24,17 +17,21 @@ type IconButtonProps = Omit<ComponentProps<'button'>, 'type' | 'children'> & {
   icon: ReactNode;
   /** The accessible name, already translated; screen readers read it. */
   label: string;
+  /** The color, primary by default. */
   variant?: Variant;
-  size?: Size;
+  /** How the color is painted, solid by default. */
+  fill?: Fill;
+  size?: ControlSize;
 };
 
-// A round button with only an icon. The look is chosen by `variant` and `size`;
-// what a click does comes from the caller. It has no position: the caller places
-// it (for example fixed in a corner).
+// A round button with only an icon. The look is chosen by `variant`, `fill`
+// and `size`; what a click does comes from the caller. It has no position:
+// the caller places it (for example fixed in a corner).
 export const IconButton = ({
   icon,
   label,
   variant = 'primary',
+  fill = 'solid',
   size = 'md',
   disabled,
   className,
@@ -45,9 +42,9 @@ export const IconButton = ({
     aria-label={label}
     disabled={disabled}
     className={cn(
-      buttonVariants({ variant: baseVariant[variant] }),
+      buttonVariants({ variant, fill, size }),
       'rounded-full p-0',
-      sizeClass[size],
+      sizeClasses[size],
       className,
     )}
     {...props}

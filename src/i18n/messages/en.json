@@ -26,7 +26,6 @@
     "switchLanguage": "Switch language",
     "switchTheme": "Switch theme",
     "otherLanguage": "VI",
-    "noShops": "No shops yet",
     "profile": "Profile",
     "noAccessTitle": "No access yet",
     "noAccessBody": "Ask your Admin to give you access to a module.",
@@ -46,6 +45,17 @@
   "MetricCard": {
     "vsPrevious": "vs previous period",
     "points": "{value} pp"
+  },
+  "Overview": {
+    "platforms": "TikTok Shop · Shopee",
+    "orders": "Orders",
+    "ordersHint": "Every order in the period, cancelled and returned included.",
+    "revenue": "Revenue",
+    "revenueHint": "Net revenue from valid orders, after discounts.",
+    "profit": "Profit",
+    "profitHint": "Revenue minus every cost, once costs are entered.",
+    "cost": "Cost",
+    "costHint": "Fees, shipping, packaging and goods, once entered."
   },
   "SignIn": {
     "title": "Sign in to TopTop",
@@ -96,10 +106,21 @@
     "email": "Email",
     "role": "Role",
     "business": "Business",
+    "colors": "Theme color",
     "roles": {
       "admin": "Admin",
       "user": "User",
       "systemAdmin": "System Admin"
+    }
+  },
+  "ColorSwitch": {
+    "primary": "Main color",
+    "secondary": "Accent color",
+    "colors": {
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "blue": "Blue",
+      "neutral": "Neutral"
     }
   },
   "Invitations": {

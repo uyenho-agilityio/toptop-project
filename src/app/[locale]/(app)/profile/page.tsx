@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ProfileCard } from '@/components';
+import { ColorSwitch, ProfileCard } from '@/components';
+import { Card, Heading } from '@/components/commons';
 import { getCurrentProfile, requireAccess } from '@/server';
 
 type ProfilePageProps = {
@@ -9,6 +10,7 @@ type ProfilePageProps = {
 
 // The signed-in person's profile (T-19): name, email, role and Business.
 // Language and theme are in the header; sign-out is on the sidebar user row.
+// Below the card, the brand colors can be picked for this device.
 const ProfilePage = async ({ params }: ProfilePageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -34,20 +36,28 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
       : notFound();
 
   return (
-    <main className="bg-page text-foreground flex min-h-screen items-start justify-center p-6 pt-12">
-      <ProfileCard
-        name={card.name}
-        email={card.email}
-        role={card.role}
-        business={card.business}
-        labels={{
-          name: t('name'),
-          email: t('email'),
-          role: t('role'),
-          business: t('business'),
-        }}
-      />
-    </main>
+    <div className="flex justify-center">
+      <div className="flex w-full max-w-lg flex-col gap-xl">
+        <ProfileCard
+          name={card.name}
+          email={card.email}
+          role={card.role}
+          business={card.business}
+          labels={{
+            name: t('name'),
+            email: t('email'),
+            role: t('role'),
+            business: t('business'),
+          }}
+        />
+        <Card aria-labelledby="profile-colors" className="flex flex-col gap-lg">
+          <Heading level={2} size="md" id="profile-colors">
+            {t('colors')}
+          </Heading>
+          <ColorSwitch />
+        </Card>
+      </div>
+    </div>
   );
 };
 

@@ -48,7 +48,7 @@ const SheetContent = ({
     <SheetPrimitive.Content
       data-slot="sheet-content"
       className={cn(
-        'fixed inset-y-0 z-50 flex h-full w-3/4 max-w-xs flex-col bg-surface text-foreground shadow-card',
+        'fixed inset-y-0 z-50 flex h-full w-3/4 max-w-xs flex-col bg-surface text-foreground shadow-sm',
         side === 'left'
           ? 'left-0 border-r border-border'
           : 'right-0 border-l border-border',

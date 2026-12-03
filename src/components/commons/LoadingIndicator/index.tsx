@@ -1,24 +1,31 @@
-import { cva, type VariantProps } from 'class-variance-authority';
 import { LoaderCircle } from 'lucide-react';
-import { cn } from '@/utils';
+import type { Size, Variant } from '@/types';
+import { cn, variantTextClass } from '@/utils';
 
-const indicatorVariants = cva('animate-spin text-current', {
-  variants: {
-    size: { sm: 'size-4', md: 'size-6', lg: 'size-10' },
-  },
-  defaultVariants: { size: 'md' },
-});
+type IndicatorSize = Extract<Size, 'xs' | 'sm' | 'md' | 'lg' | 'xl'>;
 
-type LoadingIndicatorProps = VariantProps<typeof indicatorVariants> & {
+const sizeClasses: Record<IndicatorSize, string> = {
+  xs: 'size-icon-xs',
+  sm: 'size-icon-sm',
+  md: 'size-icon-md',
+  lg: 'size-icon-lg',
+  xl: 'size-icon-xl',
+};
+
+type LoadingIndicatorProps = {
   /** What is loading, already translated; read by screen readers. */
   label: string;
+  size?: IndicatorSize;
+  /** A color for the spinner; the surrounding text color when none is given. */
+  variant?: Variant;
   className?: string;
 };
 
 // A spinner that screen readers announce as a status.
 export const LoadingIndicator = ({
   label,
-  size,
+  size = 'md',
+  variant,
   className,
 }: LoadingIndicatorProps) => (
   <span
@@ -26,6 +33,13 @@ export const LoadingIndicator = ({
     aria-label={label}
     className={cn('inline-flex', className)}
   >
-    <LoaderCircle className={indicatorVariants({ size })} aria-hidden />
+    <LoaderCircle
+      className={cn(
+        'animate-spin',
+        sizeClasses[size],
+        variant ? variantTextClass(variant) : 'text-current',
+      )}
+      aria-hidden
+    />
   </span>
 );

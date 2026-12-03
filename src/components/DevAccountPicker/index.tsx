@@ -41,28 +41,36 @@ const SampleAccountList = ({ accounts, className }: DevAccountPickerProps) => {
   return (
     <section
       className={cn(
-        'border-border flex flex-col gap-2 border-t pt-4',
+        'border-border flex flex-col gap-sm border-t pt-lg',
         className,
       )}
     >
       <p className="text-muted-foreground text-sm">{t('title')}</p>
-      <ul className="flex flex-col gap-2">
-        {accounts.map(account => (
-          <li key={account.email}>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isPending}
-              onClick={() => handleSelect(account.email)}
-              className="w-full justify-start"
-            >
-              {`${account.name} · ${t(`roles.${account.role}`)} · ${account.businessName ?? t('noBusiness')}`}
-            </Button>
-          </li>
-        ))}
+      <ul className="flex flex-col gap-sm">
+        {accounts.map(account => {
+          const label = `${account.name} · ${t(`roles.${account.role}`)} · ${account.businessName ?? t('noBusiness')}`;
+          return (
+            <li key={account.email}>
+              {/* A long label is cut with an ellipsis; the title shows it whole. */}
+              <Button
+                variant="secondary"
+                fill="outline"
+                size="sm"
+                title={label}
+                disabled={isPending}
+                onClick={() => handleSelect(account.email)}
+                className="w-full min-w-0 justify-start"
+              >
+                <span className="min-w-0 overflow-hidden text-ellipsis">
+                  {label}
+                </span>
+              </Button>
+            </li>
+          );
+        })}
       </ul>
       {hasFailed && (
-        <p role="alert" className="text-destructive text-sm">
+        <p role="alert" className="text-error-text text-sm">
           {t('failed')}
         </p>
       )}

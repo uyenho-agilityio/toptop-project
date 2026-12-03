@@ -6,8 +6,8 @@ const StandaloneNotFound = async () => {
   const t = await getTranslations('NotFound');
 
   return (
-    <main className="bg-page text-foreground relative flex min-h-screen items-center justify-center p-6">
-      <div className="absolute top-4 right-4 flex items-center gap-2">
+    <main className="bg-page text-foreground relative flex min-h-screen items-center justify-center p-xl">
+      <div className="absolute top-4 right-4 flex items-center gap-sm">
         <ThemeToggle />
         <LanguageSwitch />
       </div>

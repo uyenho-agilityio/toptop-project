@@ -93,9 +93,11 @@ describe('Sidebar', () => {
     const sales = screen.getByRole('link', { name: 'Sales' });
     expect(sales).toHaveAttribute('href', '/sales');
     expect(sales).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute(
-      'aria-current',
-    );
+    expect(sales).toHaveClass('bg-primary-soft', 'text-primary-text');
+    const overview = screen.getByRole('link', { name: 'Overview' });
+    expect(overview).not.toHaveAttribute('aria-current');
+    expect(overview).toHaveClass('text-muted-foreground');
+    expect(overview).not.toHaveClass('bg-primary-soft');
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
       'href',
       '/settings',
@@ -133,6 +135,21 @@ describe('Sidebar', () => {
       'href',
       '/profile',
     );
+  });
+
+  it('should paint the avatar with the primary color, so it follows the theme', () => {
+    renderWithIntl(
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
+    );
+
+    const avatar = screen
+      .getByRole('link', { name: /Lan Nguyen/ })
+      .querySelector('svg');
+    expect(avatar).toHaveClass('bg-primary-soft', 'text-primary-text');
   });
 
   it('should show a sign-out icon on the user row that runs the given action', async () => {

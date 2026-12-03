@@ -69,16 +69,18 @@
 - Sidebar: Business selector, the eight modules in this order: Overview, Sales, Marketing, Inventory, Supplier, Finance, Tax, Reports; then Settings, then the user profile (Brief 9).
 - A User sees only the modules granted, never the Tax tab (Brief 9, Brief 2.3). An Admin also sees Settings. The AI Assistant entry is shown to Admins only (Ask AI is Admin only, see `m1-auth-permissions.md`). The Prototype hides Settings from Users and from the System Admin.
 - The System Admin does not see the Business workspace shell. They see the separate System Console (see `m1-system-admin.md`).
-- Header: page title, Business and shop context, the shared period filter (see `m1-period-filter.md`), and quick actions.
+- Header: page title, Business and shop context, the shared period filter (see `m1-period-filter.md`), and quick actions. The header has one fixed height (88px) on every page, with the title block centred on the buttons. On phones (below 560 px) the period filter and the compared period sit at the top of the page content instead, where they have room.
 - Tablet and phone: the menu becomes a drawer. The Prototype's breakpoints are 560, 900 and 1100 px wide.
+- The active menu item uses the primary soft background with primary text; other items are muted with a soft hover.
 - The Business selector in M1 is display-only. The Prototype shows a note that an account belongs to one Business for now (Brief 2.5).
 
 ### Metric card component (T-07)
 
-- Parts: label, value, sub line, change versus previous period, one-line explanation (Brief, Module 01).
+- Parts: label, an optional icon in a tinted chip, value, sub line, change versus previous period, one-line explanation (Brief, Module 01). The change is a pill: success when good, error when bad, secondary when flat or unavailable.
 - States: normal, and "not available yet" (T-04). A negative profit value uses a negative style.
 - A card links to its module. If the user cannot open that module, the card is not rendered at all (Brief, Module 01).
 - The change line takes its value and format from the metrics engine (see `m1-metrics-engine.md`). The component does not compute anything.
+- Until orders sync, the Overview shows four cards from fixed demo numbers (`SAMPLE_OVERVIEW_METRICS`): Orders and Revenue with their change, Cost and Profit as "not entered" (Q-ENG-1). M2 replaces the demo numbers with the engine's output.
 
 ### Security baseline (T-02, T-09, T-11, T-12, T-14)
 

@@ -18,6 +18,15 @@ const props = {
 };
 
 describe('ProfileCard', () => {
+  it('should paint the avatar with the primary color, so it follows the theme', () => {
+    const { container } = render(<ProfileCard {...props} />);
+
+    expect(container.querySelector('svg')).toHaveClass(
+      'bg-primary-soft',
+      'text-primary-text',
+    );
+  });
+
   it('should show the name as the heading and each field under its label', () => {
     render(<ProfileCard {...props} />);
 

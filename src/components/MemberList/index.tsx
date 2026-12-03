@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Heading, Text } from '@/components/commons';
+import { Alert, Badge, Button, Heading, Text } from '@/components/commons';
 import { APP_MODULES, USER_HIDDEN_MODULES } from '@/constants';
 import { removeMember, setMemberAccess } from '@/services';
 import type { MemberView, ModuleCode } from '@/types';
@@ -72,48 +72,40 @@ export const MemberList = ({
   return (
     <section
       className={cn(
-        'bg-background border-input flex w-full max-w-2xl flex-col gap-6 rounded-lg border p-6',
+        'bg-background border-input flex w-full max-w-2xl flex-col gap-xl rounded-lg border p-xl',
         className,
       )}
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-sm">
         <Heading level={2}>{t('title')}</Heading>
         <Text variant="muted" size="sm">
           {t('description')}
         </Text>
       </div>
 
-      {failure && (
-        <p
-          role="alert"
-          className="border-warning bg-warning-soft text-foreground rounded-md border p-3 text-sm"
-        >
-          {t(failure)}
-        </p>
-      )}
+      {failure && <Alert>{t(failure)}</Alert>}
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-md">
         {members.map(member => {
           const isAdmin = member.role === 'admin';
           return (
             <li
               key={member.id}
-              className="border-input flex flex-col gap-3 rounded-md border p-3"
+              className="border-input flex flex-col gap-md rounded-md border p-md"
             >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-sm sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{member.name}</span>
                   <span className="text-muted-foreground text-xs">
                     {member.email}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm">
-                    {isAdmin ? t('roleAdmin') : t('roleUser')}
-                  </span>
+                <div className="flex items-center gap-md">
+                  <Badge>{isAdmin ? t('roleAdmin') : t('roleUser')}</Badge>
                   {isEditable && !isAdmin && pendingRemoveId !== member.id && (
                     <Button
-                      variant="ghost"
+                      variant="secondary"
+                      fill="ghost"
                       size="sm"
                       onClick={() => setPendingRemoveId(member.id)}
                     >
@@ -121,9 +113,10 @@ export const MemberList = ({
                     </Button>
                   )}
                   {isEditable && !isAdmin && pendingRemoveId === member.id && (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-sm">
                       <Button
-                        variant="ghost"
+                        variant="secondary"
+                        fill="ghost"
                         size="sm"
                         onClick={() => setPendingRemoveId(null)}
                       >
@@ -143,13 +136,13 @@ export const MemberList = ({
                 </Text>
               ) : (
                 isEditable && (
-                  <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  <div className="flex flex-wrap gap-x-xl gap-y-sm">
                     {switchable.map(module => {
                       const isGranted = member.modules.includes(module);
                       return (
                         <label
                           key={module}
-                          className="flex items-center gap-2 text-sm"
+                          className="flex items-center gap-sm text-sm"
                         >
                           <input
                             type="checkbox"

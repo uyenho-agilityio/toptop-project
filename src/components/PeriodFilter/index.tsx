@@ -22,7 +22,7 @@ export const PeriodFilter = ({ className }: PeriodFilterProps) => {
       role="group"
       aria-label={t('label')}
       className={cn(
-        'inline-flex rounded-lg border border-border bg-surface p-0.5',
+        'inline-flex rounded-full border border-border bg-surface p-2xs shadow-xs',
         className,
       )}
     >
@@ -32,7 +32,7 @@ export const PeriodFilter = ({ className }: PeriodFilterProps) => {
           type="button"
           aria-pressed={period === item}
           onClick={() => setPeriod(item)}
-          className="min-h-8 cursor-pointer rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          className="min-h-control-sm cursor-pointer rounded-full px-md text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs"
         >
           {t(item)}
         </button>

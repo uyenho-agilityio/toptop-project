@@ -1,4 +1,5 @@
 import { cleanup, screen } from '@testing-library/react';
+import { ShoppingCart } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { MetricChange } from '@/types';
@@ -79,7 +80,7 @@ describe('MetricCard', () => {
       },
     });
 
-    expect(screen.getByText('–')).toHaveClass('text-muted-foreground');
+    expect(screen.getByText('–')).toHaveClass('text-secondary-text');
     expect(screen.getByText('vs previous period')).toBeInTheDocument();
   });
 
@@ -100,13 +101,33 @@ describe('MetricCard', () => {
   );
 
   it.each([
-    ['good', 'text-success'],
-    ['bad', 'text-danger'],
-    ['neutral', 'text-muted-foreground'],
+    ['good', 'text-success-text'],
+    ['bad', 'text-error-text'],
+    ['neutral', 'text-secondary-text'],
   ] as const)('should color a %s change with %s', (tone, toneClass) => {
     card({ change: { ...rise, tone } });
 
     expect(screen.getByText('▲ 12.5%')).toHaveClass(toneClass);
+  });
+
+  it('should show the change as a pill', () => {
+    card();
+
+    expect(screen.getByText('▲ 12.5%')).toHaveClass('rounded-full');
+  });
+
+  it('should show the icon in a tinted chip when one is given', () => {
+    const { container } = card({ icon: ShoppingCart });
+
+    const chip = container.querySelector('svg')?.parentElement;
+    expect(chip).toHaveClass('bg-primary-soft', 'text-primary-text');
+    expect(chip).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('should show no icon chip when no icon is given', () => {
+    const { container } = card();
+
+    expect(container.querySelector('svg')).toBeNull();
   });
 
   it('should take the arrow from the direction and the color from the tone', () => {
@@ -114,16 +135,16 @@ describe('MetricCard', () => {
       change: { kind: 'percent', value: -0.1, direction: 'down', tone: 'good' },
     });
 
-    expect(screen.getByText('▼ 10.0%')).toHaveClass('text-success');
+    expect(screen.getByText('▼ 10.0%')).toHaveClass('text-success-text');
   });
 
   it('should show the warning style on the value only when isWarning is set', () => {
     card({ isWarning: true });
-    expect(screen.getByText('12.3M ₫')).toHaveClass('text-danger');
+    expect(screen.getByText('12.3M ₫')).toHaveClass('text-error-text');
     cleanup();
 
     card();
-    expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-danger');
+    expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-error-text');
   });
 
   it('should link the whole card to its module page', () => {
@@ -148,7 +169,7 @@ describe('MetricCard', () => {
       },
     });
 
-    expect(screen.getByText('▼ 1.0M ₫')).toHaveClass('text-danger');
+    expect(screen.getByText('▼ 1.0M ₫')).toHaveClass('text-error-text');
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 

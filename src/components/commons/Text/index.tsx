@@ -1,30 +1,40 @@
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
-import { cn } from '@/utils';
+import type { Size, Variant } from '@/types';
+import { cn, variantTextClass } from '@/utils';
 
-const textVariants = cva('', {
-  variants: {
-    size: { sm: 'text-sm', md: 'text-base' },
-    variant: {
-      default: 'text-foreground',
-      muted: 'text-muted-foreground',
-    },
-  },
-  defaultVariants: { size: 'md', variant: 'default' },
-});
+type TextSize = Extract<Size, 'xs' | 'sm' | 'md'>;
 
-type TextProps = ComponentProps<'p'> &
-  VariantProps<typeof textVariants> & {
-    /** `p` for a paragraph (default), `span` for inline text. */
-    as?: 'p' | 'span';
-  };
+const sizeClasses: Record<TextSize, string> = {
+  xs: 'text-xs',
+  sm: 'text-sm',
+  md: 'text-md',
+};
+
+// Plain text adds two tones to the variants: the foreground and muted text.
+type TextVariant = 'default' | 'muted' | Variant;
+
+const variantClass = (variant: TextVariant) => {
+  if (variant === 'default') return 'text-foreground';
+  if (variant === 'muted') return 'text-muted-foreground';
+  return variantTextClass(variant);
+};
+
+type TextProps = ComponentProps<'p'> & {
+  /** `p` for a paragraph (default), `span` for inline text. */
+  as?: 'p' | 'span';
+  size?: TextSize;
+  variant?: TextVariant;
+};
 
 export const Text = ({
   as: Tag = 'p',
-  size,
-  variant,
+  size = 'md',
+  variant = 'default',
   className,
   ...props
 }: TextProps) => (
-  <Tag className={cn(textVariants({ size, variant }), className)} {...props} />
+  <Tag
+    className={cn(sizeClasses[size], variantClass(variant), className)}
+    {...props}
+  />
 );

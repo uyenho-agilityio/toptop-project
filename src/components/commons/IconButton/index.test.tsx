@@ -28,12 +28,12 @@ describe('IconButton', () => {
       <IconButton label="Ask AI" icon={icon} size="sm" />,
     );
     expect(screen.getByRole('button', { name: 'Ask AI' })).toHaveClass(
-      'size-8',
+      'size-control-sm',
     );
 
     rerender(<IconButton label="Ask AI" icon={icon} size="lg" />);
     expect(screen.getByRole('button', { name: 'Ask AI' })).toHaveClass(
-      'size-14',
+      'size-control-lg',
     );
   });
 
@@ -41,7 +41,28 @@ describe('IconButton', () => {
     render(<IconButton label="Ask AI" icon={icon} />);
 
     expect(screen.getByRole('button', { name: 'Ask AI' })).toHaveClass(
-      'size-10',
+      'size-control-md',
+    );
+  });
+
+  it('should be primary solid by default and take a variant and fill', () => {
+    const { rerender } = render(<IconButton label="Ask AI" icon={icon} />);
+    expect(screen.getByRole('button', { name: 'Ask AI' })).toHaveClass(
+      'bg-primary',
+      'text-primary-foreground',
+    );
+
+    rerender(
+      <IconButton
+        label="Ask AI"
+        icon={icon}
+        variant="secondary"
+        fill="ghost"
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Ask AI' })).toHaveClass(
+      'bg-transparent',
+      'text-secondary-text',
     );
   });
 

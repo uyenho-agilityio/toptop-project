@@ -3,7 +3,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button } from '@/components/commons';
+import { Alert, Button } from '@/components/commons';
 import { acceptInvitation, HttpError, signInWithGoogle } from '@/services';
 import { cn, invitePath, signInPath } from '@/utils';
 
@@ -87,24 +87,13 @@ export const AcceptInvitation = ({
   return (
     <section
       className={cn(
-        'bg-background text-foreground border-input flex w-full max-w-sm flex-col gap-4 rounded-lg border p-6',
+        'bg-background text-foreground border-input flex w-full max-w-sm flex-col gap-lg rounded-lg border p-xl',
         className,
       )}
     >
       <h1 className="text-2xl font-semibold">{t('title')}</h1>
       <p className="text-sm opacity-70">{t('description')}</p>
-      {message && (
-        <p
-          role="alert"
-          className="border-warning bg-warning-soft text-foreground flex items-start gap-2 rounded-md border border-l-4 p-3 text-sm"
-        >
-          <TriangleAlert
-            className="text-warning mt-0.5 size-4 shrink-0"
-            aria-hidden
-          />
-          <span>{t(message)}</span>
-        </p>
-      )}
+      {message && <Alert icon={<TriangleAlert />}>{t(message)}</Alert>}
       {isSignedIn ? (
         <Button onClick={handleAccept} disabled={isPending} size="lg">
           {t('accept')}
