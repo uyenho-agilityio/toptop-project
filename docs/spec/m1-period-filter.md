@@ -12,7 +12,7 @@
 | Q-PER-3 | The default period is Weekly. | 2026-11-26, product owner accepted the proposed default |
 | Q-PER-4 | Query parameters for the period and custom dates; platform and shop join in M2. No saved default across sessions. | 2026-11-26, product owner accepted the proposed default |
 | Q-PER-5 | Only future dates are blocked, as in the Prototype. | 2026-11-26, product owner accepted the proposed default |
-| Q-PER-6 | The compared period is shown in the header of pages that have the filter, as in the Prototype. | 2026-11-26, product owner accepted the proposed default |
+| Q-PER-6 | The compared period is shown in the header of pages that have the filter, as in the Prototype. On phones it is shown whole under the filter at the top of the page, where the header has no room. | 2026-11-26, product owner accepted the proposed default |
 | Q-PER-7 | **Monthly compares with the whole month before and names the months.** Monthly is still the 1st of this month to today, but it is compared with the whole previous month (on Nov 23: Nov 1 to 23 against Oct 1 to 31), so the two ranges can differ in length. The header names the months, for example "12/2026 so với 11/2026" (vi) and "Dec 2026 vs Nov 2026" (en). Daily, Weekly and Custom keep the Q-PER-1 rule and the dates. This replaces the Monthly part of Q-PER-1. | 2026-12-01, product owner (T-21 review) |
 
 ## Sources
@@ -25,7 +25,7 @@
 
 ### Quick periods (T-21)
 
-- Three buttons: Daily, Weekly, Monthly, plus a Custom button next to them (Brief, Module 01).
+- Three buttons: Daily, Weekly, Monthly, plus a Custom button next to them (Brief, Module 01), shown as one pill-shaped segmented control; the selected segment is solid primary.
 - One selection is shared by every module that shows the filter. Switching module keeps it (T-24).
 - Each period is compared with the one right before it. The compared range is shown with the current range, for example "Nov 17, 2026 – Nov 23, 2026 vs Nov 10, 2026 – Nov 16, 2026" (Prototype `headHtml()`). Monthly names the months instead, for example "Dec 2026 vs Nov 2026" (Q-PER-7).
 - Calculation (Prototype `curRange()`, confirmed in Q-PER-1):
@@ -37,7 +37,7 @@
 
 ### Custom range (T-22)
 
-- Pressing Custom opens a calendar popup with month navigation.
+- Pressing Custom opens a calendar popup with month navigation. The start and end days are solid primary, the days between them primary soft.
 - First click sets the start date. Second click sets the end date. If the second date is before the first, the two are swapped (Prototype `ACT.calpick`).
 - Future dates cannot be picked.
 - OK applies the range. It does nothing until a start date exists. A single click followed by OK gives a one-day range.
