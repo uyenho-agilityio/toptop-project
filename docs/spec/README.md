@@ -1,4 +1,4 @@
-# Milestone 1 specs
+# Specs
 
 One spec per capability group. Each spec lists its decisions first, then the sources it relies on, the behavior, edge cases and acceptance criteria.
 
@@ -10,6 +10,13 @@ One spec per capability group. Each spec lists its decisions first, then the sou
 | [m1-metrics-engine.md](m1-metrics-engine.md) | T-25, T-29 |
 | [m1-system-admin.md](m1-system-admin.md) | T-122, T-124, T-125 |
 | [m1-i18n-theme-seed.md](m1-i18n-theme-seed.md) | T-129, T-130, T-134 |
+
+## Milestone 2 specs
+
+| Spec | Tickets |
+| --- | --- |
+| [m2-shops-connections.md](m2-shops-connections.md) | T-23, T-30, T-31A, T-32A, T-36 |
+| [m2-import-entry.md](m2-import-entry.md) | T-08, T-37, T-38, T-39, T-40, T-41 |
 
 ## Conventions
 
