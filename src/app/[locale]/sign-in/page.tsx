@@ -16,11 +16,11 @@ const SignInPage = async ({ params, searchParams }: SignInPageProps) => {
 
   return (
     <main className="bg-page text-foreground relative isolate flex min-h-screen items-center justify-center overflow-hidden p-xl">
-      {/* Decoration only: the brand gradient as a soft panel behind the form,
-          which keeps its own surface so the text never sits on the gradient. */}
+      {/* Decoration only: the brand gradient fills the whole screen, softened,
+          behind the form, which keeps its own surface so the text never sits on the gradient. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-lg -z-10 rounded-2xl bg-(image:--gradient-brand) opacity-30 sm:inset-2xl"
+        className="pointer-events-none absolute inset-0 -z-10 bg-(image:--gradient-brand) opacity-30"
       />
       <div className="absolute top-lg right-lg flex items-center gap-sm">
         <ThemeToggle />
