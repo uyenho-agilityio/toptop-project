@@ -351,6 +351,13 @@ export const shop = pgTable(
   table => [
     index('shop_business_id_idx').on(table.businessId),
     unique('shop_business_id_name_key').on(table.businessId, table.name),
+    // Names are unique per Business without regard to case or surrounding spaces
+    // (Q-SHOP-3); the service checks it too, this index is the last guard.
+    uniqueIndex('shop_business_id_normalized_name_key').on(
+      table.businessId,
+      sql`lower(btrim(${table.name}))`,
+    ),
+    check('shop_name_check', sql`char_length(${table.name}) between 1 and 80`),
     // Targets of composite foreign keys from platform_connection (M2) and orders (M4).
     unique('shop_business_id_id_key').on(table.businessId, table.id),
     unique('shop_business_id_id_platform_code_key').on(

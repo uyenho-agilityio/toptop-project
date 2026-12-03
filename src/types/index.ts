@@ -26,6 +26,7 @@ export type {
   Shop,
   User,
 } from './models';
+export type { ShopView } from './shop';
 export type {
   ModuleCode,
   ShellMenu,
