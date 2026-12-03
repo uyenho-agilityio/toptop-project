@@ -49,6 +49,7 @@ export const AppHeader = ({
 
       {/* The title and the comparison line are one block, centred on the header's middle line. The line's space is always reserved, so the title does not move between tabs. */}
       <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <div aria-hidden className="mb-sm h-lg" />
         <h1 className="truncate text-xl leading-tight font-semibold">
           {title}
         </h1>

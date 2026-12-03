@@ -48,6 +48,9 @@ describe('AppHeader', () => {
       'flex-col',
       'justify-center',
     );
+    // A spacer as tall as the line and its gap sits above the title, so the
+    // title keeps its place on a page with no comparison line.
+    expect(title.previousElementSibling).toHaveClass('h-lg', 'mb-sm');
     expect(title.compareDocumentPosition(slot as Node)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
