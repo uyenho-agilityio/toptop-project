@@ -31,6 +31,16 @@ describe('PeriodFilter', () => {
     ).toEqual(['Daily', 'Weekly', 'Monthly', 'Custom']);
   });
 
+  it('should look like a pill with pill segments', () => {
+    renderWithIntl(<PeriodFilter />);
+
+    const group = screen.getByRole('group', { name: 'Period' });
+    expect(group).toHaveClass('rounded-full');
+    for (const button of within(group).getAllByRole('button')) {
+      expect(button).toHaveClass('rounded-full');
+    }
+  });
+
   it('should press Custom and no quick period while the custom range is in the URL', () => {
     url.search = 'period=custom&from=2026-11-05&to=2026-11-10';
     renderWithIntl(<PeriodFilter />);
