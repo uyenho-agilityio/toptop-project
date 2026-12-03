@@ -32,7 +32,7 @@ export const AppHeader = ({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 flex min-h-header flex-wrap items-center gap-md border-b border-border bg-surface px-lg py-md sm:h-header sm:flex-nowrap sm:px-xl sm:py-0',
+        'sticky top-0 z-40 flex h-header flex-nowrap items-center gap-md border-b border-border bg-surface px-lg sm:px-xl',
         className,
       )}
     >
@@ -56,7 +56,8 @@ export const AppHeader = ({
         <div className="mt-sm h-lg min-w-0">{context}</div>
       </div>
 
-      <div className="shrink-0">{filter}</div>
+      {/* On phones the filter sits in the page content instead (AppShell). */}
+      <div className="hidden shrink-0 sm:block">{filter}</div>
 
       <div className="flex items-center gap-sm">
         {actions}

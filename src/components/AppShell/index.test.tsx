@@ -168,7 +168,7 @@ describe('AppShell', () => {
   });
 
   it.each(['overview', 'sales', 'marketing', 'finance', 'supplier'])(
-    'should show the period filter and compared period once on %s',
+    'should show the period filter in the header and in the page once each on %s',
     module => {
       segment.current = module;
       renderWithIntl(
@@ -177,7 +177,13 @@ describe('AppShell', () => {
         </AppShell>,
       );
 
-      expect(screen.getAllByRole('group', { name: 'Period' })).toHaveLength(1);
+      // One filter for each layout: the header from sm up, the page below sm.
+      const [inHeader, inPage] = screen.getAllByRole('group', {
+        name: 'Period',
+      });
+      expect(screen.getAllByRole('group', { name: 'Period' })).toHaveLength(2);
+      expect(inHeader.parentElement).toHaveClass('sm:block');
+      expect(inPage.parentElement).toHaveClass('sm:hidden');
       expect(screen.getAllByText(WEEK_VS_WEEK)).toHaveLength(1);
     },
   );

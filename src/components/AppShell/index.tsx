@@ -116,7 +116,17 @@ export const AppShell = ({
         />
         <main className="mx-auto w-full max-w-content flex-1 p-lg sm:p-xl">
           {hasAccess ? (
-            children
+            <>
+              {/* Phones only: the header has no room for the filter, so it sits above the page. */}
+              {hasPeriodFilter && (
+                <div className="mb-lg sm:hidden">
+                  <Suspense>
+                    <PeriodFilter />
+                  </Suspense>
+                </div>
+              )}
+              {children}
+            </>
           ) : (
             <section className="flex flex-col items-center gap-md rounded-xl border border-border bg-surface p-10 text-center shadow-sm">
               <Lock className="size-8 text-muted-foreground" aria-hidden />

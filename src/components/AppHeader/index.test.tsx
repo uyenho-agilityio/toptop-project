@@ -65,9 +65,17 @@ describe('AppHeader', () => {
   it('should keep one fixed height and one row, so tabs do not move it', () => {
     renderWithIntl(<AppHeader title="Sales" />);
 
-    expect(screen.getByRole('banner')).toHaveClass(
-      'sm:h-header',
-      'sm:flex-nowrap',
+    expect(screen.getByRole('banner')).toHaveClass('h-header', 'flex-nowrap');
+  });
+
+  it('should show the filter in the header from the sm breakpoint up only', () => {
+    renderWithIntl(
+      <AppHeader title="Sales" filter={<span>period filter</span>} />,
+    );
+
+    expect(screen.getByText('period filter').parentElement).toHaveClass(
+      'hidden',
+      'sm:block',
     );
   });
 
