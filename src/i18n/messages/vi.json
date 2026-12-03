@@ -214,5 +214,37 @@
   "Toast": {
     "region": "Thông báo",
     "close": "Đóng thông báo"
+  },
+  "Shops": {
+    "title": "Cửa hàng",
+    "description": "Các cửa hàng mà doanh nghiệp này bán hàng. Mỗi cửa hàng thuộc một sàn, và sàn không thể đổi. Bán trên sàn khác là một cửa hàng khác.",
+    "add": "Thêm cửa hàng",
+    "empty": "Chưa có cửa hàng nào. Hãy thêm cửa hàng bạn đang bán để bắt đầu.",
+    "rename": "Đổi tên",
+    "statusActive": "Đang hoạt động",
+    "statusInactive": "Đã tắt",
+    "statusOf": "Trạng thái của {name}",
+    "deactivateTitle": "Tắt {name}?",
+    "deactivateBody": "Cửa hàng sẽ không còn trong bộ lọc, dữ liệu nhập và mọi con số. Dữ liệu vẫn được giữ lại, và bạn có thể bật lại bất cứ lúc nào.",
+    "reactivateTitle": "Bật lại {name}?",
+    "reactivateBody": "Cửa hàng sẽ quay lại bộ lọc, dữ liệu nhập và các con số, cùng dữ liệu đã được giữ lại.",
+    "deactivate": "Tắt cửa hàng",
+    "reactivate": "Bật lại",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "saving": "Đang lưu",
+    "saveFailed": "Không lưu được cửa hàng. Hãy thử lại.",
+    "dialogAddTitle": "Thêm cửa hàng",
+    "dialogRenameTitle": "Đổi tên cửa hàng",
+    "nameLabel": "Tên cửa hàng",
+    "nameHint": "Từ 1 đến 80 ký tự. Chữ hoa, chữ thường và khoảng trắng thừa không làm tên khác đi.",
+    "nameInvalid": "Nhập tên từ 1 đến 80 ký tự.",
+    "nameTaken": "Một cửa hàng khác trong doanh nghiệp này đã dùng tên này.",
+    "platformLabel": "Sàn",
+    "platformFixed": "Sàn không thể đổi sau khi cửa hàng được thêm.",
+    "addSubmit": "Thêm cửa hàng",
+    "save": "Lưu",
+    "openFromSettings": "Cửa hàng",
+    "settingsDescription": "Thêm, đổi tên, tắt và bật lại các cửa hàng của doanh nghiệp này."
   }
 }

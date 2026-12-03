@@ -21,3 +21,5 @@ export * from './InviteUser';
 export * from './MemberList';
 export * from './ChangeLog';
 export * from './Toast';
+export * from './ShopFormDialog';
+export * from './ShopManager';

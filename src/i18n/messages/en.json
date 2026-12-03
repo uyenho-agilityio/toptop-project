@@ -214,5 +214,37 @@
   "Toast": {
     "region": "Notifications",
     "close": "Close notification"
+  },
+  "Shops": {
+    "title": "Shops",
+    "description": "The shops this Business sells from. A shop has one platform, which cannot change. Selling on the other platform is another shop.",
+    "add": "Add shop",
+    "empty": "No shops yet. Add the shop you sell from to start.",
+    "rename": "Rename",
+    "statusActive": "Active",
+    "statusInactive": "Inactive",
+    "statusOf": "Status of {name}",
+    "deactivateTitle": "Deactivate {name}?",
+    "deactivateBody": "The shop leaves the filters, imports and every number. Its data stays, and you can reactivate it at any time.",
+    "reactivateTitle": "Reactivate {name}?",
+    "reactivateBody": "The shop comes back to the filters, imports and numbers, with the data it kept.",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "cancel": "Cancel",
+    "close": "Close",
+    "saving": "Saving",
+    "saveFailed": "Could not save the shop. Try again.",
+    "dialogAddTitle": "Add shop",
+    "dialogRenameTitle": "Rename shop",
+    "nameLabel": "Shop name",
+    "nameHint": "1 to 80 characters. Upper and lower case and extra spaces do not make a name different.",
+    "nameInvalid": "Enter a name of 1 to 80 characters.",
+    "nameTaken": "Another shop in this Business already uses this name.",
+    "platformLabel": "Platform",
+    "platformFixed": "The platform cannot change after the shop is added.",
+    "addSubmit": "Add shop",
+    "save": "Save",
+    "openFromSettings": "Shops",
+    "settingsDescription": "Add, rename, deactivate and reactivate the shops of this Business."
   }
 }
