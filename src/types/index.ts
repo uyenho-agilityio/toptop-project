@@ -3,7 +3,7 @@ export type { BusinessScope } from './business-scope';
 export type { ServerEnv } from './env';
 export type { Locale } from './locale';
 export type { Profile } from './profile';
-export type { Theme } from './theme';
+export type { Fill, Size, Theme, Variant } from './theme';
 export type {
   AppModule,
   Business,
