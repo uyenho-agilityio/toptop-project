@@ -95,7 +95,6 @@ export const Toast = () => {
 
   return (
     <>
-      <DevToastTrigger />
       {toasts.length > 0 && (
         <section
           aria-label={t('region')}
@@ -112,45 +111,5 @@ export const Toast = () => {
         </section>
       )}
     </>
-  );
-};
-
-// TEMPORARY dev-only buttons to try each toast kind. Shown only under `pnpm dev`.
-// Remove this block before merging.
-const DevToastTrigger = () => {
-  const { showToast } = useToast();
-  const [isPersistent, setIsPersistent] = useState(false);
-
-  if (process.env.NODE_ENV !== 'development') return null;
-
-  const variants: ToastVariant[] = ['success', 'warning', 'error', 'info'];
-
-  return (
-    <div className="fixed left-md top-md z-50 flex flex-wrap items-center gap-sm">
-      {variants.map(variant => (
-        <button
-          key={variant}
-          type="button"
-          className="rounded-md border border-border bg-surface px-sm py-xs text-sm text-foreground"
-          onClick={() =>
-            showToast({
-              message: `${variant} toast`,
-              variant,
-              persistent: isPersistent,
-            })
-          }
-        >
-          {variant}
-        </button>
-      ))}
-      <button
-        type="button"
-        aria-pressed={isPersistent}
-        className="rounded-md border border-border bg-surface px-sm py-xs text-sm text-foreground"
-        onClick={() => setIsPersistent(value => !value)}
-      >
-        persistent: {isPersistent ? 'on' : 'off'}
-      </button>
-    </div>
   );
 };
