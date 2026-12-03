@@ -16,7 +16,7 @@ One spec per capability group. Each spec lists its decisions first, then the sou
 | Spec | Tickets |
 | --- | --- |
 | [m2-shops-connections.md](m2-shops-connections.md) | T-23, T-30, T-31A, T-32A, T-36 |
-| [m2-import-entry.md](m2-import-entry.md) | T-08, T-37, T-38, T-39, T-40, T-41 |
+| [m2-import-entry.md](m2-import-entry.md) | T-08, T-37, T-38, T-40 (and T-39 in M3, T-41 in M4) |
 
 ## Conventions
 
