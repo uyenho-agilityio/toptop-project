@@ -18,3 +18,10 @@ export const VARIANTS = [
 ] as const;
 /** How a commons component paints its variant color. */
 export const FILLS = ['solid', 'soft', 'outline', 'ghost'] as const;
+
+/**
+ * The brand colors set on `<html>` (`data-primary`, `data-secondary`), the
+ * same as the palette.css defaults; change one to try another palette color.
+ */
+export const DEFAULT_PRIMARY = 'orange';
+export const DEFAULT_SECONDARY = 'neutral';
