@@ -95,7 +95,7 @@
     "email": "Email",
     "role": "Vai trò",
     "business": "Doanh nghiệp",
-    "colors": "Màu thương hiệu",
+    "colors": "Màu giao diện",
     "roles": {
       "admin": "Quản trị viên",
       "user": "Thành viên",
@@ -103,7 +103,7 @@
     }
   },
   "ColorSwitch": {
-    "primary": "Màu chính",
+    "primary": "Màu chủ đạo",
     "secondary": "Màu phụ",
     "colors": {
       "orange": "Cam",

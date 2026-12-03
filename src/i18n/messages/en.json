@@ -95,7 +95,7 @@
     "email": "Email",
     "role": "Role",
     "business": "Business",
-    "colors": "Brand colors",
+    "colors": "Theme color",
     "roles": {
       "admin": "Admin",
       "user": "User",
@@ -103,8 +103,8 @@
     }
   },
   "ColorSwitch": {
-    "primary": "Primary color",
-    "secondary": "Secondary color",
+    "primary": "Main color",
+    "secondary": "Accent color",
     "colors": {
       "orange": "Orange",
       "yellow": "Yellow",

@@ -19,10 +19,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ColorSwitch', () => {
-  it('should offer orange, yellow and blue as the primary color', () => {
+  it('should offer orange, yellow and blue as the main color', () => {
     renderWithIntl(<ColorSwitch />, 'en');
 
-    const group = screen.getByRole('group', { name: 'Primary color' });
+    const group = screen.getByRole('group', { name: 'Main color' });
     expect(
       within(group)
         .getAllByRole('button')
@@ -30,10 +30,10 @@ describe('ColorSwitch', () => {
     ).toEqual(['Orange', 'Yellow', 'Blue']);
   });
 
-  it('should offer neutral, yellow and blue as the secondary color', () => {
+  it('should offer neutral, yellow and blue as the accent color', () => {
     renderWithIntl(<ColorSwitch />, 'en');
 
-    const group = screen.getByRole('group', { name: 'Secondary color' });
+    const group = screen.getByRole('group', { name: 'Accent color' });
     expect(
       within(group)
         .getAllByRole('button')
@@ -44,7 +44,7 @@ describe('ColorSwitch', () => {
   it('should be labeled in Vietnamese', () => {
     renderWithIntl(<ColorSwitch />, 'vi');
 
-    expect(swatch('Màu chính', 'Cam')).toBeInTheDocument();
+    expect(swatch('Màu chủ đạo', 'Cam')).toBeInTheDocument();
     expect(swatch('Màu phụ', 'Trung tính')).toBeInTheDocument();
   });
 
@@ -52,41 +52,41 @@ describe('ColorSwitch', () => {
     root.setAttribute('data-primary', 'blue');
     renderWithIntl(<ColorSwitch />, 'en');
 
-    expect(swatch('Primary color', 'Blue')).toHaveAttribute(
+    expect(swatch('Main color', 'Blue')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
-    expect(swatch('Primary color', 'Orange')).toHaveAttribute(
+    expect(swatch('Main color', 'Orange')).toHaveAttribute(
       'aria-pressed',
       'false',
     );
-    expect(swatch('Secondary color', 'Neutral')).toHaveAttribute(
+    expect(swatch('Accent color', 'Neutral')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
   });
 
-  it('should switch and remember the primary color on click', async () => {
+  it('should switch and remember the main color on click', async () => {
     renderWithIntl(<ColorSwitch />, 'en');
 
-    await userEvent.click(swatch('Primary color', 'Yellow'));
+    await userEvent.click(swatch('Main color', 'Yellow'));
 
     expect(root.getAttribute('data-primary')).toBe('yellow');
     expect(localStorage.getItem('tt-primary')).toBe('yellow');
-    expect(swatch('Primary color', 'Yellow')).toHaveAttribute(
+    expect(swatch('Main color', 'Yellow')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
   });
 
-  it('should switch and remember the secondary color on click', async () => {
+  it('should switch and remember the accent color on click', async () => {
     renderWithIntl(<ColorSwitch />, 'en');
 
-    await userEvent.click(swatch('Secondary color', 'Blue'));
+    await userEvent.click(swatch('Accent color', 'Blue'));
 
     expect(root.getAttribute('data-secondary')).toBe('blue');
     expect(localStorage.getItem('tt-secondary')).toBe('blue');
-    expect(swatch('Secondary color', 'Blue')).toHaveAttribute(
+    expect(swatch('Accent color', 'Blue')).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -95,10 +95,8 @@ describe('ColorSwitch', () => {
   it('should paint each swatch with its palette color', () => {
     renderWithIntl(<ColorSwitch />, 'en');
 
-    expect(swatch('Primary color', 'Orange')).toHaveClass(
-      'bg-(--palette-orange)',
-    );
-    expect(swatch('Secondary color', 'Neutral')).toHaveClass(
+    expect(swatch('Main color', 'Orange')).toHaveClass('bg-(--palette-orange)');
+    expect(swatch('Accent color', 'Neutral')).toHaveClass(
       'bg-(--palette-neutral)',
     );
   });
