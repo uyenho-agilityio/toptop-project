@@ -16,3 +16,4 @@ export * from './status-api';
 export * from './permissions';
 export * from './dev-sign-in';
 export * from './change-log-api';
+export * from './shops-api';
