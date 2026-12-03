@@ -20,7 +20,8 @@
   --error-soft: color-mix(in oklab, var(--error) 18%, var(--surface));
   --error-text: color-mix(in oklab, var(--error) 80%, white);
 
-  --chart-1: #ff7a45;
+  /* The first series follows the primary color. */
+  --chart-1: var(--primary);
   --chart-2: #5cc0c8;
   --chart-3: #d08ad4;
   --chart-4: #b5c65a;

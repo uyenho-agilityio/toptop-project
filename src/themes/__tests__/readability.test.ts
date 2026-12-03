@@ -113,10 +113,33 @@ describe.each(['light.css', 'dark.css'])('readability of %s', file => {
     },
   );
 
-  // Charts sit inside cards, so each series is checked against the card surface.
-  it.each(CHART_TOKENS)('should show %s on a card at 3:1 or more', token => {
-    expect(contrastRatio(theme[token], theme.surface)).toBeGreaterThanOrEqual(
-      LARGE_OR_GRAPHIC,
+  // A chart color is a value, or the primary color itself or mixed.
+  const chartColor = (token: string, primary: string) => {
+    if (theme[token]) return theme[token];
+    if (new RegExp(`--${token}:\\s*var\\(--primary\\);`).test(css)) {
+      return primary;
+    }
+    const match = css.match(
+      new RegExp(
+        `--${token}:\\s*color-mix\\(in oklab, var\\(--primary\\) (\\d+)%, (black|white)\\)`,
+      ),
     );
-  });
+    if (!match) throw new Error(`--${token} is not a color`);
+    return mixOklab(primary, KEYWORDS[match[2]], Number(match[1]));
+  };
+
+  // Charts sit inside cards, so each series is checked against the card
+  // surface, with every primary color for a series that follows it.
+  it.each(
+    CHART_TOKENS.flatMap(token =>
+      optionsOf('primary').map(([name, color]) => [token, name, color]),
+    ),
+  )(
+    'should show %s on a card at 3:1 or more (primary %s)',
+    (token, _name, color) => {
+      expect(
+        contrastRatio(chartColor(token, color), theme.surface),
+      ).toBeGreaterThanOrEqual(LARGE_OR_GRAPHIC);
+    },
+  );
 });

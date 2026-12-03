@@ -21,7 +21,8 @@
   --error-soft: color-mix(in oklab, var(--error) 14%, var(--surface));
   --error-text: color-mix(in oklab, var(--error) 65%, black);
 
-  --chart-1: #ff5a1f;
+  /* The first series follows the primary color, darkened to show on white. */
+  --chart-1: color-mix(in oklab, var(--primary) 80%, black);
   --chart-2: #2f7f86;
   --chart-3: #8b4f8f;
   --chart-4: #7a8a2e;
