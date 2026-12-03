@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Alert, Button, Heading, Text } from '@/components/commons';
+import { Alert, Badge, Button, Heading, Text } from '@/components/commons';
 import { APP_MODULES, USER_HIDDEN_MODULES } from '@/constants';
 import { removeMember, setMemberAccess } from '@/services';
 import type { MemberView, ModuleCode } from '@/types';
@@ -101,9 +101,7 @@ export const MemberList = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm">
-                    {isAdmin ? t('roleAdmin') : t('roleUser')}
-                  </span>
+                  <Badge>{isAdmin ? t('roleAdmin') : t('roleUser')}</Badge>
                   {isEditable && !isAdmin && pendingRemoveId !== member.id && (
                     <Button
                       variant="ghost"

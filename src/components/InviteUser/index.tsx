@@ -2,9 +2,16 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState, type SyntheticEvent } from 'react';
-import { Alert, Button, Heading, Input, Text } from '@/components/commons';
+import {
+  Alert,
+  Badge,
+  Button,
+  Heading,
+  Input,
+  Text,
+} from '@/components/commons';
 import { createInvitation, HttpError, revokeInvitation } from '@/services';
-import type { InvitationView } from '@/types';
+import type { InvitationStatus, InvitationView, Variant } from '@/types';
 import { cn } from '@/utils';
 
 type InviteUserProps = {
@@ -16,6 +23,15 @@ type InviteUserProps = {
 };
 
 type Failure = 'rateLimited' | 'failed' | 'revokeFailed';
+
+// The color of each invitation status by its meaning: waiting is a warning,
+// accepted is a success, and a revoked or expired invitation is closed.
+const STATUS_VARIANTS: Record<InvitationStatus, Variant> = {
+  invited: 'warning',
+  accepted: 'success',
+  revoked: 'secondary',
+  expired: 'secondary',
+};
 
 // The Admin's invite form and invitation list (T-11). The app creates the link;
 // the Admin copies it and sends it, and can revoke a pending invitation.
@@ -158,9 +174,9 @@ export const InviteUser = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm">
+                  <Badge variant={STATUS_VARIANTS[invitation.status]}>
                     {t(`status.${invitation.status}`)}
-                  </span>
+                  </Badge>
                   {isEditable && invitation.status === 'invited' && (
                     <Button
                       variant="ghost"
