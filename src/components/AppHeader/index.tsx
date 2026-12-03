@@ -38,7 +38,7 @@ export const AppHeader = ({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 flex min-h-header flex-wrap items-center gap-md border-b border-border bg-surface px-lg py-md sm:px-xl',
+        'sticky top-0 z-40 flex h-header flex-wrap items-center gap-md border-b border-border bg-surface px-lg py-xs sm:flex-nowrap sm:px-xl',
         className,
       )}
     >
@@ -53,15 +53,18 @@ export const AppHeader = ({
         <Menu className="size-5" aria-hidden />
       </Button>
 
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate text-lg font-semibold">{title}</h1>
-        {context}
-        <p className="hidden truncate text-xs text-muted-foreground sm:block">
+      {/* Three fixed lines (title, context, Business) so the header keeps its height on every tab. */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h1 className="truncate text-lg leading-tight font-semibold">
+          {title}
+        </h1>
+        <div className="h-lg min-w-0">{context}</div>
+        <p className="hidden h-lg truncate text-xs text-muted-foreground sm:block">
           {`${viewer.business.name} · ${shops}`}
         </p>
       </div>
 
-      {filter}
+      <div className="shrink-0">{filter}</div>
 
       <div className="flex items-center gap-sm">
         {actions}

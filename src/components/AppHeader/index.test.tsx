@@ -72,6 +72,15 @@ describe('AppHeader', () => {
     );
   });
 
+  it('should keep one fixed height and one row on wide screens, so tabs do not move it', () => {
+    renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} />);
+
+    expect(screen.getByRole('banner')).toHaveClass(
+      'h-header',
+      'sm:flex-nowrap',
+    );
+  });
+
   it('should not show an Ask AI button in the header; it floats in the corner', () => {
     renderWithIntl(<AppHeader title="Sales" viewer={adminViewer} />);
 
