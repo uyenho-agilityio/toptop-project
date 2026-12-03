@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useId, useState, type SyntheticEvent } from 'react';
-import { Alert, Button, Heading, Text } from '@/components/commons';
+import { Alert, Button, Heading, Input, Text } from '@/components/commons';
 import { createInvitation, HttpError, revokeInvitation } from '@/services';
 import type { InvitationView } from '@/types';
 import { cn } from '@/utils';
@@ -95,13 +95,12 @@ export const InviteUser = ({
             {t('email')}
           </label>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <input
+            <Input
               id={emailId}
               type="email"
               required
               value={email}
               onChange={event => setEmail(event.target.value)}
-              className="border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm"
             />
             <Button
               type="submit"
@@ -123,12 +122,7 @@ export const InviteUser = ({
             {t('linkLabel')}
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              id={`${emailId}-link`}
-              readOnly
-              value={link}
-              className="border-input bg-background text-foreground h-10 w-full rounded-md border px-3 text-sm"
-            />
+            <Input id={`${emailId}-link`} readOnly value={link} />
             <Button variant="outline" onClick={handleCopy}>
               {isCopied ? t('copied') : t('copy')}
             </Button>
