@@ -57,6 +57,13 @@
       "when": 1796196638372,
       "tag": "0007_revoke_system_audit_select",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796290441298,
+      "tag": "0008_data_change_log",
+      "breakpoints": true
     }
   ]
 }
