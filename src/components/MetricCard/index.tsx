@@ -1,5 +1,7 @@
+import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { Badge } from '@/components/commons';
 import { useFormat } from '@/hooks';
 import { Link } from '@/i18n';
 import type {
@@ -7,12 +9,15 @@ import type {
   ChangeTone,
   MetricChange,
   MissingReason,
+  Variant,
 } from '@/types';
 import { cn } from '@/utils';
 import { DataValue } from '@/components/DataValue';
 
 type MetricCardProps<T extends number | string> = {
   label: string;
+  /** A small icon shown in a tinted chip beside the label. */
+  icon?: LucideIcon;
   /** `null` or `undefined` shows "Not available yet" (T-04). A real 0 is a value. */
   value: T | null | undefined;
   missingReason: MissingReason;
@@ -41,14 +46,15 @@ const ARROWS: Record<ChangeDirection, string> = {
   flat: '–',
 };
 
-const TONES: Record<ChangeTone, string> = {
-  good: 'text-success-text',
-  bad: 'text-error-text',
-  neutral: 'text-muted-foreground',
+const TONES: Record<ChangeTone, Variant> = {
+  good: 'success',
+  bad: 'error',
+  neutral: 'secondary',
 };
 
 export const MetricCard = <T extends number | string>({
   label,
+  icon: Icon,
   value,
   missingReason,
   format,
@@ -87,14 +93,24 @@ export const MetricCard = <T extends number | string>({
     <Link
       href={href}
       className={cn(
-        'bg-surface border-border rounded-xl shadow-sm text-foreground flex min-w-0 flex-col gap-2xs border px-lg py-lg',
-        'hover:border-primary focus-visible:ring-ring outline-none focus-visible:ring-2',
+        'bg-surface border-border rounded-xl shadow-sm text-foreground flex min-w-0 flex-col gap-sm border p-xl transition-shadow',
+        'hover:border-primary hover:shadow-md focus-visible:ring-ring outline-none focus-visible:ring-2',
         className,
       )}
     >
-      <span className="text-muted-foreground text-xs tracking-wide uppercase">
-        {label}
-      </span>
+      <div className="flex items-start justify-between gap-md">
+        <span className="text-muted-foreground text-sm font-medium">
+          {label}
+        </span>
+        {Icon && (
+          <span
+            aria-hidden
+            className="bg-primary-soft text-primary-text flex size-control-sm shrink-0 items-center justify-center rounded-md"
+          >
+            <Icon className="size-icon-sm" />
+          </span>
+        )}
+      </div>
       <DataValue
         value={value}
         missingReason={missingReason}
@@ -105,30 +121,29 @@ export const MetricCard = <T extends number | string>({
         }}
         format={format}
         className={cn(
-          'mt-xs text-2xl leading-tight font-bold tabular-nums',
+          'text-2xl leading-tight font-bold tabular-nums',
           isWarning && !isMissing && 'text-error-text',
         )}
       />
       {(sub || hasChangeLine) && (
-        <span className="text-muted-foreground text-sm">
+        <span className="text-muted-foreground flex flex-wrap items-center gap-xs text-xs">
           {hasChangeLine && (
             <>
-              <span
-                className={cn(
-                  'text-xs font-semibold',
-                  TONES[change.value === null ? 'neutral' : change.tone],
-                )}
+              <Badge
+                size="xs"
+                variant={TONES[change.value === null ? 'neutral' : change.tone]}
+                className="font-semibold tabular-nums"
               >
                 {changeText(change)}
-              </span>{' '}
-              <span className="text-xs">{t('vsPrevious')}</span>
+              </Badge>
+              <span>{t('vsPrevious')}</span>
             </>
           )}
-          {hasChangeLine && sub && ' · '}
+          {hasChangeLine && sub && <span aria-hidden>·</span>}
           {sub && <span>{sub}</span>}
         </span>
       )}
-      <span className="text-muted-foreground border-border mt-sm border-t border-dashed pt-sm text-xs">
+      <span className="text-muted-foreground border-border mt-xs border-t pt-md text-xs">
         {explanation}
       </span>
     </Link>

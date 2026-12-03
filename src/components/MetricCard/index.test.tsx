@@ -1,4 +1,5 @@
 import { cleanup, screen } from '@testing-library/react';
+import { ShoppingCart } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { MetricChange } from '@/types';
@@ -79,7 +80,7 @@ describe('MetricCard', () => {
       },
     });
 
-    expect(screen.getByText('–')).toHaveClass('text-muted-foreground');
+    expect(screen.getByText('–')).toHaveClass('text-secondary-text');
     expect(screen.getByText('vs previous period')).toBeInTheDocument();
   });
 
@@ -102,11 +103,31 @@ describe('MetricCard', () => {
   it.each([
     ['good', 'text-success-text'],
     ['bad', 'text-error-text'],
-    ['neutral', 'text-muted-foreground'],
+    ['neutral', 'text-secondary-text'],
   ] as const)('should color a %s change with %s', (tone, toneClass) => {
     card({ change: { ...rise, tone } });
 
     expect(screen.getByText('▲ 12.5%')).toHaveClass(toneClass);
+  });
+
+  it('should show the change as a pill', () => {
+    card();
+
+    expect(screen.getByText('▲ 12.5%')).toHaveClass('rounded-full');
+  });
+
+  it('should show the icon in a tinted chip when one is given', () => {
+    const { container } = card({ icon: ShoppingCart });
+
+    const chip = container.querySelector('svg')?.parentElement;
+    expect(chip).toHaveClass('bg-primary-soft', 'text-primary-text');
+    expect(chip).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('should show no icon chip when no icon is given', () => {
+    const { container } = card();
+
+    expect(container.querySelector('svg')).toBeNull();
   });
 
   it('should take the arrow from the direction and the color from the tone', () => {

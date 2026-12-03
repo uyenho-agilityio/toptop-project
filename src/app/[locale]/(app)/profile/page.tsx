@@ -36,7 +36,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
       : notFound();
 
   return (
-    <main className="bg-page text-foreground flex min-h-screen items-start justify-center p-xl pt-12">
+    <div className="flex justify-center">
       <div className="flex w-full max-w-lg flex-col gap-xl">
         <ProfileCard
           name={card.name}
@@ -57,7 +57,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
           <ColorSwitch />
         </Card>
       </div>
-    </main>
+    </div>
   );
 };
 
