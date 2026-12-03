@@ -4,7 +4,7 @@ import { renderWithIntl } from '../__tests__/intl';
 import { Toast } from '.';
 import { toastStore } from '@/stores';
 
-const AUTO_DISMISS_MS = 30_000;
+const AUTO_DISMISS_MS = 15_000;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -44,7 +44,7 @@ describe('Toast', () => {
     expect(alert).toHaveClass('bg-error-soft', 'text-error-text');
   });
 
-  it('should paint an info toast with the brand primary color', () => {
+  it('should paint an info toast with the info color', () => {
     renderWithIntl(<Toast />);
 
     act(() => {
@@ -52,12 +52,12 @@ describe('Toast', () => {
     });
 
     expect(screen.getByRole('status')).toHaveClass(
-      'bg-primary-soft',
-      'text-primary-text',
+      'bg-info-soft',
+      'text-info-text',
     );
   });
 
-  it('should remove a default toast after 30 seconds', () => {
+  it('should remove a default toast after 15 seconds', () => {
     renderWithIntl(<Toast />);
     act(() => {
       toastStore.add({ message: 'Saved', variant: 'success' });
@@ -74,7 +74,7 @@ describe('Toast', () => {
     expect(screen.queryByText('Saved')).not.toBeInTheDocument();
   });
 
-  it('should keep a persistent toast past 30 seconds', () => {
+  it('should keep a persistent toast past 15 seconds', () => {
     renderWithIntl(<Toast />);
     act(() => {
       toastStore.add({
@@ -91,7 +91,7 @@ describe('Toast', () => {
     expect(screen.getByText('Check shop')).toBeInTheDocument();
   });
 
-  it('should keep an error toast past 30 seconds', () => {
+  it('should keep an error toast past 15 seconds', () => {
     renderWithIntl(<Toast />);
     act(() => {
       toastStore.add({ message: 'Could not save', variant: 'error' });

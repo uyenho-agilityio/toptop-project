@@ -8,12 +8,11 @@ import { TOAST_AUTO_DISMISS_MS } from '@/constants';
 import { useToast } from '@/hooks';
 import type { ToastEntry, ToastVariant, Variant } from '@/types';
 
-// The brand color stands in for info: the palette has no separate info color.
 const alertVariant: Record<ToastVariant, Variant> = {
   success: 'success',
   warning: 'warning',
   error: 'error',
-  info: 'primary',
+  info: 'info',
 };
 
 // Errors and warnings interrupt a screen reader; the rest are quiet status.
@@ -37,7 +36,7 @@ type ToastItemProps = {
   onClose: (id: string) => void;
 };
 
-// One message. A default toast closes itself after 30 seconds; the timer stops
+// One message. A default toast closes itself after 15 seconds; the timer stops
 // while the pointer is over it or focus is inside it, and resumes with the time
 // that was left. A persistent toast (and every error) has no timer.
 const ToastItem = ({ toast, closeLabel, onClose }: ToastItemProps) => {
@@ -94,21 +93,64 @@ export const Toast = () => {
   const t = useTranslations('Toast');
   const { toasts, dismissToast } = useToast();
 
-  if (toasts.length === 0) return null;
+  return (
+    <>
+      <DevToastTrigger />
+      {toasts.length > 0 && (
+        <section
+          aria-label={t('region')}
+          className="pointer-events-none fixed inset-x-md bottom-md z-50 flex flex-col gap-sm sm:left-auto sm:w-full sm:max-w-sm"
+        >
+          {toasts.map(toast => (
+            <ToastItem
+              key={toast.id}
+              toast={toast}
+              closeLabel={t('close')}
+              onClose={dismissToast}
+            />
+          ))}
+        </section>
+      )}
+    </>
+  );
+};
+
+// TEMPORARY dev-only buttons to try each toast kind. Shown only under `pnpm dev`.
+// Remove this block before merging.
+const DevToastTrigger = () => {
+  const { showToast } = useToast();
+  const [isPersistent, setIsPersistent] = useState(false);
+
+  if (process.env.NODE_ENV !== 'development') return null;
+
+  const variants: ToastVariant[] = ['success', 'warning', 'error', 'info'];
 
   return (
-    <section
-      aria-label={t('region')}
-      className="pointer-events-none fixed inset-x-md bottom-md z-50 flex flex-col gap-sm sm:left-auto sm:w-full sm:max-w-sm"
-    >
-      {toasts.map(toast => (
-        <ToastItem
-          key={toast.id}
-          toast={toast}
-          closeLabel={t('close')}
-          onClose={dismissToast}
-        />
+    <div className="fixed left-md top-md z-50 flex flex-wrap items-center gap-sm">
+      {variants.map(variant => (
+        <button
+          key={variant}
+          type="button"
+          className="rounded-md border border-border bg-surface px-sm py-xs text-sm text-foreground"
+          onClick={() =>
+            showToast({
+              message: `${variant} toast`,
+              variant,
+              persistent: isPersistent,
+            })
+          }
+        >
+          {variant}
+        </button>
       ))}
-    </section>
+      <button
+        type="button"
+        aria-pressed={isPersistent}
+        className="rounded-md border border-border bg-surface px-sm py-xs text-sm text-foreground"
+        onClick={() => setIsPersistent(value => !value)}
+      >
+        persistent: {isPersistent ? 'on' : 'off'}
+      </button>
+    </div>
   );
 };
