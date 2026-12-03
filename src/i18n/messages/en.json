@@ -95,6 +95,7 @@
     "email": "Email",
     "role": "Role",
     "business": "Business",
+    "colors": "Brand colors",
     "roles": {
       "admin": "Admin",
       "user": "User",
