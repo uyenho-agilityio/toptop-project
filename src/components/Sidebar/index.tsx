@@ -47,9 +47,9 @@ const MenuLink = ({
       aria-current={isActive ? 'page' : undefined}
       onClick={onNavigate}
       className={cn(
-        'flex items-center gap-md rounded-lg px-md py-sm text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        'flex items-center gap-md rounded-md px-md py-sm text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         isActive &&
-          'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground',
+          'bg-primary-soft font-semibold text-primary-text hover:bg-primary-soft hover:text-primary-text',
       )}
     >
       <Icon className="size-4 shrink-0" aria-hidden />
@@ -143,11 +143,13 @@ export const Sidebar = ({
   return (
     <div className={cn('flex h-full flex-col gap-xl p-lg', className)}>
       {/* Display-only in M1: an account belongs to one Business (Brief 2.5). */}
-      <div className="flex items-start gap-md rounded-xl border border-border bg-background p-md">
-        <Building2
-          className="mt-2xs size-4 shrink-0 text-primary"
+      <div className="flex items-start gap-md rounded-xl border border-border bg-surface p-md shadow-xs">
+        <span
           aria-hidden
-        />
+          className="flex size-control-sm shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-text"
+        >
+          <Building2 className="size-icon-sm" />
+        </span>
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{t('business')}</p>
           <p className="truncate text-sm font-semibold">

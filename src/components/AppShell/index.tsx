@@ -128,8 +128,11 @@ export const AppShell = ({
               {children}
             </>
           ) : (
-            <section className="flex flex-col items-center gap-md rounded-xl border border-border bg-surface p-10 text-center shadow-sm">
-              <Lock className="size-8 text-muted-foreground" aria-hidden />
+            <section className="flex flex-col items-center gap-md rounded-xl border border-border bg-surface p-2xl text-center shadow-sm">
+              <Lock
+                className="size-icon-xl text-muted-foreground"
+                aria-hidden
+              />
               <h2 className="text-xl font-semibold">{t('noAccessTitle')}</h2>
               <p className="max-w-md text-sm text-muted-foreground">
                 {t('noAccessBody')}

@@ -93,9 +93,11 @@ describe('Sidebar', () => {
     const sales = screen.getByRole('link', { name: 'Sales' });
     expect(sales).toHaveAttribute('href', '/sales');
     expect(sales).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute(
-      'aria-current',
-    );
+    expect(sales).toHaveClass('bg-primary-soft', 'text-primary-text');
+    const overview = screen.getByRole('link', { name: 'Overview' });
+    expect(overview).not.toHaveAttribute('aria-current');
+    expect(overview).toHaveClass('text-muted-foreground');
+    expect(overview).not.toHaveClass('bg-primary-soft');
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
       'href',
       '/settings',
