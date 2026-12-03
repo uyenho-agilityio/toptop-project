@@ -20,8 +20,19 @@ export const VARIANTS = [
 export const FILLS = ['solid', 'soft', 'outline', 'ghost'] as const;
 
 /**
- * The brand colors set on `<html>` (`data-primary`, `data-secondary`), the
- * same as the palette.css defaults; change one to try another palette color.
+ * The palette colors a person can pick for each brand role, one per selector
+ * in palette.css. The choice is set on `<html>` (`data-primary`,
+ * `data-secondary`) and kept in `localStorage`, like the theme.
  */
-export const DEFAULT_PRIMARY = 'orange';
-export const DEFAULT_SECONDARY = 'neutral';
+export const PRIMARY_COLORS = ['orange', 'yellow', 'blue'] as const;
+export const SECONDARY_COLORS = ['neutral', 'yellow', 'blue'] as const;
+export const PRIMARY_STORAGE_KEY = 'tt-primary';
+export const SECONDARY_STORAGE_KEY = 'tt-secondary';
+export const PRIMARY_ATTRIBUTE = 'data-primary';
+export const SECONDARY_ATTRIBUTE = 'data-secondary';
+
+/** The brand colors when nothing is stored, the same as the palette.css defaults. */
+export const DEFAULT_PRIMARY =
+  'orange' satisfies (typeof PRIMARY_COLORS)[number];
+export const DEFAULT_SECONDARY =
+  'neutral' satisfies (typeof SECONDARY_COLORS)[number];

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PRIMARY_COLORS, SECONDARY_COLORS } from '@/constants';
 
 const themesDir = join(__dirname, '..');
 const srcDir = join(themesDir, '..');
@@ -102,6 +103,21 @@ describe('theme files', () => {
     expect(palette).toContain(
       ":root,\n[data-secondary='neutral'] {\n  --secondary: var(--palette-neutral);",
     );
+  });
+
+  it('should have a palette.css selector for every color a person can pick', () => {
+    const palette = read('palette.css');
+
+    for (const color of PRIMARY_COLORS) {
+      expect(palette).toContain(
+        `[data-primary='${color}'] {\n  --primary: var(--palette-${color});`,
+      );
+    }
+    for (const color of SECONDARY_COLORS) {
+      expect(palette).toContain(
+        `[data-secondary='${color}'] {\n  --secondary: var(--palette-${color});`,
+      );
+    }
   });
 
   it('should map every color token to a Tailwind color and reset the default palette', () => {

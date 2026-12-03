@@ -3,7 +3,16 @@ export type { BusinessScope } from './business-scope';
 export type { ServerEnv } from './env';
 export type { Locale } from './locale';
 export type { Profile } from './profile';
-export type { ControlSize, Fill, Size, Theme, Variant } from './theme';
+export type {
+  ControlSize,
+  Fill,
+  PaletteColor,
+  PrimaryColor,
+  SecondaryColor,
+  Size,
+  Theme,
+  Variant,
+} from './theme';
 export type {
   AppModule,
   Business,
