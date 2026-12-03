@@ -1,6 +1,23 @@
 import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+import { SIZES } from '@/constants';
 import type { Fill, Variant } from '@/types';
+
+// The named steps of the theme (src/themes/tokens.css), so that tailwind-merge
+// knows p-md, text-md or h-control-md and lets the last one win.
+const CONTROLS = ['xs', 'sm', 'md', 'lg', 'xl'].map(step => `control-${step}`);
+const ICONS = SIZES.map(step => `icon-${step}`);
+
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      spacing: [...SIZES, ...CONTROLS, ...ICONS],
+      radius: [...SIZES],
+      text: [...SIZES],
+      shadow: ['xs', 'sm', 'md', 'lg'],
+    },
+  },
+});
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
