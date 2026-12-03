@@ -99,7 +99,7 @@ export const AcceptInvitation = ({
           className="border-warning bg-warning-soft text-foreground flex items-start gap-2 rounded-md border border-l-4 p-3 text-sm"
         >
           <TriangleAlert
-            className="text-warning mt-0.5 size-4 shrink-0"
+            className="text-warning-text mt-0.5 size-4 shrink-0"
             aria-hidden
           />
           <span>{t(message)}</span>

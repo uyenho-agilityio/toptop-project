@@ -42,8 +42,8 @@ const ARROWS: Record<ChangeDirection, string> = {
 };
 
 const TONES: Record<ChangeTone, string> = {
-  good: 'text-success',
-  bad: 'text-danger',
+  good: 'text-success-text',
+  bad: 'text-error-text',
   neutral: 'text-muted-foreground',
 };
 
@@ -87,7 +87,7 @@ export const MetricCard = <T extends number | string>({
     <Link
       href={href}
       className={cn(
-        'bg-surface border-border rounded-card shadow-card text-foreground flex min-w-0 flex-col gap-0.5 border px-4 py-3.5',
+        'bg-surface border-border rounded-card shadow-sm text-foreground flex min-w-0 flex-col gap-0.5 border px-4 py-3.5',
         'hover:border-primary focus-visible:ring-ring outline-none focus-visible:ring-2',
         className,
       )}
@@ -106,7 +106,7 @@ export const MetricCard = <T extends number | string>({
         format={format}
         className={cn(
           'mt-1 text-2xl leading-tight font-bold tabular-nums',
-          isWarning && !isMissing && 'text-danger',
+          isWarning && !isMissing && 'text-error-text',
         )}
       />
       {(sub || hasChangeLine) && (

@@ -1,5 +1,19 @@
 /* Tokens shared by every theme, and the mapping of the semantic variables to
-   Tailwind tokens. Color values live in the theme files (light.css, dark.css). */
+   Tailwind tokens. Brand and status colors live in palette.css, the rest of the
+   colors in the theme files (light.css, dark.css). */
+
+:root {
+  /* The one text color on every solid fill, in every theme and for every
+     palette color (readability.test.ts checks it on each of them). */
+  --solid-foreground: #111113;
+  --ring: var(--primary);
+  /* The sign-in page background. */
+  --gradient-brand: linear-gradient(
+    135deg,
+    var(--primary),
+    color-mix(in oklab, var(--primary) 45%, var(--surface))
+  );
+}
 
 /* The dark theme, for markup that differs by theme without reading it in JS. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -24,8 +38,27 @@
   /* No default palette: only the semantic colors below produce utilities. */
   --color-*: initial;
 
+  --color-solid-foreground: var(--solid-foreground);
   --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-foreground: var(--solid-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--solid-foreground);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-text: var(--secondary-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--solid-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--solid-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-error: var(--error);
+  --color-error-foreground: var(--solid-foreground);
+  --color-error-soft: var(--error-soft);
+  --color-error-text: var(--error-text);
   --color-ring: var(--ring);
   --color-page: var(--page);
   --color-background: var(--background);
@@ -33,12 +66,6 @@
   --color-border: var(--border);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
-  --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -54,6 +81,11 @@
   --color-card-foreground: var(--foreground);
   --color-popover: var(--surface);
   --color-popover-foreground: var(--foreground);
+  --color-destructive: var(--error);
+  --color-destructive-foreground: var(--solid-foreground);
 
-  --shadow-card: var(--shadow-card);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
 }

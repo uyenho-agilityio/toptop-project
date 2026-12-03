@@ -25,7 +25,7 @@ export const NoAccessNotice = ({
     aria-labelledby="no-access-title"
     className={className}
   >
-    <span className="bg-warning-soft text-warning flex size-14 items-center justify-center rounded-full">
+    <span className="bg-warning-soft text-warning-text flex size-14 items-center justify-center rounded-full">
       <LockKeyhole className="size-7" aria-hidden />
     </span>
     <Heading level={1} id="no-access-title">

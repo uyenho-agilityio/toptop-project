@@ -82,7 +82,7 @@ export const CustomRangePicker = () => {
           role="dialog"
           aria-label={t('pickRange')}
           className={cn(
-            'absolute right-0 top-full z-20 mt-2 rounded-lg border border-border bg-surface p-3 shadow-card',
+            'absolute right-0 top-full z-20 mt-2 rounded-lg border border-border bg-surface p-3 shadow-sm',
           )}
         >
           <DateCalendar

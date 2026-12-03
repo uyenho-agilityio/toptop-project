@@ -100,8 +100,8 @@ describe('MetricCard', () => {
   );
 
   it.each([
-    ['good', 'text-success'],
-    ['bad', 'text-danger'],
+    ['good', 'text-success-text'],
+    ['bad', 'text-error-text'],
     ['neutral', 'text-muted-foreground'],
   ] as const)('should color a %s change with %s', (tone, toneClass) => {
     card({ change: { ...rise, tone } });
@@ -114,16 +114,16 @@ describe('MetricCard', () => {
       change: { kind: 'percent', value: -0.1, direction: 'down', tone: 'good' },
     });
 
-    expect(screen.getByText('▼ 10.0%')).toHaveClass('text-success');
+    expect(screen.getByText('▼ 10.0%')).toHaveClass('text-success-text');
   });
 
   it('should show the warning style on the value only when isWarning is set', () => {
     card({ isWarning: true });
-    expect(screen.getByText('12.3M ₫')).toHaveClass('text-danger');
+    expect(screen.getByText('12.3M ₫')).toHaveClass('text-error-text');
     cleanup();
 
     card();
-    expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-danger');
+    expect(screen.getByText('12.3M ₫')).not.toHaveClass('text-error-text');
   });
 
   it('should link the whole card to its module page', () => {
@@ -148,7 +148,7 @@ describe('MetricCard', () => {
       },
     });
 
-    expect(screen.getByText('▼ 1.0M ₫')).toHaveClass('text-danger');
+    expect(screen.getByText('▼ 1.0M ₫')).toHaveClass('text-error-text');
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
