@@ -48,11 +48,11 @@ export const AppHeader = ({
       </Button>
 
       {/* The title stays centred on every tab; the context line hangs below it in a slot that takes no height, so the header never changes size. */}
-      <div className="relative min-w-0 flex-1">
+      <div className="relative min-w-0 flex-1 sm:pb-sm">
         <h1 className="truncate text-lg leading-tight font-semibold">
           {title}
         </h1>
-        <div className="absolute inset-x-0 top-full mt-2xs min-w-0 sm:mt-xs">
+        <div className="absolute inset-x-0 top-full mt-2xs min-w-0 sm:mt-0">
           {context}
         </div>
       </div>
