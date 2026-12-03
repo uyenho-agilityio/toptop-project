@@ -5,21 +5,35 @@ import { renderWithIntl } from '../__tests__/intl';
 import { LanguageSwitch } from '.';
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
+const replace = vi.fn();
 
-// The Next.js router is the external boundary; next-intl runs for real.
+// The Next.js router and the browser location are the external boundaries;
+// next-intl runs for real.
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => router,
   usePathname: () => '/sales',
 }));
 
+const stubLocation = (search: string, hash = '') =>
+  vi.stubGlobal('location', {
+    ...window.location,
+    pathname: '/sales',
+    search,
+    hash,
+    replace,
+  });
+
 beforeEach(() => {
+  replace.mockClear();
   router.replace.mockClear();
   router.push.mockClear();
-  window.history.pushState({}, '', '/sales?period=weekly');
-  document.cookie = 'NEXT_LOCALE=; max-age=0; path=/';
+  stubLocation('?period=weekly');
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('LanguageSwitch', () => {
   it('should offer Vietnamese while the app is in English', () => {
@@ -38,30 +52,30 @@ describe('LanguageSwitch', () => {
     ).toHaveTextContent('EN');
   });
 
-  it('should switch to the other language on the same page and query', async () => {
+  // A full page load: the middleware stores the language in the NEXT_LOCALE
+  // cookie and redirects to the URL without the prefix, the inline script
+  // keeps the theme and colors, and no page stays cached in the old language.
+  it('should reload the same page and query in the other language', async () => {
     renderWithIntl(<LanguageSwitch />, 'en');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Switch language' }),
     );
 
-    expect(router.replace).toHaveBeenCalledOnce();
-    // next-intl always prefixes the target when the language changes; the
-    // middleware then redirects to the same URL without the prefix.
-    expect(router.replace.mock.calls[0][0]).toBe('/vi/sales?period=weekly');
+    expect(replace).toHaveBeenCalledExactlyOnceWith('/vi/sales?period=weekly');
+    expect(router.replace).not.toHaveBeenCalled();
     expect(router.push).not.toHaveBeenCalled();
-    expect(document.cookie).toContain('NEXT_LOCALE=vi');
   });
 
   it('should keep the hash of the page', async () => {
-    window.history.pushState({}, '', '/sales?period=weekly#top');
+    stubLocation('?period=weekly', '#top');
     renderWithIntl(<LanguageSwitch />, 'en');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Switch language' }),
     );
 
-    expect(router.replace.mock.calls[0][0]).toBe('/vi/sales?period=weekly#top');
+    expect(replace).toHaveBeenCalledWith('/vi/sales?period=weekly#top');
   });
 
   it('should switch back to English from Vietnamese', async () => {
@@ -69,7 +83,6 @@ describe('LanguageSwitch', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Đổi ngôn ngữ' }));
 
-    expect(router.replace.mock.calls[0][0]).toBe('/en/sales?period=weekly');
-    expect(document.cookie).toContain('NEXT_LOCALE=en');
+    expect(replace).toHaveBeenCalledWith('/en/sales?period=weekly');
   });
 });
