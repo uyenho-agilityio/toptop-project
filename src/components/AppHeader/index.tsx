@@ -32,7 +32,7 @@ export const AppHeader = ({
   return (
     <header
       className={cn(
-        'sticky top-0 z-40 flex h-header flex-wrap items-center gap-md border-b border-border bg-surface px-lg py-xs sm:flex-nowrap sm:px-xl',
+        'sticky top-0 z-40 flex min-h-header flex-wrap items-center gap-md border-b border-border bg-surface px-lg py-md sm:h-header sm:flex-nowrap sm:px-xl sm:py-0',
         className,
       )}
     >
@@ -47,14 +47,12 @@ export const AppHeader = ({
         <Menu className="size-5" aria-hidden />
       </Button>
 
-      {/* The title stays centred on every tab; the context line hangs below it in a slot that takes no height, so the header never changes size. */}
-      <div className="relative min-w-0 flex-1 sm:pb-sm">
-        <h1 className="truncate text-lg leading-tight font-semibold">
+      {/* The title and the comparison line are one block, centred on the header's middle line. The line's space is always reserved, so the title does not move between tabs. */}
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <h1 className="truncate text-xl leading-tight font-semibold">
           {title}
         </h1>
-        <div className="absolute inset-x-0 top-full mt-2xs min-w-0 sm:mt-0">
-          {context}
-        </div>
+        <div className="mt-sm h-lg min-w-0">{context}</div>
       </div>
 
       <div className="shrink-0">{filter}</div>

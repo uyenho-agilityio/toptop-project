@@ -35,25 +35,35 @@ describe('AppHeader', () => {
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
   });
 
-  it('should hang the context line below the title, in a slot that takes no height', () => {
+  it('should reserve a line under the title and centre the title with it as one block', () => {
     renderWithIntl(
       <AppHeader title="Sales" context={<span>compared period</span>} />,
     );
 
     const title = screen.getByRole('heading', { level: 1, name: 'Sales' });
     const slot = screen.getByText('compared period').parentElement;
-    expect(slot).toHaveClass('absolute', 'top-full', 'mt-2xs', 'sm:mt-0');
-    expect(slot?.parentElement).toHaveClass('sm:pb-sm');
+    expect(slot).toHaveClass('h-lg', 'mt-sm');
+    expect(title.parentElement).toHaveClass(
+      'flex',
+      'flex-col',
+      'justify-center',
+    );
     expect(title.compareDocumentPosition(slot as Node)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
   });
 
-  it('should keep one fixed height and one row on wide screens, so tabs do not move it', () => {
+  it('should set the title at xl so it reads as the page heading', () => {
+    renderWithIntl(<AppHeader title="Sales" />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-xl');
+  });
+
+  it('should keep one fixed height and one row, so tabs do not move it', () => {
     renderWithIntl(<AppHeader title="Sales" />);
 
     expect(screen.getByRole('banner')).toHaveClass(
-      'h-header',
+      'sm:h-header',
       'sm:flex-nowrap',
     );
   });
