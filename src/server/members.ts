@@ -5,6 +5,7 @@ import { MODULE_ACCESS_LEVEL } from '@/constants';
 import type { MemberView, WorkspaceRole } from '@/types';
 import type { BusinessContext } from './database';
 import { member, memberPermission, user } from './database/tables';
+import { recordChange } from './change-log';
 import { assertAdmin, ModuleAccessError, modulesOf } from './module-access';
 
 // Member management for an Admin (T-18). Every function runs inside
@@ -63,8 +64,9 @@ export const removeMember = async (
 ): Promise<void> => {
   await assertAdmin(context);
   const [target] = await context.tx
-    .select({ id: member.id, role: member.role })
+    .select({ id: member.id, role: member.role, email: user.email })
     .from(member)
+    .innerJoin(user, eq(member.userId, user.id))
     .where(
       and(
         eq(member.organizationId, context.businessId),
@@ -75,6 +77,13 @@ export const removeMember = async (
   if (!target) throw new ModuleAccessError(404, 'Member not found');
   if (target.role === 'admin')
     throw new ModuleAccessError(409, 'An Admin cannot be removed');
+
+  await recordChange(context, {
+    action: 'member.removed',
+    recordType: 'member',
+    recordId: memberId,
+    before: { email: target.email, role: target.role },
+  });
 
   await context.tx
     .delete(member)

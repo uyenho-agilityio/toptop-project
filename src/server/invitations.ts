@@ -15,6 +15,7 @@ import {
   type BusinessContext,
   type TenantDatabase,
 } from './database';
+import { recordChange } from './change-log';
 import { invitation, member, organization, rateLimit } from './database/tables';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -160,6 +161,17 @@ export const createInvitation = (
       })
       .returning();
 
+    await recordChange(context, {
+      action: 'invitation.created',
+      recordType: 'invitation',
+      recordId: row.id,
+      after: {
+        email: row.email,
+        role: row.role,
+        expiresAt: row.expiresAt.toISOString(),
+      },
+    });
+
     return {
       invitation: row,
       link: `${appUrl.replace(/\/+$/, '')}/invite/${token}`,
@@ -218,6 +230,14 @@ export const revokeInvitation = (
         409,
         'Only a pending invitation can be revoked',
       );
+
+    await recordChange(context, {
+      action: 'invitation.revoked',
+      recordType: 'invitation',
+      recordId: invitationId,
+      before: { status: row.status },
+      after: { status: INVITATION_STORED_STATUS.revoked },
+    });
 
     const [updated] = await context.tx
       .update(invitation)
