@@ -62,6 +62,16 @@ describe('AppHeader', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-xl');
   });
 
+  it('should give the title a line tall enough for Vietnamese marks', () => {
+    renderWithIntl(<AppHeader title="Tổng quan" />);
+
+    // The title hides its overflow, so a line as tall as the font
+    // (leading-none) cuts the marks above letters like "ổ".
+    const title = screen.getByRole('heading', { level: 1 });
+    expect(title).toHaveClass('leading-tight');
+    expect(title).not.toHaveClass('leading-none');
+  });
+
   it('should keep one fixed height and one row, so tabs do not move it', () => {
     renderWithIntl(<AppHeader title="Sales" />);
 
