@@ -26,7 +26,7 @@ export const ProfileCard = ({
   >
     <div className="flex items-center gap-3">
       <UserRound
-        className="bg-background text-muted-foreground size-10 shrink-0 rounded-full p-2"
+        className="bg-primary-soft text-primary-text size-10 shrink-0 rounded-full p-2"
         aria-hidden
       />
       <Heading level={2} id="profile-name" className="truncate">

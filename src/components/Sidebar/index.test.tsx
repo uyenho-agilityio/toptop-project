@@ -135,6 +135,21 @@ describe('Sidebar', () => {
     );
   });
 
+  it('should paint the avatar with the primary color, so it follows the theme', () => {
+    renderWithIntl(
+      <Sidebar
+        viewer={adminViewer}
+        menu={getMenu(adminViewer)}
+        signOutAction={noop}
+      />,
+    );
+
+    const avatar = screen
+      .getByRole('link', { name: /Lan Nguyen/ })
+      .querySelector('svg');
+    expect(avatar).toHaveClass('bg-primary-soft', 'text-primary-text');
+  });
+
   it('should show a sign-out icon on the user row that runs the given action', async () => {
     const signOutAction = vi.fn(async () => {});
     renderWithIntl(

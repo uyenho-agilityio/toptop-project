@@ -194,7 +194,7 @@ export const Sidebar = ({
           className="hover:bg-background flex min-w-0 flex-1 items-center gap-3 rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <UserRound
-            className="size-8 shrink-0 rounded-full bg-background p-1.5 text-muted-foreground"
+            className="size-8 shrink-0 rounded-full bg-primary-soft p-1.5 text-primary-text"
             aria-hidden
           />
           <div className="min-w-0">
