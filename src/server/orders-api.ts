@@ -1,6 +1,7 @@
 import 'server-only';
 
-import type { DateRange, FilterShop, MetricsComparison } from '@/types';
+import { overviewInputSchema } from '@/schemas';
+import type { FilterShop, MetricsComparison } from '@/types';
 import { createDb } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
@@ -22,8 +23,11 @@ export const loadFilterShopsForUser = (userId: string): Promise<FilterShop[]> =>
 /** The Overview's Orders and Revenue for the period and the chosen shops. */
 export const loadOverviewForUser = (
   userId: string,
-  input: { current: DateRange; previous: DateRange; shopIds: string[] },
-): Promise<MetricsComparison> =>
-  withDb(async db =>
-    loadOverviewComparison(db, await invitationScopeFor(db, userId), input),
+  input: unknown,
+): Promise<MetricsComparison> => {
+  // Every value is checked before it reaches a query (ranges and shop ids).
+  const checked = overviewInputSchema.parse(input);
+  return withDb(async db =>
+    loadOverviewComparison(db, await invitationScopeFor(db, userId), checked),
   );
+};

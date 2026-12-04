@@ -161,9 +161,14 @@ describe('loadOrderRecords', () => {
       shopIds: [SHOP_A1],
     });
 
-    expect(orders.map(order => [order.date, order.lines])).toEqual([
-      ['2026-11-23', [{ quantity: 1, price: 100_000, discount: 0 }]],
+    // Row order is not part of the contract, so compare the sorted pairs.
+    const pairs = orders
+      .map(order => ({ date: order.date, lines: order.lines }))
+      .sort((a, b) => a.lines[0].price - b.lines[0].price)
+      .map(({ date, lines }) => [date, lines]);
+    expect(pairs).toEqual([
       ['2026-11-23', [{ quantity: 1, price: 50_000, discount: 0 }]],
+      ['2026-11-23', [{ quantity: 1, price: 100_000, discount: 0 }]],
     ]);
   });
 
@@ -203,6 +208,26 @@ describe('loadOrderRecords', () => {
     });
 
     expect(orders).toEqual([]);
+  });
+
+  it('should still go through withBusiness when no shop is chosen, so a non-member is refused', async () => {
+    await expect(
+      loadOrderRecords(
+        testDb.db,
+        { businessId: 'biz-a', userId: 'user-b' },
+        { ...range, shopIds: [] },
+      ),
+    ).rejects.toThrow('not a member');
+  });
+
+  it('should still reject a call with no Business scope when no shop is chosen', async () => {
+    await expect(
+      loadOrderRecords(
+        testDb.db,
+        { businessId: '', userId: 'user-a' },
+        { ...range, shopIds: [] },
+      ),
+    ).rejects.toThrow('Tenant query rejected');
   });
 
   it('should read nothing when no shop is chosen', async () => {

@@ -45,9 +45,9 @@ export const loadOrderRecords = (
   scope: BusinessScope,
   { from, to, shopIds }: DateRange & { shopIds: readonly string[] },
 ): Promise<OrderRecord[]> => {
-  if (shopIds.length === 0) return Promise.resolve([]);
-
   return withBusiness(db, scope, async ({ tx, businessId }) => {
+    // No shop chosen reads nothing, but still runs inside withBusiness (membership and scope).
+    if (shopIds.length === 0) return [];
     const rows = await tx
       .select({
         id: salesOrder.id,
