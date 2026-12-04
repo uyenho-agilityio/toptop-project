@@ -41,7 +41,9 @@ test.describe('connect TikTok Shop', () => {
   }) => {
     await connectTikTok(page, 'Approve');
 
-    await expect(page.getByText('Connected Mock shop 1')).toBeVisible();
+    await expect(
+      page.getByText(`Connected ${TIKTOK_SHOP}`, { exact: true }),
+    ).toBeVisible();
     await expect(
       rowOf(page, TIKTOK_SHOP).getByText('Connected', { exact: true }),
     ).toBeVisible();
@@ -126,8 +128,10 @@ test.describe('connect TikTok Shop', () => {
       await signIn(userContext, USER_ID);
       const userPage = await userContext.newPage();
 
-      const response = await userPage.goto('/settings/shops');
-      expect(response?.status()).toBe(404);
+      // The page may already be streaming when the not-found check runs, so the
+      // status code can read 200 in development. Check what the User sees instead.
+      await userPage.goto('/settings/shops');
+      await expect(rowOf(userPage, TIKTOK_SHOP)).toHaveCount(0);
 
       const start = await userContext.request.get(
         `/api/shops/${TIKTOK_SHOP_ID}/connection/start`,

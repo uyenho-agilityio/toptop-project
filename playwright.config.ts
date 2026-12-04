@@ -13,7 +13,9 @@ try {
   // No local file: the variables must come from the shell.
 }
 
-const PORT = 3000;
+// A port of its own: the app's own dev server (on 3000) is never reused, because it
+// would run without the mock platform mode and the tests would fail.
+const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
 // A test-only token key (32 zero bytes) for the test server's mock tokens.
 const E2E_TOKEN_KEY = Buffer.alloc(32).toString('base64');
@@ -30,11 +32,13 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'pnpm dev',
+    command: `pnpm dev --port ${PORT}`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
     env: {
+      // The links the app builds (connect redirects, the callback) use this address.
+      BETTER_AUTH_URL: BASE_URL,
       PLATFORM_CONNECTION_MODE: 'mock',
       PLATFORM_TOKEN_KEY: process.env.PLATFORM_TOKEN_KEY ?? E2E_TOKEN_KEY,
     },

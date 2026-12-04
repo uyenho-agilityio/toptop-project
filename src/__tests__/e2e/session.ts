@@ -10,7 +10,6 @@ import type { BrowserContext } from '@playwright/test';
 // - BETTER_AUTH_SECRET: the app's secret, to sign the cookie.
 // Never point these at a production database: the helpers change the test rows.
 
-const BASE_URL = 'http://localhost:3000';
 export const BUSINESS_ID = 'e2e-biz';
 export const ADMIN_ID = 'e2e-admin';
 export const USER_ID = 'e2e-user';
@@ -126,7 +125,8 @@ export const signIn = async (context: BrowserContext, userId: string) => {
     {
       name: SESSION_COOKIE,
       value: encodeURIComponent(`${token}.${signature}`),
-      url: BASE_URL,
+      domain: 'localhost',
+      path: '/',
       httpOnly: true,
       secure: true,
       sameSite: 'Lax',
