@@ -491,5 +491,73 @@ describe('ShopManager', () => {
 
       await waitFor(() => expect(refresh).toHaveBeenCalled());
     });
+
+    it('should show an error row with its cause and a Reconnect link when a platform is configured', () => {
+      const failed: ShopView = {
+        ...hoaMaiTikTok,
+        id: 'shop-9',
+        name: 'Hoa Mai Failed',
+        connection: {
+          status: 'error',
+          externalShopId: 'tiktok_shop-1',
+          externalShopName: 'Mock shop 1',
+          connectedAt: '2026-12-01T09:00:00.000Z',
+          lastError: 'renewal_failed',
+          lastErrorAt: '2026-12-04T09:00:00.000Z',
+        },
+      };
+      renderWithIntl(
+        <ShopManager initialShops={[failed]} isConnectionAvailable />,
+      );
+
+      expect(rowOf('Hoa Mai Failed').getByText('Error')).toBeInTheDocument();
+      expect(
+        rowOf('Hoa Mai Failed').getByText(
+          'The renewal failed; TopTop will try again',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        rowOf('Hoa Mai Failed').getByRole('link', { name: 'Reconnect' }),
+      ).toHaveAttribute('href', connectionStartPath('shop-9'));
+    });
+
+    it.each([
+      [
+        'renewal_refused',
+        'The platform refused the renewal; reconnect the shop',
+      ],
+      ['renewal_failed', 'The renewal failed; TopTop will try again'],
+      ['authorization_ended', 'The authorization ended; reconnect the shop'],
+      [
+        'token_unreadable',
+        'The saved connection cannot be read; reconnect the shop',
+      ],
+    ] as const)(
+      'should show the plain cause sentence for %s, never a raw platform message',
+      (lastError, sentence) => {
+        renderWithIntl(
+          <ShopManager
+            initialShops={[
+              {
+                ...hoaMaiTikTok,
+                id: 'shop-10',
+                name: 'Hoa Mai Cause',
+                connection: {
+                  status: 'error',
+                  externalShopId: 'tiktok_shop-1',
+                  externalShopName: 'Mock shop 1',
+                  connectedAt: null,
+                  lastError,
+                  lastErrorAt: null,
+                },
+              },
+            ]}
+            isConnectionAvailable
+          />,
+        );
+
+        expect(rowOf('Hoa Mai Cause').getByText(sentence)).toBeInTheDocument();
+      },
+    );
   });
 });

@@ -13,7 +13,8 @@ export const personViewer = (
   modules,
   business: { name: profile.businessName },
   shops: [],
-  connectionIssueShops,
+  // Only an Admin's viewer carries the names, whatever the caller passes (T-36).
+  connectionIssueShops: profile.role === 'admin' ? connectionIssueShops : [],
   user: { name: profile.name, email: profile.email },
 });
 
