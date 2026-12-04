@@ -1,3 +1,7 @@
+// vnd and entry-date come first: schemas import them, and metrics imports schemas,
+// so they must be exported before metrics loads (see T-40).
+export * from './vnd';
+export * from './entry-date';
 export * from './styles';
 export * from './format';
 export * from './menu';
