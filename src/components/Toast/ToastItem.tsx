@@ -1,5 +1,12 @@
 import { CircleCheck, CircleX, Info, TriangleAlert, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+} from 'react';
 import { Alert, IconButton } from '@/components/commons';
 import { TIME_DISMISS } from '@/constants';
 import type { ToastEntry, ToastVariant, Variant } from '@/types';
@@ -11,7 +18,6 @@ const alertVariant: Record<ToastVariant, Variant> = {
   info: 'info',
 };
 
-// Errors and warnings interrupt a screen reader; the rest are quiet status.
 const alertRole = {
   success: 'status',
   warning: 'alert',
@@ -32,14 +38,21 @@ type ToastItemProps = {
   onClose: (id: string) => void;
 };
 
-// One message. A default toast closes itself after 15 seconds; the timer stops
-// while the pointer is over it or focus is inside it, and resumes with the time
-// that was left. A persistent toast (and every error) has no timer.
 export const ToastItem = ({ toast, closeLabel, onClose }: ToastItemProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const remainingMs = useRef(TIME_DISMISS);
   const isPaused = isHovered || isFocused;
+
+  const startHover = useCallback(() => setIsHovered(true), []);
+  const endHover = useCallback(() => setIsHovered(false), []);
+  const startFocus = useCallback(() => setIsFocused(true), []);
+  const endFocus = useCallback((event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setIsFocused(false);
+    }
+  }, []);
+  const closeToast = useCallback(() => onClose(toast.id), [onClose, toast.id]);
 
   useEffect(() => {
     if (toast.persistent || isPaused) return;
@@ -59,14 +72,10 @@ export const ToastItem = ({ toast, closeLabel, onClose }: ToastItemProps) => {
       role={alertRole[toast.variant]}
       icon={icons[toast.variant]}
       className="pointer-events-auto items-center shadow-md"
-      onPointerEnter={() => setIsHovered(true)}
-      onPointerLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
-      onBlur={event => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setIsFocused(false);
-        }
-      }}
+      onPointerEnter={startHover}
+      onPointerLeave={endHover}
+      onFocus={startFocus}
+      onBlur={endFocus}
     >
       <div className="flex items-center gap-sm">
         <p className="min-w-0 flex-1 break-words">{toast.message}</p>
@@ -76,7 +85,7 @@ export const ToastItem = ({ toast, closeLabel, onClose }: ToastItemProps) => {
           variant={alertVariant[toast.variant]}
           fill="ghost"
           size="xs"
-          onClick={() => onClose(toast.id)}
+          onClick={closeToast}
         />
       </div>
     </Alert>

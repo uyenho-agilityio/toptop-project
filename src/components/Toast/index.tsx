@@ -4,8 +4,6 @@ import { useTranslations } from 'next-intl';
 import { useToast } from '@/hooks';
 import { ToastItem } from './ToastItem';
 
-// The toast stack, fixed to the top-right corner (full width on phones).
-// Mounted once in the root layout, so a toast shows on every page.
 export const Toast = () => {
   const t = useTranslations('Toast');
   const { toasts, dismissToast } = useToast();
