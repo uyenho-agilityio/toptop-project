@@ -114,7 +114,7 @@ export const ShopFormDialog = ({
           </div>
 
           {mode === 'add' ? (
-            <fieldset className="flex flex-col gap-xs">
+            <fieldset className="flex flex-col gap-md">
               <legend className="text-sm font-medium">
                 {t('platformLabel')}
               </legend>
