@@ -64,12 +64,14 @@ describe('ShopFilter', () => {
     expect(screen.getByRole('combobox', { name: 'Shop' })).toBeDisabled();
   });
 
-  it('should hide both selects when there is one shop to choose', () => {
+  it('should show the shop select disabled and hide the platform select when there is one shop', () => {
     renderWithIntl(<ShopFilter shops={[TIKTOK_A]} />);
 
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('combobox', { name: 'Platform' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Shop' })).toBeDisabled();
   });
-
   it('should list All platforms and each platform with an active shop', () => {
     renderWithIntl(<ShopFilter shops={mixed} />);
 

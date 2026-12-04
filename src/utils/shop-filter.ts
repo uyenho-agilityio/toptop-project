@@ -41,10 +41,9 @@ export const resolveShopFilter = (
   const shopOptions = shops.filter(
     shop => platform === null || shop.platform === platform,
   );
-  // The shop select stays visible once a platform is chosen, so the layout does not
-  // jump; it is disabled when there is no real choice. With All platforms it hides
-  // when there is one shop to choose.
-  const isShopShown = shopOptions.length > 1 || platform !== null;
+  // The shop select stays visible while the Business has an active shop, so the
+  // layout does not jump; it is disabled when there is no real choice.
+  const isShopShown = shops.length > 0;
   const isShopDisabled = shopOptions.length <= 1;
 
   // A shop counts only when it is one of the choices.

@@ -40,11 +40,16 @@ describe('resolveShopFilter: what the selects show', () => {
     expect(resolveShopFilter({}, mixed).isShopShown).toBe(true);
   });
 
-  it('should hide the shop select when there is only one shop to choose', () => {
-    expect(resolveShopFilter({}, oneShop).isShopShown).toBe(false);
-    expect(resolveShopFilter({}, []).isShopShown).toBe(false);
+  it('should show the shop select disabled when there is only one shop to choose', () => {
+    const result = resolveShopFilter({}, oneShop);
+
+    expect(result.isShopShown).toBe(true);
+    expect(result.isShopDisabled).toBe(true);
   });
 
+  it('should hide the shop select when the Business has no active shop', () => {
+    expect(resolveShopFilter({}, []).isShopShown).toBe(false);
+  });
   it('should keep the shop select, disabled, when the chosen platform has one shop (no layout jump)', () => {
     const result = resolveShopFilter({ platform: 'shopee' }, mixed);
 

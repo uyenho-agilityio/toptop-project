@@ -1,11 +1,11 @@
 import { cn } from '@/utils';
 
-type MissingReason = 'notEntered' | 'notSynced';
+type MissingReason = 'notEntered' | 'notSynced' | 'noAccess';
 
 type DataValueProps<T extends number | string> = {
   /** `null` or `undefined` means the data is missing. A real 0 is a value. */
   value: T | null | undefined;
-  /** Why the value would be missing: not entered by a person, or not synced from a platform. */
+  /** Why the value would be missing: not entered, not synced, or not in the person's access. */
   missingReason: MissingReason;
   /** Translated texts for a missing value (the `DataValue` messages). */
   labels: Record<'notAvailable' | MissingReason, string>;
@@ -27,7 +27,7 @@ export const DataValue = <T extends number | string>({
         title={labels[missingReason]}
         className={cn('text-muted-foreground italic', className)}
       >
-        {labels.notAvailable}
+        {missingReason === 'noAccess' ? labels.noAccess : labels.notAvailable}
       </span>
     );
   }

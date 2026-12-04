@@ -173,10 +173,23 @@ describe('MetricCard', () => {
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
-  it('should render nothing when the user cannot open the module', () => {
-    const { container } = card({ isOpen: false });
+  it('should show a no-access note and no link when the user cannot open the module', () => {
+    card({
+      isOpen: false,
+      value: null,
+      missingReason: 'noAccess',
+      change: undefined,
+    });
 
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.getByText('Net revenue')).toBeInTheDocument();
+    expect(screen.getByText('No access to this module')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('should keep the card a link when the user can open the module', () => {
+    card();
+
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/sales');
   });
 
   it('should merge a className from the caller', () => {
