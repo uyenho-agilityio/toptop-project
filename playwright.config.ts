@@ -6,8 +6,9 @@ import { defineConfig, devices } from '@playwright/test';
 // src/__tests__/e2e/session.ts for what the database needs.
 
 // Reads the local environment file (BETTER_AUTH_SECRET and the rest), if it exists.
+// Node's default is `.env`, which this project does not use.
 try {
-  process.loadEnvFile();
+  process.loadEnvFile('.env.local');
 } catch {
   // No local file: the variables must come from the shell.
 }
