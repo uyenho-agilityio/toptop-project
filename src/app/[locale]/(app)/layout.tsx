@@ -21,7 +21,8 @@ const AppLayout = async ({ children, params }: AppLayoutProps) => {
   // does not run again on a client-side navigation.
   // The signed-in person's name, email, role and Business come from the
   // database (T-19); the granted modules come from the database too (T-14),
-  // so the menu shows only what the person may open. Nothing is sample data.
+  // so the menu shows only what the person may open. The shell never shows
+  // sample accounts or shops; Overview demo metrics are a separate, spec-listed case.
   const profile = await getCurrentProfile();
   const access = await getAccess();
   const modules =
