@@ -369,3 +369,100 @@ export const shop = pgTable(
     businessIsolation('shop_business_isolation'),
   ],
 );
+
+// One connection per shop (T-31A, design m1-data-model "Platform connections",
+// decision D-3). The row stays after a disconnect (status `disconnected`, tokens
+// cleared). Tokens are AES-GCM ciphertext (Q-CON-3). Tenant table: RLS by Business.
+export const platformConnection = pgTable(
+  'platform_connection',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    platformCode: text()
+      .notNull()
+      .references(() => platform.code, { onDelete: 'restrict' }),
+    status: text().notNull().default('connected'),
+    externalShopId: text(),
+    externalShopName: text(),
+    accessTokenEncrypted: text(),
+    refreshTokenEncrypted: text(),
+    tokenExpiresAt: timestamp({ withTimezone: true }),
+    refreshTokenExpiresAt: timestamp({ withTimezone: true }),
+    scopes: text().array(),
+    connectedAt: timestamp({ withTimezone: true }),
+    disconnectedAt: timestamp({ withTimezone: true }),
+    lastSyncAt: timestamp({ withTimezone: true }),
+    lastSyncStatus: text(),
+    lastError: text(),
+    lastErrorAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  table => [
+    // The connection stays in the shop's Business and on the shop's platform.
+    foreignKey({
+      columns: [table.businessId, table.shopId, table.platformCode],
+      foreignColumns: [shop.businessId, shop.id, shop.platformCode],
+    }).onDelete('restrict'),
+    unique('platform_connection_shop_id_key').on(table.shopId),
+    // One platform shop is connected to one TopTop shop in the whole app (Q-CON-4).
+    // A disconnected row keeps its platform shop id for the history, but releases
+    // it: after a disconnect any platform shop can be connected (Q-CON-7).
+    uniqueIndex('platform_connection_platform_external_shop_key')
+      .on(table.platformCode, table.externalShopId)
+      .where(
+        sql`${table.externalShopId} is not null and ${table.status} <> 'disconnected'`,
+      ),
+    index('platform_connection_business_id_idx').on(table.businessId),
+    index('platform_connection_status_idx').on(table.status),
+    check(
+      'platform_connection_status_check',
+      sql`${table.status} in ('connected', 'expired', 'error', 'disconnected')`,
+    ),
+    check(
+      'platform_connection_last_sync_status_check',
+      sql`${table.lastSyncStatus} in ('running', 'succeeded', 'failed')`,
+    ),
+    businessIsolation('platform_connection_business_isolation'),
+  ],
+);
+
+// A one-time authorization `state` (T-31A, OAuth rules). Only its SHA-256 is kept,
+// with the shop and the Admin it was issued to, and the expiry. After the callback
+// it holds the platform shops to pick from when there are several (Q-CON-5), with
+// their encrypted tokens until the Admin picks one. Tenant table: RLS by Business.
+export const platformAuthState = pgTable(
+  'platform_auth_state',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    stateHash: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    usedAt: timestamp({ withTimezone: true }),
+    pendingShops:
+      jsonb().$type<{ externalShopId: string; externalShopName: string }[]>(),
+    pendingTokensEncrypted: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    unique('platform_auth_state_state_hash_key').on(table.stateHash),
+    index('platform_auth_state_business_id_idx').on(table.businessId),
+    businessIsolation('platform_auth_state_business_isolation'),
+  ],
+);

@@ -17,3 +17,6 @@ export * from './permissions';
 export * from './dev-sign-in';
 export * from './change-log-api';
 export * from './shops-api';
+export * from './connections-api';
+export * from './platform/mock';
+export * from './secrets';

@@ -26,6 +26,11 @@ export type {
   Shop,
   User,
 } from './models';
+export type {
+  PlatformShopChoice,
+  RefreshSummary,
+  ShopConnectionView,
+} from './connection';
 export type { ShopView } from './shop';
 export type {
   ModuleCode,

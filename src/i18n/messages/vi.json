@@ -245,6 +245,48 @@
     "addSubmit": "Thêm cửa hàng",
     "save": "Lưu",
     "openFromSettings": "Cửa hàng",
-    "settingsDescription": "Thêm, đổi tên, tắt và bật lại các cửa hàng của doanh nghiệp này."
+    "settingsDescription": "Thêm, đổi tên, tắt và bật lại các cửa hàng của doanh nghiệp này.",
+    "connect": "Kết nối",
+    "reconnect": "Kết nối lại",
+    "disconnect": "Ngắt kết nối",
+    "connectUnavailable": "Chưa có sẵn",
+    "chooseShop": "Chọn gian hàng",
+    "connectionNotConnected": "Chưa kết nối",
+    "connectionStatus": {
+      "connected": "Đã kết nối",
+      "expired": "Đã hết hạn",
+      "error": "Lỗi",
+      "disconnected": "Đã ngắt"
+    },
+    "errorCause": {
+      "renewal_refused": "Sàn từ chối gia hạn; hãy kết nối lại gian hàng",
+      "renewal_failed": "Gia hạn thất bại; TopTop sẽ thử lại",
+      "authorization_ended": "Ủy quyền đã hết hạn; hãy kết nối lại gian hàng",
+      "token_unreadable": "Không đọc được kết nối đã lưu; hãy kết nối lại gian hàng"
+    },
+    "disconnectTitle": "Ngắt kết nối {name}?",
+    "disconnectBody": "TopTop ngừng dùng kết nối sàn của gian hàng này. Dữ liệu của gian hàng vẫn được giữ, và bạn có thể kết nối lại sau.",
+    "chooserTitle": "Chọn gian hàng để kết nối",
+    "chooserBody": "Sàn trả về nhiều hơn một gian hàng. Hãy chọn gian hàng của {name}.",
+    "chooserConfirm": "Kết nối gian hàng này",
+    "connectFailed": "Không kết nối được gian hàng. Hãy thử lại.",
+    "notice": {
+      "connected": "Đã kết nối {name}",
+      "choose": "Chọn gian hàng để kết nối",
+      "cancelled": "Đã hủy kết nối. Không có gì thay đổi.",
+      "failed": "Không kết nối được gian hàng. Hãy thử lại.",
+      "different": "Đây là gian hàng khác: hãy ngắt kết nối trước, rồi kết nối lại",
+      "taken": "Gian hàng trên sàn này đã được kết nối với một gian hàng khác",
+      "expired": "Liên kết kết nối đã hết hạn; hãy thử lại"
+    }
+  },
+  "MockAuthorize": {
+    "title": "Ủy quyền sàn giả lập",
+    "description": "Trang này thay cho sàn trong lúc TopTop đang phát triển. Không dùng tài khoản người bán thật và không gửi gì tới sàn.",
+    "groupLabel": "Sàn giả lập",
+    "approve": "Đồng ý",
+    "approveMany": "Đồng ý với hai gian hàng",
+    "approveShort": "Đồng ý với token 1 phút",
+    "deny": "Từ chối"
   }
 }

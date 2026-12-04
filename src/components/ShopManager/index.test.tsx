@@ -1,9 +1,12 @@
+import { StrictMode } from 'react';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '../__tests__/intl';
 import { ShopManager } from '.';
 import type { ShopView } from '@/types';
+import { toastStore } from '@/stores';
+import { connectionStartPath } from '@/utils';
 
 const hoaMaiTikTok: ShopView = {
   id: 'shop-1',
@@ -11,6 +14,8 @@ const hoaMaiTikTok: ShopView = {
   platform: 'tiktok_shop',
   status: 'active',
   createdAt: '2026-12-03T10:00:00.000Z',
+  connection: null,
+  choices: [],
 };
 
 const hoaMaiShopee: ShopView = {
@@ -19,6 +24,8 @@ const hoaMaiShopee: ShopView = {
   platform: 'shopee',
   status: 'active',
   createdAt: '2026-12-03T10:05:00.000Z',
+  connection: null,
+  choices: [],
 };
 
 const oldShop: ShopView = {
@@ -27,6 +34,8 @@ const oldShop: ShopView = {
   platform: 'shopee',
   status: 'inactive',
   createdAt: '2026-11-01T10:00:00.000Z',
+  connection: null,
+  choices: [],
 };
 
 afterEach(() => {
@@ -154,5 +163,207 @@ describe('ShopManager', () => {
       screen.getByRole('heading', { name: 'Rename shop' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Shop name')).toHaveValue('Hoa Mai TikTok');
+  });
+
+  describe('platform connections (T-31A)', () => {
+    const connectedTikTok: ShopView = {
+      ...hoaMaiTikTok,
+      id: 'shop-4',
+      name: 'Hoa Mai Live',
+      connection: {
+        status: 'connected',
+        externalShopId: 'tiktok_shop-1',
+        externalShopName: 'Mock shop 1',
+        connectedAt: '2026-12-04T09:00:00.000Z',
+        lastError: null,
+        lastErrorAt: null,
+      },
+    };
+    const expiredTikTok: ShopView = {
+      ...hoaMaiTikTok,
+      id: 'shop-5',
+      name: 'Hoa Mai Expired',
+      connection: {
+        status: 'expired',
+        externalShopId: 'tiktok_shop-1',
+        externalShopName: 'Mock shop 1',
+        connectedAt: '2026-12-01T09:00:00.000Z',
+        lastError: 'authorization_ended',
+        lastErrorAt: '2026-12-04T09:00:00.000Z',
+      },
+    };
+
+    it('should link Connect to the start of the authorization for a TikTok Shop with no connection', () => {
+      renderWithIntl(
+        <ShopManager initialShops={[hoaMaiTikTok]} isConnectionAvailable />,
+      );
+
+      expect(
+        rowOf('Hoa Mai TikTok').getByRole('link', { name: 'Connect' }),
+      ).toHaveAttribute('href', connectionStartPath('shop-1'));
+    });
+
+    it('should offer Reconnect on an expired connection and show its cause', () => {
+      renderWithIntl(
+        <ShopManager initialShops={[expiredTikTok]} isConnectionAvailable />,
+      );
+
+      expect(
+        rowOf('Hoa Mai Expired').getByRole('link', { name: 'Reconnect' }),
+      ).toBeInTheDocument();
+      expect(
+        rowOf('Hoa Mai Expired').getByText(
+          'The authorization ended; reconnect the shop',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('should disable Connect with the note "not available yet" when no platform is configured', () => {
+      renderWithIntl(<ShopManager initialShops={[hoaMaiTikTok]} />);
+
+      expect(
+        rowOf('Hoa Mai TikTok').getByRole('button', { name: 'Connect' }),
+      ).toBeDisabled();
+      expect(
+        rowOf('Hoa Mai TikTok').getByText('Not available yet'),
+      ).toBeInTheDocument();
+    });
+
+    it('should not offer a connection for Shopee yet (T-32A)', () => {
+      renderWithIntl(
+        <ShopManager initialShops={[hoaMaiShopee]} isConnectionAvailable />,
+      );
+
+      expect(
+        rowOf('Hoa Mai Shopee').getByRole('button', { name: 'Connect' }),
+      ).toBeDisabled();
+    });
+
+    it('should ask for confirmation before disconnecting, then show the shop as disconnected', async () => {
+      const user = userEvent.setup();
+      const fetchMock = mockFetch(
+        Response.json({
+          ...connectedTikTok,
+          connection: { ...connectedTikTok.connection, status: 'disconnected' },
+        }),
+      );
+      renderWithIntl(
+        <ShopManager initialShops={[connectedTikTok]} isConnectionAvailable />,
+      );
+
+      await user.click(
+        rowOf('Hoa Mai Live').getByRole('button', { name: 'Disconnect' }),
+      );
+      expect(
+        await screen.findByRole('heading', {
+          name: 'Disconnect Hoa Mai Live?',
+        }),
+      ).toBeInTheDocument();
+      expect(fetchMock).not.toHaveBeenCalled();
+
+      const dialog = screen.getByRole('dialog');
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Disconnect' }),
+      );
+      await waitFor(() =>
+        expect(
+          rowOf('Hoa Mai Live').getByText('Disconnected'),
+        ).toBeInTheDocument(),
+      );
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/shops/shop-4/connection/disconnect',
+        expect.objectContaining({ method: 'POST' }),
+      );
+    });
+
+    it('should show a success toast when a connection returned to the app', async () => {
+      const add = vi.spyOn(toastStore, 'add');
+      renderWithIntl(
+        <ShopManager
+          initialShops={[hoaMaiTikTok]}
+          isConnectionAvailable
+          notice={{ kind: 'connected', shopName: 'Hoa Mai TikTok' }}
+        />,
+      );
+
+      await waitFor(() =>
+        expect(add).toHaveBeenCalledWith(
+          expect.objectContaining({
+            message: 'Connected Hoa Mai TikTok',
+            variant: 'success',
+          }),
+        ),
+      );
+    });
+
+    it('should show a notice toast once, even when React runs the effect twice', async () => {
+      const add = vi.spyOn(toastStore, 'add');
+      renderWithIntl(
+        <StrictMode>
+          <ShopManager
+            initialShops={[hoaMaiTikTok]}
+            isConnectionAvailable
+            notice={{ kind: 'expired' }}
+          />
+        </StrictMode>,
+      );
+
+      await waitFor(() => expect(add).toHaveBeenCalled());
+      expect(add).toHaveBeenCalledTimes(1);
+    });
+
+    it('should open the picker by itself after a returned authorization with several shops', async () => {
+      const choosing: ShopView = {
+        ...hoaMaiTikTok,
+        choices: [
+          { externalShopId: 'tiktok_shop-1', externalShopName: 'Mock shop 1' },
+          { externalShopId: 'tiktok_shop-2', externalShopName: 'Mock shop 2' },
+        ],
+      };
+      renderWithIntl(
+        <ShopManager
+          initialShops={[choosing]}
+          isConnectionAvailable
+          notice={{
+            kind: 'choose',
+            shopId: choosing.id,
+            shopName: choosing.name,
+          }}
+        />,
+      );
+
+      expect(
+        await screen.findByRole('heading', {
+          name: 'Choose the shop to connect',
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it('should show the picker when a returned authorization has several platform shops', () => {
+      renderWithIntl(
+        <ShopManager
+          initialShops={[
+            {
+              ...hoaMaiTikTok,
+              choices: [
+                {
+                  externalShopId: 'tiktok_shop-1',
+                  externalShopName: 'Mock shop 1',
+                },
+                {
+                  externalShopId: 'tiktok_shop-2',
+                  externalShopName: 'Mock shop 2',
+                },
+              ],
+            },
+          ]}
+          isConnectionAvailable
+        />,
+      );
+
+      expect(
+        rowOf('Hoa Mai TikTok').getByRole('button', { name: 'Choose shop' }),
+      ).toBeInTheDocument();
+    });
   });
 });

@@ -17,6 +17,7 @@ describe('parseServerEnv', () => {
   it('should return the parsed variables when all are set', () => {
     expect(parseServerEnv(valid)).toEqual({
       ...valid,
+      PLATFORM_CONNECTION_MODE: 'off',
       SYSTEM_ADMIN_EMAIL: null,
     });
   });

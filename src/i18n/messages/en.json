@@ -245,6 +245,48 @@
     "addSubmit": "Add shop",
     "save": "Save",
     "openFromSettings": "Shops",
-    "settingsDescription": "Add, rename, deactivate and reactivate the shops of this Business."
+    "settingsDescription": "Add, rename, deactivate and reactivate the shops of this Business.",
+    "connect": "Connect",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "connectUnavailable": "Not available yet",
+    "chooseShop": "Choose shop",
+    "connectionNotConnected": "Not connected",
+    "connectionStatus": {
+      "connected": "Connected",
+      "expired": "Expired",
+      "error": "Error",
+      "disconnected": "Disconnected"
+    },
+    "errorCause": {
+      "renewal_refused": "The platform refused the renewal; reconnect the shop",
+      "renewal_failed": "The renewal failed; TopTop will try again",
+      "authorization_ended": "The authorization ended; reconnect the shop",
+      "token_unreadable": "The saved connection cannot be read; reconnect the shop"
+    },
+    "disconnectTitle": "Disconnect {name}?",
+    "disconnectBody": "TopTop stops using this shop's platform connection. The shop's records stay, and you can connect the shop again later.",
+    "chooserTitle": "Choose the shop to connect",
+    "chooserBody": "The platform returned more than one shop. Pick the shop that belongs to {name}.",
+    "chooserConfirm": "Connect this shop",
+    "connectFailed": "Could not connect the shop. Try again.",
+    "notice": {
+      "connected": "Connected {name}",
+      "choose": "Choose the shop to connect",
+      "cancelled": "Connection cancelled. Nothing changed.",
+      "failed": "Could not connect the shop. Try again.",
+      "different": "This is a different shop: disconnect first, then connect",
+      "taken": "This platform shop is already connected to another shop",
+      "expired": "The connection link expired; try again"
+    }
+  },
+  "MockAuthorize": {
+    "title": "Mock platform authorization",
+    "description": "This page stands in for the platform while TopTop is in development. No real seller account is used, and nothing is sent to the platform.",
+    "groupLabel": "Mock platform",
+    "approve": "Approve",
+    "approveMany": "Approve with two shops",
+    "approveShort": "Approve with a 1-minute token",
+    "deny": "Deny"
   }
 }
