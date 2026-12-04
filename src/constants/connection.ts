@@ -24,10 +24,12 @@ export const CONNECTION_ERROR_CODES = [
 
 export type ConnectionErrorCode = (typeof CONNECTION_ERROR_CODES)[number];
 
-// The platforms that can be connected in this version. TikTok Shop is M2 T-31A;
-// Shopee joins with T-32A by adding its code here and an adapter.
+// The platforms that can be connected in this version: TikTok Shop (T-31A) and
+// Shopee (T-32A). A platform joins by adding its code here; its adapter comes
+// from `adapterFor` in src/server/platform.
 export const CONNECTABLE_PLATFORMS: readonly ShopPlatformCode[] = [
   'tiktok_shop',
+  'shopee',
 ];
 
 // `off`: no connection can start, the Connect button is disabled with the note
