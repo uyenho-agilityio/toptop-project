@@ -4,6 +4,8 @@ import {
   FROM_PARAM,
   PERIOD_PARAM,
   PERIODS,
+  PLATFORM_PARAM,
+  SHOP_PARAM,
   TO_PARAM,
 } from '@/constants';
 import type {
@@ -50,11 +52,18 @@ export const parsePeriodMode = (
 
 /**
  * The filter params of a URL, as a query string for links, so the shared
- * period moves with the person between modules (T-24). Other params stay out.
+ * period, platform and shop move with the person between modules (T-24).
+ * Other params stay out.
  */
 export const getFilterQuery = (searchParams: URLSearchParams) => {
   const query = new URLSearchParams();
-  for (const key of [PERIOD_PARAM, FROM_PARAM, TO_PARAM]) {
+  for (const key of [
+    PERIOD_PARAM,
+    FROM_PARAM,
+    TO_PARAM,
+    PLATFORM_PARAM,
+    SHOP_PARAM,
+  ]) {
     const value = searchParams.get(key);
     if (value !== null) query.set(key, value);
   }

@@ -5,6 +5,7 @@ import {
   getCurrentProfile,
   hasPermission,
   loadConnectionIssueShopsForUser,
+  loadFilterShopsForUser,
   permittedModulesFor,
   signOut,
 } from '@/server';
@@ -24,7 +25,7 @@ const AppLayout = async ({ children, params }: AppLayoutProps) => {
   // The signed-in person's name, email, role and Business come from the
   // database (T-19); the granted modules come from the database too (T-14),
   // so the menu shows only what the person may open. The shell never shows
-  // sample accounts or shops; Overview demo metrics are a separate, spec-listed case.
+  // sample accounts; the active shops come only into the platform and shop filter (T-23).
   const profile = await getCurrentProfile();
   const access = await getAccess();
   const modules =
@@ -43,8 +44,14 @@ const AppLayout = async ({ children, params }: AppLayoutProps) => {
       ? systemAdminViewer(access.session.user)
       : emptyViewer();
 
+  // The active shops for the filter (T-23): any signed-in member of the Business.
+  const filterShops =
+    profile && access.status === 'allowed'
+      ? await loadFilterShopsForUser(access.session.user.id)
+      : [];
+
   return (
-    <AppShell viewer={viewer} signOutAction={signOut}>
+    <AppShell viewer={viewer} signOutAction={signOut} filterShops={filterShops}>
       {children}
     </AppShell>
   );

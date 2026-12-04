@@ -253,7 +253,7 @@ describe('Sidebar', () => {
     );
   });
 
-  it('should keep a custom range in the module links', () => {
+  it('should keep a custom range and the shop in the module links (T-23)', () => {
     url.search = 'period=custom&from=2026-11-01&to=2026-11-23&shop=a';
     renderWithIntl(
       <Sidebar
@@ -265,7 +265,7 @@ describe('Sidebar', () => {
 
     expect(screen.getByRole('link', { name: 'Finance' })).toHaveAttribute(
       'href',
-      '/finance?period=custom&from=2026-11-01&to=2026-11-23',
+      '/finance?period=custom&from=2026-11-01&to=2026-11-23&shop=a',
     );
   });
 });

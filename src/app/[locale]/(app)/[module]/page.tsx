@@ -11,21 +11,40 @@ import { notFound, redirect } from 'next/navigation';
 import { ComingSoon, MetricCard } from '@/components';
 import {
   APP_MODULES,
+  CUSTOM_PERIOD,
   DEFAULT_LOCALE,
   LOCALES,
-  SAMPLE_OVERVIEW_METRICS,
 } from '@/constants';
-import { permittedModulesFor, requireAccess } from '@/server';
+import {
+  loadFilterShopsForUser,
+  loadOverviewForUser,
+  permittedModulesFor,
+  requireAccess,
+} from '@/server';
 import type { Locale, MetricName, ModuleCode } from '@/types';
 import {
-  compareMetrics,
   formatMoneyCompact,
   formatNumber,
+  getCustomPeriodRange,
   getModuleRedirect,
+  getPeriodRange,
+  parsePeriodMode,
+  resolveShopFilter,
+  vietnamToday,
 } from '@/utils';
+
+// The URL params the Overview reads: the period (Q-PER-4) and the platform and shop (Q-FLT-2).
+type OverviewQuery = {
+  period?: string;
+  from?: string;
+  to?: string;
+  platform?: string;
+  shop?: string;
+};
 
 type ModulePageProps = {
   params: Promise<{ locale: string; module: string }>;
+  searchParams: Promise<OverviewQuery>;
 };
 
 const isModuleCode = (code: string): code is ModuleCode =>
@@ -76,16 +95,32 @@ const OVERVIEW_CARDS: readonly OverviewCard[] = [
 
 type OverviewProps = {
   locale: Locale;
+  userId: string;
   modules: readonly ModuleCode[];
+  query: OverviewQuery;
 };
 
-// The Overview's key numbers, from the fixed demo set until orders sync (M2).
-const Overview = async ({ locale, modules }: OverviewProps) => {
+// The Overview's Orders and Revenue come from the imported orders through the
+// engine (spec Q-FLT-3); Cost and Profit stay "not entered" (Q-ENG-1).
+const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
   const t = await getTranslations('Overview');
-  const comparison = compareMetrics(
-    SAMPLE_OVERVIEW_METRICS.current,
-    SAMPLE_OVERVIEW_METRICS.previous,
+  const today = vietnamToday(new Date());
+  const mode = parsePeriodMode(query.period);
+  const range =
+    mode === CUSTOM_PERIOD
+      ? getCustomPeriodRange(query.from, query.to, today)
+      : getPeriodRange(mode, today);
+  const filter = resolveShopFilter(
+    { platform: query.platform, shop: query.shop },
+    await loadFilterShopsForUser(userId),
   );
+  // Without Sales access the orders are not read at all (their cards are hidden).
+  const shopIds = modules.includes('sales') ? filter.shopIds : [];
+  const comparison = await loadOverviewForUser(userId, {
+    current: range.current,
+    previous: range.previous,
+    shopIds,
+  });
 
   return (
     <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-4">
@@ -121,11 +156,12 @@ const Overview = async ({ locale, modules }: OverviewProps) => {
 // or Tax for a User) is not shown: they go to their first allowed module
 // instead (spec "Edge cases"). With no module at all, the shell shows its
 // no-access state.
-const ModulePage = async ({ params }: ModulePageProps) => {
+const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
   const { locale, module } = await params;
   if (!isModuleCode(module)) notFound();
   setRequestLocale(locale);
   const access = await requireAccess();
+  const query = await searchParams;
   const modules = await permittedModulesFor(access);
   const target = getModuleRedirect(modules, module);
   // No module at all: the shell shows its no-access state. Otherwise redirect.
@@ -136,7 +172,9 @@ const ModulePage = async ({ params }: ModulePageProps) => {
     return (
       <Overview
         locale={hasLocale(LOCALES, locale) ? locale : DEFAULT_LOCALE}
+        userId={access.session.user.id}
         modules={modules}
+        query={query}
       />
     );
   }

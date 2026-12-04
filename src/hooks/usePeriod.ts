@@ -3,7 +3,6 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CUSTOM_PERIOD, FROM_PARAM, PERIOD_PARAM, TO_PARAM } from '@/constants';
-import { usePathname, useRouter } from '@/i18n';
 import type { Period } from '@/types';
 import {
   getCustomPeriodRange,
@@ -11,6 +10,7 @@ import {
   parsePeriodMode,
   vietnamToday,
 } from '@/utils';
+import { useQueryEdit } from './useQueryEdit';
 
 /**
  * The shared period of the filter, kept in the URL (Q-PER-4), with its range
@@ -20,8 +20,7 @@ import {
  */
 export const usePeriod = () => {
   const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const router = useRouter();
+  const replaceQuery = useQueryEdit();
   const today = vietnamToday(new Date());
   const period = parsePeriodMode(searchParams.get(PERIOD_PARAM));
   const range =
@@ -32,16 +31,6 @@ export const usePeriod = () => {
           today,
         )
       : getPeriodRange(period, today);
-
-  // A copy keeps every value of a repeated param, such as `shop=a&shop=b`.
-  const replaceQuery = useCallback(
-    (edit: (query: URLSearchParams) => void) => {
-      const query = new URLSearchParams(searchParams);
-      edit(query);
-      router.replace(`${pathname}?${query}`, { scroll: false });
-    },
-    [pathname, router, searchParams],
-  );
 
   // A quick period leaves Custom, so the custom dates are removed.
   const setPeriod = useCallback(

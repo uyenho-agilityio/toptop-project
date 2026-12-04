@@ -198,13 +198,13 @@ describe('getCustomPeriodRange', () => {
 });
 
 describe('getFilterQuery', () => {
-  it('should keep only the period and custom date params', () => {
+  it('should keep only the period, custom date, platform and shop params', () => {
     const params = new URLSearchParams(
-      'period=custom&from=2026-11-01&to=2026-11-23&shop=a&tab=x',
+      'period=custom&from=2026-11-01&to=2026-11-23&platform=shopee&shop=a&tab=x',
     );
 
     expect(getFilterQuery(params)).toBe(
-      '?period=custom&from=2026-11-01&to=2026-11-23',
+      '?period=custom&from=2026-11-01&to=2026-11-23&platform=shopee&shop=a',
     );
   });
 
@@ -214,8 +214,15 @@ describe('getFilterQuery', () => {
     );
   });
 
+  it('should keep the shop and platform on their own (T-23, kept across modules)', () => {
+    expect(getFilterQuery(new URLSearchParams('shop=abc'))).toBe('?shop=abc');
+    expect(getFilterQuery(new URLSearchParams('platform=tiktok_shop'))).toBe(
+      '?platform=tiktok_shop',
+    );
+  });
+
   it('should return an empty string when no filter param is set', () => {
-    expect(getFilterQuery(new URLSearchParams('shop=a'))).toBe('');
+    expect(getFilterQuery(new URLSearchParams('tab=x'))).toBe('');
     expect(getFilterQuery(new URLSearchParams(''))).toBe('');
   });
 });

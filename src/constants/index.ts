@@ -16,5 +16,6 @@ export * from './sample-data';
 export * from './change-log';
 export * from './toast';
 export * from './shop';
+export * from './filter';
 export * from './connection';
 export * from './manual-entry';
