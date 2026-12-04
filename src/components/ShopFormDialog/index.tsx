@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useId, useState, type FormEvent } from 'react';
-import { Alert, Button, Input, Text } from '@/components/commons';
+import { Button, Input, Text } from '@/components/commons';
 import {
   Dialog,
   DialogContent,
@@ -143,7 +143,11 @@ export const ShopFormDialog = ({
             </Text>
           )}
 
-          {failure && <Alert>{failureMessage[failure]}</Alert>}
+          {failure && (
+            <Text variant="error" size="sm" role="alert">
+              {failureMessage[failure]}
+            </Text>
+          )}
 
           <div className="flex justify-end gap-sm">
             <Button

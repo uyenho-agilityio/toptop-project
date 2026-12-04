@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Alert, Button, Heading, Text } from '@/components/commons';
+import { Button, Heading, Text } from '@/components/commons';
 import { ShopFormDialog } from '@/components/ShopFormDialog';
 import {
   Dialog,
@@ -81,7 +81,11 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
         <Button onClick={() => setForm({ mode: 'add' })}>{t('add')}</Button>
       </div>
 
-      {isFailed && <Alert>{t('saveFailed')}</Alert>}
+      {isFailed && (
+        <Text variant="error" size="sm" role="alert">
+          {t('saveFailed')}
+        </Text>
+      )}
 
       {shops.length === 0 ? (
         <Text variant="muted">{t('empty')}</Text>
