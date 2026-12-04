@@ -3,7 +3,14 @@ import type { BusinessScope } from './business-scope';
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-/** One order as the engine reads it (spec Q-ENG-2). Money is integer VND (Q-ENG-7). */
+/** One line of an order: value = quantity x price - discount (Q-ENG-4). Money is integer VND (Q-ENG-7). */
+export type OrderLineRecord = {
+  quantity: number;
+  price: number;
+  discount: number;
+};
+
+/** One order as the engine reads it (spec Q-ENG-2): its lines are summed into its value. */
 export type OrderRecord = {
   id: string;
   businessId: string;
@@ -11,9 +18,7 @@ export type OrderRecord = {
   /** The order day in Vietnam time, `yyyy-mm-dd`. */
   date: string;
   status: OrderStatus;
-  quantity: number;
-  price: number;
-  discount: number;
+  lines: readonly OrderLineRecord[];
 };
 
 /** Inclusive range of Vietnam days, `yyyy-mm-dd`. */
@@ -36,8 +41,9 @@ export type MetricsInput = {
 };
 
 export type Metrics = {
-  orderCount: number;
-  netRevenue: number;
+  /** Not entered when no shop is selected (Q-FLT-3). */
+  orderCount: MetricValue;
+  netRevenue: MetricValue;
   /** Cost and profit arrive in M4 (Q-ENG-1). */
   cost: MetricValue;
   profit: MetricValue;

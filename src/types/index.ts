@@ -52,6 +52,7 @@ export type {
   MetricsInput,
   MetricValue,
   MissingReason,
+  OrderLineRecord,
   OrderRecord,
   OrderStatus,
   Unavailable,
@@ -63,3 +64,4 @@ export type { MemberView } from './members';
 export * from './change-log';
 export * from './toast';
 export type { ManualEntrySaved } from './manual-entry';
+export * from './filter';

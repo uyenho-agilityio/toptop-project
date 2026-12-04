@@ -10,14 +10,15 @@ import {
   SheetDescription,
   SheetTitle,
 } from '@/components/ui';
-import { PERIOD_FILTER_MODULES } from '@/constants';
-import type { ShellViewer } from '@/types';
+import { PERIOD_FILTER_MODULES, SHOP_FILTER_MODULES } from '@/constants';
+import type { FilterShop, ShellViewer } from '@/types';
 import { cn, getMenu } from '@/utils';
 import { AppHeader } from '@/components/AppHeader';
 import { ConnectionAlert } from '@/components/ConnectionAlert';
 import { IconButton } from '@/components/commons';
 import { PeriodCompare } from '@/components/PeriodCompare';
 import { PeriodFilter } from '@/components/PeriodFilter';
+import { ShopFilter } from '@/components/ShopFilter';
 import { Sidebar } from '@/components/Sidebar';
 
 type AppShellProps = {
@@ -28,6 +29,8 @@ type AppShellProps = {
   signOutAction: () => Promise<void>;
   /** Page quick actions in the header. */
   actions?: ReactNode;
+  /** The active shops for the platform and shop filter (T-23), read on the server. */
+  filterShops?: readonly FilterShop[];
   className?: string;
 };
 
@@ -36,6 +39,7 @@ export const AppShell = ({
   children,
   signOutAction,
   actions,
+  filterShops = [],
   className,
 }: AppShellProps) => {
   const t = useTranslations('Shell');
@@ -63,6 +67,12 @@ export const AppShell = ({
   const hasPeriodFilter =
     hasAccess &&
     (PERIOD_FILTER_MODULES as readonly (string | null)[]).includes(
+      activeModule ?? null,
+    );
+  // The platform and shop filter shows on these modules only (Q-FLT-2).
+  const hasShopFilter =
+    hasAccess &&
+    (SHOP_FILTER_MODULES as readonly (string | null)[]).includes(
       activeModule ?? null,
     );
 
@@ -104,9 +114,16 @@ export const AppShell = ({
           actions={actions}
           {...(hasPeriodFilter && {
             filter: (
-              <Suspense>
-                <PeriodFilter />
-              </Suspense>
+              <>
+                <Suspense>
+                  <PeriodFilter />
+                </Suspense>
+                {hasShopFilter && (
+                  <Suspense>
+                    <ShopFilter shops={filterShops} />
+                  </Suspense>
+                )}
+              </>
             ),
             context: (
               <Suspense>

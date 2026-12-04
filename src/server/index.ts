@@ -21,3 +21,4 @@ export * from './connections-api';
 export * from './platform/mock';
 export * from './secrets';
 export * from './manual-entry-api';
+export * from './orders-api';

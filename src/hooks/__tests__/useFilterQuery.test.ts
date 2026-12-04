@@ -14,15 +14,18 @@ beforeEach(() => {
 });
 
 describe('useFilterQuery', () => {
-  it('should return the filter params of the current URL', () => {
-    url.search = 'period=custom&from=2026-11-01&to=2026-11-23&shop=a';
+  it('should return the filter params of the current URL, shop and platform included (T-23)', () => {
+    url.search =
+      'period=custom&from=2026-11-01&to=2026-11-23&platform=shopee&shop=a';
     const { result } = renderHook(() => useFilterQuery());
 
-    expect(result.current).toBe('?period=custom&from=2026-11-01&to=2026-11-23');
+    expect(result.current).toBe(
+      '?period=custom&from=2026-11-01&to=2026-11-23&platform=shopee&shop=a',
+    );
   });
 
   it('should return an empty string when the URL has no filter', () => {
-    url.search = 'shop=a';
+    url.search = 'tab=x';
     const { result } = renderHook(() => useFilterQuery());
 
     expect(result.current).toBe('');

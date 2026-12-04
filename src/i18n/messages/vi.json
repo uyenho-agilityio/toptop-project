@@ -81,6 +81,13 @@
     "nextMonth": "Tháng sau",
     "compared": "{current} so với {previous}"
   },
+  "ShopFilter": {
+    "label": "Bộ lọc sàn và shop",
+    "platform": "Sàn",
+    "shop": "Shop",
+    "allPlatforms": "Tất cả sàn",
+    "allShops": "Tất cả shop"
+  },
   "NotFound": {
     "title": "Không tìm thấy trang",
     "body": "Liên kết có thể sai hoặc trang đã được chuyển đi. Hãy kiểm tra địa chỉ hoặc quay lại.",

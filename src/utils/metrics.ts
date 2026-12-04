@@ -24,11 +24,13 @@ export const isValidOrder = (order: OrderRecord) =>
   order.status !== 'cancelled' && order.status !== 'returned';
 
 const assertWholeVnd = (order: OrderRecord) => {
-  const amounts = [order.quantity, order.price, order.discount];
-  if (!amounts.every(Number.isSafeInteger)) {
-    throw new RangeError(
-      `Order ${order.id} has an amount that is not whole VND`,
-    );
+  for (const line of order.lines) {
+    const amounts = [line.quantity, line.price, line.discount];
+    if (!amounts.every(Number.isSafeInteger)) {
+      throw new RangeError(
+        `Order ${order.id} has an amount that is not whole VND`,
+      );
+    }
   }
 };
 
@@ -38,9 +40,12 @@ const assertRange = ({ from, to }: DateRange) => {
   }
 };
 
-/** Order value = quantity x price - discount (Q-ENG-4). */
+/** Order value = the sum of its lines, each quantity x price - discount (Q-ENG-4). */
 const orderValue = (order: OrderRecord) =>
-  order.quantity * order.price - order.discount;
+  order.lines.reduce(
+    (sum, line) => sum + line.quantity * line.price - line.discount,
+    0,
+  );
 
 /**
  * Order count and net revenue for one Business, range and set of shops (Q-ENG-2, Q-ENG-4).
@@ -56,6 +61,16 @@ export const computeMetrics = ({
   const { businessId } = businessScopeSchema.parse(scope);
   assertRange(range);
   const shops = shopIds ? new Set(shopIds) : null;
+
+  // No shop selected: nothing is entered for the orders yet (Q-FLT-3, Q-ENG-6).
+  if (shops?.size === 0) {
+    return {
+      orderCount: NOT_ENTERED,
+      netRevenue: NOT_ENTERED,
+      cost: NOT_ENTERED,
+      profit: NOT_ENTERED,
+    };
+  }
 
   let orderCount = 0;
   let netRevenue = 0;

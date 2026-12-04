@@ -4,6 +4,7 @@ export * from './invitation';
 export * from './business';
 export * from './module-access';
 export * from './shop';
+export * from './filter';
 export * from './status';
 export * from './change-log';
 export * from './connection';

@@ -81,6 +81,13 @@
     "nextMonth": "Next month",
     "compared": "{current} vs {previous}"
   },
+  "ShopFilter": {
+    "label": "Shop filter",
+    "platform": "Platform",
+    "shop": "Shop",
+    "allPlatforms": "All platforms",
+    "allShops": "All shops"
+  },
   "NotFound": {
     "title": "Page not found",
     "body": "The link may be wrong or the page may have moved. Check the address, or go back.",

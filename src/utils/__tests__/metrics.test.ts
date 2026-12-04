@@ -15,9 +15,7 @@ const order = (overrides: Partial<OrderRecord>): OrderRecord => ({
   shopId: 'shop-official',
   date: '2026-11-20',
   status: 'completed',
-  quantity: 1,
-  price: 100_000,
-  discount: 0,
+  lines: [{ quantity: 1, price: 100_000, discount: 0 }],
   ...overrides,
 });
 
@@ -96,10 +94,49 @@ describe('computeMetrics rules (Q-ENG-4)', () => {
   });
 
   it('should value an order as quantity x price - discount', () => {
-    const orders = [order({ quantity: 3, price: 129_000, discount: 30_000 })];
+    const orders = [
+      order({ lines: [{ quantity: 3, price: 129_000, discount: 30_000 }] }),
+    ];
     expect(computeMetrics({ scope, range: thisWeek, orders }).netRevenue).toBe(
       357_000,
     );
+  });
+
+  it('should sum the lines of an order into its value (Q-ENG-4)', () => {
+    const orders = [
+      order({
+        lines: [
+          { quantity: 2, price: 100_000, discount: 10_000 },
+          { quantity: 1, price: 45_000, discount: 0 },
+        ],
+      }),
+    ];
+    expect(computeMetrics({ scope, range: thisWeek, orders })).toMatchObject({
+      orderCount: 1,
+      netRevenue: 235_000,
+    });
+  });
+
+  it('should give not entered orders and revenue when no shop is selected (Q-FLT-3)', () => {
+    const metrics = computeMetrics({
+      scope,
+      range: thisWeek,
+      shopIds: [],
+      orders: [order({})],
+    });
+    expect(metrics.orderCount).toEqual(unavailable);
+    expect(metrics.netRevenue).toEqual(unavailable);
+  });
+
+  it('should give 0 orders, not not-entered, for a selected shop with no orders in range', () => {
+    expect(
+      computeMetrics({
+        scope,
+        range: thisWeek,
+        shopIds: ['shop-official'],
+        orders: [],
+      }),
+    ).toMatchObject({ orderCount: 0, netRevenue: 0 });
   });
 
   it('should give 0 orders and 0 revenue for a range with no orders', () => {
@@ -151,7 +188,9 @@ describe('computeMetrics guards', () => {
   });
 
   it('should reject an amount that is not whole VND (Q-ENG-7)', () => {
-    const orders = [order({ price: 1000.5 })];
+    const orders = [
+      order({ lines: [{ quantity: 1, price: 1000.5, discount: 0 }] }),
+    ];
     expect(() => computeMetrics({ scope, range: thisWeek, orders })).toThrow(
       RangeError,
     );
@@ -159,8 +198,14 @@ describe('computeMetrics guards', () => {
 
   it('should reject a total too large to stay exact', () => {
     const orders = [
-      order({ id: 'a', price: Number.MAX_SAFE_INTEGER }),
-      order({ id: 'b', price: Number.MAX_SAFE_INTEGER }),
+      order({
+        id: 'a',
+        lines: [{ quantity: 1, price: Number.MAX_SAFE_INTEGER, discount: 0 }],
+      }),
+      order({
+        id: 'b',
+        lines: [{ quantity: 1, price: Number.MAX_SAFE_INTEGER, discount: 0 }],
+      }),
     ];
     expect(() => computeMetrics({ scope, range: thisWeek, orders })).toThrow(
       RangeError,

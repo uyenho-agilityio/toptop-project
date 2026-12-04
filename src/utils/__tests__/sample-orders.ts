@@ -51,9 +51,7 @@ const generate = () => {
         shopId: SAMPLE_SHOP_IDS[Math.floor(random() * SAMPLE_SHOP_IDS.length)],
         date: addDays(SAMPLE_FIRST_DAY, day),
         status: pickStatus(random()),
-        quantity,
-        price,
-        discount,
+        lines: [{ quantity, price, discount }],
       });
     }
   }
