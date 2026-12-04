@@ -5,6 +5,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -464,5 +465,178 @@ export const platformAuthState = pgTable(
     unique('platform_auth_state_state_hash_key').on(table.stateHash),
     index('platform_auth_state_business_id_idx').on(table.businessId),
     businessIsolation('platform_auth_state_business_isolation'),
+  ],
+);
+
+// ---- Manual entry and import records (M2, spec m2-import-entry "Records added in M2") ----
+// First columns, as the spec states them. T-37 reviews them against the real
+// platform files and adds `import_batch` and `import_id` in its own migration.
+// Every table: `source_code` (`record_source`), `raw` (the original row, null for a
+// manual entry), money as whole VND in bigint (Q-ENG-7), tenant RLS (Q-FND-2).
+
+// An order, keyed by shop and platform order id (Q-DUP-1). Its lines are below.
+export const salesOrder = pgTable(
+  'sales_order',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    platformOrderId: text().notNull(),
+    orderTime: timestamp({ withTimezone: true }).notNull(),
+    status: text().notNull(),
+    buyerNote: text(),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    raw: jsonb(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    // Target of the composite foreign key from order_line.
+    unique('sales_order_business_id_id_key').on(table.businessId, table.id),
+    uniqueIndex('sales_order_shop_platform_order_id_key').on(
+      table.businessId,
+      table.shopId,
+      table.platformOrderId,
+    ),
+    check(
+      'sales_order_status_check',
+      sql`${table.status} in ('to_ship', 'shipping', 'completed', 'cancelled', 'returned')`,
+    ),
+    businessIsolation('sales_order_business_isolation'),
+  ],
+);
+
+// One line of an order. Its order is the key with the line number (Q-DUP-2).
+export const orderLine = pgTable(
+  'order_line',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    salesOrderId: uuid().notNull(),
+    lineNo: integer().notNull(),
+    sku: text().notNull(),
+    productName: text(),
+    quantity: integer().notNull(),
+    unitPrice: bigint({ mode: 'number' }).notNull(),
+    discount: bigint({ mode: 'number' }).notNull().default(0),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    raw: jsonb(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.salesOrderId],
+      foreignColumns: [salesOrder.businessId, salesOrder.id],
+    }).onDelete('restrict'),
+    unique('order_line_sales_order_line_no_key').on(
+      table.businessId,
+      table.salesOrderId,
+      table.lineNo,
+    ),
+    check('order_line_quantity_check', sql`${table.quantity} > 0`),
+    check(
+      'order_line_amounts_check',
+      sql`${table.unitPrice} >= 0 and ${table.discount} >= 0`,
+    ),
+    businessIsolation('order_line_business_isolation'),
+  ],
+);
+
+// Ad spend of one campaign on one day (Q-DUP-1: shop, date, campaign id or name).
+export const adSpend = pgTable(
+  'ad_spend',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    spendDate: date({ mode: 'string' }).notNull(),
+    campaignId: text(),
+    campaignName: text().notNull(),
+    spend: bigint({ mode: 'number' }).notNull(),
+    impressions: bigint({ mode: 'number' }),
+    clicks: bigint({ mode: 'number' }),
+    attributedRevenue: bigint({ mode: 'number' }),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    raw: jsonb(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    uniqueIndex('ad_spend_shop_date_campaign_key').on(
+      table.businessId,
+      table.shopId,
+      table.spendDate,
+      sql`coalesce(${table.campaignId}, ${table.campaignName})`,
+    ),
+    check('ad_spend_spend_check', sql`${table.spend} >= 0`),
+    businessIsolation('ad_spend_business_isolation'),
+  ],
+);
+
+// One line of a platform settlement (Q-DUP-1: shop, settlement id, order id or
+// line reference). Fees are signed, as the platform reports them.
+export const settlementLine = pgTable(
+  'settlement_line',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    settlementId: text().notNull(),
+    settledDate: date({ mode: 'string' }).notNull(),
+    platformOrderId: text(),
+    lineReference: text(),
+    grossAmount: bigint({ mode: 'number' }),
+    platformFee: bigint({ mode: 'number' }),
+    transactionFee: bigint({ mode: 'number' }),
+    shippingFee: bigint({ mode: 'number' }),
+    adjustments: bigint({ mode: 'number' }),
+    withheldTax: bigint({ mode: 'number' }),
+    netAmount: bigint({ mode: 'number' }).notNull(),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    raw: jsonb(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    uniqueIndex('settlement_line_shop_settlement_key').on(
+      table.businessId,
+      table.shopId,
+      table.settlementId,
+      sql`coalesce(${table.platformOrderId}, ${table.lineReference})`,
+    ),
+    check(
+      'settlement_line_reference_check',
+      sql`${table.platformOrderId} is not null or ${table.lineReference} is not null`,
+    ),
+    businessIsolation('settlement_line_business_isolation'),
   ],
 );

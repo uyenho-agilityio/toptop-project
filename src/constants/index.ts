@@ -17,3 +17,4 @@ export * from './change-log';
 export * from './toast';
 export * from './shop';
 export * from './connection';
+export * from './manual-entry';

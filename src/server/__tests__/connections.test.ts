@@ -418,9 +418,14 @@ describe('several platform shops (Q-CON-5)', () => {
     expect(outcome).toEqual({ outcome: 'choose', shopId: id });
     expect(await connectionOf(adminA, id)).toBeUndefined();
 
-    const [view] = (await loadShops(testDb.db, adminA)).filter(
-      item => item.id === id,
+    // The choice expires 10 minutes after NOW. Read the shops at NOW, not at the
+    // wall clock, or the choice reads as expired once the real time passes it.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    const shops = await loadShops(testDb.db, adminA).finally(() =>
+      vi.useRealTimers(),
     );
+    const [view] = shops.filter(item => item.id === id);
     expect(view.choices).toHaveLength(2);
 
     const chosen = await chooseConnectionShop(

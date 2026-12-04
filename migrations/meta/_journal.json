@@ -92,6 +92,13 @@
       "when": 1796358744272,
       "tag": "0012_platform_connection",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796375094658,
+      "tag": "0013_manual_entry_tables",
+      "breakpoints": true
     }
   ]
 }

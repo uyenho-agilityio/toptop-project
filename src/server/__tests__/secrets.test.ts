@@ -37,7 +37,11 @@ describe('encryptToken and decryptToken', () => {
 
   it('should refuse a value that was changed after it was stored', async () => {
     const stored = await encryptToken(TOKEN, KEY);
-    const tampered = `${stored.slice(0, -2)}${stored.endsWith('A') ? 'B' : 'A'}${stored.slice(-1)}`;
+    // Change the second-last character to one it is not already, so the value
+    // always differs. The ciphertext is random, so the old choice was flaky.
+    const index = stored.length - 2;
+    const replacement = stored[index] === 'A' ? 'B' : 'A';
+    const tampered = `${stored.slice(0, index)}${replacement}${stored.slice(index + 1)}`;
     await expect(decryptToken(tampered, KEY)).rejects.toThrow();
   });
 });
