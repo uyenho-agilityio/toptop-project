@@ -103,10 +103,35 @@ export const resetConnections = () =>
       await query('delete from platform_connection where business_id = $1', [
         BUSINESS_ID,
       ]);
+      // Starts are limited to 10 per hour per Admin (spec, Security baseline); each
+      // test starts its own connections, so the test counter starts again here.
+      await query("delete from rate_limit where key like 'connection:start:%'");
       await query("update shop set status = 'active' where business_id = $1", [
         BUSINESS_ID,
       ]);
     }),
+  );
+
+// Sets a shop's connection to expired or error, as the refresh job does when a
+// token ends or a renewal fails (spec Q-CON-2). The connection must exist first.
+export const setConnectionIssue = (
+  shopId: string,
+  status: 'expired' | 'error',
+) =>
+  withOwner(query =>
+    inBusinessTransaction(query, () =>
+      query(
+        `update platform_connection
+           set status = $2, last_error = $3, last_error_at = now()
+         where shop_id = $1 and business_id = $4`,
+        [
+          shopId,
+          status,
+          status === 'expired' ? 'authorization_ended' : 'renewal_failed',
+          BUSINESS_ID,
+        ],
+      ),
+    ),
   );
 
 // Signs the browser context in as a seeded account, with a new session row.

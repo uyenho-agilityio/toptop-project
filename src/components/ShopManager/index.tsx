@@ -1,8 +1,9 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { Button, Heading, Switch, Text } from '@/components/commons';
+import { Badge, Button, Heading, Switch, Text } from '@/components/commons';
 import { ConnectionChooser } from '@/components/ConnectionChooser';
 import { ShopFormDialog } from '@/components/ShopFormDialog';
 import {
@@ -19,12 +20,13 @@ import {
   type ConnectionNotice,
   type ShopStatus,
 } from '@/constants';
-import { useToast } from '@/hooks';
+import { useFormat, useToast } from '@/hooks';
 import { disconnectShop, updateShop } from '@/services';
 import type { ShopView, ToastInput } from '@/types';
 import {
   cn,
   connectionActionFor,
+  connectionBadgeVariant,
   connectionStartPath,
   orderShops,
 } from '@/utils';
@@ -63,6 +65,8 @@ export const ShopManager = ({
   className,
 }: ShopManagerProps) => {
   const t = useTranslations('Shops');
+  const { formatDate } = useFormat();
+  const router = useRouter();
   const { showToast } = useToast();
   const [shops, setShops] = useState(initialShops);
   const [form, setForm] = useState<FormState | null>(null);
@@ -108,10 +112,14 @@ export const ShopManager = ({
     setForm(null);
   };
 
-  const replaceShop = (updated: ShopView) =>
+  // A changed shop may change the Business's connection notice, which the layout
+  // reads on the server, so the page is refreshed after each change (T-36).
+  const replaceShop = (updated: ShopView) => {
     setShops(current =>
       current.map(item => (item.id === updated.id ? updated : item)),
     );
+    router.refresh();
+  };
 
   const confirmStatus = async () => {
     if (!pending) return;
@@ -194,15 +202,37 @@ export const ShopManager = ({
                   <span className="text-muted-foreground text-xs">
                     {SHOP_PLATFORM_LABELS[shop.platform]}
                   </span>
-                  <Text variant="muted" size="sm">
+                  <Badge
+                    variant={connectionBadgeVariant(connection?.status ?? null)}
+                    className="w-fit"
+                  >
                     {connection
                       ? t(`connectionStatus.${connection.status}`)
                       : t('connectionNotConnected')}
+                  </Badge>
+                  {connection?.connectedAt && (
+                    <Text variant="muted" size="sm">
+                      {t('connectedSince', {
+                        date: formatDate(connection.connectedAt),
+                      })}
+                    </Text>
+                  )}
+                  <Text variant="muted" size="sm">
+                    {t('lastSyncUnavailable')}
                   </Text>
                   {connection?.lastError && (
-                    <Text variant="error" size="sm">
-                      {t(`errorCause.${connection.lastError}`)}
-                    </Text>
+                    <>
+                      <Text variant="error" size="sm">
+                        {t(`errorCause.${connection.lastError}`)}
+                      </Text>
+                      {connection.lastErrorAt && (
+                        <Text variant="muted" size="sm">
+                          {t('errorAt', {
+                            date: formatDate(connection.lastErrorAt),
+                          })}
+                        </Text>
+                      )}
+                    </>
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-md">
@@ -226,7 +256,10 @@ export const ShopManager = ({
                       {t('chooseShop')}
                     </Button>
                   )}
-                  {action === 'disconnect' && isConnectable ? (
+                  {/* Disconnect needs no platform call to start, so it is always
+                      offered on a valid connection. Connect and Reconnect need a
+                      platform, and show disabled with "not available yet" without one. */}
+                  {action === 'disconnect' ? (
                     <Button
                       variant="secondary"
                       fill="outline"
@@ -235,26 +268,22 @@ export const ShopManager = ({
                     >
                       {t('disconnect')}
                     </Button>
-                  ) : action === 'reconnect' && isConnectable ? (
+                  ) : isConnectable ? (
                     <a
                       href={connectionStartPath(shop.id)}
-                      className={buttonVariants({ size: 'sm' })}
+                      className={buttonVariants(
+                        action === 'reconnect'
+                          ? { size: 'sm' }
+                          : {
+                              variant: 'secondary',
+                              fill: 'outline',
+                              size: 'sm',
+                            },
+                      )}
                     >
-                      {t('reconnect')}
+                      {t(action === 'reconnect' ? 'reconnect' : 'connect')}
                     </a>
-                  ) : action === 'connect' && isConnectable ? (
-                    <a
-                      href={connectionStartPath(shop.id)}
-                      className={buttonVariants({
-                        variant: 'secondary',
-                        fill: 'outline',
-                        size: 'sm',
-                      })}
-                    >
-                      {t('connect')}
-                    </a>
-                  ) : action === 'disconnect' ||
-                    action === 'reconnect' ? null : (
+                  ) : (
                     <>
                       <Button
                         variant="secondary"
@@ -262,7 +291,7 @@ export const ShopManager = ({
                         size="sm"
                         disabled
                       >
-                        {t('connect')}
+                        {t(action === 'reconnect' ? 'reconnect' : 'connect')}
                       </Button>
                       <Text variant="muted" size="sm">
                         {t('connectUnavailable')}

@@ -24,4 +24,5 @@ export * from './Toast';
 export * from './ShopFormDialog';
 export * from './ShopManager';
 export * from './ConnectionChooser';
+export * from './ConnectionAlert';
 export * from './MockAuthorize';

@@ -14,6 +14,7 @@ import { PERIOD_FILTER_MODULES } from '@/constants';
 import type { ShellViewer } from '@/types';
 import { cn, getMenu } from '@/utils';
 import { AppHeader } from '@/components/AppHeader';
+import { ConnectionAlert } from '@/components/ConnectionAlert';
 import { IconButton } from '@/components/commons';
 import { PeriodCompare } from '@/components/PeriodCompare';
 import { PeriodFilter } from '@/components/PeriodFilter';
@@ -115,6 +116,10 @@ export const AppShell = ({
           })}
         />
         <main className="mx-auto w-full max-w-content flex-1 p-lg sm:p-xl">
+          {/* Admin only (T-36, Q-CON-6): the server sends the names to Admins alone. */}
+          {viewer.role === 'admin' && (
+            <ConnectionAlert shopNames={viewer.connectionIssueShops ?? []} />
+          )}
           {hasAccess ? (
             <>
               {/* Phones only: the header has no room for the filter and the

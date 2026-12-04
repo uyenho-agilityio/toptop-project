@@ -509,6 +509,36 @@ export const disconnectShop = (
     return shopViewFor(context, await findShop(context, row.id));
   });
 
+// The names of the active shops whose connection is expired or in error, for the
+// Admin's notice on every Business page (T-36, spec Q-CON-6). Admin only; an
+// inactive shop is left out, since it leaves every number (Q-SHOP-2).
+export const listConnectionIssues = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+): Promise<string[]> =>
+  withBusiness(db, scope, async context => {
+    await assertAdmin(context);
+    const rows = await context.tx
+      .select({ name: shop.name })
+      .from(platformConnection)
+      .innerJoin(
+        shop,
+        and(
+          eq(shop.id, platformConnection.shopId),
+          eq(shop.businessId, platformConnection.businessId),
+        ),
+      )
+      .where(
+        and(
+          eq(platformConnection.businessId, context.businessId),
+          eq(shop.status, 'active'),
+          inArray(platformConnection.status, ['expired', 'error']),
+        ),
+      )
+      .orderBy(shop.name);
+    return rows.map(row => row.name);
+  });
+
 // Marks a connection expired or in error, with its short cause (Q-CON-2, spec).
 const markConnection = async (
   context: Context,

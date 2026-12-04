@@ -3,6 +3,8 @@ import { AppShell } from '@/components';
 import {
   getAccess,
   getCurrentProfile,
+  hasPermission,
+  loadConnectionIssueShopsForUser,
   permittedModulesFor,
   signOut,
 } from '@/server';
@@ -27,8 +29,16 @@ const AppLayout = async ({ children, params }: AppLayoutProps) => {
   const access = await getAccess();
   const modules =
     access.status === 'allowed' ? await permittedModulesFor(access) : [];
+  // The Admin's connection notice (T-36, Q-CON-6): only an Admin reads the names
+  // of the shops whose connection expired or failed; everyone else gets none.
+  const connectionIssueShops =
+    profile &&
+    access.status === 'allowed' &&
+    (await hasPermission(access, 'admin'))
+      ? await loadConnectionIssueShopsForUser(access.session.user.id)
+      : [];
   const viewer: ShellViewer = profile
-    ? personViewer(profile, modules)
+    ? personViewer(profile, modules, connectionIssueShops)
     : access.status === 'allowed' && access.isSystemAdmin
       ? systemAdminViewer(access.session.user)
       : emptyViewer();

@@ -215,6 +215,10 @@
     "region": "Notifications",
     "close": "Close notification"
   },
+  "ConnectionAlert": {
+    "message": "The connection of {names} has expired or failed.",
+    "action": "Open Settings > Shops"
+  },
   "Shops": {
     "title": "Shops",
     "description": "The shops this Business sells from. A shop has one platform, which cannot change. Selling on the other platform is another shop.",
@@ -250,6 +254,9 @@
     "reconnect": "Reconnect",
     "disconnect": "Disconnect",
     "connectUnavailable": "Not available yet",
+    "connectedSince": "Connected since {date}",
+    "lastSyncUnavailable": "Last sync: not available yet",
+    "errorAt": "Failed on {date}",
     "chooseShop": "Choose shop",
     "connectionNotConnected": "Not connected",
     "connectionStatus": {

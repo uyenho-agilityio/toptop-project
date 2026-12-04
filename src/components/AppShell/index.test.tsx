@@ -225,4 +225,54 @@ describe('AppShell', () => {
 
     expect(container.firstElementChild).toHaveClass('custom-class');
   });
+
+  describe('connection notice (T-36, Q-CON-6)', () => {
+    const withIssues = {
+      ...adminViewer,
+      connectionIssueShops: ['Hoa Mai TikTok'],
+    };
+
+    it('should show the notice above the page to an Admin while a connection has an issue', () => {
+      renderWithIntl(
+        <AppShell viewer={withIssues} signOutAction={noop}>
+          <p>page content</p>
+        </AppShell>,
+      );
+
+      expect(
+        screen.getByRole('link', { name: 'Open Settings > Shops' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('page content')).toBeInTheDocument();
+    });
+
+    it('should not show the notice to a User, even when the viewer carries an issue', () => {
+      renderWithIntl(
+        <AppShell
+          viewer={{
+            ...userViewer(['sales']),
+            connectionIssueShops: ['Hoa Mai TikTok'],
+          }}
+          signOutAction={noop}
+        >
+          <p>page content</p>
+        </AppShell>,
+      );
+
+      expect(
+        screen.queryByRole('link', { name: 'Open Settings > Shops' }),
+      ).toBeNull();
+    });
+
+    it('should not show the notice when no connection has an issue', () => {
+      renderWithIntl(
+        <AppShell viewer={adminViewer} signOutAction={noop}>
+          <p>page content</p>
+        </AppShell>,
+      );
+
+      expect(
+        screen.queryByRole('link', { name: 'Open Settings > Shops' }),
+      ).toBeNull();
+    });
+  });
 });

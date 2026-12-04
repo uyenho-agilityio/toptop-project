@@ -16,6 +16,7 @@ import {
   completeAuthorization,
   disconnectShop,
   limitCallbackAttempt,
+  listConnectionIssues,
   refreshDueConnections,
   startAuthorization,
   type CallbackOutcome,
@@ -52,6 +53,13 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
   const env = getServerEnv();
   return run(createDb(env.DATABASE_URL));
 };
+
+// The names of the shops with a connection issue, for the Admin's notice (T-36).
+// The layout calls it only for an Admin; the service checks the role again.
+export const loadConnectionIssueShopsForUser = (userId: string) =>
+  withDb(async db =>
+    listConnectionIssues(db, await invitationScopeFor(db, userId)),
+  );
 
 // The adapters and the token key of this deployment (Q-CON-1, Q-CON-3).
 export const connectionDepsFor = (env: ServerEnv): ConnectionDeps => ({

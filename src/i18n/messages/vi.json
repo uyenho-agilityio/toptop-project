@@ -215,6 +215,10 @@
     "region": "Thông báo",
     "close": "Đóng thông báo"
   },
+  "ConnectionAlert": {
+    "message": "Kết nối của {names} đã hết hạn hoặc bị lỗi.",
+    "action": "Mở Cài đặt > Cửa hàng"
+  },
   "Shops": {
     "title": "Cửa hàng",
     "description": "Các cửa hàng mà doanh nghiệp này bán hàng. Mỗi cửa hàng thuộc một sàn, và sàn không thể đổi. Bán trên sàn khác là một cửa hàng khác.",
@@ -250,6 +254,9 @@
     "reconnect": "Kết nối lại",
     "disconnect": "Ngắt kết nối",
     "connectUnavailable": "Chưa có sẵn",
+    "connectedSince": "Kết nối từ {date}",
+    "lastSyncUnavailable": "Đồng bộ gần nhất: chưa có sẵn",
+    "errorAt": "Lỗi ngày {date}",
     "chooseShop": "Chọn gian hàng",
     "connectionNotConnected": "Chưa kết nối",
     "connectionStatus": {
