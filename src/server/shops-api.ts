@@ -1,6 +1,10 @@
 import 'server-only';
 
-import { createShopInputSchema, updateShopInputSchema } from '@/schemas';
+import {
+  createShopInputSchema,
+  shopIdSchema,
+  updateShopInputSchema,
+} from '@/schemas';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
@@ -69,6 +73,8 @@ export const updateShopRoute = (
   request: Request,
 ) =>
   answer(async () => {
+    if (!shopIdSchema.safeParse(shopId).success)
+      return json({ error: 'Shop not found' }, 404);
     const parsed = updateShopInputSchema.safeParse(
       await request.json().catch(() => null),
     );

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createShopInputSchema, updateShopInputSchema } from '../shop';
+import {
+  createShopInputSchema,
+  shopIdSchema,
+  updateShopInputSchema,
+} from '../shop';
 
 describe('createShopInputSchema', () => {
   it('should accept a name and one of the two platforms', () => {
@@ -89,5 +93,17 @@ describe('updateShopInputSchema', () => {
     expect(updateShopInputSchema.safeParse({ status: 'deleted' }).success).toBe(
       false,
     );
+  });
+});
+
+describe('shopIdSchema', () => {
+  it('should accept a UUID shop id', () => {
+    expect(
+      shopIdSchema.safeParse('cf4e7e12-3739-45c7-a8a9-32342dbbd254').success,
+    ).toBe(true);
+  });
+
+  it('should refuse an id that is not a UUID', () => {
+    expect(shopIdSchema.safeParse('not-a-shop').success).toBe(false);
   });
 });

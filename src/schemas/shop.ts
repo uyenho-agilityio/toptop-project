@@ -33,3 +33,6 @@ export const updateShopInputSchema = z
 
 export type CreateShopInput = z.infer<typeof createShopInputSchema>;
 export type UpdateShopInput = z.infer<typeof updateShopInputSchema>;
+
+// The id of a shop in the URL. Anything that is not a UUID is not a shop.
+export const shopIdSchema = z.uuid();
