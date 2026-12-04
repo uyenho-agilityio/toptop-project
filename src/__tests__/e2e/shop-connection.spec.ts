@@ -8,19 +8,20 @@ import {
   ADMIN_ID,
 } from './session';
 
-// Connect TikTok Shop through the mock platform (T-31A), in the browser. The
-// Admin signs in, connects the shop, and the Shops page shows the result.
-// These tests will extend to the real platform in M9 (spec m2-shops-connections).
+// Connect TikTok Shop (T-31A) and Shopee (T-32A) through the mock platform, in the
+// browser. The Admin signs in, connects the shop, and the Shops page shows the
+// result. These tests will extend to the real platform in M9 (spec m2-shops-connections).
 
 const TIKTOK_SHOP = 'E2E TikTok';
+const SHOPEE_SHOP = 'E2E Shopee';
 
 const rowOf = (page: Page, name: string): Locator =>
   page.getByRole('listitem').filter({ hasText: name });
 
-// Walks the mock flow from the TikTok row to the Shops page, choosing one answer.
-const connectTikTok = async (page: Page, answer: string) => {
+// Walks the mock flow from a shop's row to the Shops page, choosing one answer.
+const connectShop = async (page: Page, shopName: string, answer: string) => {
   await page.goto('/settings/shops');
-  await rowOf(page, TIKTOK_SHOP)
+  await rowOf(page, shopName)
     .getByRole('link', { name: 'Connect', exact: true })
     .click();
   await page.getByRole('link', { name: answer, exact: true }).click();
@@ -35,11 +36,11 @@ test.beforeEach(async ({ context }) => {
   await signIn(context, ADMIN_ID);
 });
 
-test.describe('connect TikTok Shop', () => {
+test.describe('connect TikTok Shop (T-31A)', () => {
   test('should show the shop as connected after the Admin approves', async ({
     page,
   }) => {
-    await connectTikTok(page, 'Approve');
+    await connectShop(page, TIKTOK_SHOP, 'Approve');
 
     await expect(
       page.getByText(`Connected ${TIKTOK_SHOP}`, { exact: true }),
@@ -52,7 +53,7 @@ test.describe('connect TikTok Shop', () => {
   test('should leave the shop unconnected when the Admin denies', async ({
     page,
   }) => {
-    await connectTikTok(page, 'Deny');
+    await connectShop(page, TIKTOK_SHOP, 'Deny');
 
     await expect(
       page.getByText('Connection cancelled. Nothing changed.'),
@@ -65,7 +66,7 @@ test.describe('connect TikTok Shop', () => {
   test('should let the Admin pick one platform shop when the platform returns two', async ({
     page,
   }) => {
-    await connectTikTok(page, 'Approve with two shops');
+    await connectShop(page, TIKTOK_SHOP, 'Approve with two shops');
 
     const dialog = page.getByRole('dialog');
     await expect(
@@ -81,7 +82,7 @@ test.describe('connect TikTok Shop', () => {
   });
 
   test('should disconnect a shop, then connect it again', async ({ page }) => {
-    await connectTikTok(page, 'Approve');
+    await connectShop(page, TIKTOK_SHOP, 'Approve');
     await expect(
       rowOf(page, TIKTOK_SHOP).getByText('Connected', { exact: true }),
     ).toBeVisible();
@@ -141,5 +142,57 @@ test.describe('connect TikTok Shop', () => {
     } finally {
       await userContext.close();
     }
+  });
+});
+
+test.describe('connect Shopee (T-32A)', () => {
+  test('should show the Shopee shop as connected after the Admin approves', async ({
+    page,
+  }) => {
+    await connectShop(page, SHOPEE_SHOP, 'Approve');
+
+    await expect(
+      page.getByText(`Connected ${SHOPEE_SHOP}`, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      rowOf(page, SHOPEE_SHOP).getByText('Connected', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('should disconnect a Shopee shop, then connect it again', async ({
+    page,
+  }) => {
+    await connectShop(page, SHOPEE_SHOP, 'Approve');
+    await rowOf(page, SHOPEE_SHOP)
+      .getByRole('button', { name: 'Disconnect', exact: true })
+      .click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Disconnect', exact: true })
+      .click();
+    await expect(
+      rowOf(page, SHOPEE_SHOP).getByText('Disconnected', { exact: true }),
+    ).toBeVisible();
+
+    await rowOf(page, SHOPEE_SHOP)
+      .getByRole('link', { name: 'Connect', exact: true })
+      .click();
+    await page.getByRole('link', { name: 'Approve', exact: true }).click();
+    await expect(
+      rowOf(page, SHOPEE_SHOP).getByText('Connected', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('should leave the Shopee shop unconnected when the Admin denies', async ({
+    page,
+  }) => {
+    await connectShop(page, SHOPEE_SHOP, 'Deny');
+
+    await expect(
+      page.getByText('Connection cancelled. Nothing changed.'),
+    ).toBeVisible();
+    await expect(
+      rowOf(page, SHOPEE_SHOP).getByText('Not connected'),
+    ).toBeVisible();
   });
 });

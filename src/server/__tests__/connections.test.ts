@@ -61,8 +61,13 @@ let clock = NOW;
 
 // The mock platform, with each call recorded so a test can see the tokens.
 const mockAdapter = createMockAdapter('tiktok_shop');
+const shopeeAdapter = createMockAdapter('shopee');
 const deps = (overrides: Partial<ConnectionDeps> = {}): ConnectionDeps => ({
-  adapterFor: platform => (platform === 'tiktok_shop' ? mockAdapter : null),
+  adapterFor: platform => {
+    if (platform === 'tiktok_shop') return mockAdapter;
+    if (platform === 'shopee') return shopeeAdapter;
+    return null;
+  },
   tokenKey: KEY,
   now: () => clock,
   ...overrides,
@@ -212,7 +217,7 @@ describe('startAuthorization', () => {
     ).rejects.toMatchObject({ status: 409 });
   });
 
-  it('should refuse when no connection is available: mode off, or Shopee before T-32A', async () => {
+  it('should refuse when no connection is available: mode off, for TikTok Shop and Shopee', async () => {
     await expect(
       startAuthorization(
         testDb.db,
@@ -231,7 +236,10 @@ describe('startAuthorization', () => {
         await shopId('A Shopee'),
         deps({ adapterFor: () => null }),
       ),
-    ).rejects.toBeInstanceOf(ConnectionError);
+    ).rejects.toMatchObject({
+      status: 503,
+      message: expect.stringContaining('not available'),
+    });
   });
 
   it('should refuse a shop that is already connected', async () => {
@@ -759,5 +767,217 @@ describe('error surface', () => {
     const before = await testDb.db.select().from(member);
     await refreshDueConnections(testDb.db, deps());
     expect(await testDb.db.select().from(member)).toEqual(before);
+  });
+});
+
+// Shopee (T-32A): the same flow as TikTok Shop, through the Shopee mock adapter.
+// Each test starts from an empty connection table (beforeEach).
+describe('Shopee (T-32A)', () => {
+  it('should connect a Shopee shop and reject the same state a second time (single use)', async () => {
+    const id = await shopId('A Shopee');
+    const url = await startAuthorization(testDb.db, adminA, id, deps());
+    const callback = {
+      state: stateOf(url),
+      code: mockCode({ shops: 1, lifetime: 'standard' }),
+    };
+
+    await expect(
+      completeAuthorization(testDb.db, adminA, callback, deps()),
+    ).resolves.toEqual({ outcome: 'connected', shopId: id });
+    expect(await connectionOf(adminA, id)).toMatchObject({
+      status: 'connected',
+      externalShopId: 'shopee-1',
+      externalShopName: 'Mock shop 1',
+    });
+    await expect(
+      completeAuthorization(testDb.db, adminA, callback, deps()),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('should reject an expired Shopee state, and a Shopee state of another Business', async () => {
+    const id = await shopId('A Shopee');
+    const expiredUrl = await startAuthorization(testDb.db, adminA, id, deps());
+    clock = new Date(NOW.getTime() + 10 * 60 * 1000);
+    await expect(
+      completeAuthorization(
+        testDb.db,
+        adminA,
+        {
+          state: stateOf(expiredUrl),
+          code: mockCode({ shops: 1, lifetime: 'standard' }),
+        },
+        deps(),
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+
+    clock = NOW;
+    const url = await startAuthorization(testDb.db, adminA, id, deps());
+    await expect(
+      completeAuthorization(
+        testDb.db,
+        adminB,
+        {
+          state: stateOf(url),
+          code: mockCode({ shops: 1, lifetime: 'standard' }),
+        },
+        deps(),
+      ),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('should store the Shopee tokens encrypted, and keep them out of the change log', async () => {
+    const id = await shopId('A Shopee');
+    const seen: string[] = [];
+    const spy: PlatformAdapter = {
+      ...shopeeAdapter,
+      exchangeCode: async (code, now) => {
+        const result = await shopeeAdapter.exchangeCode(code, now);
+        seen.push(result.tokens.accessToken, result.tokens.refreshToken);
+        return result;
+      },
+    };
+    await connect(adminA, id, { d: deps({ adapterFor: () => spy }) });
+
+    const row = await connectionOf(adminA, id);
+    expect(row.accessTokenEncrypted).not.toContain(seen[0]);
+    expect(row.refreshTokenEncrypted).not.toContain(seen[1]);
+    await expect(
+      decryptToken(row.accessTokenEncrypted ?? '', KEY),
+    ).resolves.toBe(seen[0]);
+
+    const log = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(dataChangeLog),
+    );
+    expect(JSON.stringify(log)).not.toContain(seen[0]);
+    expect(JSON.stringify(log)).not.toContain(seen[1]);
+  });
+
+  it('should disconnect a Shopee shop, then reconnect it to the same platform shop', async () => {
+    const id = await shopId('A Shopee');
+    await connect(adminA, id);
+
+    await disconnectShop(testDb.db, adminA, id, deps());
+    expect(await connectionOf(adminA, id)).toMatchObject({
+      status: 'disconnected',
+      accessTokenEncrypted: null,
+    });
+
+    expect(await connect(adminA, id)).toEqual({
+      outcome: 'connected',
+      shopId: id,
+    });
+    expect(await connectionOf(adminA, id)).toMatchObject({
+      status: 'connected',
+      externalShopId: 'shopee-1',
+    });
+  });
+
+  it('should refuse a reconnect that returns a different Shopee shop', async () => {
+    const id = await shopId('A Shopee');
+    await connect(adminA, id);
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .update(platformConnection)
+        .set({ status: 'expired' })
+        .where(eq(platformConnection.shopId, id)),
+    );
+
+    const other: PlatformAdapter = {
+      ...shopeeAdapter,
+      exchangeCode: async (code, now) => {
+        const result = await shopeeAdapter.exchangeCode(code, now);
+        return {
+          ...result,
+          shops: [{ externalShopId: 'shopee-7', externalShopName: 'Other' }],
+        };
+      },
+    };
+    expect(
+      await connect(adminA, id, { d: deps({ adapterFor: () => other }) }),
+    ).toEqual({ outcome: 'different', shopId: id });
+    expect(await connectionOf(adminA, id)).toMatchObject({
+      status: 'expired',
+      externalShopId: 'shopee-1',
+    });
+  });
+
+  it('should refuse a Shopee platform shop that another TopTop shop holds, and free it on disconnect', async () => {
+    const [bShopee] = await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx
+        .insert(shop)
+        .values({
+          businessId: 'biz-b',
+          name: 'B Shopee',
+          platformCode: 'shopee',
+          sourceCode: 'manual_entry',
+        })
+        .returning(),
+    );
+    const aId = await shopId('A Shopee');
+
+    await connect(adminA, aId);
+    expect(await connect(adminB, bShopee.id)).toEqual({
+      outcome: 'taken',
+      shopId: bShopee.id,
+    });
+    expect(
+      await withBusiness(testDb.db, adminB, ({ tx }) =>
+        tx.select().from(platformConnection),
+      ),
+    ).toEqual([]);
+
+    await disconnectShop(testDb.db, adminA, aId, deps());
+    expect(await connect(adminB, bShopee.id)).toEqual({
+      outcome: 'connected',
+      shopId: bShopee.id,
+    });
+  });
+
+  it('should renew a Shopee token that expires within 24 hours', async () => {
+    const id = await shopId('A Shopee');
+    await connect(adminA, id);
+
+    clock = new Date(NOW.getTime() + 25 * HOUR);
+    await refreshDueConnections(testDb.db, deps());
+
+    const row = await connectionOf(adminA, id);
+    expect(row.status).toBe('connected');
+    expect(row.tokenExpiresAt?.getTime()).toBe(clock.getTime() + 48 * HOUR);
+  });
+
+  it('should set a Shopee connection to error with a cause, then renew it on the next run', async () => {
+    const id = await shopId('A Shopee');
+    await connect(adminA, id);
+    clock = new Date(NOW.getTime() + 25 * HOUR);
+
+    const down: PlatformAdapter = {
+      ...shopeeAdapter,
+      refresh: async () => {
+        throw new PlatformError('unavailable', 'timeout');
+      },
+    };
+    await refreshDueConnections(testDb.db, deps({ adapterFor: () => down }));
+    expect(await connectionOf(adminA, id)).toMatchObject({
+      status: 'error',
+      lastError: 'renewal_failed',
+    });
+
+    await refreshDueConnections(testDb.db, deps());
+    expect(await connectionOf(adminA, id)).toMatchObject({
+      status: 'connected',
+      lastError: null,
+    });
+  });
+
+  it('should set a Shopee connection to expired with a cause when its refresh token ended', async () => {
+    const id = await shopId('A Shopee');
+    await connect(adminA, id);
+    clock = new Date(NOW.getTime() + 200 * 24 * HOUR);
+    await refreshDueConnections(testDb.db, deps());
+
+    expect(await connectionOf(adminA, id)).toMatchObject({
+      status: 'expired',
+      lastError: 'authorization_ended',
+    });
   });
 });

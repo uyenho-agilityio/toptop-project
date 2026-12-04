@@ -106,8 +106,34 @@ describe('adapterFor', () => {
     expect(adapterFor('tiktok_shop', 'mock')?.platform).toBe('tiktok_shop');
   });
 
-  it('should return no adapter for Shopee, which joins with T-32A', () => {
-    expect(adapterFor('shopee', 'mock')).toBeNull();
+  it('should return the mock adapter for Shopee in mock mode (T-32A)', () => {
+    expect(adapterFor('shopee', 'mock')?.platform).toBe('shopee');
+  });
+
+  it('should return no adapter for Shopee when the connection mode is off (T-32A)', () => {
+    expect(adapterFor('shopee', 'off')).toBeNull();
+  });
+});
+
+describe('mock platform for Shopee (T-32A)', () => {
+  const shopeeAdapter = createMockAdapter('shopee');
+
+  it('should return one Shopee platform shop with its tokens in mock mode', async () => {
+    const result = await shopeeAdapter.exchangeCode(
+      mockCode({ shops: 1, lifetime: 'standard' }),
+      NOW,
+    );
+
+    expect(result.shops).toEqual([
+      { externalShopId: 'shopee-1', externalShopName: 'Mock shop 1' },
+    ]);
+    expect(result.tokens.accessToken.startsWith('mock-access-')).toBe(true);
+  });
+
+  it('should refuse a code that the mock platform did not issue (T-32A)', async () => {
+    await expect(
+      shopeeAdapter.exchangeCode('not-a-mock-code', NOW),
+    ).rejects.toBeInstanceOf(PlatformError);
   });
 });
 

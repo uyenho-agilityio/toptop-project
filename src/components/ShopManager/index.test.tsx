@@ -229,10 +229,43 @@ describe('ShopManager', () => {
       ).toBeInTheDocument();
     });
 
-    it('should not offer a connection for Shopee yet (T-32A)', () => {
+    it('should link Connect to the start of the authorization for a Shopee shop with no connection (T-32A)', () => {
       renderWithIntl(
         <ShopManager initialShops={[hoaMaiShopee]} isConnectionAvailable />,
       );
+
+      expect(
+        rowOf('Hoa Mai Shopee').getByRole('link', { name: 'Connect' }),
+      ).toHaveAttribute('href', connectionStartPath('shop-2'));
+    });
+
+    it('should offer Reconnect on an expired Shopee connection (T-32A)', () => {
+      const expiredShopee: ShopView = {
+        ...hoaMaiShopee,
+        id: 'shop-6',
+        name: 'Hoa Mai Shopee Expired',
+        connection: {
+          status: 'expired',
+          externalShopId: 'shopee-1',
+          externalShopName: 'Mock shop 1',
+          connectedAt: '2026-12-01T09:00:00.000Z',
+          lastError: 'authorization_ended',
+          lastErrorAt: '2026-12-04T09:00:00.000Z',
+        },
+      };
+      renderWithIntl(
+        <ShopManager initialShops={[expiredShopee]} isConnectionAvailable />,
+      );
+
+      expect(
+        rowOf('Hoa Mai Shopee Expired').getByRole('link', {
+          name: 'Reconnect',
+        }),
+      ).toHaveAttribute('href', connectionStartPath('shop-6'));
+    });
+
+    it('should disable Connect for a Shopee shop when no platform is configured (T-32A)', () => {
+      renderWithIntl(<ShopManager initialShops={[hoaMaiShopee]} />);
 
       expect(
         rowOf('Hoa Mai Shopee').getByRole('button', { name: 'Connect' }),
