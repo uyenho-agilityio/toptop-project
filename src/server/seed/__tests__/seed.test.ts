@@ -102,9 +102,12 @@ describe('seedSampleData', () => {
     }).toEqual(before);
   });
 
-  it('should refuse to run in production', async () => {
-    await expect(seedSampleData(testDb.db, 'production')).rejects.toThrow(
-      /production/,
-    );
-  });
+  it.each([undefined, 'production', 'staging'])(
+    'should refuse to run when NODE_ENV is %s',
+    async nodeEnv => {
+      await expect(seedSampleData(testDb.db, nodeEnv)).rejects.toThrow(
+        /development or test/,
+      );
+    },
+  );
 });

@@ -17,10 +17,15 @@ import {
 // Business is set as the transaction's Business first, so RLS accepts them.
 export const seedSampleData = async (
   db: TenantDatabase,
-  nodeEnv: string | undefined = process.env.NODE_ENV,
+  nodeEnv: string | undefined,
 ) => {
-  if (nodeEnv === 'production')
-    throw new Error('The sample data seed does not run in production.');
+  // Allow-list, not a block-list: only a local development or test run seeds.
+  // Any other value, or none, refuses, so a deployment that forgets NODE_ENV
+  // cannot receive the sample accounts.
+  if (nodeEnv !== 'development' && nodeEnv !== 'test')
+    throw new Error(
+      'The sample data seed runs only when NODE_ENV is development or test.',
+    );
 
   await db.transaction(async tx => {
     await tx

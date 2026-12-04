@@ -18,6 +18,8 @@ if (!connectionString) {
   process.exit(1);
 }
 
-await seedSampleData(createDb(connectionString));
+// Refuses unless NODE_ENV says this is a development or test run, e.g.
+// `NODE_ENV=development pnpm db:seed`.
+await seedSampleData(createDb(connectionString), process.env.NODE_ENV);
 console.log('Sample data is in place.');
 process.exit(0);
