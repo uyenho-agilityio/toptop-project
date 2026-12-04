@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { Button, Heading, Text } from '@/components/commons';
+import { Button, Heading, Switch, Text } from '@/components/commons';
 import { ShopFormDialog } from '@/components/ShopFormDialog';
 import {
   Dialog,
@@ -110,22 +110,16 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-md">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={isActive}
-                    aria-label={t('statusOf', { name: shop.name })}
-                    onClick={() => setPending(shop)}
-                    className={cn(
-                      'focus-visible:ring-ring inline-flex cursor-pointer items-center gap-sm rounded-full px-md py-xs text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
-                      isActive
-                        ? 'bg-success-soft text-success-text'
-                        : 'bg-secondary-soft text-secondary-text',
-                    )}
-                  >
-                    <span aria-hidden>{isActive ? '●' : '○'}</span>
-                    {isActive ? t('statusActive') : t('statusInactive')}
-                  </button>
+                  <div className="flex items-center gap-sm">
+                    <span className="text-sm">
+                      {isActive ? t('statusActive') : t('statusInactive')}
+                    </span>
+                    <Switch
+                      isChecked={isActive}
+                      aria-label={t('statusOf', { name: shop.name })}
+                      onClick={() => setPending(shop)}
+                    />
+                  </div>
                   <Button
                     variant="secondary"
                     fill="outline"
