@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   resetConnections,
   seedBusiness,
+  setConnectionIssue,
   signIn,
   TIKTOK_SHOP_ID,
   USER_ID,
@@ -194,5 +195,97 @@ test.describe('connect Shopee (T-32A)', () => {
     await expect(
       rowOf(page, SHOPEE_SHOP).getByText('Not connected'),
     ).toBeVisible();
+  });
+});
+
+// Connection status per shop and the Admin's notice (T-36, spec Q-CON-6). The
+// connection is first made through the mock flow, then its status is set the way
+// the refresh job would set it.
+const NOTICE_LINK = 'Open Settings > Shops';
+
+test.describe('connection status and notice (T-36)', () => {
+  test('should show the status, connected since and the last sync as not available yet', async ({
+    page,
+  }) => {
+    await connectShop(page, TIKTOK_SHOP, 'Approve');
+
+    const row = rowOf(page, TIKTOK_SHOP);
+    await expect(row.getByText('Connected', { exact: true })).toBeVisible();
+    await expect(row.getByText(/^Connected since /)).toBeVisible();
+    await expect(row.getByText('Last sync: not available yet')).toBeVisible();
+  });
+
+  test('should show the error and its cause on the row', async ({ page }) => {
+    await connectShop(page, TIKTOK_SHOP, 'Approve');
+    await setConnectionIssue(TIKTOK_SHOP_ID, 'error');
+    await page.goto('/settings/shops');
+
+    const row = rowOf(page, TIKTOK_SHOP);
+    await expect(row.getByText('Error', { exact: true })).toBeVisible();
+    await expect(
+      row.getByText('The renewal failed; TopTop will try again'),
+    ).toBeVisible();
+    await expect(row.getByText(/^Failed on /)).toBeVisible();
+  });
+
+  test('should show the Admin notice on every Business page while a connection has expired', async ({
+    page,
+  }) => {
+    await connectShop(page, TIKTOK_SHOP, 'Approve');
+    await setConnectionIssue(TIKTOK_SHOP_ID, 'expired');
+
+    for (const path of ['/profile', '/settings/shops']) {
+      await page.goto(path);
+      await expect(
+        page.getByText('The connection of E2E TikTok has expired or failed.'),
+      ).toBeVisible();
+      await expect(page.getByRole('link', { name: NOTICE_LINK })).toBeVisible();
+    }
+  });
+
+  test('should offer Reconnect on the expired row, and clear the notice once it is connected again', async ({
+    page,
+  }) => {
+    await connectShop(page, TIKTOK_SHOP, 'Approve');
+    await setConnectionIssue(TIKTOK_SHOP_ID, 'expired');
+    await page.goto('/settings/shops');
+
+    await rowOf(page, TIKTOK_SHOP)
+      .getByRole('link', { name: 'Reconnect', exact: true })
+      .click();
+    await page.getByRole('link', { name: 'Approve', exact: true }).click();
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Connected', { exact: true }),
+    ).toBeVisible();
+
+    await page.goto('/profile');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: NOTICE_LINK })).toHaveCount(0);
+  });
+
+  test('should not show the notice to a User', async ({ browser }) => {
+    const admin = await browser.newContext();
+    try {
+      await signIn(admin, ADMIN_ID);
+      const adminPage = await admin.newPage();
+      await resetConnections();
+      await connectShop(adminPage, TIKTOK_SHOP, 'Approve');
+      await setConnectionIssue(TIKTOK_SHOP_ID, 'expired');
+    } finally {
+      await admin.close();
+    }
+
+    const userContext = await browser.newContext();
+    try {
+      await signIn(userContext, USER_ID);
+      const userPage = await userContext.newPage();
+      await userPage.goto('/profile');
+      await expect(userPage.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(
+        userPage.getByRole('link', { name: NOTICE_LINK }),
+      ).toHaveCount(0);
+    } finally {
+      await userContext.close();
+    }
   });
 });
