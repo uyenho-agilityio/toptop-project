@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createMockAdapter } from '../platform';
+import { refuseOverCallbackLimit } from '../connections-api';
 import {
   createTestDb,
   seedTwoBusinesses,
@@ -113,6 +114,48 @@ describe('limitCallbackAttempt (20 callbacks per minute per IP)', () => {
     const later = new Date(NOW.getTime() + 61_000);
     expect(
       await refusal(limitCallbackAttempt(testDb.db, '198.51.100.7', later)),
+    ).toBeNull();
+  });
+});
+
+describe('callback limit before sign-in (unauthenticated callbacks count too)', () => {
+  const callbackFrom = (ip: string) =>
+    new Request('https://toptop.example.com/api/platform/callback?state=x', {
+      headers: { 'cf-connecting-ip': ip },
+    });
+
+  it('should answer the 21st callback from one IP with 429 with no session', async () => {
+    for (let attempt = 1; attempt <= 20; attempt += 1) {
+      expect(
+        await refuseOverCallbackLimit(
+          testDb.db,
+          callbackFrom('203.0.113.9'),
+          NOW,
+        ),
+      ).toBeNull();
+    }
+    const refused = await refuseOverCallbackLimit(
+      testDb.db,
+      callbackFrom('203.0.113.9'),
+      NOW,
+    );
+    expect(refused?.status).toBe(429);
+  });
+
+  it('should still pass a callback from another IP', async () => {
+    for (let attempt = 1; attempt <= 21; attempt += 1) {
+      await refuseOverCallbackLimit(
+        testDb.db,
+        callbackFrom('203.0.113.9'),
+        NOW,
+      );
+    }
+    expect(
+      await refuseOverCallbackLimit(
+        testDb.db,
+        callbackFrom('203.0.113.10'),
+        NOW,
+      ),
     ).toBeNull();
   });
 });

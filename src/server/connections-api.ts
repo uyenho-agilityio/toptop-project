@@ -101,13 +101,6 @@ export const startConnectionRoute = (userId: string, shopId: string) =>
 export const authorizationCallbackRoute = (userId: string, request: Request) =>
   answer(() =>
     withDb(async db => {
-      // Every callback counts, even a malformed one (20 per minute per IP, spec).
-      await limitCallbackAttempt(
-        db,
-        request.headers.get('cf-connecting-ip') ?? 'unknown',
-        new Date(),
-      );
-
       const parsed = authorizationCallbackSchema.safeParse(
         Object.fromEntries(new URL(request.url).searchParams),
       );
@@ -132,6 +125,32 @@ export const authorizationCallbackRoute = (userId: string, request: Request) =>
       }
     }),
   );
+
+// The callback limit (20 per minute per IP, spec Security baseline). It runs before
+// sign-in, so unauthenticated callbacks count too. A refused callback gets the 429
+// answer; a callback under the limit gets null and goes on to the Admin check.
+export const refuseOverCallbackLimit = async (
+  db: TenantDatabase,
+  request: Request,
+  now: Date,
+): Promise<Response | null> => {
+  try {
+    await limitCallbackAttempt(
+      db,
+      request.headers.get('cf-connecting-ip') ?? 'unknown',
+      now,
+    );
+    return null;
+  } catch (error) {
+    if (error instanceof ConnectionError)
+      return json({ error: error.message }, error.status);
+    throw error;
+  }
+};
+
+// The route-level form of the callback limit, used in front of the Admin guard.
+export const callbackLimitRoute = (request: Request) =>
+  withDb(db => refuseOverCallbackLimit(db, request, new Date()));
 
 // The Admin picks one platform shop of a returned list (Q-CON-5).
 export const chooseConnectionRoute = (
