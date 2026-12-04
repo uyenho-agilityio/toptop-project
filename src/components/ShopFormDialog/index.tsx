@@ -17,7 +17,6 @@ import {
 import { shopNameSchema } from '@/schemas';
 import { createShop, HttpError, updateShop } from '@/services';
 import type { ShopView } from '@/types';
-import { cn } from '@/utils';
 
 type ShopFormDialogProps = {
   isOpen: boolean;
@@ -97,8 +96,8 @@ export const ShopFormDialog = ({
             )}
           </div>
 
-          <div className="flex flex-col gap-xs">
-            <label htmlFor={nameId} className="text-sm font-medium">
+          <div className="flex flex-col gap-sm">
+            <label htmlFor={nameId} className="text-md font-medium">
               {t('nameLabel')}
             </label>
             <Input
@@ -123,20 +122,16 @@ export const ShopFormDialog = ({
                 {SHOP_PLATFORMS.map(code => {
                   const isSelected = platform === code;
                   return (
-                    <button
+                    <Button
                       key={code}
-                      type="button"
+                      variant="primary"
+                      fill={isSelected ? 'solid' : 'outline'}
+                      size="sm"
                       aria-pressed={isSelected}
                       onClick={() => setPlatform(code)}
-                      className={cn(
-                        'rounded-full px-md py-xs text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                        isSelected
-                          ? 'bg-primary text-primary-foreground'
-                          : 'border-border text-foreground hover:bg-accent border',
-                      )}
                     >
                       {SHOP_PLATFORM_LABELS[code]}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

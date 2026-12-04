@@ -1,7 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import { Heading } from '@/components/commons';
 import { CHANGE_LOG_PATH, SHOPS_PATH } from '@/constants';
 import { Link } from '@/i18n';
 import { hasPermission, requireAccess } from '@/server';
@@ -18,14 +17,12 @@ const SettingsPage = async ({ params }: SettingsPageProps) => {
   setRequestLocale(locale);
   const access = await requireAccess();
   if (!(await hasPermission(access, 'admin'))) notFound();
-  const t = await getTranslations('Shell');
   const tLog = await getTranslations('ChangeLog');
   const tShops = await getTranslations('Shops');
 
   return (
     <div className="flex justify-center">
       <div className="flex w-full max-w-2xl flex-col gap-xl">
-        <Heading level={1}>{t('settings')}</Heading>
         <ul className="flex flex-col gap-md">
           <li>
             <Link

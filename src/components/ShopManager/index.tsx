@@ -113,7 +113,7 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
                     aria-label={t('statusOf', { name: shop.name })}
                     onClick={() => setPending(shop)}
                     className={cn(
-                      'focus-visible:ring-ring inline-flex items-center gap-sm rounded-full px-md py-xs text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                      'focus-visible:ring-ring inline-flex cursor-pointer items-center gap-sm rounded-full px-md py-xs text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none',
                       isActive
                         ? 'bg-success-soft text-success-text'
                         : 'bg-secondary-soft text-secondary-text',
