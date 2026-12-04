@@ -87,7 +87,7 @@ const ToastItem = ({ toast, closeLabel, onClose }: ToastItemProps) => {
   );
 };
 
-// The toast stack, fixed to the bottom-right corner (full width on phones).
+// The toast stack, fixed to the top-right corner (full width on phones).
 // Mounted once in the root layout, so a toast shows on every page.
 export const Toast = () => {
   const t = useTranslations('Toast');
@@ -98,7 +98,7 @@ export const Toast = () => {
       {toasts.length > 0 && (
         <section
           aria-label={t('region')}
-          className="pointer-events-none fixed inset-x-md bottom-md z-50 flex flex-col gap-sm sm:left-auto sm:w-full sm:max-w-sm"
+          className="pointer-events-none fixed inset-x-md top-md z-50 flex flex-col gap-sm sm:left-auto sm:w-full sm:max-w-sm"
         >
           {toasts.map(toast => (
             <ToastItem
