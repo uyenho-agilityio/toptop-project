@@ -662,6 +662,25 @@ const renewBusiness = async (
   return summary;
 };
 
+// The one audited cross-Business read of the refresh job (the user's choice,
+// PR #98). The job has no Business of its own, so it must first find every active
+// Business with its active Admin before it can open each one through
+// `withBusiness`. This query reads `organization` and `member` directly, outside
+// the helper, and returns only ids: the Business id and the Admin's user id. It
+// is the only unscoped query on the job's path; everything after it goes through
+// `withBusiness`. A User is never returned, because the job runs as the Admin.
+export const listDueRefreshTargets = (
+  db: TenantDatabase,
+): Promise<{ businessId: string; userId: string }[]> =>
+  db
+    .select({ businessId: organization.id, userId: member.userId })
+    .from(organization)
+    .innerJoin(
+      member,
+      and(eq(member.organizationId, organization.id), eq(member.role, 'admin')),
+    )
+    .where(eq(organization.status, 'active'));
+
 // The refresh job (spec Q-CON-2): every Business with an active Admin, each run
 // through the Business-scoped helper as that Admin. A Business that fails is
 // logged and the others still run. Without a token key nothing is renewed.
@@ -677,14 +696,7 @@ export const refreshDueConnections = async (
   };
   if (!deps.tokenKey) return total;
 
-  const admins = await db
-    .select({ businessId: organization.id, userId: member.userId })
-    .from(organization)
-    .innerJoin(
-      member,
-      and(eq(member.organizationId, organization.id), eq(member.role, 'admin')),
-    )
-    .where(eq(organization.status, 'active'));
+  const admins = await listDueRefreshTargets(db);
 
   for (const admin of admins) {
     try {
