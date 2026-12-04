@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { Toast } from '@/components';
 import { DEFAULT_PRIMARY, DEFAULT_SECONDARY } from '@/constants';
 import { routing } from '@/i18n';
 import { themeScript } from '@/utils';
@@ -46,7 +47,10 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <Toast />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

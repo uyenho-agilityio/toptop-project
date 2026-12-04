@@ -15,6 +15,7 @@ export const VARIANTS = [
   'success',
   'warning',
   'error',
+  'info',
 ] as const;
 /** How a commons component paints its variant color. */
 export const FILLS = ['solid', 'soft', 'outline', 'ghost'] as const;

@@ -19,6 +19,8 @@
   --warning-text: color-mix(in oklab, var(--warning) 80%, white);
   --error-soft: color-mix(in oklab, var(--error) 18%, var(--surface));
   --error-text: color-mix(in oklab, var(--error) 80%, white);
+  --info-soft: color-mix(in oklab, var(--info) 18%, var(--surface));
+  --info-text: color-mix(in oklab, var(--info) 80%, white);
 
   /* The first series follows the primary color. */
   --chart-1: var(--primary);
