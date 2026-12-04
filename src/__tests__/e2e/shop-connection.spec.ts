@@ -1,0 +1,141 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import {
+  resetConnections,
+  seedBusiness,
+  signIn,
+  TIKTOK_SHOP_ID,
+  USER_ID,
+  ADMIN_ID,
+} from './session';
+
+// Connect TikTok Shop through the mock platform (T-31A), in the browser. The
+// Admin signs in, connects the shop, and the Shops page shows the result.
+// These tests will extend to the real platform in M9 (spec m2-shops-connections).
+
+const TIKTOK_SHOP = 'E2E TikTok';
+
+const rowOf = (page: Page, name: string): Locator =>
+  page.getByRole('listitem').filter({ hasText: name });
+
+// Walks the mock flow from the TikTok row to the Shops page, choosing one answer.
+const connectTikTok = async (page: Page, answer: string) => {
+  await page.goto('/settings/shops');
+  await rowOf(page, TIKTOK_SHOP)
+    .getByRole('link', { name: 'Connect', exact: true })
+    .click();
+  await page.getByRole('link', { name: answer, exact: true }).click();
+};
+
+test.beforeAll(async () => {
+  await seedBusiness();
+});
+
+test.beforeEach(async ({ context }) => {
+  await resetConnections();
+  await signIn(context, ADMIN_ID);
+});
+
+test.describe('connect TikTok Shop', () => {
+  test('should show the shop as connected after the Admin approves', async ({
+    page,
+  }) => {
+    await connectTikTok(page, 'Approve');
+
+    await expect(page.getByText('Connected Mock shop 1')).toBeVisible();
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Connected', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('should leave the shop unconnected when the Admin denies', async ({
+    page,
+  }) => {
+    await connectTikTok(page, 'Deny');
+
+    await expect(
+      page.getByText('Connection cancelled. Nothing changed.'),
+    ).toBeVisible();
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Not connected'),
+    ).toBeVisible();
+  });
+
+  test('should let the Admin pick one platform shop when the platform returns two', async ({
+    page,
+  }) => {
+    await connectTikTok(page, 'Approve with two shops');
+
+    const dialog = page.getByRole('dialog');
+    await expect(
+      dialog.getByRole('heading', { name: 'Choose the shop to connect' }),
+    ).toBeVisible();
+    await dialog.getByRole('radio', { name: 'Mock shop 2' }).check();
+    await dialog.getByRole('button', { name: 'Connect this shop' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Connected', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('should disconnect a shop, then connect it again', async ({ page }) => {
+    await connectTikTok(page, 'Approve');
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Connected', { exact: true }),
+    ).toBeVisible();
+
+    await rowOf(page, TIKTOK_SHOP)
+      .getByRole('button', { name: 'Disconnect', exact: true })
+      .click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Disconnect', exact: true })
+      .click();
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Disconnected', { exact: true }),
+    ).toBeVisible();
+
+    await rowOf(page, TIKTOK_SHOP)
+      .getByRole('link', { name: 'Connect', exact: true })
+      .click();
+    await page.getByRole('link', { name: 'Approve', exact: true }).click();
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Connected', { exact: true }),
+    ).toBeVisible();
+  });
+
+  test('should refuse a returned link with an unknown state', async ({
+    page,
+  }) => {
+    await page.goto(`/api/platform/callback?state=${'x'.repeat(43)}&code=abc`);
+
+    await expect(
+      page.getByText('The connection link expired; try again'),
+    ).toBeVisible();
+    await expect(
+      rowOf(page, TIKTOK_SHOP).getByText('Not connected'),
+    ).toBeVisible();
+  });
+
+  test('should keep the Shops page and the connection links from a User', async ({
+    browser,
+  }) => {
+    // The same test database, a second browser context signed in as the User.
+    const userContext = await browser.newContext();
+    try {
+      await signIn(userContext, USER_ID);
+      const userPage = await userContext.newPage();
+
+      const response = await userPage.goto('/settings/shops');
+      expect(response?.status()).toBe(404);
+
+      const start = await userContext.request.get(
+        `/api/shops/${TIKTOK_SHOP_ID}/connection/start`,
+        { maxRedirects: 0 },
+      );
+      expect(start.status()).toBe(403);
+    } finally {
+      await userContext.close();
+    }
+  });
+});
