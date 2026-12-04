@@ -71,6 +71,20 @@
       "when": 1796294803648,
       "tag": "0009_data_change_log_split_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796339973974,
+      "tag": "0010_shop_name_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796339975172,
+      "tag": "0011_shop_platform_fixed_no_delete",
+      "breakpoints": true
     }
   ]
 }

@@ -12,3 +12,4 @@ export * from './theme';
 export * from './invitation';
 export * from './viewer';
 export * from './permissions';
+export * from './shop';

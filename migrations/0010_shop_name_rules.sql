@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "shop_business_id_normalized_name_key" ON "shop" USING btree ("business_id",lower(btrim("name")));--> statement-breakpoint
+ALTER TABLE "shop" ADD CONSTRAINT "shop_name_check" CHECK (char_length("shop"."name") between 1 and 80);

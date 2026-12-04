@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { invitation, member, shop } from './tables';
 import type { BusinessContext } from './scope';
 
@@ -13,6 +13,15 @@ export const listShops = ({ tx, businessId }: BusinessContext) =>
     .select()
     .from(shop)
     .where(eq(shop.businessId, businessId))
+    .orderBy(asc(shop.name));
+
+// The active shops only (Q-SHOP-2): filters, imports and numbers read these, so
+// an inactive shop leaves them while its row and data stay.
+export const listActiveShops = ({ tx, businessId }: BusinessContext) =>
+  tx
+    .select()
+    .from(shop)
+    .where(and(eq(shop.businessId, businessId), eq(shop.status, 'active')))
     .orderBy(asc(shop.name));
 
 export const listMembers = ({ tx, businessId }: BusinessContext) =>
