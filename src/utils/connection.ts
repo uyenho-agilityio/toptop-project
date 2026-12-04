@@ -4,7 +4,7 @@ import {
   type ConnectionStatus,
   REFRESH_WINDOW_MS,
 } from '@/constants';
-import type { PlatformShopChoice } from '@/types';
+import type { PlatformShopChoice, Variant } from '@/types';
 
 // Pure rules of platform connections (T-31A, spec m2-shops-connections).
 
@@ -30,6 +30,18 @@ export const connectionActionFor = (
   if (status === 'connected') return 'disconnect';
   if (status === 'expired' || status === 'error') return 'reconnect';
   return 'connect';
+};
+
+// The color of a shop's connection badge (docs/design/ui-ux.md: status colors only
+// mean status). A valid connection is good, an expired one needs attention, a
+// failed one is bad; a shop never connected or disconnected is neutral.
+export const connectionBadgeVariant = (
+  status: ConnectionStatus | null,
+): Variant => {
+  if (status === 'connected') return 'success';
+  if (status === 'expired') return 'warning';
+  if (status === 'error') return 'error';
+  return 'secondary';
 };
 
 // The platform shops the Admin may pick from a returned list (Q-CON-5, Q-CON-7).

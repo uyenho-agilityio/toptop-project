@@ -34,6 +34,7 @@ import {
   chooseConnectionShop,
   completeAuthorization,
   disconnectShop,
+  listConnectionIssues,
   refreshDueConnections,
   startAuthorization,
   type ConnectionDeps,
@@ -979,5 +980,84 @@ describe('Shopee (T-32A)', () => {
       status: 'expired',
       lastError: 'authorization_ended',
     });
+  });
+});
+
+// The notice of connection issues (T-36, spec Q-CON-6): an Admin sees the names of
+// the active shops whose connection is expired or in error, in this Business only.
+describe('listConnectionIssues (T-36)', () => {
+  const expireAll = async () => {
+    clock = new Date(NOW.getTime() + 200 * 24 * HOUR);
+    await refreshDueConnections(testDb.db, deps());
+  };
+
+  it('should list the active shops whose connection is expired, by name', async () => {
+    await connect(adminA, await shopId('A TikTok'));
+    await connect(adminA, await shopId('A Shopee'));
+    await expireAll();
+
+    expect(await listConnectionIssues(testDb.db, adminA)).toEqual([
+      'A Shopee',
+      'A TikTok',
+    ]);
+  });
+
+  it('should list a shop whose connection is in error, after a failed refresh', async () => {
+    const id = await shopId('A TikTok');
+    await connect(adminA, id);
+    clock = new Date(NOW.getTime() + 25 * HOUR);
+    const down: PlatformAdapter = {
+      ...mockAdapter,
+      refresh: async () => {
+        throw new PlatformError('unavailable', 'timeout');
+      },
+    };
+    await refreshDueConnections(testDb.db, deps({ adapterFor: () => down }));
+
+    expect(await listConnectionIssues(testDb.db, adminA)).toEqual(['A TikTok']);
+  });
+
+  it('should leave out a connected shop and a shop that was never connected', async () => {
+    await connect(adminA, await shopId('A TikTok'));
+
+    expect(await listConnectionIssues(testDb.db, adminA)).toEqual([]);
+  });
+
+  it('should leave out a disconnected shop, since the Admin chose that state', async () => {
+    const id = await shopId('A TikTok');
+    await connect(adminA, id);
+    await disconnectShop(testDb.db, adminA, id, deps());
+
+    expect(await listConnectionIssues(testDb.db, adminA)).toEqual([]);
+  });
+
+  it('should leave out an inactive shop, which leaves every number (Q-SHOP-2)', async () => {
+    const id = await shopId('A TikTok');
+    await connect(adminA, id);
+    await expireAll();
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.update(shop).set({ status: 'inactive' }).where(eq(shop.id, id)),
+    );
+
+    expect(await listConnectionIssues(testDb.db, adminA)).toEqual([]);
+  });
+
+  it('should not list an expired shop of another Business', async () => {
+    const other = await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.select().from(shop),
+    );
+    await connect(adminB, other[0].id);
+    await expireAll();
+
+    expect(await listConnectionIssues(testDb.db, adminA)).toEqual([]);
+    expect(await listConnectionIssues(testDb.db, adminB)).toEqual([
+      other[0].name,
+    ]);
+  });
+
+  it('should refuse a User, who never sees the notice', async () => {
+    await expect(listConnectionIssues(testDb.db, userC)).rejects.toBeInstanceOf(
+      ModuleAccessError,
+    );
   });
 });

@@ -14,6 +14,9 @@ export type ShellViewer = {
   modules: readonly string[];
   business: { name: string };
   shops: readonly { name: string }[];
+  // Names of the active shops whose connection is expired or in error (T-36,
+  // Q-CON-6). Only an Admin's viewer carries them; the AppShell shows them to Admins.
+  connectionIssueShops?: readonly string[];
   user: { name: string; email: string };
 };
 

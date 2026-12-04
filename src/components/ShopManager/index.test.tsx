@@ -8,6 +8,13 @@ import type { ShopView } from '@/types';
 import { toastStore } from '@/stores';
 import { connectionStartPath } from '@/utils';
 
+const refresh = vi.hoisted(() => vi.fn());
+
+vi.mock('next/navigation', async importOriginal => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh, replace: vi.fn(), push: vi.fn() }),
+}));
+
 const hoaMaiTikTok: ShopView = {
   id: 'shop-1',
   name: 'Hoa Mai TikTok',
@@ -397,6 +404,92 @@ describe('ShopManager', () => {
       expect(
         rowOf('Hoa Mai TikTok').getByRole('button', { name: 'Choose shop' }),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('connection status per shop (T-36)', () => {
+    const connectedLive: ShopView = {
+      ...hoaMaiTikTok,
+      id: 'shop-7',
+      name: 'Hoa Mai Live',
+      connection: {
+        status: 'connected',
+        externalShopId: 'tiktok_shop-1',
+        externalShopName: 'Mock shop 1',
+        connectedAt: '2026-12-04T09:00:00.000Z',
+        lastError: null,
+        lastErrorAt: null,
+      },
+    };
+    const expiredShop: ShopView = {
+      ...hoaMaiTikTok,
+      id: 'shop-8',
+      name: 'Hoa Mai Expired',
+      connection: {
+        status: 'expired',
+        externalShopId: 'tiktok_shop-1',
+        externalShopName: 'Mock shop 1',
+        connectedAt: '2026-12-01T09:00:00.000Z',
+        lastError: 'authorization_ended',
+        lastErrorAt: '2026-12-04T09:00:00.000Z',
+      },
+    };
+
+    it('should show the status as a badge, with the connected-since date', () => {
+      renderWithIntl(
+        <ShopManager initialShops={[connectedLive]} isConnectionAvailable />,
+      );
+
+      expect(rowOf('Hoa Mai Live').getByText('Connected')).toBeInTheDocument();
+      expect(
+        rowOf('Hoa Mai Live').getByText('Connected since Dec 4, 2026'),
+      ).toBeInTheDocument();
+    });
+
+    it('should show the last sync as not available yet, since sync ships in M9', () => {
+      renderWithIntl(
+        <ShopManager initialShops={[connectedLive, expiredShop]} />,
+      );
+
+      expect(
+        rowOf('Hoa Mai Live').getByText('Last sync: not available yet'),
+      ).toBeInTheDocument();
+      expect(
+        rowOf('Hoa Mai Expired').getByText('Last sync: not available yet'),
+      ).toBeInTheDocument();
+    });
+
+    it('should show the expired status and the day its error happened', () => {
+      renderWithIntl(
+        <ShopManager initialShops={[expiredShop]} isConnectionAvailable />,
+      );
+
+      expect(rowOf('Hoa Mai Expired').getByText('Expired')).toBeInTheDocument();
+      expect(
+        rowOf('Hoa Mai Expired').getByText('Failed on Dec 4, 2026'),
+      ).toBeInTheDocument();
+    });
+
+    it('should show Reconnect, disabled with the not-available note, when no platform is configured', () => {
+      renderWithIntl(<ShopManager initialShops={[expiredShop]} />);
+
+      expect(
+        rowOf('Hoa Mai Expired').getByRole('button', { name: 'Reconnect' }),
+      ).toBeDisabled();
+      expect(
+        rowOf('Hoa Mai Expired').getByText('Not available yet'),
+      ).toBeInTheDocument();
+    });
+
+    it('should refresh the page after a status change, so the connection notice follows it', async () => {
+      mockFetch(Response.json({ ...hoaMaiTikTok, status: 'inactive' }));
+      const user = userEvent.setup();
+      renderWithIntl(<ShopManager initialShops={[hoaMaiTikTok]} />);
+
+      await user.click(rowOf('Hoa Mai TikTok').getByRole('switch'));
+      await user.click(screen.getByRole('button', { name: 'Deactivate' }));
+
+      await waitFor(() => expect(refresh).toHaveBeenCalled());
     });
   });
 });

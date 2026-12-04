@@ -29,6 +29,16 @@ describe('personViewer', () => {
   it('should show no shops, since shops are not in the database yet', () => {
     expect(personViewer(profile, []).shops).toEqual([]);
   });
+
+  it('should carry the names of the shops with a connection issue (T-36)', () => {
+    const viewer = personViewer(profile, [], ['Hoa Mai TikTok']);
+
+    expect(viewer.connectionIssueShops).toEqual(['Hoa Mai TikTok']);
+  });
+
+  it('should carry no connection issue by default', () => {
+    expect(personViewer(profile, []).connectionIssueShops).toEqual([]);
+  });
 });
 
 describe('emptyViewer', () => {

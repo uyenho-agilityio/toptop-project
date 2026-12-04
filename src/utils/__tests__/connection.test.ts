@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   connectionActionFor,
+  connectionBadgeVariant,
   connectionStartPath,
   isAuthorizationExpired,
   isRefreshDue,
@@ -91,5 +92,24 @@ describe('connectionStartPath', () => {
     expect(connectionStartPath('0f0c-1')).toBe(
       '/api/shops/0f0c-1/connection/start',
     );
+  });
+});
+
+describe('connectionBadgeVariant (T-36)', () => {
+  it('should paint a valid connection success', () => {
+    expect(connectionBadgeVariant('connected')).toBe('success');
+  });
+
+  it('should paint an expired authorization warning, since it needs attention', () => {
+    expect(connectionBadgeVariant('expired')).toBe('warning');
+  });
+
+  it('should paint a failed connection error', () => {
+    expect(connectionBadgeVariant('error')).toBe('error');
+  });
+
+  it('should paint a disconnected or never connected shop secondary', () => {
+    expect(connectionBadgeVariant('disconnected')).toBe('secondary');
+    expect(connectionBadgeVariant(null)).toBe('secondary');
   });
 });
