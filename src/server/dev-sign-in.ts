@@ -4,33 +4,12 @@ import type { BetterAuthPlugin } from 'better-auth';
 import { APIError, createAuthEndpoint } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import { z } from 'zod';
-import { SAMPLE_ACCOUNTS, SAMPLE_BUSINESSES } from '@/constants';
-import type { DevAccountOption } from '@/types';
+import { SAMPLE_ACCOUNTS } from '@/constants';
 
-// The dev-only account picker (T-134, Q-SEED-3): it signs in as a sample account
-// without Google. It exists only when the picker is enabled, so in production
-// the endpoint is not registered and the sample list is never sent.
+// Test-only sign-in (Q-SEED-3): it signs in as a sample account without Google.
+// It is registered only when a test passes `testSignIn` to createAuth. No
+// environment variable or NODE_ENV value turns it on, so the app never has it.
 export const DEV_SIGN_IN_PATH = '/dev/sign-in';
-
-// On only for `next dev` and tests. An unset NODE_ENV counts as off, so a
-// deployment that forgets to set it never shows the picker.
-export const isDevAccountPickerEnabled = (nodeEnv: string | undefined) =>
-  nodeEnv === 'development' || nodeEnv === 'test';
-
-// The sample accounts for the sign-in page, or none when the picker is off.
-export const getDevAccounts = (
-  nodeEnv: string | undefined = process.env.NODE_ENV,
-): DevAccountOption[] => {
-  if (!isDevAccountPickerEnabled(nodeEnv)) return [];
-  return SAMPLE_ACCOUNTS.map(account => ({
-    email: account.email,
-    name: account.name,
-    role: account.role,
-    businessName:
-      SAMPLE_BUSINESSES.find(business => business.id === account.businessId)
-        ?.name ?? null,
-  }));
-};
 
 const devSignInBody = z.object({ email: z.email() });
 

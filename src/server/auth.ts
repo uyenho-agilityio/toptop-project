@@ -15,22 +15,22 @@ import type { ServerEnv } from '@/types';
 import { isSignIn } from './access';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
-import {
-  DEV_SIGN_IN_PATH,
-  devSignInPlugin,
-  isDevAccountPickerEnabled,
-} from './dev-sign-in';
+import { DEV_SIGN_IN_PATH, devSignInPlugin } from './dev-sign-in';
 import { isSystemAdmin } from './system-admin';
+
+// Options for tests only. The app never passes them, so the test sign-in
+// endpoint does not exist at runtime, whatever NODE_ENV is set to.
+export type AuthOptions = { testSignIn?: boolean };
 
 // Each Business is one Better Auth organization that holds many shops.
 // Google is the only sign-in method, and only for invited people (Q-AUTH-1).
-// The dev account picker (T-134) adds one endpoint, only when it is enabled.
 export const createAuth = (
   db: TenantDatabase,
   env: ServerEnv,
-  devAccountPicker = isDevAccountPickerEnabled(process.env.NODE_ENV),
-) =>
-  betterAuth({
+  options: AuthOptions = {},
+) => {
+  const isTestSignIn = options.testSignIn === true;
+  return betterAuth({
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: 'pg' }),
@@ -60,7 +60,7 @@ export const createAuth = (
     // Deny by default (Q-SEC-1): every other Better Auth endpoint is closed.
     hooks: {
       before: createAuthMiddleware(async ctx => {
-        const allowed: readonly string[] = devAccountPicker
+        const allowed: readonly string[] = isTestSignIn
           ? [...AUTH_ALLOWED_PATHS, DEV_SIGN_IN_PATH]
           : AUTH_ALLOWED_PATHS;
         if (!allowed.includes(ctx.path)) {
@@ -94,9 +94,10 @@ export const createAuth = (
     plugins: [
       organization(),
       nextCookies(),
-      ...(devAccountPicker ? [devSignInPlugin()] : []),
+      ...(isTestSignIn ? [devSignInPlugin()] : []),
     ],
   });
+};
 
 // One auth instance per request: the Neon Pool is a WebSocket, and Workers do
 // not allow reusing I/O objects across requests.

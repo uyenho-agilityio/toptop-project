@@ -46,6 +46,13 @@ describe('SignInPanel', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('should show no sample accounts, so Google is the only way in', () => {
+    renderWithIntl(<SignInPanel />);
+
+    expect(screen.queryByText(/sample accounts/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
   it('should tell a Google account with no invitation to contact an Admin', () => {
     renderWithIntl(<SignInPanel error="no_access" />);
 

@@ -14,7 +14,10 @@ Rules that everyone who works on this repo, and every AI agent that edits it, mu
 
 ## Git and pull requests
 
-- One branch and one PR per ticket, started from `origin/main`. The branch name uses the ticket file number, for example `feat/t-03-record-source`. The GitHub issue number is never used in the branch name.
+- One branch and one PR per ticket, started from `origin/main`.
+- Branch name: `{type}/t-{ticket}-{slug}` when a ticket exists, for example `feat/t-03-record-source`. The `{ticket}` is the ticket file number in `docs/tickets`, never the GitHub issue number.
+- Work with no ticket uses `{type}/{slug}`, for example `fix/dev-sign-in-security`. Never use a tool prefix such as `claude/`.
+- Commit types come from `.claude/workflow.config.json`: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`, `perf`, `ci`, `build`.
 - Commit messages are one line in Conventional Commits form (`feat: ...`, `docs: ...`). No body and no trailers such as `Co-Authored-By`.
 - Split a change into logical commits, and make each commit pass lint, typecheck, test and format check on its own.
 - The PR body has two sections, `## Summary` and `## Notes for review`. Use `Closes #n` in Notes when the PR closes an issue. Do not add generated-by footers or attribution lines.

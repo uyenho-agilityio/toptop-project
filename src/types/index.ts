@@ -54,6 +54,5 @@ export type { Period, PeriodMode, PeriodRange, RangeDraft } from './period';
 export type { InvitationStatus, InvitationView } from './invitation';
 export type { MemberAccess } from './module-access';
 export type { MemberView } from './members';
-export type { DevAccountOption } from './dev-account';
 export * from './change-log';
 export * from './toast';

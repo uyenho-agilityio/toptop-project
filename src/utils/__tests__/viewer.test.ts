@@ -1,5 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { systemAdminViewer, viewerRoleKey } from '../viewer';
+import {
+  emptyViewer,
+  personViewer,
+  systemAdminViewer,
+  viewerRoleKey,
+} from '../viewer';
+
+describe('personViewer', () => {
+  const profile = {
+    name: 'Trần Minh',
+    email: 'minh@moc-mac.test',
+    role: 'user' as const,
+    businessName: 'Mộc Mạc',
+  };
+
+  it('should show the person own name, email, Business and granted modules', () => {
+    const viewer = personViewer(profile, ['sales', 'inventory']);
+
+    expect(viewer.user).toEqual({
+      name: 'Trần Minh',
+      email: 'minh@moc-mac.test',
+    });
+    expect(viewer.business).toEqual({ name: 'Mộc Mạc' });
+    expect(viewer.modules).toEqual(['sales', 'inventory']);
+    expect(viewer.role).toBe('user');
+  });
+
+  it('should show no shops, since shops are not in the database yet', () => {
+    expect(personViewer(profile, []).shops).toEqual([]);
+  });
+});
+
+describe('emptyViewer', () => {
+  it('should show no name, email, Business, shops or modules', () => {
+    const viewer = emptyViewer();
+
+    expect(viewer.user).toEqual({ name: '', email: '' });
+    expect(viewer.business).toEqual({ name: '' });
+    expect(viewer.shops).toEqual([]);
+    expect(viewer.modules).toEqual([]);
+  });
+});
 
 describe('systemAdminViewer', () => {
   it('should show the System Admin own name and email', () => {
