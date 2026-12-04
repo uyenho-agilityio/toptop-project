@@ -75,3 +75,12 @@ export type ConnectionNotice = (typeof CONNECTION_NOTICES)[number];
 
 // Path of the bearer secret that the refresh job's caller must send.
 export const REFRESH_JOB_PATH = '/api/jobs/refresh-connections';
+
+// Connection rate limits (spec m2-shops-connections, Security baseline). Starting
+// a connection: 10 per hour per Admin. The OAuth callback: 20 per minute per IP.
+// Over the limit the answer is HTTP 429 (T-31A).
+export const CONNECTION_START_RATE_LIMIT = {
+  window: 60 * 60,
+  max: 10,
+} as const;
+export const CONNECTION_CALLBACK_RATE_LIMIT = { window: 60, max: 20 } as const;

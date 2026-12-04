@@ -15,6 +15,7 @@ import {
   chooseConnectionShop,
   completeAuthorization,
   disconnectShop,
+  limitCallbackAttempt,
   refreshDueConnections,
   startAuthorization,
   type CallbackOutcome,
@@ -97,35 +98,59 @@ export const startConnectionRoute = (userId: string, shopId: string) =>
 
 // The callback of the platform (or the mock page). Every outcome, including a
 // refused or expired state, returns the Admin to the Shops page with a notice.
-export const authorizationCallbackRoute = (
-  userId: string,
-  request: Request,
-) => {
-  const parsed = authorizationCallbackSchema.safeParse(
-    Object.fromEntries(new URL(request.url).searchParams),
-  );
-  if (!parsed.success) return redirectToShops('expired', null);
-
-  return withDb(async db => {
-    try {
-      const outcome = await completeAuthorization(
-        db,
-        await invitationScopeFor(db, userId),
-        parsed.data,
-        connectionDepsFor(getServerEnv()),
+export const authorizationCallbackRoute = (userId: string, request: Request) =>
+  answer(() =>
+    withDb(async db => {
+      const parsed = authorizationCallbackSchema.safeParse(
+        Object.fromEntries(new URL(request.url).searchParams),
       );
-      return redirectToShops(noticeOf(outcome.outcome), outcome.shopId);
-    } catch (error) {
-      if (error instanceof ConnectionError && error.status === 400)
-        return redirectToShops('expired', null);
-      if (error instanceof ConnectionError || error instanceof ShopError)
-        return redirectToShops('failed', null);
-      if (error instanceof ModuleAccessError)
-        return json({ error: error.message }, error.status);
-      throw error;
-    }
-  });
+      if (!parsed.success) return redirectToShops('expired', null);
+
+      try {
+        const outcome = await completeAuthorization(
+          db,
+          await invitationScopeFor(db, userId),
+          parsed.data,
+          connectionDepsFor(getServerEnv()),
+        );
+        return redirectToShops(noticeOf(outcome.outcome), outcome.shopId);
+      } catch (error) {
+        if (error instanceof ConnectionError && error.status === 400)
+          return redirectToShops('expired', null);
+        if (error instanceof ConnectionError || error instanceof ShopError)
+          return redirectToShops('failed', null);
+        if (error instanceof ModuleAccessError)
+          return json({ error: error.message }, error.status);
+        throw error;
+      }
+    }),
+  );
+
+// The callback limit (20 per minute per IP, spec Security baseline). It runs before
+// sign-in, so unauthenticated callbacks count too. A refused callback gets the 429
+// answer; a callback under the limit gets null and goes on to the Admin check.
+export const refuseOverCallbackLimit = async (
+  db: TenantDatabase,
+  request: Request,
+  now: Date,
+): Promise<Response | null> => {
+  try {
+    await limitCallbackAttempt(
+      db,
+      request.headers.get('cf-connecting-ip') ?? 'unknown',
+      now,
+    );
+    return null;
+  } catch (error) {
+    if (error instanceof ConnectionError)
+      return json({ error: error.message }, error.status);
+    throw error;
+  }
 };
+
+// The route-level form of the callback limit, used in front of the Admin guard.
+export const callbackLimitRoute = (request: Request) =>
+  withDb(db => refuseOverCallbackLimit(db, request, new Date()));
 
 // The Admin picks one platform shop of a returned list (Q-CON-5).
 export const chooseConnectionRoute = (

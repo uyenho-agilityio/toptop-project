@@ -1,7 +1,12 @@
 import 'server-only';
 
 import { and, desc, eq, inArray, isNotNull, isNull, gt } from 'drizzle-orm';
-import { AUTHORIZATION_STATE_TTL_MS, type ShopPlatformCode } from '@/constants';
+import {
+  AUTHORIZATION_STATE_TTL_MS,
+  CONNECTION_CALLBACK_RATE_LIMIT,
+  CONNECTION_START_RATE_LIMIT,
+  type ShopPlatformCode,
+} from '@/constants';
 import type { AuthorizationCallback, ChooseShopInput } from '@/schemas';
 import type {
   BusinessScope,
@@ -21,6 +26,7 @@ import {
   type TenantDatabase,
 } from './database';
 import { recordChange } from './change-log';
+import { bumpCounter } from './invitations';
 import {
   member,
   organization,
@@ -230,6 +236,48 @@ const connectShop = async (
   return { outcome: 'connected', shopId: row.id };
 };
 
+// Starts are limited to 10 per hour per Admin (spec, Security baseline). The
+// count runs in the Business transaction, so a refused start rolls its count back
+// and the limit stays at 10; over the limit the answer is 429.
+const consumeStartQuota = async (
+  context: Context,
+  now: Date,
+): Promise<void> => {
+  const count = await bumpCounter(
+    context.tx,
+    `connection:start:${context.userId}`,
+    now,
+    CONNECTION_START_RATE_LIMIT.window,
+  );
+  if (count > CONNECTION_START_RATE_LIMIT.max)
+    throw new ConnectionError(
+      429,
+      'Too many connection requests. Try again later.',
+    );
+};
+
+// Counts one OAuth callback for an IP (20 per minute, spec Security baseline). It
+// commits in its own transaction, so a refused callback still uses up the limit.
+export const limitCallbackAttempt = async (
+  db: TenantDatabase,
+  ip: string,
+  now: Date,
+): Promise<void> => {
+  const count = await db.transaction(tx =>
+    bumpCounter(
+      tx,
+      `connection:callback:${ip}`,
+      now,
+      CONNECTION_CALLBACK_RATE_LIMIT.window,
+    ),
+  );
+  if (count > CONNECTION_CALLBACK_RATE_LIMIT.max)
+    throw new ConnectionError(
+      429,
+      'Too many callbacks. Wait a minute and try again.',
+    );
+};
+
 // Starts an authorization for one shop (Admin only). It returns the address of
 // the platform's authorization page, carrying a new single-use state (Q-CON-1).
 export const startAuthorization = (
@@ -240,6 +288,7 @@ export const startAuthorization = (
 ): Promise<string> =>
   withBusiness(db, scope, async context => {
     await assertAdmin(context);
+    await consumeStartQuota(context, deps.now());
     const row = await findShop(context, shopId);
     if (row.status !== 'active')
       throw new ConnectionError(409, 'Activate the shop before connecting it');
@@ -613,6 +662,25 @@ const renewBusiness = async (
   return summary;
 };
 
+// The one audited cross-Business read of the refresh job (the user's choice,
+// PR #98). The job has no Business of its own, so it must first find every active
+// Business with its active Admin before it can open each one through
+// `withBusiness`. This query reads `organization` and `member` directly, outside
+// the helper, and returns only ids: the Business id and the Admin's user id. It
+// is the only unscoped query on the job's path; everything after it goes through
+// `withBusiness`. A User is never returned, because the job runs as the Admin.
+export const listDueRefreshTargets = (
+  db: TenantDatabase,
+): Promise<{ businessId: string; userId: string }[]> =>
+  db
+    .select({ businessId: organization.id, userId: member.userId })
+    .from(organization)
+    .innerJoin(
+      member,
+      and(eq(member.organizationId, organization.id), eq(member.role, 'admin')),
+    )
+    .where(eq(organization.status, 'active'));
+
 // The refresh job (spec Q-CON-2): every Business with an active Admin, each run
 // through the Business-scoped helper as that Admin. A Business that fails is
 // logged and the others still run. Without a token key nothing is renewed.
@@ -628,14 +696,7 @@ export const refreshDueConnections = async (
   };
   if (!deps.tokenKey) return total;
 
-  const admins = await db
-    .select({ businessId: organization.id, userId: member.userId })
-    .from(organization)
-    .innerJoin(
-      member,
-      and(eq(member.organizationId, organization.id), eq(member.role, 'admin')),
-    )
-    .where(eq(organization.status, 'active'));
+  const admins = await listDueRefreshTargets(db);
 
   for (const admin of admins) {
     try {
