@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { MANUAL_ENTRY_SOURCE_CODE } from '@/constants';
 import { manualEntryInputSchema } from '@/schemas';
 import {
   createTestDb,
@@ -315,6 +316,103 @@ describe('createManualEntry: tenant isolation (Q-FND-2)', () => {
     ).rejects.toMatchObject({ status: 404 });
     expect(
       await rowsOf(tx => tx.select().from(salesOrder), adminA),
+    ).toHaveLength(0);
+  });
+});
+
+describe('manual entry tables: row-level security (Q-FND-2)', () => {
+  const saveAll = async () => {
+    await save(adminA, orderText());
+    await save(adminA, adSpendText());
+    await save(adminA, settlementText());
+  };
+
+  it("should keep Business A's order lines, ad spend and settlement lines out of Business B's reads", async () => {
+    await saveAll();
+
+    expect(
+      await rowsOf(tx => tx.select().from(orderLine), adminA),
+    ).toHaveLength(1);
+    expect(await rowsOf(tx => tx.select().from(adSpend), adminA)).toHaveLength(
+      1,
+    );
+    expect(
+      await rowsOf(tx => tx.select().from(settlementLine), adminA),
+    ).toHaveLength(1);
+    expect(
+      await rowsOf(tx => tx.select().from(orderLine), adminB),
+    ).toHaveLength(0);
+    expect(await rowsOf(tx => tx.select().from(adSpend), adminB)).toHaveLength(
+      0,
+    );
+    expect(
+      await rowsOf(tx => tx.select().from(settlementLine), adminB),
+    ).toHaveLength(0);
+  });
+
+  it('should return no row of these tables with no Business context', async () => {
+    await saveAll();
+
+    expect(await testDb.db.select().from(orderLine)).toEqual([]);
+    expect(await testDb.db.select().from(adSpend)).toEqual([]);
+    expect(await testDb.db.select().from(settlementLine)).toEqual([]);
+  });
+
+  it("should refuse an order line written under Business A's name by Business B", async () => {
+    await saveAll();
+    const [order] = await rowsOf(tx => tx.select().from(salesOrder), adminA);
+
+    await expect(
+      withBusiness(testDb.db, adminB, ({ tx }) =>
+        tx.insert(orderLine).values({
+          businessId: 'biz-a',
+          salesOrderId: order.id,
+          lineNo: 9,
+          sku: 'X-9',
+          quantity: 1,
+          unitPrice: 1,
+          sourceCode: MANUAL_ENTRY_SOURCE_CODE,
+        }),
+      ),
+    ).rejects.toThrow();
+    expect(
+      await rowsOf(tx => tx.select().from(orderLine), adminA),
+    ).toHaveLength(1);
+  });
+
+  it("should refuse an ad spend line written under Business A's name by Business B", async () => {
+    await expect(
+      withBusiness(testDb.db, adminB, ({ tx }) =>
+        tx.insert(adSpend).values({
+          businessId: 'biz-a',
+          shopId: shopA,
+          spendDate: '2026-12-02',
+          campaignName: 'Injected',
+          spend: 1,
+          sourceCode: MANUAL_ENTRY_SOURCE_CODE,
+        }),
+      ),
+    ).rejects.toThrow();
+    expect(await rowsOf(tx => tx.select().from(adSpend), adminA)).toHaveLength(
+      0,
+    );
+  });
+
+  it("should refuse a settlement line written under Business A's name by Business B", async () => {
+    await expect(
+      withBusiness(testDb.db, adminB, ({ tx }) =>
+        tx.insert(settlementLine).values({
+          businessId: 'biz-a',
+          shopId: shopA,
+          settlementId: 'ST-INJECTED',
+          settledDate: '2026-12-05',
+          netAmount: 1,
+          sourceCode: MANUAL_ENTRY_SOURCE_CODE,
+        }),
+      ),
+    ).rejects.toThrow();
+    expect(
+      await rowsOf(tx => tx.select().from(settlementLine), adminA),
     ).toHaveLength(0);
   });
 });
