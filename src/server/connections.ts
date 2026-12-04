@@ -1,7 +1,12 @@
 import 'server-only';
 
 import { and, desc, eq, inArray, isNotNull, isNull, gt } from 'drizzle-orm';
-import { AUTHORIZATION_STATE_TTL_MS, type ShopPlatformCode } from '@/constants';
+import {
+  AUTHORIZATION_STATE_TTL_MS,
+  CONNECTION_CALLBACK_RATE_LIMIT,
+  CONNECTION_START_RATE_LIMIT,
+  type ShopPlatformCode,
+} from '@/constants';
 import type { AuthorizationCallback, ChooseShopInput } from '@/schemas';
 import type {
   BusinessScope,
@@ -21,6 +26,7 @@ import {
   type TenantDatabase,
 } from './database';
 import { recordChange } from './change-log';
+import { bumpCounter } from './invitations';
 import {
   member,
   organization,
@@ -230,6 +236,48 @@ const connectShop = async (
   return { outcome: 'connected', shopId: row.id };
 };
 
+// Starts are limited to 10 per hour per Admin (spec, Security baseline). The
+// count runs in the Business transaction, so a refused start rolls its count back
+// and the limit stays at 10; over the limit the answer is 429.
+const consumeStartQuota = async (
+  context: Context,
+  now: Date,
+): Promise<void> => {
+  const count = await bumpCounter(
+    context.tx,
+    `connection:start:${context.userId}`,
+    now,
+    CONNECTION_START_RATE_LIMIT.window,
+  );
+  if (count > CONNECTION_START_RATE_LIMIT.max)
+    throw new ConnectionError(
+      429,
+      'Too many connection requests. Try again later.',
+    );
+};
+
+// Counts one OAuth callback for an IP (20 per minute, spec Security baseline). It
+// commits in its own transaction, so a refused callback still uses up the limit.
+export const limitCallbackAttempt = async (
+  db: TenantDatabase,
+  ip: string,
+  now: Date,
+): Promise<void> => {
+  const count = await db.transaction(tx =>
+    bumpCounter(
+      tx,
+      `connection:callback:${ip}`,
+      now,
+      CONNECTION_CALLBACK_RATE_LIMIT.window,
+    ),
+  );
+  if (count > CONNECTION_CALLBACK_RATE_LIMIT.max)
+    throw new ConnectionError(
+      429,
+      'Too many callbacks. Wait a minute and try again.',
+    );
+};
+
 // Starts an authorization for one shop (Admin only). It returns the address of
 // the platform's authorization page, carrying a new single-use state (Q-CON-1).
 export const startAuthorization = (
@@ -240,6 +288,7 @@ export const startAuthorization = (
 ): Promise<string> =>
   withBusiness(db, scope, async context => {
     await assertAdmin(context);
+    await consumeStartQuota(context, deps.now());
     const row = await findShop(context, shopId);
     if (row.status !== 'active')
       throw new ConnectionError(409, 'Activate the shop before connecting it');

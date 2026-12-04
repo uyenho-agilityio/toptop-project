@@ -15,6 +15,7 @@ import {
   chooseConnectionShop,
   completeAuthorization,
   disconnectShop,
+  limitCallbackAttempt,
   refreshDueConnections,
   startAuthorization,
   type CallbackOutcome,
@@ -97,35 +98,40 @@ export const startConnectionRoute = (userId: string, shopId: string) =>
 
 // The callback of the platform (or the mock page). Every outcome, including a
 // refused or expired state, returns the Admin to the Shops page with a notice.
-export const authorizationCallbackRoute = (
-  userId: string,
-  request: Request,
-) => {
-  const parsed = authorizationCallbackSchema.safeParse(
-    Object.fromEntries(new URL(request.url).searchParams),
-  );
-  if (!parsed.success) return redirectToShops('expired', null);
-
-  return withDb(async db => {
-    try {
-      const outcome = await completeAuthorization(
+export const authorizationCallbackRoute = (userId: string, request: Request) =>
+  answer(() =>
+    withDb(async db => {
+      // Every callback counts, even a malformed one (20 per minute per IP, spec).
+      await limitCallbackAttempt(
         db,
-        await invitationScopeFor(db, userId),
-        parsed.data,
-        connectionDepsFor(getServerEnv()),
+        request.headers.get('cf-connecting-ip') ?? 'unknown',
+        new Date(),
       );
-      return redirectToShops(noticeOf(outcome.outcome), outcome.shopId);
-    } catch (error) {
-      if (error instanceof ConnectionError && error.status === 400)
-        return redirectToShops('expired', null);
-      if (error instanceof ConnectionError || error instanceof ShopError)
-        return redirectToShops('failed', null);
-      if (error instanceof ModuleAccessError)
-        return json({ error: error.message }, error.status);
-      throw error;
-    }
-  });
-};
+
+      const parsed = authorizationCallbackSchema.safeParse(
+        Object.fromEntries(new URL(request.url).searchParams),
+      );
+      if (!parsed.success) return redirectToShops('expired', null);
+
+      try {
+        const outcome = await completeAuthorization(
+          db,
+          await invitationScopeFor(db, userId),
+          parsed.data,
+          connectionDepsFor(getServerEnv()),
+        );
+        return redirectToShops(noticeOf(outcome.outcome), outcome.shopId);
+      } catch (error) {
+        if (error instanceof ConnectionError && error.status === 400)
+          return redirectToShops('expired', null);
+        if (error instanceof ConnectionError || error instanceof ShopError)
+          return redirectToShops('failed', null);
+        if (error instanceof ModuleAccessError)
+          return json({ error: error.message }, error.status);
+        throw error;
+      }
+    }),
+  );
 
 // The Admin picks one platform shop of a returned list (Q-CON-5).
 export const chooseConnectionRoute = (
