@@ -306,10 +306,10 @@
     "review": "Xem lại",
     "saved": "Đã lưu bản ghi. Bản ghi có trong nhật ký thay đổi.",
     "saving": "Đang lưu…",
-    "addLine": "Thêm dòng",
-    "line": "Dòng {number}",
-    "removeLine": "Xóa dòng {number}",
-    "removeLineButton": "Xóa dòng",
+    "addRow": "Thêm dòng",
+    "row": "Dòng {number}",
+    "removeRow": "Xóa dòng {number}",
+    "removeRowButton": "Xóa",
     "chooseStatus": "Chọn trạng thái",
     "types": {
       "order": "Đơn hàng",
@@ -390,7 +390,8 @@
         "order": "Đơn hàng này đã tồn tại",
         "ad_spend": "Dòng chi phí quảng cáo này đã tồn tại",
         "settlement_line": "Dòng đối soát này đã tồn tại"
-      }
+      },
+      "row": "Dòng {number}: {message}"
     },
     "openFromSettings": "Thêm bản ghi thủ công",
     "settingsDescription": "Nhập một đơn hàng, một dòng chi phí quảng cáo hoặc một dòng đối soát."

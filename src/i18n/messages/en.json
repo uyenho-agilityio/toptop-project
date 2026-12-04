@@ -306,10 +306,10 @@
     "review": "Review",
     "saved": "Record saved. It is in the change log.",
     "saving": "Saving…",
-    "addLine": "Add line",
-    "line": "Line {number}",
-    "removeLine": "Remove line {number}",
-    "removeLineButton": "Remove line",
+    "addRow": "Add row",
+    "row": "Row {number}",
+    "removeRow": "Remove row {number}",
+    "removeRowButton": "Remove",
     "chooseStatus": "Choose a status",
     "types": {
       "order": "Order",
@@ -390,9 +390,10 @@
         "order": "This order already exists",
         "ad_spend": "This ad spend line already exists",
         "settlement_line": "This settlement line already exists"
-      }
+      },
+      "row": "Row {number}: {message}"
     },
-    "openFromSettings": "Add records by hand",
+    "openFromSettings": "Import Data Manually",
     "settingsDescription": "Enter an order, an ad spend line or a settlement line."
   }
 }
