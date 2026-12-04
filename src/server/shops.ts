@@ -1,20 +1,18 @@
 import 'server-only';
 
 import { and, eq, ne, sql } from 'drizzle-orm';
-import {
-  SHOP_SOURCE_CODE,
-  type ShopPlatformCode,
-  type ShopStatus,
-} from '@/constants';
+import { SHOP_SOURCE_CODE, type ShopStatus } from '@/constants';
 import type { CreateShopInput } from '@/schemas';
-import type { BusinessScope, Shop, ShopView } from '@/types';
+import type { BusinessScope, ShopView } from '@/types';
 import { normalizeShopName } from '@/utils';
 import {
+  isUniqueViolation,
   withBusiness,
   type BusinessContext,
   type TenantDatabase,
 } from './database';
 import { listShops } from './database/queries';
+import { shopViewFor, shopViewsFor } from './shop-view';
 import { recordChange } from './change-log';
 import { shop } from './database/tables';
 import { assertAdmin } from './module-access';
@@ -36,17 +34,9 @@ export class ShopError extends Error {
 
 type Context = BusinessContext;
 
-const toView = (row: Shop): ShopView => ({
-  id: row.id,
-  name: row.name,
-  platform: row.platformCode as ShopPlatformCode,
-  status: row.status as ShopStatus,
-  createdAt: row.createdAt.toISOString(),
-});
-
 // A shop of the caller's Business by id. Another Business's shop is not found,
 // so its id reveals nothing (RLS and this filter both apply).
-const findShop = async ({ tx, businessId }: Context, shopId: string) => {
+export const findShop = async ({ tx, businessId }: Context, shopId: string) => {
   const [row] = await tx
     .select()
     .from(shop)
@@ -80,18 +70,6 @@ const isNameTaken = async (
 const NAME_TAKEN = 'A shop with this name already exists in this Business';
 
 // The unique index is the last guard against two requests with one name.
-const isUniqueViolation = (error: unknown): boolean => {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error
-      ? error.code
-      : undefined;
-  const causeCode =
-    typeof error === 'object' && error !== null && 'cause' in error
-      ? (error.cause as { code?: unknown } | undefined)?.code
-      : undefined;
-  return code === '23505' || causeCode === '23505';
-};
-
 const createShopIn = async (
   context: Context,
   input: CreateShopInput,
@@ -117,7 +95,7 @@ const createShopIn = async (
     recordId: row.id,
     after: { name: row.name, platform: row.platformCode, status: row.status },
   });
-  return toView(row);
+  return shopViewFor(context, row);
 };
 
 // Adds an active shop on one platform (Admin only).
@@ -159,7 +137,7 @@ export const renameShop = (
         before: { name: before.name },
         after: { name: row.name },
       });
-    return toView(row);
+    return shopViewFor(context, row);
   });
 
 // Deactivates or reactivates a shop (Admin only). The shop keeps its row and its
@@ -173,7 +151,7 @@ export const setShopStatus = (
   withBusiness(db, scope, async context => {
     await assertAdmin(context);
     const before = await findShop(context, shopId);
-    if (before.status === status) return toView(before);
+    if (before.status === status) return shopViewFor(context, before);
 
     const [row] = await context.tx
       .update(shop)
@@ -188,7 +166,7 @@ export const setShopStatus = (
       before: { status: before.status },
       after: { status },
     });
-    return toView(row);
+    return shopViewFor(context, row);
   });
 
 // Every shop of the Business, active and inactive (Admin only, for the Shops page).
@@ -198,5 +176,5 @@ export const loadShops = (
 ): Promise<ShopView[]> =>
   withBusiness(db, scope, async context => {
     await assertAdmin(context);
-    return (await listShops(context)).map(toView);
+    return shopViewsFor(context, await listShops(context));
   });

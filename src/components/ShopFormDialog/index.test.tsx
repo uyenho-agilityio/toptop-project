@@ -12,6 +12,8 @@ const hoaMaiTikTok: ShopView = {
   platform: 'tiktok_shop',
   status: 'active',
   createdAt: '2026-12-03T10:00:00.000Z',
+  connection: null,
+  choices: [],
 };
 
 afterEach(() => {

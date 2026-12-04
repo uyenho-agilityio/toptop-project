@@ -1,38 +1,92 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Heading, Switch, Text } from '@/components/commons';
+import { ConnectionChooser } from '@/components/ConnectionChooser';
 import { ShopFormDialog } from '@/components/ShopFormDialog';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
+  buttonVariants,
 } from '@/components/ui';
-import { SHOP_PLATFORM_LABELS, type ShopStatus } from '@/constants';
-import { updateShop } from '@/services';
-import type { ShopView } from '@/types';
-import { cn, orderShops } from '@/utils';
+import {
+  CONNECTABLE_PLATFORMS,
+  SHOP_PLATFORM_LABELS,
+  SHOPS_PATH,
+  type ConnectionNotice,
+  type ShopStatus,
+} from '@/constants';
+import { useToast } from '@/hooks';
+import { disconnectShop, updateShop } from '@/services';
+import type { ShopView, ToastInput } from '@/types';
+import {
+  cn,
+  connectionActionFor,
+  connectionStartPath,
+  orderShops,
+} from '@/utils';
 
 type ShopManagerProps = {
   /** The Business's shops when the page loaded, active and inactive. */
   initialShops: ShopView[];
+  /** Whether a platform connection can start here (Q-CON-1: off means "not available yet"). */
+  isConnectionAvailable?: boolean;
+  /** A notice from a returned authorization, shown once as a toast. */
+  notice?: { kind: ConnectionNotice; shopName?: string };
   className?: string;
 };
 
 type FormState = { mode: 'add' } | { mode: 'rename'; shop: ShopView };
 
-// The Admin's shop list (T-30): name, platform and status of each shop. Adding
-// and renaming open a dialog; the status switch asks for a confirmation that says
-// what changes. Shops are never deleted, so there is no delete action.
-export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
+// Which toast color each notice uses: a success for a connection, an error when
+// something was refused or failed, and information otherwise.
+const NOTICE_VARIANTS: Record<ConnectionNotice, ToastInput['variant']> = {
+  connected: 'success',
+  choose: 'info',
+  cancelled: 'info',
+  failed: 'error',
+  different: 'error',
+  taken: 'error',
+  expired: 'error',
+};
+
+// The Admin's shop list (T-30, T-31A): name, platform and status of each shop, and
+// the connection of each TikTok Shop. Adding and renaming open a dialog; the status
+// switch asks for a confirmation that says what changes. Shops are never deleted.
+export const ShopManager = ({
+  initialShops,
+  isConnectionAvailable = false,
+  notice,
+  className,
+}: ShopManagerProps) => {
   const t = useTranslations('Shops');
+  const { showToast } = useToast();
   const [shops, setShops] = useState(initialShops);
   const [form, setForm] = useState<FormState | null>(null);
   const [pending, setPending] = useState<ShopView | null>(null);
+  const [disconnecting, setDisconnecting] = useState<ShopView | null>(null);
+  const [choosing, setChoosing] = useState<ShopView | null>(null);
   const [isFailed, setIsFailed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  const noticeKind = notice?.kind ?? null;
+  const noticeShopName = notice?.shopName ?? '';
+
+  // Shows the notice once, then clears it from the address so a reload does not repeat it.
+  useEffect(() => {
+    if (noticeKind === null) return;
+    showToast({
+      message:
+        noticeKind === 'connected'
+          ? t('notice.connected', { name: noticeShopName })
+          : t(`notice.${noticeKind}`),
+      variant: NOTICE_VARIANTS[noticeKind],
+    });
+    window.history.replaceState(null, '', SHOPS_PATH);
+  }, [noticeKind, noticeShopName, showToast, t]);
 
   const handleSaved = (saved: ShopView) => {
     setShops(current =>
@@ -43,6 +97,11 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
     setForm(null);
   };
 
+  const replaceShop = (updated: ShopView) =>
+    setShops(current =>
+      current.map(item => (item.id === updated.id ? updated : item)),
+    );
+
   const confirmStatus = async () => {
     if (!pending) return;
     const next: ShopStatus =
@@ -50,11 +109,22 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
     setIsFailed(false);
     setIsSaving(true);
     try {
-      const updated = await updateShop(pending.id, { status: next });
-      setShops(current =>
-        current.map(item => (item.id === updated.id ? updated : item)),
-      );
+      replaceShop(await updateShop(pending.id, { status: next }));
       setPending(null);
+    } catch {
+      setIsFailed(true);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const confirmDisconnect = async () => {
+    if (!disconnecting) return;
+    setIsFailed(false);
+    setIsSaving(true);
+    try {
+      replaceShop(await disconnectShop(disconnecting.id));
+      setDisconnecting(null);
     } catch {
       setIsFailed(true);
     } finally {
@@ -93,6 +163,11 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
         <ul className="flex flex-col gap-md">
           {orderShops(shops).map(shop => {
             const isActive = shop.status === 'active';
+            const connection = shop.connection;
+            const action = connectionActionFor(connection?.status ?? null);
+            const isConnectable =
+              isConnectionAvailable &&
+              CONNECTABLE_PLATFORMS.includes(shop.platform);
             return (
               <li
                 key={shop.id}
@@ -108,6 +183,16 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
                   <span className="text-muted-foreground text-xs">
                     {SHOP_PLATFORM_LABELS[shop.platform]}
                   </span>
+                  <Text variant="muted" size="sm">
+                    {connection
+                      ? t(`connectionStatus.${connection.status}`)
+                      : t('connectionNotConnected')}
+                  </Text>
+                  {connection?.lastError && (
+                    <Text variant="error" size="sm">
+                      {t(`errorCause.${connection.lastError}`)}
+                    </Text>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-md">
                   <div className="flex items-center gap-sm">
@@ -120,6 +205,59 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
                       onClick={() => setPending(shop)}
                     />
                   </div>
+                  {shop.choices.length > 0 && (
+                    <Button
+                      variant="secondary"
+                      fill="outline"
+                      size="sm"
+                      onClick={() => setChoosing(shop)}
+                    >
+                      {t('chooseShop')}
+                    </Button>
+                  )}
+                  {action === 'disconnect' && isConnectable ? (
+                    <Button
+                      variant="secondary"
+                      fill="outline"
+                      size="sm"
+                      onClick={() => setDisconnecting(shop)}
+                    >
+                      {t('disconnect')}
+                    </Button>
+                  ) : action === 'reconnect' && isConnectable ? (
+                    <a
+                      href={connectionStartPath(shop.id)}
+                      className={buttonVariants({ size: 'sm' })}
+                    >
+                      {t('reconnect')}
+                    </a>
+                  ) : action === 'connect' && isConnectable ? (
+                    <a
+                      href={connectionStartPath(shop.id)}
+                      className={buttonVariants({
+                        variant: 'secondary',
+                        fill: 'outline',
+                        size: 'sm',
+                      })}
+                    >
+                      {t('connect')}
+                    </a>
+                  ) : action === 'disconnect' ||
+                    action === 'reconnect' ? null : (
+                    <>
+                      <Button
+                        variant="secondary"
+                        fill="outline"
+                        size="sm"
+                        disabled
+                      >
+                        {t('connect')}
+                      </Button>
+                      <Text variant="muted" size="sm">
+                        {t('connectUnavailable')}
+                      </Text>
+                    </>
+                  )}
                   <Button
                     variant="secondary"
                     fill="outline"
@@ -143,6 +281,17 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
           onSaved={handleSaved}
           onOpenChange={isOpen => {
             if (!isOpen) setForm(null);
+          }}
+        />
+      )}
+
+      {choosing && (
+        <ConnectionChooser
+          shop={choosing}
+          isOpen
+          onChosen={replaceShop}
+          onOpenChange={isOpen => {
+            if (!isOpen) setChoosing(null);
           }}
         />
       )}
@@ -180,6 +329,40 @@ export const ShopManager = ({ initialShops, className }: ShopManagerProps) => {
               onClick={confirmStatus}
             >
               {isDeactivating ? t('deactivate') : t('reactivate')}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={disconnecting !== null}
+        onOpenChange={isOpen => {
+          if (!isOpen) setDisconnecting(null);
+        }}
+      >
+        <DialogContent closeLabel={t('close')}>
+          <div className="flex flex-col gap-sm">
+            <DialogTitle className="text-lg">
+              {disconnecting &&
+                t('disconnectTitle', { name: disconnecting.name })}
+            </DialogTitle>
+            <DialogDescription>{t('disconnectBody')}</DialogDescription>
+          </div>
+          <div className="flex justify-end gap-sm">
+            <Button
+              variant="secondary"
+              fill="ghost"
+              onClick={() => setDisconnecting(null)}
+            >
+              {t('cancel')}
+            </Button>
+            <Button
+              variant="error"
+              isLoading={isSaving}
+              loadingLabel={t('saving')}
+              onClick={confirmDisconnect}
+            >
+              {t('disconnect')}
             </Button>
           </div>
         </DialogContent>

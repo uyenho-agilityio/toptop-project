@@ -23,3 +23,5 @@ export * from './ChangeLog';
 export * from './Toast';
 export * from './ShopFormDialog';
 export * from './ShopManager';
+export * from './ConnectionChooser';
+export * from './MockAuthorize';

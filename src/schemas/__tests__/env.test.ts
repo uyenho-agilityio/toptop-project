@@ -27,4 +27,37 @@ describe('serverEnvSchema', () => {
         .success,
     ).toBe(false);
   });
+
+  it('should default the platform connection mode to off, with no platform secrets', () => {
+    const parsed = serverEnvSchema.parse(valid);
+    expect(parsed.PLATFORM_CONNECTION_MODE).toBe('off');
+    expect(parsed.PLATFORM_TOKEN_KEY).toBeUndefined();
+  });
+
+  it('should refuse the mock mode when the token key is missing', () => {
+    expect(
+      serverEnvSchema.safeParse({ ...valid, PLATFORM_CONNECTION_MODE: 'mock' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('should refuse a token key that is not 32 bytes in base64', () => {
+    expect(
+      serverEnvSchema.safeParse({
+        ...valid,
+        PLATFORM_CONNECTION_MODE: 'mock',
+        PLATFORM_TOKEN_KEY: Buffer.from('short').toString('base64'),
+      }).success,
+    ).toBe(false);
+  });
+
+  it('should accept the mock mode with a 32-byte token key', () => {
+    expect(
+      serverEnvSchema.safeParse({
+        ...valid,
+        PLATFORM_CONNECTION_MODE: 'mock',
+        PLATFORM_TOKEN_KEY: Buffer.alloc(32, 7).toString('base64'),
+      }).success,
+    ).toBe(true);
+  });
 });
