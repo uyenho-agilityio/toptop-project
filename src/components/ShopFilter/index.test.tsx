@@ -57,6 +57,13 @@ describe('ShopFilter', () => {
     expect(screen.getByRole('combobox', { name: 'Shop' })).toBeInTheDocument();
   });
 
+  it('should keep the shop select visible but disabled when the chosen platform has one shop', () => {
+    url.search = 'platform=shopee';
+    renderWithIntl(<ShopFilter shops={mixed} />);
+
+    expect(screen.getByRole('combobox', { name: 'Shop' })).toBeDisabled();
+  });
+
   it('should hide both selects when there is one shop to choose', () => {
     renderWithIntl(<ShopFilter shops={[TIKTOK_A]} />);
 

@@ -63,6 +63,7 @@ export const ShopFilter = ({ shops, className }: ShopFilterProps) => {
           value={filter.shopId ?? ALL_FILTER_VALUE}
           onChange={handleShopChange}
           options={shopOptions}
+          disabled={filter.isShopDisabled}
           className="max-w-64"
         />
       )}
