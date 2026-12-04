@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Heading, Switch, Text } from '@/components/commons';
 import { ConnectionChooser } from '@/components/ConnectionChooser';
 import { ShopFormDialog } from '@/components/ShopFormDialog';
@@ -35,7 +35,7 @@ type ShopManagerProps = {
   /** Whether a platform connection can start here (Q-CON-1: off means "not available yet"). */
   isConnectionAvailable?: boolean;
   /** A notice from a returned authorization, shown once as a toast. */
-  notice?: { kind: ConnectionNotice; shopName?: string };
+  notice?: { kind: ConnectionNotice; shopId?: string; shopName?: string };
   className?: string;
 };
 
@@ -68,7 +68,12 @@ export const ShopManager = ({
   const [form, setForm] = useState<FormState | null>(null);
   const [pending, setPending] = useState<ShopView | null>(null);
   const [disconnecting, setDisconnecting] = useState<ShopView | null>(null);
-  const [choosing, setChoosing] = useState<ShopView | null>(null);
+  // A returned authorization with several platform shops opens the picker for its shop.
+  const [choosing, setChoosing] = useState<ShopView | null>(() =>
+    notice?.kind === 'choose'
+      ? (initialShops.find(item => item.id === notice.shopId) ?? null)
+      : null,
+  );
   const [isFailed, setIsFailed] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -76,15 +81,21 @@ export const ShopManager = ({
   const noticeShopName = notice?.shopName ?? '';
 
   // Shows the notice once, then clears it from the address so a reload does not repeat it.
+  // The ref keeps React's second effect run in development from showing it twice.
+  // The picker notice opens the picker instead of a toast (see the state above).
+  const hasShownNotice = useRef(false);
   useEffect(() => {
-    if (noticeKind === null) return;
-    showToast({
-      message:
-        noticeKind === 'connected'
-          ? t('notice.connected', { name: noticeShopName })
-          : t(`notice.${noticeKind}`),
-      variant: NOTICE_VARIANTS[noticeKind],
-    });
+    if (noticeKind === null || hasShownNotice.current) return;
+    hasShownNotice.current = true;
+    if (noticeKind !== 'choose') {
+      showToast({
+        message:
+          noticeKind === 'connected'
+            ? t('notice.connected', { name: noticeShopName })
+            : t(`notice.${noticeKind}`),
+        variant: NOTICE_VARIANTS[noticeKind],
+      });
+    }
     window.history.replaceState(null, '', SHOPS_PATH);
   }, [noticeKind, noticeShopName, showToast, t]);
 

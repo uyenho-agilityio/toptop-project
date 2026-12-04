@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -293,6 +294,49 @@ describe('ShopManager', () => {
           }),
         ),
       );
+    });
+
+    it('should show a notice toast once, even when React runs the effect twice', async () => {
+      const add = vi.spyOn(toastStore, 'add');
+      renderWithIntl(
+        <StrictMode>
+          <ShopManager
+            initialShops={[hoaMaiTikTok]}
+            isConnectionAvailable
+            notice={{ kind: 'expired' }}
+          />
+        </StrictMode>,
+      );
+
+      await waitFor(() => expect(add).toHaveBeenCalled());
+      expect(add).toHaveBeenCalledTimes(1);
+    });
+
+    it('should open the picker by itself after a returned authorization with several shops', async () => {
+      const choosing: ShopView = {
+        ...hoaMaiTikTok,
+        choices: [
+          { externalShopId: 'tiktok_shop-1', externalShopName: 'Mock shop 1' },
+          { externalShopId: 'tiktok_shop-2', externalShopName: 'Mock shop 2' },
+        ],
+      };
+      renderWithIntl(
+        <ShopManager
+          initialShops={[choosing]}
+          isConnectionAvailable
+          notice={{
+            kind: 'choose',
+            shopId: choosing.id,
+            shopName: choosing.name,
+          }}
+        />,
+      );
+
+      expect(
+        await screen.findByRole('heading', {
+          name: 'Choose the shop to connect',
+        }),
+      ).toBeInTheDocument();
     });
 
     it('should show the picker when a returned authorization has several platform shops', () => {

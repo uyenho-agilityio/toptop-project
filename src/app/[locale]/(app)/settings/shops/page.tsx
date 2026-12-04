@@ -35,7 +35,7 @@ const ShopsPage = async ({ params, searchParams }: ShopsPageProps) => {
         isConnectionAvailable={
           (getServerEnv().PLATFORM_CONNECTION_MODE ?? 'off') !== 'off'
         }
-        notice={kind ? { kind, shopName } : undefined}
+        notice={kind ? { kind, shopId: shop, shopName } : undefined}
       />
     </div>
   );
