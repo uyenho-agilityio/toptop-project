@@ -194,7 +194,8 @@
       "member_access_changed": "Đổi quyền truy cập",
       "member_removed": "Xoá thành viên",
       "invitation_created": "Tạo lời mời",
-      "invitation_revoked": "Thu hồi lời mời"
+      "invitation_revoked": "Thu hồi lời mời",
+      "manual_entry_created": "Thêm bản ghi thủ công"
     },
     "fields": {
       "email": "Email",
@@ -295,5 +296,103 @@
     "approveMany": "Đồng ý với hai gian hàng",
     "approveShort": "Đồng ý với token 1 phút",
     "deny": "Từ chối"
+  },
+  "ManualEntry": {
+    "title": "Thêm bản ghi thủ công",
+    "description": "Nhập từng bản ghi. Bản ghi được lưu với nguồn Nhập thủ công. Hiện chưa sửa hay xóa bản ghi tại đây.",
+    "typeLabel": "Loại bản ghi",
+    "shopLabel": "Cửa hàng",
+    "noShops": "Hãy thêm một cửa hàng đang hoạt động trước. Bản ghi được ghi vào cửa hàng.",
+    "review": "Xem lại",
+    "saved": "Đã lưu bản ghi. Bản ghi có trong nhật ký thay đổi.",
+    "saving": "Đang lưu…",
+    "addLine": "Thêm dòng",
+    "line": "Dòng {number}",
+    "removeLine": "Xóa dòng {number}",
+    "removeLineButton": "Xóa dòng",
+    "chooseStatus": "Chọn trạng thái",
+    "types": {
+      "order": "Đơn hàng",
+      "ad_spend": "Chi phí quảng cáo",
+      "settlement_line": "Dòng đối soát"
+    },
+    "statuses": {
+      "to_ship": "Chờ giao",
+      "shipping": "Đang giao",
+      "completed": "Hoàn thành",
+      "cancelled": "Đã hủy",
+      "returned": "Trả hàng"
+    },
+    "fields": {
+      "platformOrderId": "Mã đơn hàng",
+      "orderTime": "Thời gian đặt",
+      "status": "Trạng thái",
+      "buyerNote": "Ghi chú người mua",
+      "sku": "SKU",
+      "productName": "Tên sản phẩm",
+      "quantity": "Số lượng",
+      "unitPrice": "Đơn giá (VND)",
+      "discount": "Giảm giá (VND)",
+      "spendDate": "Ngày",
+      "campaignId": "Mã chiến dịch",
+      "campaignName": "Tên chiến dịch",
+      "spend": "Chi phí (VND)",
+      "impressions": "Lượt hiển thị",
+      "clicks": "Lượt nhấp",
+      "attributedRevenue": "Doanh thu quy cho quảng cáo (VND)",
+      "settlementId": "Mã đối soát",
+      "settledDate": "Ngày đối soát",
+      "lineReference": "Mã tham chiếu dòng",
+      "grossAmount": "Tổng gộp (VND)",
+      "platformFee": "Phí sàn (VND)",
+      "transactionFee": "Phí giao dịch (VND)",
+      "shippingFee": "Phí vận chuyển (VND)",
+      "adjustments": "Điều chỉnh (VND)",
+      "withheldTax": "Thuế khấu trừ (VND)",
+      "netAmount": "Số tiền thực nhận (VND)"
+    },
+    "hints": {
+      "day": "Ngày/tháng/năm, ví dụ 2/12/2026",
+      "time": "Ngày và giờ theo giờ Việt Nam, ví dụ 2/12/2026 10:30",
+      "amount": "VND nguyên, ví dụ 150.000",
+      "signedAmount": "VND nguyên; phí là số âm, ví dụ -15.000",
+      "optional": "Không bắt buộc"
+    },
+    "errors": {
+      "required": "Nhập giá trị.",
+      "wholeNumber": "Nhập số VND nguyên, ví dụ 150.000.",
+      "positive": "Nhập số lớn hơn 0.",
+      "nonNegative": "Nhập 0 trở lên.",
+      "invalidDay": "Nhập ngày như 2/12/2026 hoặc 2026-12-02.",
+      "invalidTime": "Nhập ngày và giờ như 2/12/2026 10:30.",
+      "futureTime": "Thời gian này cách hiện tại hơn một ngày.",
+      "invalidStatus": "Chọn trạng thái.",
+      "lineRequired": "Thêm ít nhất một dòng.",
+      "discountTooHigh": "Giảm giá lớn hơn giá trị dòng.",
+      "orderOrLineRequired": "Nhập mã đơn hàng của sàn hoặc mã tham chiếu dòng.",
+      "tooLong": "Giá trị quá dài.",
+      "shopRequired": "Chọn cửa hàng."
+    },
+    "confirm": {
+      "title": "Lưu bản ghi này?",
+      "description": "Kiểm tra lại thông tin. Chưa có gì được lưu cho đến khi bạn xác nhận.",
+      "submit": "Lưu bản ghi",
+      "cancel": "Hủy",
+      "close": "Đóng",
+      "shop": "Cửa hàng",
+      "type": "Loại bản ghi",
+      "lines": "Số dòng"
+    },
+    "failures": {
+      "failed": "Bản ghi chưa được lưu. Kiểm tra lại và thử lại.",
+      "shopInactive": "Cửa hàng này không hoạt động",
+      "duplicate": {
+        "order": "Đơn hàng này đã tồn tại",
+        "ad_spend": "Dòng chi phí quảng cáo này đã tồn tại",
+        "settlement_line": "Dòng đối soát này đã tồn tại"
+      }
+    },
+    "openFromSettings": "Thêm bản ghi thủ công",
+    "settingsDescription": "Nhập một đơn hàng, một dòng chi phí quảng cáo hoặc một dòng đối soát."
   }
 }

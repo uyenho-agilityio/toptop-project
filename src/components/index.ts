@@ -26,3 +26,4 @@ export * from './ShopManager';
 export * from './ConnectionChooser';
 export * from './ConnectionAlert';
 export * from './MockAuthorize';
+export * from './ManualEntryForm';

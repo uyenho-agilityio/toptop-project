@@ -194,7 +194,8 @@
       "member_access_changed": "Access changed",
       "member_removed": "Member removed",
       "invitation_created": "Invitation created",
-      "invitation_revoked": "Invitation revoked"
+      "invitation_revoked": "Invitation revoked",
+      "manual_entry_created": "Manual entry added"
     },
     "fields": {
       "email": "Email",
@@ -295,5 +296,103 @@
     "approveMany": "Approve with two shops",
     "approveShort": "Approve with a 1-minute token",
     "deny": "Deny"
+  },
+  "ManualEntry": {
+    "title": "Add a record by hand",
+    "description": "Enter one record. It is saved with the source Manual entry. Records cannot be edited or deleted here yet.",
+    "typeLabel": "Record type",
+    "shopLabel": "Shop",
+    "noShops": "Add an active shop first. Records go to a shop.",
+    "review": "Review",
+    "saved": "Record saved. It is in the change log.",
+    "saving": "Saving…",
+    "addLine": "Add line",
+    "line": "Line {number}",
+    "removeLine": "Remove line {number}",
+    "removeLineButton": "Remove line",
+    "chooseStatus": "Choose a status",
+    "types": {
+      "order": "Order",
+      "ad_spend": "Ad spend",
+      "settlement_line": "Settlement line"
+    },
+    "statuses": {
+      "to_ship": "To ship",
+      "shipping": "Shipping",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "returned": "Returned"
+    },
+    "fields": {
+      "platformOrderId": "Order ID",
+      "orderTime": "Order time",
+      "status": "Status",
+      "buyerNote": "Buyer note",
+      "sku": "SKU",
+      "productName": "Product name",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price (VND)",
+      "discount": "Discount (VND)",
+      "spendDate": "Date",
+      "campaignId": "Campaign ID",
+      "campaignName": "Campaign name",
+      "spend": "Spend (VND)",
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "attributedRevenue": "Attributed revenue (VND)",
+      "settlementId": "Settlement ID",
+      "settledDate": "Settled date",
+      "lineReference": "Line reference",
+      "grossAmount": "Gross amount (VND)",
+      "platformFee": "Platform fee (VND)",
+      "transactionFee": "Transaction fee (VND)",
+      "shippingFee": "Shipping fee (VND)",
+      "adjustments": "Adjustments (VND)",
+      "withheldTax": "Withheld tax (VND)",
+      "netAmount": "Net amount (VND)"
+    },
+    "hints": {
+      "day": "Day, month, year, e.g. 2/12/2026",
+      "time": "Date and time in Vietnam time, e.g. 2/12/2026 10:30",
+      "amount": "Whole VND, e.g. 150.000",
+      "signedAmount": "Whole VND; a fee is negative, e.g. -15.000",
+      "optional": "Optional"
+    },
+    "errors": {
+      "required": "Enter a value.",
+      "wholeNumber": "Enter a whole number of VND, e.g. 150.000.",
+      "positive": "Enter a number above 0.",
+      "nonNegative": "Enter 0 or more.",
+      "invalidDay": "Enter a day such as 2/12/2026 or 2026-12-02.",
+      "invalidTime": "Enter a date and time such as 2/12/2026 10:30.",
+      "futureTime": "This time is more than one day ahead.",
+      "invalidStatus": "Choose a status.",
+      "lineRequired": "Add at least one line.",
+      "discountTooHigh": "The discount is more than the line value.",
+      "orderOrLineRequired": "Enter a platform order ID or a line reference.",
+      "tooLong": "This value is too long.",
+      "shopRequired": "Choose a shop."
+    },
+    "confirm": {
+      "title": "Save this record?",
+      "description": "Check the details. Nothing is saved until you confirm.",
+      "submit": "Save record",
+      "cancel": "Cancel",
+      "close": "Close",
+      "shop": "Shop",
+      "type": "Record type",
+      "lines": "Lines"
+    },
+    "failures": {
+      "failed": "The record was not saved. Check the entry and try again.",
+      "shopInactive": "This shop is inactive",
+      "duplicate": {
+        "order": "This order already exists",
+        "ad_spend": "This ad spend line already exists",
+        "settlement_line": "This settlement line already exists"
+      }
+    },
+    "openFromSettings": "Add records by hand",
+    "settingsDescription": "Enter an order, an ad spend line or a settlement line."
   }
 }
