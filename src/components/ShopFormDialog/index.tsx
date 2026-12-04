@@ -43,6 +43,7 @@ export const ShopFormDialog = ({
   const t = useTranslations('Shops');
   const nameId = useId();
   const hintId = useId();
+  const platformLabelId = useId();
   const [name, setName] = useState(shop?.name ?? '');
   const [platform, setPlatform] = useState<ShopPlatformCode>('tiktok_shop');
   const [failure, setFailure] = useState<FormFailure | null>(null);
@@ -114,10 +115,14 @@ export const ShopFormDialog = ({
           </div>
 
           {mode === 'add' ? (
-            <fieldset className="flex flex-col gap-md">
-              <legend className="text-sm font-medium">
+            <div
+              role="group"
+              aria-labelledby={platformLabelId}
+              className="flex flex-col gap-sm"
+            >
+              <span id={platformLabelId} className="text-md font-medium">
                 {t('platformLabel')}
-              </legend>
+              </span>
               <div className="flex flex-wrap gap-sm">
                 {SHOP_PLATFORMS.map(code => {
                   const isSelected = platform === code;
@@ -135,7 +140,7 @@ export const ShopFormDialog = ({
                   );
                 })}
               </div>
-            </fieldset>
+            </div>
           ) : (
             <Text variant="muted" size="sm">
               {t('platformLabel')}:{' '}
