@@ -21,3 +21,4 @@ export * from './shop-filter';
 export * from './connection';
 export * from './scheduled-job';
 export * from './import-file';
+export * from './import-classify';
