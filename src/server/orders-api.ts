@@ -6,6 +6,7 @@ import { createDb } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
 import { loadFilterShops, loadOverviewComparison } from './orders';
+import { isBusinessPermitted } from './permissions';
 
 // The reads of the platform and shop filter and the Overview's numbers (T-23).
 // Each function runs for an account that has already passed the access check
@@ -27,7 +28,15 @@ export const loadOverviewForUser = (
 ): Promise<MetricsComparison> => {
   // Every value is checked before it reaches a query (ranges and shop ids).
   const checked = overviewInputSchema.parse(input);
-  return withDb(async db =>
-    loadOverviewComparison(db, await invitationScopeFor(db, userId), checked),
-  );
+  return withDb(async db => {
+    const scope = await invitationScopeFor(db, userId);
+    // Orders are read only for a person who may open Sales (spec Q-AUTH-9).
+    const canReadSales = await isBusinessPermitted(db, scope, {
+      module: 'sales',
+    });
+    return loadOverviewComparison(db, scope, {
+      ...checked,
+      shopIds: canReadSales ? checked.shopIds : [],
+    });
+  });
 };
