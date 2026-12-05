@@ -18,5 +18,7 @@ export type ShopFilter = {
   shopOptions: FilterShop[];
   isPlatformShown: boolean;
   isShopShown: boolean;
+  /** The shop select is visible but has no real choice. */
+  isShopDisabled: boolean;
   shopIds: string[];
 };

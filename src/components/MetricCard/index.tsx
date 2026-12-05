@@ -35,7 +35,7 @@ type MetricCardProps<T extends number | string> = {
   explanation: string;
   /** The module page the card opens, without the locale (`/sales`); `Link` adds the active one. */
   href: string;
-  /** Whether the user may open the module. When false, the card is not rendered. */
+  /** Whether the user may open the module. When false, the card shows a no-access note and no link. */
   isOpen: boolean;
   className?: string;
 };
@@ -70,10 +70,6 @@ export const MetricCard = <T extends number | string>({
   const tDataValue = useTranslations('DataValue');
   const { formatNumber, formatMoneyCompact } = useFormat();
 
-  if (!isOpen) {
-    return null;
-  }
-
   const isMissing = value === null || value === undefined;
   const hasChangeLine = !isMissing && change !== undefined;
 
@@ -89,15 +85,15 @@ export const MetricCard = <T extends number | string>({
     return `${ARROWS[direction]} ${written}`;
   };
 
-  return (
-    <Link
-      href={href}
-      className={cn(
-        'bg-surface border-border rounded-xl shadow-sm text-foreground flex min-w-0 flex-col gap-sm border p-xl transition-shadow',
-        'hover:border-primary hover:shadow-md focus-visible:ring-ring outline-none focus-visible:ring-2',
-        className,
-      )}
-    >
+  const cardClass = cn(
+    'bg-surface border-border rounded-xl shadow-sm text-foreground flex min-w-0 flex-col gap-sm border p-xl transition-shadow',
+    isOpen &&
+      'hover:border-primary hover:shadow-md focus-visible:ring-ring outline-none focus-visible:ring-2',
+    className,
+  );
+
+  const content = (
+    <>
       <div className="flex items-start justify-between gap-md">
         <span className="text-muted-foreground text-sm font-medium">
           {label}
@@ -118,6 +114,7 @@ export const MetricCard = <T extends number | string>({
           notAvailable: tDataValue('notAvailable'),
           notEntered: tDataValue('notEntered'),
           notSynced: tDataValue('notSynced'),
+          noAccess: tDataValue('noAccess'),
         }}
         format={format}
         className={cn(
@@ -148,6 +145,15 @@ export const MetricCard = <T extends number | string>({
       <span className="text-muted-foreground border-border mt-xs border-t pt-md text-xs">
         {explanation}
       </span>
+    </>
+  );
+
+  // Without access the card is kept, as a note, with no link (spec m1-foundation).
+  return isOpen ? (
+    <Link href={href} className={cardClass}>
+      {content}
     </Link>
+  ) : (
+    <div className={cardClass}>{content}</div>
   );
 };

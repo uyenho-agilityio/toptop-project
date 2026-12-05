@@ -6,7 +6,8 @@
   "DataValue": {
     "notAvailable": "Chưa có dữ liệu",
     "notEntered": "Chưa nhập",
-    "notSynced": "Chưa đồng bộ"
+    "notSynced": "Chưa đồng bộ",
+    "noAccess": "Không có quyền xem module này"
   },
   "SourceLabel": {
     "platform_api": "Đồng bộ từ sàn",

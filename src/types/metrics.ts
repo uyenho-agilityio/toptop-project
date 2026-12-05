@@ -25,7 +25,7 @@ export type OrderRecord = {
 export type DateRange = { from: string; to: string };
 
 /** Why a value is missing, the same reasons as the shared `DataValue` component. */
-export type MissingReason = 'notEntered' | 'notSynced';
+export type MissingReason = 'notEntered' | 'notSynced' | 'noAccess';
 
 /** A value the engine cannot give yet: a null plus a reason (Q-ENG-6), never 0. */
 export type Unavailable = { value: null; reason: MissingReason };

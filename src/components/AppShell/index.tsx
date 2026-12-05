@@ -114,7 +114,7 @@ export const AppShell = ({
           actions={actions}
           {...(hasPeriodFilter && {
             filter: (
-              <>
+              <div className="flex items-center gap-sm">
                 <Suspense>
                   <PeriodFilter />
                 </Suspense>
@@ -123,7 +123,7 @@ export const AppShell = ({
                     <ShopFilter shops={filterShops} />
                   </Suspense>
                 )}
-              </>
+              </div>
             ),
             context: (
               <Suspense>
@@ -147,6 +147,11 @@ export const AppShell = ({
                     <PeriodFilter />
                     <PeriodCompare className="whitespace-normal" />
                   </Suspense>
+                  {hasShopFilter && (
+                    <Suspense>
+                      <ShopFilter shops={filterShops} />
+                    </Suspense>
+                  )}
                 </div>
               )}
               {children}

@@ -125,6 +125,7 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
   return (
     <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-4">
       {OVERVIEW_CARDS.map(card => {
+        const isOpen = modules.includes(card.module);
         const { current, change } = comparison[card.metric];
         const isMissing = typeof current !== 'number';
         return (
@@ -132,18 +133,20 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
             key={card.metric}
             label={t(card.label)}
             icon={card.icon}
-            value={isMissing ? null : current}
-            missingReason={isMissing ? current.reason : 'notSynced'}
+            value={isOpen && !isMissing ? current : null}
+            missingReason={
+              !isOpen ? 'noAccess' : isMissing ? current.reason : 'notSynced'
+            }
             format={(value: number) =>
               card.isMoney
                 ? formatMoneyCompact(value, locale)
                 : formatNumber(value, locale)
             }
-            change={change}
+            change={isOpen ? change : undefined}
             sub={t('platforms')}
             explanation={t(`${card.label}Hint`)}
             href={`/${card.module}`}
-            isOpen={modules.includes(card.module)}
+            isOpen={isOpen}
           />
         );
       })}

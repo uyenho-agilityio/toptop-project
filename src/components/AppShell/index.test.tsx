@@ -182,8 +182,9 @@ describe('AppShell', () => {
         name: 'Period',
       });
       expect(screen.getAllByRole('group', { name: 'Period' })).toHaveLength(2);
-      expect(inHeader.parentElement).toHaveClass('sm:block');
-      expect(inPage.parentElement).toHaveClass('sm:hidden');
+      // The header copy sits under the sm:block header slot, the page copy under sm:hidden.
+      expect(inHeader.closest('[class*="sm:block"]')).not.toBeNull();
+      expect(inPage.closest('[class*="sm:hidden"]')).not.toBeNull();
       // The compared period follows the filter: in the header from sm up, and
       // whole in the page below sm, where the header has no room for it.
       const [compareInHeader, compareInPage] =

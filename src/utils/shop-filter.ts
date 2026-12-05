@@ -41,7 +41,10 @@ export const resolveShopFilter = (
   const shopOptions = shops.filter(
     shop => platform === null || shop.platform === platform,
   );
-  const isShopShown = shopOptions.length > 1;
+  // The shop select stays visible while the Business has an active shop, so the
+  // layout does not jump; it is disabled when there is no real choice.
+  const isShopShown = shops.length > 0;
+  const isShopDisabled = shopOptions.length <= 1;
 
   // A shop counts only when it is one of the choices.
   const shopId =
@@ -57,6 +60,7 @@ export const resolveShopFilter = (
     shopOptions,
     isPlatformShown,
     isShopShown,
+    isShopDisabled,
     shopIds: shopId === null ? shopOptions.map(shop => shop.id) : [shopId],
   };
 };

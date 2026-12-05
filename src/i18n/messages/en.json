@@ -6,7 +6,8 @@
   "DataValue": {
     "notAvailable": "Not available yet",
     "notEntered": "Not entered yet",
-    "notSynced": "Not synced yet"
+    "notSynced": "Not synced yet",
+    "noAccess": "No access to this module"
   },
   "SourceLabel": {
     "platform_api": "Platform sync",

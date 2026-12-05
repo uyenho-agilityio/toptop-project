@@ -57,10 +57,29 @@ describe('ShopFilter', () => {
     expect(screen.getByRole('combobox', { name: 'Shop' })).toBeInTheDocument();
   });
 
-  it('should hide both selects when there is one shop to choose', () => {
+  it('should keep the shop select visible but disabled when the chosen platform has one shop', () => {
+    url.search = 'platform=shopee';
+    renderWithIntl(<ShopFilter shops={mixed} />);
+
+    expect(screen.getByRole('combobox', { name: 'Shop' })).toBeDisabled();
+  });
+
+  it('should show the shop select disabled and hide the platform select when there is one shop', () => {
     renderWithIntl(<ShopFilter shops={[TIKTOK_A]} />);
 
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('combobox', { name: 'Platform' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Shop' })).toBeDisabled();
+  });
+  it('should give the selects a fixed width, so the page does not jump when the text changes', () => {
+    renderWithIntl(<ShopFilter shops={mixed} />);
+
+    // The box around each select carries the width, not the select's longest option.
+    const platform = screen.getByRole('combobox', { name: 'Platform' });
+    const shop = screen.getByRole('combobox', { name: 'Shop' });
+    expect(platform.parentElement).toHaveClass('w-40');
+    expect(shop.parentElement).toHaveClass('w-56');
   });
 
   it('should list All platforms and each platform with an active shop', () => {
