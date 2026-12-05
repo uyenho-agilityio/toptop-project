@@ -37,11 +37,12 @@ describe('encryptToken and decryptToken', () => {
 
   it('should refuse a value that was changed after it was stored', async () => {
     const stored = await encryptToken(TOKEN, KEY);
-    // Change the second-last character to one it is not already, so the value
-    // always differs. The ciphertext is random, so the old choice was flaky.
-    const index = stored.length - 2;
-    const replacement = stored[index] === 'A' ? 'B' : 'A';
-    const tampered = `${stored.slice(0, index)}${replacement}${stored.slice(index + 1)}`;
+    // Flip one bit of the ciphertext bytes. Editing a base64 character could hit
+    // the `=` padding, which decodes to the same bytes and so changes nothing.
+    const [ivPart, cipherPart] = stored.split('.');
+    const bytes = Buffer.from(cipherPart, 'base64');
+    bytes[0] ^= 1;
+    const tampered = `${ivPart}.${bytes.toString('base64')}`;
     await expect(decryptToken(tampered, KEY)).rejects.toThrow();
   });
 });
