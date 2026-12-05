@@ -38,3 +38,6 @@ export const IMPORT_ROW_ERRORS = {
 
 export type ImportRowErrorCode =
   (typeof IMPORT_ROW_ERRORS)[keyof typeof IMPORT_ROW_ERRORS];
+
+// The page that imports a platform file, under the locale prefix (Settings > Data import).
+export const IMPORT_PATH = '/settings/import';
