@@ -403,5 +403,31 @@
     },
     "openFromSettings": "Thêm bản ghi thủ công",
     "settingsDescription": "Nhập một đơn hàng, một dòng chi phí quảng cáo hoặc một dòng đối soát."
+  },
+  "Import": {
+    "title": "Nhập tệp",
+    "description": "Tải tệp báo cáo từ Seller Center về và giữ nguyên tệp. Chưa có gì được lưu cho đến khi bạn xác nhận.",
+    "openFromSettings": "Nhập tệp",
+    "settingsDescription": "Tải tệp báo cáo của sàn cho một gian hàng.",
+    "shopLabel": "Gian hàng",
+    "chooseShop": "Chọn gian hàng",
+    "noShops": "Hãy thêm một gian hàng đang hoạt động trước. Tệp được nhập vào một gian hàng.",
+    "pickShopFirst": "Chọn gian hàng trước khi tải tệp lên.",
+    "fileLabel": "Tệp báo cáo",
+    "dropTitle": "Kéo tệp vào đây hoặc chọn tệp",
+    "dropHint": "CSV (.csv) hoặc Excel (.xlsx), tối đa 10 MB. Không nhận .xls.",
+    "chooseFile": "Chọn tệp",
+    "accepted": "{name} đã sẵn sàng. Bước tiếp theo kiểm tra từng dòng.",
+    "refused": "{name} chưa được chấp nhận. Hãy sửa tệp rồi tải lên lại.",
+    "errors": {
+      "unsupportedType": "Loại tệp này chưa được hỗ trợ. Hãy dùng tệp CSV (.csv) hoặc Excel (.xlsx).",
+      "tooLarge": "Tệp lớn hơn 10 MB. Hãy tải lại báo cáo từ Seller Center với khoảng thời gian ngắn hơn.",
+      "noRows": "Tệp không có dòng dữ liệu nào.",
+      "tooManyRows": "Tệp có hơn 20.000 dòng dữ liệu. Hãy tải báo cáo với khoảng thời gian ngắn hơn.",
+      "notUtf8": "Tệp không phải UTF-8. Hãy lưu lại dưới dạng CSV UTF-8 rồi tải lên lại.",
+      "noSheet": "Bảng tính không có trang nào.",
+      "sheetRequired": "Hãy chọn trang cần nhập.",
+      "sheetNotFound": "Trang đã chọn không có trong bảng tính này."
+    }
   }
 }

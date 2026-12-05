@@ -403,5 +403,31 @@
     },
     "openFromSettings": "Import Data Manually",
     "settingsDescription": "Enter an order, an ad spend line or a settlement line."
+  },
+  "Import": {
+    "title": "Import a file",
+    "description": "Upload a report file downloaded from Seller Center, unchanged. Nothing is saved until you confirm.",
+    "openFromSettings": "Import a file",
+    "settingsDescription": "Upload a platform report file for one shop.",
+    "shopLabel": "Shop",
+    "chooseShop": "Choose a shop",
+    "noShops": "Add an active shop first. A file goes to a shop.",
+    "pickShopFirst": "Choose a shop before you upload a file.",
+    "fileLabel": "Report file",
+    "dropTitle": "Drop a file here, or choose one",
+    "dropHint": "CSV (.csv) or Excel (.xlsx), up to 10 MB. Not .xls.",
+    "chooseFile": "Choose file",
+    "accepted": "{name} is ready. The next step checks every row.",
+    "refused": "{name} was not accepted. Fix the file and upload it again.",
+    "errors": {
+      "unsupportedType": "This file type is not supported. Use a CSV (.csv) or Excel (.xlsx) file.",
+      "tooLarge": "The file is larger than 10 MB. Download a shorter period from Seller Center.",
+      "noRows": "The file has no data rows.",
+      "tooManyRows": "The file has more than 20,000 data rows. Download a shorter period.",
+      "notUtf8": "The file is not UTF-8. Save it as CSV UTF-8 and upload it again.",
+      "noSheet": "The workbook has no sheet.",
+      "sheetRequired": "Choose the sheet to import.",
+      "sheetNotFound": "The chosen sheet is not in this workbook."
+    }
   }
 }
