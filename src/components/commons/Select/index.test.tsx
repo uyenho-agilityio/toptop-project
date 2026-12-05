@@ -63,6 +63,19 @@ describe('Select', () => {
     expect(container.querySelectorAll('svg')).toHaveLength(1);
   });
 
+  it('should show the pointer cursor on hover when it can be used', () => {
+    render(
+      <Select
+        aria-label="Platform"
+        value=""
+        onChange={vi.fn()}
+        options={options}
+      />,
+    );
+
+    expect(screen.getByRole('combobox')).toHaveClass('cursor-pointer');
+  });
+
   it('should be disabled when the caller disables it', () => {
     render(
       <Select
