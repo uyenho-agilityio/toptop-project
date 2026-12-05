@@ -29,3 +29,12 @@ export const IMPORT_FILE_ERRORS = {
 
 export type ImportFileErrorCode =
   (typeof IMPORT_FILE_ERRORS)[keyof typeof IMPORT_FILE_ERRORS];
+
+// The reasons a row can be refused for, on top of the field codes of the entry
+// schemas (ENTRY_ERRORS): a key that appears twice in one file (Q-DUP-2).
+export const IMPORT_ROW_ERRORS = {
+  duplicateKey: 'duplicateKey',
+} as const;
+
+export type ImportRowErrorCode =
+  (typeof IMPORT_ROW_ERRORS)[keyof typeof IMPORT_ROW_ERRORS];
