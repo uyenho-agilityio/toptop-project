@@ -457,6 +457,7 @@
       "change": "Change"
     },
     "previewMore": "Showing the first {shown} of {total} lines.",
+    "problemsMore": "Showing the first {shown} of {total} problems. Download the list to see all.",
     "changes": {
       "new": "New",
       "updated": "Updated",

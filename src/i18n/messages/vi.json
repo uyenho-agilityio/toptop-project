@@ -457,6 +457,7 @@
       "change": "Thay đổi"
     },
     "previewMore": "Đang hiển thị {shown} trên {total} dòng.",
+    "problemsMore": "Đang hiển thị {shown} trên {total} lỗi. Tải danh sách để xem tất cả.",
     "changes": {
       "new": "Mới",
       "updated": "Cập nhật",

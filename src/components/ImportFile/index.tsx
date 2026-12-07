@@ -12,6 +12,7 @@ import {
 } from '@/components/commons';
 import {
   IMPORT_FILE_ERRORS,
+  IMPORT_PROBLEM_ROWS,
   SHOP_PLATFORM_LABELS,
   type ImportFileErrorCode,
 } from '@/constants';
@@ -326,7 +327,7 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
         {outcome?.kind === 'problems' && (
           <Alert variant="error" role="alert">
             <ul className="flex flex-col gap-xs">
-              {outcome.problems.map(problem => (
+              {outcome.problems.slice(0, IMPORT_PROBLEM_ROWS).map(problem => (
                 <li key={`${problem.row}:${problem.column}:${problem.reason}`}>
                   {t('problemLine', {
                     row: problem.row,
@@ -336,6 +337,14 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
                 </li>
               ))}
             </ul>
+            {outcome.problems.length > IMPORT_PROBLEM_ROWS && (
+              <Text size="sm">
+                {t('problemsMore', {
+                  shown: IMPORT_PROBLEM_ROWS,
+                  total: outcome.problems.length,
+                })}
+              </Text>
+            )}
             <Button
               type="button"
               variant="secondary"

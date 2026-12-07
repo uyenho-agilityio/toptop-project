@@ -53,3 +53,6 @@ export const IMPORT_ACTION = 'import.completed';
 
 // Most rows a preview lists; the counts cover every row of the file.
 export const IMPORT_PREVIEW_ROWS = 20;
+
+// Most row problems the page lists; the CSV download holds them all.
+export const IMPORT_PROBLEM_ROWS = 20;

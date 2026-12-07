@@ -245,6 +245,37 @@ describe('ImportFile: previewing and importing the file', () => {
     ).toBeInTheDocument();
   });
 
+  it('should list the first 20 problems and say how many there are in all', async () => {
+    const problems = Array.from({ length: 25 }, (_, index) => ({
+      row: index + 3,
+      column: 'Order Status',
+      reason: 'invalidStatus',
+    }));
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json(
+            { error: 'The file has rows that cannot be imported', problems },
+            { status: 422 },
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+
+    await user.click(previewButton());
+
+    expect(
+      await screen.findByText(
+        'Showing the first 20 of 25 problems. Download the list to see all.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/^Row \d+, column/)).toHaveLength(20);
+  });
+
   it('should say nothing was saved when the server refuses without row problems', async () => {
     vi.stubGlobal(
       'fetch',
