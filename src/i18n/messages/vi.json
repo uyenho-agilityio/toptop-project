@@ -450,7 +450,12 @@
     "confirmButton": "Xác nhận nhập",
     "cancelButton": "Hủy",
     "previewSummary": "Lần nhập này lưu {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
-    "previewRow": "Dòng {row}: đơn {orderId}, SKU {sku}, {change}",
+    "previewColumns": {
+      "row": "Dòng",
+      "order": "Đơn",
+      "sku": "SKU",
+      "change": "Thay đổi"
+    },
     "previewMore": "Đang hiển thị {shown} trên {total} dòng.",
     "changes": {
       "new": "Mới",

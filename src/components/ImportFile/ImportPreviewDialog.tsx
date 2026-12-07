@@ -50,18 +50,38 @@ export const ImportPreviewDialog = ({
 
           {preview && (
             <div className="max-h-80 overflow-y-auto">
-              <ul className="flex flex-col gap-xs text-sm">
-                {preview.rows.map(line => (
-                  <li key={line.row}>
-                    {t('previewRow', {
-                      row: line.row,
-                      orderId: line.platformOrderId,
-                      sku: line.sku,
-                      change: t(`changes.${line.change}`),
-                    })}
-                  </li>
-                ))}
-              </ul>
+              <table className="w-full text-left text-sm">
+                <thead className="bg-background text-muted-foreground text-xs">
+                  <tr className="border-border border-b">
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.row')}
+                    </th>
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.order')}
+                    </th>
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.sku')}
+                    </th>
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.change')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.rows.map(line => (
+                    <tr key={line.row} className="border-border border-b">
+                      <td className="px-md py-sm tabular-nums">{line.row}</td>
+                      <td className="px-md py-sm break-all">
+                        {line.platformOrderId}
+                      </td>
+                      <td className="px-md py-sm break-all">{line.sku}</td>
+                      <td className="px-md py-sm">
+                        {t(`changes.${line.change}`)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
           {preview && preview.counts.total > preview.rows.length && (

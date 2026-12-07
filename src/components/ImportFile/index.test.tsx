@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as XLSX from 'xlsx';
@@ -171,8 +171,12 @@ describe('ImportFile: previewing and importing the file', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Row 3: order FAKE-1001, SKU 9000000001, New'),
+      screen.getByRole('columnheader', { name: 'Order' }),
     ).toBeInTheDocument();
+    const line = screen.getByRole('row', { name: /FAKE-1001/ });
+    expect(within(line).getByText('3')).toBeInTheDocument();
+    expect(within(line).getByText('9000000001')).toBeInTheDocument();
+    expect(within(line).getByText('New')).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toBe('/api/imports/preview');
     expect(fetchMock).toHaveBeenCalledTimes(1);
 

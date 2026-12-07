@@ -450,7 +450,12 @@
     "confirmButton": "Confirm import",
     "cancelButton": "Cancel",
     "previewSummary": "This import saves {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
-    "previewRow": "Row {row}: order {orderId}, SKU {sku}, {change}",
+    "previewColumns": {
+      "row": "Row",
+      "order": "Order",
+      "sku": "SKU",
+      "change": "Change"
+    },
     "previewMore": "Showing the first {shown} of {total} lines.",
     "changes": {
       "new": "New",
