@@ -128,7 +128,9 @@ describe('importOrdersRoute', () => {
 
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({
-      problems: [expect.objectContaining({ reason: 'invalidStatus' })],
+      problems: expect.arrayContaining([
+        expect.objectContaining({ row: 3, reason: 'invalidStatus' }),
+      ]),
     });
   });
 
@@ -174,7 +176,9 @@ describe('previewOrdersRoute', () => {
 
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({
-      problems: [expect.objectContaining({ reason: 'invalidStatus' })],
+      problems: expect.arrayContaining([
+        expect.objectContaining({ row: 3, reason: 'invalidStatus' }),
+      ]),
     });
   });
 

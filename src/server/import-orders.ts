@@ -67,12 +67,16 @@ export type ImportResult = { batchId: string; counts: ImportPlanCounts };
 
 type Context = BusinessContext;
 
+// The size of the file as it is stored: the bytes of its text. The size the client
+// declares is not trusted, so the server measures the text itself.
+const byteSizeOf = (text: string) => new TextEncoder().encode(text).length;
+
 // The file-level checks that need no row (Q-IMP-2, Q-IMP-4). The server checks them
 // again: the browser's copy is not trusted.
 const checkFile = (input: ImportOrdersInput) => {
   if (readFileType(input.fileName) !== 'csv')
     throw new ImportError(422, 'Only CSV files can be imported for now');
-  if (input.fileSize > IMPORT_MAX_BYTES)
+  if (byteSizeOf(input.text) > IMPORT_MAX_BYTES)
     throw new ImportError(422, 'The file is larger than 10 MB');
 };
 
@@ -167,7 +171,7 @@ const writePlan = async (
       shopId: input.shopId,
       fileKind: IMPORT_FILE_KIND,
       fileName: input.fileName,
-      fileSize: input.fileSize,
+      fileSize: byteSizeOf(input.text),
       sheet: null,
       totalRows,
       newRows: plan.counts.new,

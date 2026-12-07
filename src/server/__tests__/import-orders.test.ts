@@ -253,6 +253,36 @@ describe('importTiktokOrders: refusing a file', () => {
     expect(await rowsOf(tx => tx.select().from(salesOrder))).toHaveLength(0);
   });
 
+  it('should measure the file itself, not the size the client declares', async () => {
+    const oversized = `${fixture}${'x'.repeat(10 * 1024 * 1024)}`;
+
+    await expect(
+      importTiktokOrders(testDb.db, adminA, {
+        shopId: shopA,
+        fileName: 'orders.csv',
+        fileSize: 1024,
+        text: oversized,
+      }),
+    ).rejects.toMatchObject({
+      status: 422,
+      message: 'The file is larger than 10 MB',
+    });
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
+  });
+
+  it('should store the measured size of the file on its batch, whatever size the client declared', async () => {
+    const result = await importTiktokOrders(testDb.db, adminA, {
+      shopId: shopA,
+      fileName: 'orders.csv',
+      fileSize: 1,
+      text: fixture,
+    });
+
+    const [batch] = await rowsOf(tx => tx.select().from(importBatch));
+    expect(batch.id).toBe(result.batchId);
+    expect(batch.fileSize).toBe(new TextEncoder().encode(fixture).length);
+  });
+
   it('should refuse a file that is not a CSV file', async () => {
     await expect(
       importTiktokOrders(testDb.db, adminA, {
