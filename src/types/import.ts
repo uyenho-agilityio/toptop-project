@@ -18,3 +18,78 @@ export type ImportCheck =
 // One data row of a file: its number as the spreadsheet shows it, and its values by
 // the file's column names.
 export type ImportFileRow = { row: number; values: Record<string, string> };
+
+// The values of one order line that an import compares and writes (spec Q-IMP-3).
+export type ImportLineFields = {
+  productName: string | null;
+  quantity: number;
+  unitPrice: number;
+  discount: number;
+};
+
+// The header of an order that an import compares: the order status as the file
+// names it after `mapOrderStatus`, and the order time as an ISO string.
+export type ImportOrderHeader = { status: string; orderTime: string };
+
+// One line of an incoming order: the file row it came from, its line key (spec
+// Q-DUP-2), and the stored values of its row (buyer columns already dropped).
+export type IncomingLine = {
+  row: number;
+  key: string;
+  sku: string;
+  variation: string | null;
+  fields: ImportLineFields;
+  raw: Record<string, string>;
+};
+
+export type IncomingOrder = {
+  platformOrderId: string;
+  header: ImportOrderHeader;
+  lines: IncomingLine[];
+};
+
+export type StoredLine = {
+  id: string;
+  lineNo: number;
+  key: string;
+  fields: ImportLineFields;
+};
+
+export type StoredOrder = {
+  id: string;
+  platformOrderId: string;
+  header: ImportOrderHeader;
+  lines: StoredLine[];
+};
+
+// What an import will do with one incoming line (spec Q-DUP-2).
+export type ImportLineChange = 'new' | 'updated' | 'unchanged';
+
+export type PlannedLine = {
+  row: number;
+  change: ImportLineChange;
+  storedId: string | null;
+  lineNo: number;
+};
+
+export type PlannedOrder = {
+  platformOrderId: string;
+  storedId: string | null;
+  headerChanged: boolean;
+  lines: PlannedLine[];
+  /** Stored lines of this order that the file no longer has; they are kept. */
+  notInFile: StoredLine[];
+};
+
+export type ImportPlanCounts = {
+  total: number;
+  new: number;
+  updated: number;
+  unchanged: number;
+  notInFile: number;
+};
+
+export type ImportPlan = {
+  orders: PlannedOrder[];
+  counts: ImportPlanCounts;
+};
