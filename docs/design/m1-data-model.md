@@ -335,6 +335,18 @@ Both tables only point at rows that exist in M1; no M1 table points at them. So 
 - Not a tenant table: it belongs to the System Console. The log viewer is M7.
 - The data change log for Admin edits (T-08) is M2 and is not part of this design.
 
+### Settlement lines from files (`settlement_line`, T-37)
+
+M2 created `settlement_line` for manual entry (T-40), with a settlement id and a settled date on every line. The TikTok Shop files need two kinds of line the table did not hold, so migration `0016` changes it (a new migration; no earlier migration is edited):
+
+- `settlement_id` and `settled_date` may be null. The income statement has no settlement id; an unsettled line has no settled date yet. Manual entry still requires both in its schema.
+- `settlement_status` (`settled` or `unsettled`, default `settled`) and `expected_settle_date` (the platform's estimated date for an unsettled line).
+- A settled line from a file is keyed by shop + order id (or line reference) + settled date + net amount (decision: keep every row, product owner 2026-12-07). Five orders in the sample appear twice or three times with different amounts or settled dates; each row is kept.
+- An unsettled line is keyed by shop + order id (or line reference). It is replaced when the order appears as a settled line.
+- Checks: status is one of the two values; a settled line has a settled date.
+
+The settlement key that manual entry uses (`settlement_line_shop_settlement_key`) is unchanged.
+
 ## Isolation (Q-FND-2)
 
 - Every tenant table has `business_id text not null references organization(id)` and an index that starts with `business_id`.
