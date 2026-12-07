@@ -48,6 +48,8 @@ export const IMPORT_PATH = '/settings/import';
 // What an orders import writes: the file kind of its batch, the record source of the
 // rows it creates, and the change-log action of a finished batch (Q-LOG-1).
 export const IMPORT_FILE_KIND = 'tiktok_shop_orders';
+// What a settlement (income) import writes; its batch and its rows use this kind.
+export const IMPORT_INCOME_FILE_KIND = 'tiktok_shop_income';
 export const IMPORT_SOURCE_CODE = 'import_file';
 export const IMPORT_ACTION = 'import.completed';
 

@@ -81,7 +81,29 @@ export const TIKTOK_ORDERS_FORMAT: FileFormat = {
   ],
 };
 
-export const FILE_FORMATS: readonly FileFormat[] = [TIKTOK_ORDERS_FORMAT];
+// TikTok Shop settlement (income) statement, sheet `Chi tiết đơn hàng`, sample checked
+// 2026-12-07. The header is row 1 and every row below it is data. Required columns are
+// proposed in the spec and wait for the product owner's confirmation.
+export const TIKTOK_INCOME_FORMAT: FileFormat = {
+  code: 'tiktok_shop_income',
+  platform: 'tiktok_shop',
+  descriptionRow: false,
+  columns: [
+    { name: 'ID đơn hàng/điều chỉnh', required: true },
+    { name: 'Loại giao dịch', required: true },
+    { name: 'Thời gian tạo đơn hàng', required: false },
+    { name: 'Thời gian quyết toán đơn hàng', required: true },
+    { name: 'Đơn vị tiền tệ', required: false },
+    { name: 'Tổng số tiền quyết toán', required: true },
+    { name: 'Tổng doanh thu', required: false },
+    { name: 'Tổng phí', required: false },
+  ],
+};
+
+export const FILE_FORMATS: readonly FileFormat[] = [
+  TIKTOK_ORDERS_FORMAT,
+  TIKTOK_INCOME_FORMAT,
+];
 
 // Buyer columns of an orders file that are read and then dropped, never stored, in any
 // column or in `raw` (spec Q-IMP-10). Province and country are kept.

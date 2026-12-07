@@ -1,0 +1,2 @@
+ALTER TABLE "import_batch" DROP CONSTRAINT "import_batch_file_kind_check";--> statement-breakpoint
+ALTER TABLE "import_batch" ADD CONSTRAINT "import_batch_file_kind_check" CHECK ("import_batch"."file_kind" in ('tiktok_shop_orders', 'tiktok_shop_income'));

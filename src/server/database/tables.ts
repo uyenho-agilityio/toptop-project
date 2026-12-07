@@ -510,7 +510,7 @@ export const importBatch = pgTable(
     check('import_batch_status_check', sql`${table.status} in ('completed')`),
     check(
       'import_batch_file_kind_check',
-      sql`${table.fileKind} in ('tiktok_shop_orders')`,
+      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income')`,
     ),
     businessIsolation('import_batch_business_isolation'),
   ],
