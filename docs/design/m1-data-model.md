@@ -347,6 +347,14 @@ M2 created `settlement_line` for manual entry (T-40), with a settlement id and a
 
 The settlement key that manual entry uses (`settlement_line_shop_settlement_key`) is unchanged.
 
+### Affiliate commission lines (`affiliate_line`, T-37)
+
+M2 adds `affiliate_line` for the TikTok Shop affiliate orders file (spec m2-import-entry, "TikTok Shop affiliate orders"). A row is one SKU of an order paid to a creator. The commission is not a settlement line, so the table is separate from `settlement_line`.
+
+- Tenant table: `business_id` with RLS, `shop_id` with a composite foreign key to `shop`, `source_code` (`import_file`), `import_id`, `raw` (`jsonb`), `created_at`, `updated_at`. Money is `bigint` VND, null when the file leaves it blank.
+- Fields: `platform_order_id`, `sku_id`, `product_name`, `sku_name`, `order_status`, `creator_name`, `paid_amount`, `commission_estimate`, `commission_actual`, `shop_ad_commission_estimate`, `shop_ad_commission_actual`, `paid_time` (date, from `Thời gian thanh toán`).
+- Key: shop + `platform_order_id` + `sku_id`, unique.
+
 ## Isolation (Q-FND-2)
 
 - Every tenant table has `business_id text not null references organization(id)` and an index that starts with `business_id`.

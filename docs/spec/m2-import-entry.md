@@ -47,6 +47,7 @@ Filled in before T-37 starts, from real export files downloaded from a seller ac
 | TikTok Shop | Ads (campaign) report | To check |
 | TikTok Shop | Settlement (income) statement | Columns written below (sample checked 2026-12-07); Q-IMP-6 headers still to confirm |
 | TikTok Shop | Unsettled orders (on hold) | Columns written below (sample checked 2026-12-07); Q-IMP-6 headers still to confirm |
+| TikTok Shop | Affiliate orders (creator commission) | Columns written below (sample checked 2026-12-07); Q-IMP-6 headers still to confirm |
 | Shopee | Orders export | To check |
 | Shopee | Ads report | To check |
 | Shopee | Income (payout) report | To check |
@@ -131,6 +132,14 @@ Key (Q-DUP-1): shop + `ID đơn hàng/điều chỉnh` + `Thời gian quyết to
 File `Onhold-unsettled-orders-T10&11.xlsx`, downloaded from TikTok Shop Seller Center. One sheet, `Đơn hàng chưa quyết toán và kho`. Row 1 is the platform's disclaimer, row 2 the download time, row 3 the transaction count; row 5 is the header row and the data starts on row 6. Each row is one SKU of an order, so an order id repeats over its lines (as in the orders export). Required columns (proposed, to confirm): `ID đơn hàng/điều chỉnh`, `Loại giao dịch`, `Số tiền quyết toán ước tính`, `Thời gian quyết toán dự kiến`, `Lý do chưa quyết toán`, `ID SKU`, `Số lượng`.
 
 Key (Q-DUP-1): shop + `ID đơn hàng/điều chỉnh`. The lines of one order are replaced as a whole, as for the orders export. When the order later appears in the settlement statement, its unsettled lines are replaced by the settled one.
+
+#### TikTok Shop affiliate orders (sample checked 2026-12-07)
+
+File `affiliate_orders_T10&11.xlsx`, one sheet `Sheet1`, header row 1, data from row 2. One row is one SKU of an order paid to a creator (affiliate). The sample has 127 rows, 127 distinct order and SKU pairs, all `Đã quyết toán`, all VND, all platform TTS. The sheet's declared range is shorter than its cells; the reader widens it (see the settlement file). Columns kept in `raw`. Required columns (proposed, to confirm): `ID đơn hàng`, `ID SKU`, `Trạng thái đơn hàng`. Used columns: `Số tiền thanh toán`, `Thanh toán hoa hồng tiêu chuẩn ước tính`, `Thanh toán hoa hồng tiêu chuẩn thực tế` (blank is null), `Thanh toán hoa hồng Quảng cáo cửa hàng ước tính`, `Thanh toán hoa hồng Quảng cáo cửa hàng thực tế`, `Thời gian thanh toán`, `Tên người dùng nhà sáng tạo`, `Tên sản phẩm`, `Tên SKU`.
+
+Key (Q-DUP-1): shop + `ID đơn hàng` + `ID SKU`. Two rows with the same key refuse the file. A stored row with the same key is updated when an amount changed, unchanged otherwise.
+
+Stored in `affiliate_line` (M2 tables, see the data model).
 
 ## Records added in M2
 
