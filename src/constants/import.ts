@@ -42,3 +42,9 @@ export type ImportRowErrorCode =
 
 // The page that imports a platform file, under the locale prefix (Settings > Data import).
 export const IMPORT_PATH = '/settings/import';
+
+// What an orders import writes: the file kind of its batch, the record source of the
+// rows it creates, and the change-log action of a finished batch (Q-LOG-1).
+export const IMPORT_FILE_KIND = 'tiktok_shop_orders';
+export const IMPORT_SOURCE_CODE = 'import_file';
+export const IMPORT_ACTION = 'import.completed';
