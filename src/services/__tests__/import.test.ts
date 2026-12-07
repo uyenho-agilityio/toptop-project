@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { importOrders } from '../import';
+import { importOrders, previewOrders } from '../import';
 import { HttpError } from '../httpClient';
 
 const mockFetch = (response: Response) => {
@@ -48,5 +48,22 @@ describe('importOrders', () => {
       body: { problems },
     });
     await expect(importOrders(body)).rejects.toBeInstanceOf(HttpError);
+  });
+});
+
+describe('previewOrders', () => {
+  it('should post the file to the preview API and return its counts and rows', async () => {
+    const preview = {
+      counts: { total: 1, new: 1, updated: 0, unchanged: 0, notInFile: 0 },
+      rows: [{ row: 3, platformOrderId: 'FAKE-1', sku: '9', change: 'new' }],
+    };
+    const fetchMock = mockFetch(Response.json(preview, { status: 200 }));
+
+    await expect(previewOrders(body)).resolves.toEqual(preview);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/imports/preview');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual(body);
   });
 });
