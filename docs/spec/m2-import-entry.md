@@ -124,7 +124,7 @@ Real files used for the formats are kept out of the repository, because they hol
 
 File `income_T10&11.xlsx`, downloaded from TikTok Shop Seller Center as the income export. The file has several sheets; only `Chi tiết đơn hàng` holds transaction lines and is imported. `Báo cáo` (period), `Lịch sử rút tiền` (withdrawals) and `Giải thích về phí` (fee names) are skipped. The sheet has a header row 1 and no description row; each data row is one order or adjustment, with the platform's Vietnamese headers. The sample has 68 columns, all kept in `raw`. Required columns (proposed, to confirm): `ID đơn hàng/điều chỉnh`, `Loại giao dịch`, `Thời gian quyết toán đơn hàng`, `Tổng số tiền quyết toán`. The file has no settlement id and no SKU column.
 
-Key (Q-DUP-1): not settled yet. The sample has 277 data rows for 267 ids: one id appears on up to three rows, so the id alone does not identify a row. The key is to be decided with the product owner before the import is written.
+Key (Q-DUP-1): shop + `ID đơn hàng/điều chỉnh` + `Thời gian quyết toán đơn hàng` + `Tổng số tiền quyết toán`. The sample has 277 data rows for 267 ids. Five ids appear on two or three rows (10 extra rows), and no two of those rows are identical: they differ in the settled date or the settled amount, while the created time and the type are the same. Each such row is kept as its own record (decided 2026-12-07, product owner: option A, keep every row). A re-import of a row whose amount changed is stored as a new row; this risk is noted for review.
 
 #### TikTok Shop unsettled orders (sample checked 2026-12-07)
 
