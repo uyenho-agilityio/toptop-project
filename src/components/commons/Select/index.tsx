@@ -61,8 +61,8 @@ export const Select = ({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         position="popper"
-        sideOffset={4}
-        className="z-50 max-h-80 overflow-hidden rounded-xl border border-border bg-surface text-foreground shadow-sm"
+        sideOffset={0}
+        className="z-50 max-h-80 min-w-(--radix-select-trigger-width) overflow-hidden rounded-xl border border-border bg-surface text-foreground shadow-sm"
       >
         <SelectPrimitive.Viewport className="p-xs">
           {options.map(option => (
