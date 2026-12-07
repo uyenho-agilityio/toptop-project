@@ -417,7 +417,7 @@
     "dropTitle": "Drop a file here, or choose one",
     "dropHint": "CSV (.csv) or Excel (.xlsx), up to 10 MB. Not .xls.",
     "chooseFile": "Choose file",
-    "accepted": "{name} is ready. The next step checks every row.",
+    "accepted": "{name} is ready to import.",
     "refused": "{name} was not accepted. Fix the file and upload it again.",
     "errors": {
       "unsupportedType": "This file type is not supported. Use a CSV (.csv) or Excel (.xlsx) file.",
@@ -438,6 +438,10 @@
       "invalidTime": "Use a date like 2/12/2026 09:30:00.",
       "invalidStatus": "This status is not known yet.",
       "duplicateKey": "This line repeats row {related}."
-    }
+    },
+    "importButton": "Import file",
+    "imported": "Imported {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
+    "problemLine": "Row {row}, column {column}: {reason}",
+    "importFailed": "The file was not imported. Nothing was saved; fix the file or try again."
   }
 }

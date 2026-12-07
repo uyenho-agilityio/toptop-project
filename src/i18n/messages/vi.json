@@ -417,7 +417,7 @@
     "dropTitle": "Kéo tệp vào đây hoặc chọn tệp",
     "dropHint": "CSV (.csv) hoặc Excel (.xlsx), tối đa 10 MB. Không nhận .xls.",
     "chooseFile": "Chọn tệp",
-    "accepted": "{name} đã sẵn sàng. Bước tiếp theo kiểm tra từng dòng.",
+    "accepted": "{name} đã sẵn sàng để nhập.",
     "refused": "{name} chưa được chấp nhận. Hãy sửa tệp rồi tải lên lại.",
     "errors": {
       "unsupportedType": "Loại tệp này chưa được hỗ trợ. Hãy dùng tệp CSV (.csv) hoặc Excel (.xlsx).",
@@ -438,6 +438,10 @@
       "invalidTime": "Dùng dạng ngày như 2/12/2026 09:30:00.",
       "invalidStatus": "Trạng thái này chưa được hỗ trợ.",
       "duplicateKey": "Dòng này trùng với dòng {related}."
-    }
+    },
+    "importButton": "Nhập tệp",
+    "imported": "Đã nhập {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
+    "problemLine": "Dòng {row}, cột {column}: {reason}",
+    "importFailed": "Tệp chưa được nhập. Chưa lưu gì; hãy sửa tệp hoặc thử lại."
   }
 }

@@ -11,7 +11,8 @@ import {
   Text,
 } from '@/components/commons';
 import { SHOP_PLATFORM_LABELS, type ImportFileErrorCode } from '@/constants';
-import type { ShopView } from '@/types';
+import { HttpError, importOrders } from '@/services';
+import type { ImportPlanCounts, ImportProblem, ShopView } from '@/types';
 import { checkImportFile } from '@/utils';
 
 type ImportFileProps = {
@@ -19,12 +20,30 @@ type ImportFileProps = {
   shops: ShopView[];
 };
 
-// The file last chosen: its name and what the file-level checks found.
-type PickedFile = { name: string; errors: ImportFileErrorCode[] };
+// The file last chosen: the file, its name and what the file-level checks found.
+type PickedFile = { file: File; name: string; errors: ImportFileErrorCode[] };
 
-// The first step of a file import (spec m2-import-entry.md, T-37): choose the shop,
-// then upload one platform report file. The file-level checks run at once; the row
-// checks and the preview come with the next steps.
+// What the last import attempt left on screen: the counts it saved, the row problems
+// the server listed, or a refusal with nothing saved.
+type ImportOutcome =
+  | { kind: 'saved'; counts: ImportPlanCounts }
+  | { kind: 'problems'; problems: ImportProblem[] }
+  | { kind: 'failed' };
+
+type ProblemBody = { problems?: ImportProblem[] };
+
+// Reads the row problems of a 422 refusal; any other failure is a plain refusal.
+const outcomeOf = (error: unknown): ImportOutcome => {
+  if (error instanceof HttpError && error.status === 422) {
+    const { problems } = (error.body ?? {}) as ProblemBody;
+    if (problems && problems.length > 0) return { kind: 'problems', problems };
+  }
+  return { kind: 'failed' };
+};
+
+// The first steps of a file import (spec m2-import-entry.md, T-37): choose the shop,
+// upload one platform report file (checked at once), then import it. The server checks
+// every row again; nothing is saved when it refuses.
 export const ImportFile = ({ shops }: ImportFileProps) => {
   const t = useTranslations('Import');
   const shopSelectId = useId();
@@ -32,6 +51,8 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
   const activeShops = shops.filter(shop => shop.status === 'active');
   const [shopId, setShopId] = useState('');
   const [picked, setPicked] = useState<PickedFile | null>(null);
+  const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const shopOptions = [
     { value: '', label: t('chooseShop') },
@@ -41,24 +62,47 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
     })),
   ];
   const hasShop = shopId !== '';
+  const isReady = picked !== null && picked.errors.length === 0;
 
   const openFilePicker = () => fileInputRef.current?.click();
 
   const handleShopChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setShopId(event.target.value);
     setPicked(null);
+    setOutcome(null);
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    setOutcome(null);
     if (!file) {
       setPicked(null);
       return;
     }
     setPicked({
+      file,
       name: file.name,
       errors: checkImportFile({ name: file.name, size: file.size }),
     });
+  };
+
+  const handleImport = async () => {
+    if (!picked) return;
+    setIsSaving(true);
+    setOutcome(null);
+    try {
+      const saved = await importOrders({
+        shopId,
+        fileName: picked.name,
+        fileSize: picked.file.size,
+        text: await picked.file.text(),
+      });
+      setOutcome({ kind: 'saved', counts: saved.counts });
+    } catch (error) {
+      setOutcome(outcomeOf(error));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -129,9 +173,48 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
             </ul>
           </Alert>
         )}
-        {picked && picked.errors.length === 0 && (
+        {isReady && (
+          <div className="flex flex-col items-start gap-sm">
+            <Alert variant="success" role="status">
+              {t('accepted', { name: picked.name })}
+            </Alert>
+            <Button type="button" onClick={handleImport} disabled={isSaving}>
+              {t('importButton')}
+            </Button>
+          </div>
+        )}
+
+        {outcome?.kind === 'saved' && (
           <Alert variant="success" role="status">
-            {t('accepted', { name: picked.name })}
+            {t('imported', {
+              total: outcome.counts.total,
+              new: outcome.counts.new,
+              updated: outcome.counts.updated,
+              unchanged: outcome.counts.unchanged,
+              notInFile: outcome.counts.notInFile,
+            })}
+          </Alert>
+        )}
+        {outcome?.kind === 'problems' && (
+          <Alert variant="error" role="alert">
+            <ul className="flex flex-col gap-xs">
+              {outcome.problems.map(problem => (
+                <li key={`${problem.row}:${problem.column}:${problem.reason}`}>
+                  {t('problemLine', {
+                    row: problem.row,
+                    column: problem.column,
+                    reason: t(`rowErrors.${problem.reason}`, {
+                      related: problem.related ?? '',
+                    }),
+                  })}
+                </li>
+              ))}
+            </ul>
+          </Alert>
+        )}
+        {outcome?.kind === 'failed' && (
+          <Alert variant="error" role="alert">
+            {t('importFailed')}
           </Alert>
         )}
       </Card>

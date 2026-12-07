@@ -1,6 +1,6 @@
 import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '../__tests__/intl';
 import { ImportFile } from '.';
 import { IMPORT_MAX_BYTES } from '@/constants';
@@ -26,6 +26,7 @@ const inactiveShop: ShopView = {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 const renderPage = (shops: ShopView[] = [activeShop, inactiveShop]) =>
@@ -77,7 +78,7 @@ describe('ImportFile: choosing the file', () => {
     await user.upload(fileInput(), fakeFile('orders.csv'));
 
     expect(
-      screen.getByText('orders.csv is ready. The next step checks every row.'),
+      screen.getByText('orders.csv is ready to import.'),
     ).toBeInTheDocument();
   });
 
@@ -110,6 +111,97 @@ describe('ImportFile: choosing the file', () => {
     expect(
       screen.getByText(
         'The file is larger than 10 MB. Download a shorter period from Seller Center.',
+      ),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('ImportFile: importing the file', () => {
+  const importButton = () =>
+    screen.getByRole('button', { name: 'Import file' });
+
+  const pickFile = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await user.upload(fileInput(), fakeFile('orders.csv'));
+  };
+
+  it('should send the file text to the import API and show the counts it saved', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json(
+        {
+          batchId: 'batch-1',
+          counts: { total: 3, new: 2, updated: 1, unchanged: 0, notInFile: 1 },
+        },
+        { status: 201 },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+
+    await user.click(importButton());
+
+    expect(
+      await screen.findByText(
+        'Imported 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file.',
+      ),
+    ).toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/imports');
+    expect(JSON.parse(init.body)).toMatchObject({
+      shopId: 'shop-1',
+      fileName: 'orders.csv',
+      text: 'Order ID,Status\n',
+    });
+  });
+
+  it('should list each row the server refuses, with its column and reason', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        Response.json(
+          {
+            error: 'The file has rows that cannot be imported',
+            problems: [
+              { row: 3, column: 'Order Status', reason: 'invalidStatus' },
+            ],
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+
+    await user.click(importButton());
+
+    expect(
+      await screen.findByText(
+        'Row 3, column Order Status: This status is not known yet.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('should say nothing was saved when the server refuses without row problems', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ error: 'This shop is inactive' }, { status: 422 }),
+        ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+
+    await user.click(importButton());
+
+    expect(
+      await screen.findByText(
+        'The file was not imported. Nothing was saved; fix the file or try again.',
       ),
     ).toBeInTheDocument();
   });
