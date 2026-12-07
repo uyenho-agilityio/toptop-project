@@ -42,12 +42,79 @@ Filled in before T-37 starts, from real export files downloaded from a seller ac
 
 | Platform | File kind | Status |
 | --- | --- | --- |
-| TikTok Shop | Orders export | To check with a real export |
+| TikTok Shop | Orders export | Columns written below (sample checked 2026-12-07); Q-IMP-6 headers and the Vietnamese names still to confirm |
 | TikTok Shop | Ads (campaign) report | To check |
 | TikTok Shop | Settlement or income statement | To check |
 | Shopee | Orders export | To check |
 | Shopee | Ads report | To check |
 | Shopee | Income (payout) report | To check |
+
+#### TikTok Shop orders export (sample checked 2026-12-07)
+
+Downloaded from TikTok Shop Seller Center as an order SKU list: one row per SKU of an order, so an order id repeats over its lines. The file is a sheet with a header row, a description row (not data, skipped on import), then data rows. Only English headers were seen in the sample; the Vietnamese headers, the header matching of Q-IMP-6 and the file's shop identity are still to be confirmed. Required columns below are proposed, for the product owner to confirm.
+
+| Column | Meaning (from the file's description row) | Type | Required (proposed) | Notes |
+| --- | --- | --- | --- | --- |
+| Order ID | Platform unique order ID. | text | Yes | Key with shop (Q-DUP-1); rows with the same Order ID are the lines of one order |
+| Order Status | Current order status. | text | Yes | Mapped to ORDER_STATUSES once the full platform list is known |
+| Order Substatus | Order substatus in Vietnamese. | text | No |  |
+| Cancelation/Return Type | Cancellation or return/refund type. | text | No |  |
+| Normal or Pre-order | Order type. | text | No |  |
+| SKU ID | Platform SKU ID; the line key within an order. | text | Yes |  |
+| Seller SKU | SKU the seller entered in its own product system. | text | No |  |
+| Product Name | Platform product name. | text | No |  |
+| Variation | Platform SKU variation. | text | No |  |
+| Quantity | SKU sold quantity in the order. | whole number above 0 | Yes |  |
+| Sku Quantity of return | SKU returned quantity in the order. | whole number, 0 or more | No |  |
+| SKU Unit Original Price | One SKU's original price. | whole VND | Yes |  |
+| SKU Subtotal Before Discount | Original price x quantity. | whole VND | No |  |
+| SKU Platform Discount | Total platform discount on this SKU. | whole VND | No |  |
+| SKU Seller Discount | Total seller discount on this SKU. | whole VND | No |  |
+| SKU Subtotal After Discount | Subtotal before discount minus both discounts. | whole VND | No |  |
+| Shipping Fee After Discount | Original shipping fee minus both shipping discounts. | whole VND | No |  |
+| Original Shipping Fee | The order's original shipping fee. | whole VND | No |  |
+| Shipping Fee Seller Discount | Shipping discount from the seller. | whole VND | No |  |
+| Shipping Fee Platform Discount | Shipping discount from the platform. | whole VND | No |  |
+| Payment platform discount | Discount from a third-party payment platform. | whole VND | No |  |
+| Taxes | Taxes on the line (no description in the sample). | whole VND | No |  |
+| Order Amount | Order total paid by the buyer. | whole VND | No |  |
+| Order Refund Amount | Order total refund of all returned SKUs. | whole VND | No |  |
+| Created Time | Order created time. | date and time, d/m/yyyy hh:mm:ss | Yes | Read in Vietnam time (Q-IMP-7) |
+| Paid Time | Order paid time. | date and time | No |  |
+| RTS Time | When the seller arranged shipment. | date and time | No |  |
+| Shipped Time | When the order became In Transit. | date and time | No |  |
+| Delivered Time | When the order became Delivered. | date and time | No |  |
+| Cancelled Time | When the order became Cancelled. | date and time | No |  |
+| Cancel By | Who cancelled the order. | text | No |  |
+| Cancel Reason | Cancellation reason. | text | No |  |
+| Fulfillment Type | Who fulfils the order (no description in the sample). | text | No |  |
+| Warehouse Name | Warehouse name (no description in the sample). | text | No |  |
+| Tracking ID | Order tracking number. | text | No |  |
+| Delivery Option | Delivery option. | text | No |  |
+| Shipping Provider Name | Shipping provider name. | text | No |  |
+| Buyer Message | Buyer message (no description in the sample). | text | No | Buyer data |
+| Buyer Username | Buyer username. | text | No | Buyer data |
+| Recipient | Recipient name. | text | No | Buyer data |
+| Phone # | Recipient phone, partly masked by the platform. | text | No | Buyer data |
+| Country | Recipient country. | text | No | Buyer data |
+| Province | Recipient province. | text | No | Buyer data |
+| District | Recipient district. | text | No | Buyer data |
+| Commune | Recipient commune. | text | No | Buyer data |
+| Detail Address | Recipient street address, partly masked by the platform. | text | No | Buyer data |
+| Additional address information | Extra address information. | text | No | Buyer data |
+| Payment Method | Payment method. | text | No |  |
+| Weight(kg) | Product weight in kg. | decimal number | No |  |
+| Product Category | SKU product category. | text | No |  |
+| Package ID | Package ID. | text | No |  |
+| Seller Note | Seller note (no description in the sample). | text | No |  |
+| Checked Status | Checked status (no description in the sample). | text | No |  |
+| Checked Marked by | Who marked it checked (no description in the sample). | text | No |  |
+| Order Channel | Order channel. | text | No |  |
+| Creator Handle | Creator handle (no description in the sample). | text | No |  |
+
+- **Key:** shop + Order ID for the order (Q-DUP-1); SKU ID identifies the line within the order.
+- **Shop identity (Q-IMP-8):** the file has no shop id or shop name column, so Q-IMP-8 steps 2 and 3 apply (Q-IMP-9).
+- **Buyer data:** the columns marked as buyer data hold a buyer's name, phone and address. Q-IMP-1 keeps every column in `raw`; whether those values are stored unmasked is an open decision for the product owner.
 
 Real files used for the formats are kept out of the repository, because they hold buyer data; the tests use files rebuilt with fake values.
 
