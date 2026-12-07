@@ -82,3 +82,16 @@ export const TIKTOK_ORDERS_FORMAT: FileFormat = {
 };
 
 export const FILE_FORMATS: readonly FileFormat[] = [TIKTOK_ORDERS_FORMAT];
+
+// Buyer columns of an orders file that are read and then dropped, never stored, in any
+// column or in `raw` (spec Q-IMP-10). Province and country are kept.
+export const BUYER_DROPPED_COLUMNS = [
+  'Buyer Message',
+  'Buyer Username',
+  'Recipient',
+  'Phone #',
+  'District',
+  'Commune',
+  'Detail Address',
+  'Additional address information',
+] as const;
