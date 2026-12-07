@@ -1,4 +1,8 @@
-import { ENTRY_ERRORS, TIKTOK_ORDER_STATUS_TEXT } from '@/constants';
+import {
+  ENTRY_ERRORS,
+  IMPORT_ROW_ERRORS,
+  TIKTOK_ORDER_STATUS_TEXT,
+} from '@/constants';
 import type {
   ImportCheck,
   ImportFileRow,
@@ -79,7 +83,52 @@ const problemsOf = (row: OrderFileRow): ImportProblem[] => {
   return problems;
 };
 
-// The check of a whole file: every row's problems, then the repeated lines (Q-DUP-2).
+// The status and created time of a row as they are compared: the mapped status, and
+// the time as an instant (so the same time written two ways is the same).
+const headerKeyOf = (values: Record<string, string>) => {
+  const time = parseVietnamTimeText(textOf(values, 'Created Time'));
+  return {
+    status: mapOrderStatus(textOf(values, 'Order Status')),
+    time: time === null ? null : new Date(time).getTime(),
+  };
+};
+
+// Rows of one order must agree on status and created time: the first row of the order
+// is the reference, and a later row that differs is refused (the order is one record).
+const orderConflictsOf = (rows: readonly OrderFileRow[]): ImportProblem[] => {
+  const firstByOrder = new Map<string, OrderFileRow>();
+  const conflicts: ImportProblem[] = [];
+  for (const row of rows) {
+    const orderId = textOf(row.values, 'Order ID');
+    if (orderId === '') continue;
+    const first = firstByOrder.get(orderId);
+    if (!first) {
+      firstByOrder.set(orderId, row);
+      continue;
+    }
+    const mine = headerKeyOf(row.values);
+    const theirs = headerKeyOf(first.values);
+    const related = first.row;
+    if (mine.status !== theirs.status)
+      conflicts.push({
+        row: row.row,
+        column: 'Order Status',
+        reason: IMPORT_ROW_ERRORS.orderConflict,
+        related,
+      });
+    if (mine.time !== theirs.time)
+      conflicts.push({
+        row: row.row,
+        column: 'Created Time',
+        reason: IMPORT_ROW_ERRORS.orderConflict,
+        related,
+      });
+  }
+  return conflicts;
+};
+
+// The check of a whole file: every row's problems, then the repeated lines (Q-DUP-2)
+// and the rows of one order that disagree (one order is one record).
 export const checkOrderRows = (rows: readonly OrderFileRow[]): ImportCheck => {
   const rowProblems = rows.flatMap(problemsOf);
   const lines = rows.map(row => ({
@@ -90,5 +139,9 @@ export const checkOrderRows = (rows: readonly OrderFileRow[]): ImportCheck => {
       textOf(row.values, 'Variation'),
     ),
   }));
-  return buildCheck([...rowProblems, ...findDuplicateLines(lines)]);
+  return buildCheck([
+    ...rowProblems,
+    ...findDuplicateLines(lines),
+    ...orderConflictsOf(rows),
+  ]);
 };

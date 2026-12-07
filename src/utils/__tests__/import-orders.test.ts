@@ -115,6 +115,34 @@ describe('checkOrderRows', () => {
     });
   });
 
+  it('should refuse a row whose status or created time differs from the first row of its order', () => {
+    expect(
+      checkOrderRows([
+        row(3),
+        row(4, { 'SKU ID': '9000000002', 'Order Status': 'Đã hủy' }),
+        row(5, {
+          'SKU ID': '9000000003',
+          'Created Time': '02/12/2026 09:00:00',
+        }),
+      ]),
+    ).toEqual({
+      ok: false,
+      problems: [
+        { row: 4, column: 'Order Status', reason: 'orderConflict', related: 3 },
+        { row: 5, column: 'Created Time', reason: 'orderConflict', related: 3 },
+      ],
+    });
+  });
+
+  it('should accept rows of one order with the same status and created time written differently', () => {
+    expect(
+      checkOrderRows([
+        row(3),
+        row(4, { 'SKU ID': '9000000002', 'Created Time': '1/12/2026 9:00:00' }),
+      ]),
+    ).toEqual({ ok: true });
+  });
+
   it('should refuse a repeated line and name the first row', () => {
     expect(checkOrderRows([row(3), row(14)])).toEqual({
       ok: false,

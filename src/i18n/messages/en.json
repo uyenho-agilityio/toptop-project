@@ -437,7 +437,8 @@
       "nonNegative": "Must be 0 or more.",
       "invalidTime": "Use a date like 2/12/2026 09:30:00.",
       "invalidStatus": "This status is not known yet.",
-      "duplicateKey": "This line repeats row {related}."
+      "duplicateKey": "This line repeats row {related}.",
+      "orderConflict": "Status or created time differs from row {related} of the same order."
     },
     "imported": "Imported {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
     "problemLine": "Row {row}, column {column}: {reason}",

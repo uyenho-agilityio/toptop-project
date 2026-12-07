@@ -35,6 +35,7 @@ export type ImportFileErrorCode =
 // schemas (ENTRY_ERRORS): a key that appears twice in one file (Q-DUP-2).
 export const IMPORT_ROW_ERRORS = {
   duplicateKey: 'duplicateKey',
+  orderConflict: 'orderConflict',
 } as const;
 
 export type ImportRowErrorCode =

@@ -6,7 +6,7 @@ export type ImportProblem = {
   row: number;
   column: string;
   reason: ImportRowErrorCode | (typeof ENTRY_ERRORS)[keyof typeof ENTRY_ERRORS];
-  /** For a repeated line: the first row that had the same key. */
+  /** For a repeated line or a conflicting order row: the first row it is compared with. */
   related?: number;
 };
 

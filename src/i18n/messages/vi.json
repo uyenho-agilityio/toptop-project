@@ -437,7 +437,8 @@
       "nonNegative": "Phải từ 0 trở lên.",
       "invalidTime": "Dùng dạng ngày như 2/12/2026 09:30:00.",
       "invalidStatus": "Trạng thái này chưa được hỗ trợ.",
-      "duplicateKey": "Dòng này trùng với dòng {related}."
+      "duplicateKey": "Dòng này trùng với dòng {related}.",
+      "orderConflict": "Trạng thái hoặc thời gian tạo khác dòng {related} của cùng đơn."
     },
     "imported": "Đã nhập {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
     "problemLine": "Dòng {row}, cột {column}: {reason}",
