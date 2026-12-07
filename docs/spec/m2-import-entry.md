@@ -8,11 +8,12 @@
 
 | ID | Answer | Date |
 | --- | --- | --- |
-| Q-IMP-1 | **M2 imports the report files exactly as the platforms export them.** The Admin downloads a report from TikTok Shop Seller Center (and Shopee Seller Centre) and imports that file unchanged. M2 defines one fixed format per supported file kind (its columns, their types and which are required) so the app can read and understand it, and stores **every column of every row**: the fields needed for keys and filters as columns, the whole row as `raw` data. M2 builds no metrics from it; each module (M3 onward) takes the data it needs from what is stored, so nothing has to be imported again. The list of file kinds and their columns is filled in from real export files before T-37 starts (see "Platform file formats"). | 2026-12-03, product owner |
+| Q-IMP-1 | **M2 imports the report files exactly as the platforms export them.** The Admin downloads a report from TikTok Shop Seller Center (and Shopee Seller Centre) and imports that file unchanged. M2 defines one fixed format per supported file kind (its columns, their types and which are required) so the app can read and understand it, and stores **every column of every row**: the fields needed for keys and filters as columns, the whole row as `raw` data. M2 builds no metrics from it; each module (M3 onward) takes the data it needs from what is stored, so nothing has to be imported again. The buyer columns are the exception: they are not stored (Q-IMP-10). The list of file kinds and their columns is filled in from real export files before T-37 starts (see "Platform file formats"). | 2026-12-03, product owner |
 | Q-IMP-2 | One file holds one file kind for one shop. The Admin picks the shop before uploading; the file kind is detected from the column headers (Prototype `IMP_TYPES`). | 2026-12-03, product owner accepted the proposed default |
 | Q-IMP-3 | **All or nothing.** Every row of the file must be valid before anything is written. If any row or column is wrong, the whole file is refused and every problem is listed (row, column, reason), so the Admin fixes the whole file and imports it in one go. There is no partial import. | 2026-12-03, product owner |
 | Q-IMP-8 | **The file must belong to the chosen shop, or it is refused.** A seller with several shops or accounts must not put shop A's data into shop B. Checks, in order: (1) when the file carries the platform shop id or name, it must match the chosen shop (its connected platform shop, or the identity stored from its first import); (2) a platform order id already stored under another shop of the Business means the file belongs to that shop; (3) on a shop's first import with no identity in the file, the Admin confirms the shop in a separate step and the identity found is stored. Any mismatch refuses the whole file with a message naming the shop the data appears to belong to. Which of these the real files allow is confirmed from the sample files. | 2026-12-03, product owner |
 | Q-IMP-9 | **The Admin picks the shop; a file with no shop identity is not matched to a shop by its content.** The Admin chooses the shop before upload (Q-IMP-2). On a shop's first import with no identity in the file (Q-IMP-8, step 3), the Admin confirms the shop in a dialog that names the shop and its platform, so it can be checked against the shop name shown in Seller Center. A shop connected by API (T-31A, T-32A) has its platform shop id stored, but a file without that id is checked by Q-IMP-8 steps 2 and 3 only. A wrong choice on a shop's first import cannot be caught by the file itself; the confirmation is the protection. | 2026-12-07, product owner |
+| Q-IMP-10 | **Buyer personal data is not stored.** The buyer columns of an order file (buyer name, username, buyer message, phone, street address, district, commune, additional address information) are read as known columns and dropped on import: they are not stored in any column or in `raw`. Province and country are kept for shipping and region views. A file with these columns is still accepted. Dropping is by design and cannot be undone for rows already imported; the seller's own file remains in Seller Center. | 2026-12-07, product owner |
 | Q-IMP-4 | Accepted files: `.csv` (UTF-8, with or without BOM; comma, semicolon or tab, detected) and `.xlsx` (the Admin picks the sheet when there are several). Not `.xls`. Limits: 10 MB and 20,000 data rows per file. | 2026-12-03, product owner accepted the proposed default |
 | Q-IMP-5 | The file is read in the browser (Papa Parse for CSV, SheetJS for Excel, as in the Plan's Architecture), checked and previewed there, then the rows go to the server in one request. The server validates every row again and writes the whole import in one transaction. The original file is never stored. | 2026-12-03, product owner accepted the proposed default |
 | Q-IMP-6 | No manual column mapping: a file must match one of the defined formats (Q-IMP-1). The headers are compared with each format in English and Vietnamese, ignoring case, accents and column order. A missing required column, an unknown file kind or an extra column the format does not know is reported; extra columns are still kept in `raw`. When a platform changes its export, a new format version is added. | 2026-12-03, product owner accepted the proposed default |
@@ -92,16 +93,16 @@ Downloaded from TikTok Shop Seller Center as an order SKU list: one row per SKU 
 | Tracking ID | Order tracking number. | text | No |  |
 | Delivery Option | Delivery option. | text | No |  |
 | Shipping Provider Name | Shipping provider name. | text | No |  |
-| Buyer Message | Buyer message (no description in the sample). | text | No | Buyer data |
-| Buyer Username | Buyer username. | text | No | Buyer data |
-| Recipient | Recipient name. | text | No | Buyer data |
-| Phone # | Recipient phone, partly masked by the platform. | text | No | Buyer data |
-| Country | Recipient country. | text | No | Buyer data |
-| Province | Recipient province. | text | No | Buyer data |
-| District | Recipient district. | text | No | Buyer data |
-| Commune | Recipient commune. | text | No | Buyer data |
-| Detail Address | Recipient street address, partly masked by the platform. | text | No | Buyer data |
-| Additional address information | Extra address information. | text | No | Buyer data |
+| Buyer Message | Buyer message (no description in the sample). | text | No | Not stored (Q-IMP-10) |
+| Buyer Username | Buyer username. | text | No | Not stored (Q-IMP-10) |
+| Recipient | Recipient name. | text | No | Not stored (Q-IMP-10) |
+| Phone # | Recipient phone, partly masked by the platform. | text | No | Not stored (Q-IMP-10) |
+| Country | Recipient country. | text | No | Buyer data, kept: province or country only (Q-IMP-10) |
+| Province | Recipient province. | text | No | Buyer data, kept: province or country only (Q-IMP-10) |
+| District | Recipient district. | text | No | Not stored (Q-IMP-10) |
+| Commune | Recipient commune. | text | No | Not stored (Q-IMP-10) |
+| Detail Address | Recipient street address, partly masked by the platform. | text | No | Not stored (Q-IMP-10) |
+| Additional address information | Extra address information. | text | No | Not stored (Q-IMP-10) |
 | Payment Method | Payment method. | text | No |  |
 | Weight(kg) | Product weight in kg. | decimal number | No |  |
 | Product Category | SKU product category. | text | No |  |
@@ -114,7 +115,7 @@ Downloaded from TikTok Shop Seller Center as an order SKU list: one row per SKU 
 
 - **Key:** shop + Order ID for the order (Q-DUP-1); SKU ID identifies the line within the order.
 - **Shop identity (Q-IMP-8):** the file has no shop id or shop name column, so Q-IMP-8 steps 2 and 3 apply (Q-IMP-9).
-- **Buyer data:** the columns marked as buyer data hold a buyer's name, phone and address. Q-IMP-1 keeps every column in `raw`; whether those values are stored unmasked is an open decision for the product owner.
+- **Buyer data:** the buyer columns are dropped on import, except province and country (Q-IMP-10).
 
 Real files used for the formats are kept out of the repository, because they hold buyer data; the tests use files rebuilt with fake values.
 
