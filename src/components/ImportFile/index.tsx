@@ -364,20 +364,22 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
                 })}
               </Text>
             )}
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleDownloadProblems}
-            >
-              {t('downloadProblems')}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleDownloadProblemsExcel}
-            >
-              {t('downloadProblemsExcel')}
-            </Button>
+            <div className="flex flex-wrap gap-sm">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleDownloadProblems}
+              >
+                {t('downloadProblems')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleDownloadProblemsExcel}
+              >
+                {t('downloadProblemsExcel')}
+              </Button>
+            </div>
           </Alert>
         )}
         {outcome?.kind === 'failed' && (
