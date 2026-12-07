@@ -454,6 +454,9 @@
       "new": "New",
       "updated": "Updated",
       "unchanged": "Unchanged"
-    }
+    },
+    "previewTitle": "Check before importing",
+    "saving": "Importing…",
+    "closePreview": "Close"
   }
 }

@@ -19,6 +19,7 @@ import type {
   ShopView,
 } from '@/types';
 import { checkImportFile } from '@/utils';
+import { ImportPreviewDialog } from './ImportPreviewDialog';
 
 type ImportFileProps = {
   /** The Business's shops; only the active ones take a file. */
@@ -134,7 +135,10 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
     }
   };
 
-  const handleCancel = () => setPreview(null);
+  // Closing the dialog (Cancel, the close button or Escape) saves nothing.
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) setPreview(null);
+  };
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-xl">
@@ -215,47 +219,13 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
           </div>
         )}
 
-        {preview && (
-          <div className="flex flex-col gap-sm rounded-xl border border-border p-lg">
-            <Text className="font-medium">
-              {t('previewSummary', {
-                total: preview.counts.total,
-                new: preview.counts.new,
-                updated: preview.counts.updated,
-                unchanged: preview.counts.unchanged,
-                notInFile: preview.counts.notInFile,
-              })}
-            </Text>
-            <ul className="flex flex-col gap-xs">
-              {preview.rows.map(line => (
-                <li key={line.row}>
-                  {t('previewRow', {
-                    row: line.row,
-                    orderId: line.platformOrderId,
-                    sku: line.sku,
-                    change: t(`changes.${line.change}`),
-                  })}
-                </li>
-              ))}
-            </ul>
-            {preview.counts.total > preview.rows.length && (
-              <Text as="span" size="sm" variant="muted">
-                {t('previewMore', {
-                  shown: preview.rows.length,
-                  total: preview.counts.total,
-                })}
-              </Text>
-            )}
-            <div className="flex gap-sm">
-              <Button type="button" onClick={handleConfirm} disabled={isBusy}>
-                {t('confirmButton')}
-              </Button>
-              <Button type="button" onClick={handleCancel} disabled={isBusy}>
-                {t('cancelButton')}
-              </Button>
-            </div>
-          </div>
-        )}
+        <ImportPreviewDialog
+          isOpen={preview !== null}
+          preview={preview}
+          isSaving={isBusy}
+          onConfirm={handleConfirm}
+          onOpenChange={handleOpenChange}
+        />
 
         {outcome?.kind === 'saved' && (
           <Alert variant="success" role="status">

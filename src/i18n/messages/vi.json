@@ -454,6 +454,9 @@
       "new": "Mới",
       "updated": "Cập nhật",
       "unchanged": "Không đổi"
-    }
+    },
+    "previewTitle": "Kiểm tra trước khi nhập",
+    "saving": "Đang nhập…",
+    "closePreview": "Đóng"
   }
 }
