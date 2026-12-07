@@ -11,8 +11,13 @@ import {
   Text,
 } from '@/components/commons';
 import { SHOP_PLATFORM_LABELS, type ImportFileErrorCode } from '@/constants';
-import { HttpError, importOrders } from '@/services';
-import type { ImportPlanCounts, ImportProblem, ShopView } from '@/types';
+import { HttpError, importOrders, previewOrders } from '@/services';
+import type {
+  ImportPlanCounts,
+  ImportPreview,
+  ImportProblem,
+  ShopView,
+} from '@/types';
 import { checkImportFile } from '@/utils';
 
 type ImportFileProps = {
@@ -23,8 +28,8 @@ type ImportFileProps = {
 // The file last chosen: the file, its name and what the file-level checks found.
 type PickedFile = { file: File; name: string; errors: ImportFileErrorCode[] };
 
-// What the last import attempt left on screen: the counts it saved, the row problems
-// the server listed, or a refusal with nothing saved.
+// What the last attempt left on screen: the counts it saved, the row problems the
+// server listed, or a refusal with nothing saved.
 type ImportOutcome =
   | { kind: 'saved'; counts: ImportPlanCounts }
   | { kind: 'problems'; problems: ImportProblem[] }
@@ -42,8 +47,9 @@ const outcomeOf = (error: unknown): ImportOutcome => {
 };
 
 // The first steps of a file import (spec m2-import-entry.md, T-37): choose the shop,
-// upload one platform report file (checked at once), then import it. The server checks
-// every row again; nothing is saved when it refuses.
+// upload one platform report file (checked at once), preview what the import would
+// save, then import it once the user confirms. The server checks every row again;
+// nothing is saved when it refuses or when the user does not confirm.
 export const ImportFile = ({ shops }: ImportFileProps) => {
   const t = useTranslations('Import');
   const shopSelectId = useId();
@@ -51,8 +57,9 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
   const activeShops = shops.filter(shop => shop.status === 'active');
   const [shopId, setShopId] = useState('');
   const [picked, setPicked] = useState<PickedFile | null>(null);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
 
   const shopOptions = [
     { value: '', label: t('chooseShop') },
@@ -66,15 +73,20 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
 
   const openFilePicker = () => fileInputRef.current?.click();
 
+  const resetResult = () => {
+    setPreview(null);
+    setOutcome(null);
+  };
+
   const handleShopChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setShopId(event.target.value);
     setPicked(null);
-    setOutcome(null);
+    resetResult();
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    setOutcome(null);
+    resetResult();
     if (!file) {
       setPicked(null);
       return;
@@ -86,24 +98,43 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
     });
   };
 
-  const handleImport = async () => {
+  // The file as the API takes it: its text, read in the browser.
+  const bodyOf = async (current: PickedFile) => ({
+    shopId,
+    fileName: current.name,
+    fileSize: current.file.size,
+    text: await current.file.text(),
+  });
+
+  const handlePreview = async () => {
     if (!picked) return;
-    setIsSaving(true);
+    setIsBusy(true);
     setOutcome(null);
     try {
-      const saved = await importOrders({
-        shopId,
-        fileName: picked.name,
-        fileSize: picked.file.size,
-        text: await picked.file.text(),
-      });
+      setPreview(await previewOrders(await bodyOf(picked)));
+    } catch (error) {
+      setOutcome(outcomeOf(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!picked) return;
+    setIsBusy(true);
+    setPreview(null);
+    setOutcome(null);
+    try {
+      const saved = await importOrders(await bodyOf(picked));
       setOutcome({ kind: 'saved', counts: saved.counts });
     } catch (error) {
       setOutcome(outcomeOf(error));
     } finally {
-      setIsSaving(false);
+      setIsBusy(false);
     }
   };
+
+  const handleCancel = () => setPreview(null);
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-xl">
@@ -178,9 +209,51 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
             <Alert variant="success" role="status">
               {t('accepted', { name: picked.name })}
             </Alert>
-            <Button type="button" onClick={handleImport} disabled={isSaving}>
-              {t('importButton')}
+            <Button type="button" onClick={handlePreview} disabled={isBusy}>
+              {t('previewButton')}
             </Button>
+          </div>
+        )}
+
+        {preview && (
+          <div className="flex flex-col gap-sm rounded-xl border border-border p-lg">
+            <Text className="font-medium">
+              {t('previewSummary', {
+                total: preview.counts.total,
+                new: preview.counts.new,
+                updated: preview.counts.updated,
+                unchanged: preview.counts.unchanged,
+                notInFile: preview.counts.notInFile,
+              })}
+            </Text>
+            <ul className="flex flex-col gap-xs">
+              {preview.rows.map(line => (
+                <li key={line.row}>
+                  {t('previewRow', {
+                    row: line.row,
+                    orderId: line.platformOrderId,
+                    sku: line.sku,
+                    change: t(`changes.${line.change}`),
+                  })}
+                </li>
+              ))}
+            </ul>
+            {preview.counts.total > preview.rows.length && (
+              <Text as="span" size="sm" variant="muted">
+                {t('previewMore', {
+                  shown: preview.rows.length,
+                  total: preview.counts.total,
+                })}
+              </Text>
+            )}
+            <div className="flex gap-sm">
+              <Button type="button" onClick={handleConfirm} disabled={isBusy}>
+                {t('confirmButton')}
+              </Button>
+              <Button type="button" onClick={handleCancel} disabled={isBusy}>
+                {t('cancelButton')}
+              </Button>
+            </div>
           </div>
         )}
 

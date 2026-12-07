@@ -439,9 +439,19 @@
       "invalidStatus": "This status is not known yet.",
       "duplicateKey": "This line repeats row {related}."
     },
-    "importButton": "Import file",
     "imported": "Imported {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
     "problemLine": "Row {row}, column {column}: {reason}",
-    "importFailed": "The file was not imported. Nothing was saved; fix the file or try again."
+    "importFailed": "The file was not imported. Nothing was saved; fix the file or try again.",
+    "previewButton": "Preview",
+    "confirmButton": "Confirm import",
+    "cancelButton": "Cancel",
+    "previewSummary": "This import saves {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
+    "previewRow": "Row {row}: order {orderId}, SKU {sku}, {change}",
+    "previewMore": "Showing the first {shown} of {total} lines.",
+    "changes": {
+      "new": "New",
+      "updated": "Updated",
+      "unchanged": "Unchanged"
+    }
   }
 }

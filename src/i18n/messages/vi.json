@@ -439,9 +439,19 @@
       "invalidStatus": "Trạng thái này chưa được hỗ trợ.",
       "duplicateKey": "Dòng này trùng với dòng {related}."
     },
-    "importButton": "Nhập tệp",
     "imported": "Đã nhập {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
     "problemLine": "Dòng {row}, cột {column}: {reason}",
-    "importFailed": "Tệp chưa được nhập. Chưa lưu gì; hãy sửa tệp hoặc thử lại."
+    "importFailed": "Tệp chưa được nhập. Chưa lưu gì; hãy sửa tệp hoặc thử lại.",
+    "previewButton": "Xem trước",
+    "confirmButton": "Xác nhận nhập",
+    "cancelButton": "Hủy",
+    "previewSummary": "Lần nhập này lưu {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
+    "previewRow": "Dòng {row}: đơn {orderId}, SKU {sku}, {change}",
+    "previewMore": "Đang hiển thị {shown} trên {total} dòng.",
+    "changes": {
+      "new": "Mới",
+      "updated": "Cập nhật",
+      "unchanged": "Không đổi"
+    }
   }
 }

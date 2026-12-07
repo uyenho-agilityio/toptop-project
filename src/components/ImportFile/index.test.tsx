@@ -116,44 +116,100 @@ describe('ImportFile: choosing the file', () => {
   });
 });
 
-describe('ImportFile: importing the file', () => {
-  const importButton = () =>
-    screen.getByRole('button', { name: 'Import file' });
+describe('ImportFile: previewing and importing the file', () => {
+  const previewButton = () => screen.getByRole('button', { name: 'Preview' });
+  const confirmButton = () =>
+    screen.getByRole('button', { name: 'Confirm import' });
 
   const pickFile = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
     await user.upload(fileInput(), fakeFile('orders.csv'));
   };
 
-  it('should send the file text to the import API and show the counts it saved', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      Response.json(
-        {
-          batchId: 'batch-1',
-          counts: { total: 3, new: 2, updated: 1, unchanged: 0, notInFile: 1 },
-        },
-        { status: 201 },
-      ),
-    );
+  const preview = {
+    counts: { total: 3, new: 2, updated: 1, unchanged: 0, notInFile: 1 },
+    rows: [
+      {
+        row: 3,
+        platformOrderId: 'FAKE-1001',
+        sku: '9000000001',
+        change: 'new',
+      },
+    ],
+  };
+
+  it('should show the preview first, and save only after the user confirms', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(preview, { status: 200 }))
+      .mockResolvedValueOnce(
+        Response.json(
+          {
+            batchId: 'batch-1',
+            counts: {
+              total: 3,
+              new: 2,
+              updated: 1,
+              unchanged: 0,
+              notInFile: 1,
+            },
+          },
+          { status: 201 },
+        ),
+      );
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     renderPage();
     await pickFile(user);
 
-    await user.click(importButton());
+    await user.click(previewButton());
+
+    expect(
+      await screen.findByText(
+        'This import saves 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Row 3: order FAKE-1001, SKU 9000000001, New'),
+    ).toBeInTheDocument();
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/imports/preview');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await user.click(confirmButton());
 
     expect(
       await screen.findByText(
         'Imported 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file.',
       ),
     ).toBeInTheDocument();
-    const [url, init] = fetchMock.mock.calls[0];
+    const [url, init] = fetchMock.mock.calls[1];
     expect(url).toBe('/api/imports');
     expect(JSON.parse(init.body)).toMatchObject({
       shopId: 'shop-1',
       fileName: 'orders.csv',
       text: 'Order ID,Status\n',
     });
+  });
+
+  it('should save nothing when the user cancels the preview', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(Response.json(preview, { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+    await user.click(previewButton());
+    await screen.findByText(
+      'This import saves 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file.',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(
+      screen.queryByRole('button', { name: 'Confirm import' }),
+    ).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('should list each row the server refuses, with its column and reason', async () => {
@@ -175,7 +231,7 @@ describe('ImportFile: importing the file', () => {
     renderPage();
     await pickFile(user);
 
-    await user.click(importButton());
+    await user.click(previewButton());
 
     expect(
       await screen.findByText(
@@ -197,7 +253,7 @@ describe('ImportFile: importing the file', () => {
     renderPage();
     await pickFile(user);
 
-    await user.click(importButton());
+    await user.click(previewButton());
 
     expect(
       await screen.findByText(
