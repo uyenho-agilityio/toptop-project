@@ -18,6 +18,7 @@ export type ImportDelimiter = (typeof IMPORT_DELIMITERS)[number];
 // The stable codes of a file-level refusal, before any row is read.
 export const IMPORT_FILE_ERRORS = {
   unsupportedType: 'unsupportedType',
+  excelNotSupported: 'excelNotSupported',
   tooLarge: 'tooLarge',
   noRows: 'noRows',
   tooManyRows: 'tooManyRows',

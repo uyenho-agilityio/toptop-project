@@ -82,7 +82,7 @@ describe('ImportFile: choosing the file', () => {
     ).toBeInTheDocument();
   });
 
-  it('should refuse an .xls file and say which types are accepted', async () => {
+  it('should refuse an .xls file and ask for a CSV file', async () => {
     // The picker filters by `accept`; this test checks the file-level rule itself.
     const user = userEvent.setup({ applyAccept: false });
     renderPage();
@@ -92,7 +92,7 @@ describe('ImportFile: choosing the file', () => {
 
     expect(
       screen.getByText(
-        'This file type is not supported. Use a CSV (.csv) or Excel (.xlsx) file.',
+        'This file type is not supported. Use a CSV (.csv) file.',
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/is ready/)).not.toBeInTheDocument();

@@ -29,10 +29,16 @@ describe('checkImportFile', () => {
     expect(checkImportFile({ name: 'orders.csv', size: 1024 })).toEqual([]);
   });
 
-  it('should pass a file exactly at the size limit', () => {
+  it('should pass a csv file exactly at the size limit', () => {
     expect(
-      checkImportFile({ name: 'orders.xlsx', size: IMPORT_MAX_BYTES }),
+      checkImportFile({ name: 'orders.csv', size: IMPORT_MAX_BYTES }),
     ).toEqual([]);
+  });
+
+  it('should refuse an xlsx file, since its rows cannot be read yet', () => {
+    expect(checkImportFile({ name: 'orders.xlsx', size: 1024 })).toEqual([
+      'excelNotSupported',
+    ]);
   });
 
   it('should refuse an unsupported type', () => {

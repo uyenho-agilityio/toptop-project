@@ -28,8 +28,10 @@ export const checkImportFile = ({
   size: number;
 }): ImportFileErrorCode[] => {
   const errors: ImportFileErrorCode[] = [];
-  if (readFileType(name) === null)
-    errors.push(IMPORT_FILE_ERRORS.unsupportedType);
+  const type = readFileType(name);
+  if (type === null) errors.push(IMPORT_FILE_ERRORS.unsupportedType);
+  // Excel rows need a workbook reader, which is not in place yet (spec Q-IMP-4).
+  else if (type === 'xlsx') errors.push(IMPORT_FILE_ERRORS.excelNotSupported);
   if (size > IMPORT_MAX_BYTES) errors.push(IMPORT_FILE_ERRORS.tooLarge);
   return errors;
 };

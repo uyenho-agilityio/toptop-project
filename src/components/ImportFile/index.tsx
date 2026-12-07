@@ -169,7 +169,7 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".csv,.xlsx"
+            accept=".csv"
             aria-label={t('fileLabel')}
             disabled={!hasShop}
             onChange={handleFileChange}

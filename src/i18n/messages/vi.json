@@ -415,12 +415,12 @@
     "pickShopFirst": "Chọn gian hàng trước khi tải tệp lên.",
     "fileLabel": "Tệp báo cáo",
     "dropTitle": "Kéo tệp vào đây hoặc chọn tệp",
-    "dropHint": "CSV (.csv) hoặc Excel (.xlsx), tối đa 10 MB. Không nhận .xls.",
+    "dropHint": "CSV (.csv), tối đa 10 MB. Chưa hỗ trợ Excel (.xls, .xlsx).",
     "chooseFile": "Chọn tệp",
     "accepted": "{name} đã sẵn sàng để nhập.",
     "refused": "{name} chưa được chấp nhận. Hãy sửa tệp rồi tải lên lại.",
     "errors": {
-      "unsupportedType": "Loại tệp này chưa được hỗ trợ. Hãy dùng tệp CSV (.csv) hoặc Excel (.xlsx).",
+      "unsupportedType": "Loại tệp này chưa được hỗ trợ. Hãy dùng tệp CSV (.csv).",
       "tooLarge": "Tệp lớn hơn 10 MB. Hãy tải lại báo cáo từ Seller Center với khoảng thời gian ngắn hơn.",
       "noRows": "Tệp không có dòng dữ liệu nào.",
       "tooManyRows": "Tệp có hơn 20.000 dòng dữ liệu. Hãy tải báo cáo với khoảng thời gian ngắn hơn.",
@@ -428,7 +428,8 @@
       "noSheet": "Bảng tính không có trang nào.",
       "sheetRequired": "Hãy chọn trang cần nhập.",
       "sheetNotFound": "Trang đã chọn không có trong bảng tính này.",
-      "missingColumns": "Tệp thiếu cột bắt buộc: {columns}."
+      "missingColumns": "Tệp thiếu cột bắt buộc: {columns}.",
+      "excelNotSupported": "Tệp Excel (.xlsx) chưa được hỗ trợ. Hãy lưu báo cáo thành CSV (.csv) rồi tải lên lại."
     },
     "rowErrors": {
       "required": "Ô này bắt buộc.",
