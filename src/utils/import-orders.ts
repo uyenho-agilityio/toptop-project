@@ -30,7 +30,8 @@ const isWholeNumberText = (text: string) => /^-?\d+$/.test(text);
 
 // The order status of a wording of the file, or `null` when the wording is not listed.
 export const mapOrderStatus = (text: string): OrderStatus | null => {
-  const status = TIKTOK_ORDER_STATUS_TEXT[text.trim()];
+  // Vietnamese accents can be stored as separate marks; compose them before the lookup.
+  const status = TIKTOK_ORDER_STATUS_TEXT[text.trim().normalize('NFC')];
   return (status as OrderStatus | undefined) ?? null;
 };
 

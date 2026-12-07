@@ -31,6 +31,8 @@ describe('mapOrderStatus', () => {
     expect(mapOrderStatus('Đã vận chuyển')).toBe('shipping');
     expect(mapOrderStatus(' Đã hủy ')).toBe('cancelled');
     expect(mapOrderStatus('Đã hoàn tất')).toBe('completed');
+    // The same letters with their accents as separate marks (NFD) map the same way.
+    expect(mapOrderStatus('Đã hoàn tất'.normalize('NFD'))).toBe('completed');
   });
 
   it('should map no unknown wording', () => {
