@@ -102,6 +102,28 @@ export const TIKTOK_INCOME_FORMAT: FileFormat = {
   ],
 };
 
+// TikTok Shop unsettled-orders file, sheet `Đơn hàng chưa quyết toán và kho`, sample
+// checked 2026-12-07. Rows 1-4 are the disclaimer, the download time and the count; the
+// header is row 5 and the data starts on row 6.
+export const TIKTOK_UNSETTLED_FORMAT: FileFormat = {
+  code: 'tiktok_shop_unsettled',
+  platform: 'tiktok_shop',
+  descriptionRow: false,
+  headerRow: 5,
+  columns: [
+    { name: 'Loại giao dịch', required: true },
+    { name: 'ID đơn hàng/điều chỉnh', required: true },
+    { name: 'Ngày tạo giao dịch', required: false },
+    { name: 'Số tiền quyết toán ước tính', required: true },
+    { name: 'Thời gian quyết toán dự kiến', required: true },
+    { name: 'Lý do chưa quyết toán', required: false },
+    { name: 'ID SKU', required: true },
+    { name: 'Số lượng', required: false },
+    { name: 'Tổng doanh thu', required: false },
+    { name: 'Tổng phí', required: false },
+  ],
+};
+
 export const FILE_FORMATS: readonly FileFormat[] = [
   TIKTOK_ORDERS_FORMAT,
   TIKTOK_INCOME_FORMAT,

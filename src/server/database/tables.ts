@@ -510,7 +510,7 @@ export const importBatch = pgTable(
     check('import_batch_status_check', sql`${table.status} in ('completed')`),
     check(
       'import_batch_file_kind_check',
-      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income')`,
+      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income', 'tiktok_shop_unsettled')`,
     ),
     businessIsolation('import_batch_business_isolation'),
   ],
@@ -718,7 +718,8 @@ export const settlementLine = pgTable(
       .on(
         table.businessId,
         table.shopId,
-        sql`coalesce(${table.platformOrderId}, ${table.lineReference})`,
+        table.platformOrderId,
+        table.lineReference,
       )
       .where(sql`${table.settlementStatus} = 'unsettled'`),
     check(

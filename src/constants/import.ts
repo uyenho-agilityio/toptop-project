@@ -50,6 +50,8 @@ export const IMPORT_PATH = '/settings/import';
 export const IMPORT_FILE_KIND = 'tiktok_shop_orders';
 // What a settlement (income) import writes; its batch and its rows use this kind.
 export const IMPORT_INCOME_FILE_KIND = 'tiktok_shop_income';
+// What an unsettled-orders import writes: its batch kind, like the income kind.
+export const IMPORT_UNSETTLED_FILE_KIND = 'tiktok_shop_unsettled';
 export const IMPORT_SOURCE_CODE = 'import_file';
 export const IMPORT_ACTION = 'import.completed';
 

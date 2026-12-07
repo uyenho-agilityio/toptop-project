@@ -1,12 +1,16 @@
 import 'server-only';
 
-import { TIKTOK_INCOME_FORMAT } from '@/constants';
+import { TIKTOK_INCOME_FORMAT, TIKTOK_UNSETTLED_FORMAT } from '@/constants';
 import { importOrdersInputSchema, type ImportOrdersParsed } from '@/schemas';
 import { detectDelimiter, detectFileFormat, readCsvRows } from '@/utils';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
 import { importTiktokIncome, previewTiktokIncomeImport } from './import-income';
+import {
+  importTiktokUnsettled,
+  previewTiktokUnsettledImport,
+} from './import-unsettled';
 import {
   ImportError,
   importTiktokOrders,
@@ -68,14 +72,24 @@ const readBody = async (
   };
 };
 
-// A file is an income (settlement) file when its header row has the income format's
-// required columns; any other file goes to the orders import.
-const isIncomeFile = (text: string): boolean => {
-  const headers = readCsvRows(text, detectDelimiter(text))[0] ?? [];
-  return (
-    detectFileFormat(headers, [TIKTOK_INCOME_FORMAT])?.code ===
+// The kind of a file, read from its header: the settlement (income) file has its header
+// on row 1, the unsettled-orders file on row 5; any other file is an orders file.
+type FileKind = 'income' | 'unsettled' | 'orders';
+
+const kindOf = (text: string): FileKind => {
+  const rows = readCsvRows(text, detectDelimiter(text));
+  if (
+    detectFileFormat(rows[0] ?? [], [TIKTOK_INCOME_FORMAT])?.code ===
     TIKTOK_INCOME_FORMAT.code
-  );
+  )
+    return 'income';
+  if (
+    detectFileFormat(rows[TIKTOK_UNSETTLED_FORMAT.headerRow! - 1] ?? [], [
+      TIKTOK_UNSETTLED_FORMAT,
+    ])?.code === TIKTOK_UNSETTLED_FORMAT.code
+  )
+    return 'unsettled';
+  return 'orders';
 };
 
 // Previews one file for a shop (Admin only): the counts and, for an orders file, the
@@ -87,12 +101,20 @@ export const previewOrdersRoute = (userId: string, request: Request) =>
 
     const preview = await withDb(async db => {
       const scope = await invitationScopeFor(db, userId);
-      return isIncomeFile(read.body.text)
-        ? {
+      switch (kindOf(read.body.text)) {
+        case 'income':
+          return {
             ...(await previewTiktokIncomeImport(db, scope, read.body)),
             rows: [],
-          }
-        : await previewTiktokOrdersImport(db, scope, read.body);
+          };
+        case 'unsettled':
+          return {
+            ...(await previewTiktokUnsettledImport(db, scope, read.body)),
+            rows: [],
+          };
+        case 'orders':
+          return previewTiktokOrdersImport(db, scope, read.body);
+      }
     });
     return json(preview, 200);
   });
@@ -106,9 +128,14 @@ export const importOrdersRoute = (userId: string, request: Request) =>
 
     const result = await withDb(async db => {
       const scope = await invitationScopeFor(db, userId);
-      return isIncomeFile(read.body.text)
-        ? importTiktokIncome(db, scope, read.body)
-        : importTiktokOrders(db, scope, read.body);
+      switch (kindOf(read.body.text)) {
+        case 'income':
+          return importTiktokIncome(db, scope, read.body);
+        case 'unsettled':
+          return importTiktokUnsettled(db, scope, read.body);
+        case 'orders':
+          return importTiktokOrders(db, scope, read.body);
+      }
     });
     return json(result, 201);
   });
