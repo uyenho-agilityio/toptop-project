@@ -1,5 +1,10 @@
-import { ENTRY_ERRORS } from '@/constants';
-import type { ImportCheck, ImportFileRow, ImportProblem } from '@/types';
+import { ENTRY_ERRORS, TIKTOK_ORDER_STATUS_TEXT } from '@/constants';
+import type {
+  ImportCheck,
+  ImportFileRow,
+  ImportProblem,
+  OrderStatus,
+} from '@/types';
 import { buildCheck } from './import-check';
 import { findDuplicateLines, lineKeyOf } from './import-duplicates';
 import { parseVietnamTimeText } from './entry-date';
@@ -8,7 +13,7 @@ import { parseVnd } from './vnd';
 
 // Checks every row of a TikTok Shop orders file before anything is written (spec
 // Q-IMP-3, Q-IMP-7, Q-DUP-2). Problems carry the file's column name and the code of
-// the reason; the page translates them. Status mapping and buyer columns come later.
+// the reason; the page translates them.
 
 export type OrderFileRow = ImportFileRow;
 
@@ -18,6 +23,12 @@ const textOf = (values: Record<string, string>, column: string) =>
   (values[column] ?? '').trim();
 
 const isWholeNumberText = (text: string) => /^-?\d+$/.test(text);
+
+// The order status of a wording of the file, or `null` when the wording is not listed.
+export const mapOrderStatus = (text: string): OrderStatus | null => {
+  const status = TIKTOK_ORDER_STATUS_TEXT[text.trim()];
+  return (status as OrderStatus | undefined) ?? null;
+};
 
 // The problems of one row, in column order.
 const problemsOf = (row: OrderFileRow): ImportProblem[] => {
@@ -29,6 +40,11 @@ const problemsOf = (row: OrderFileRow): ImportProblem[] => {
   for (const column of ['Order ID', 'SKU ID']) {
     if (textOf(values, column) === '') add(column, E.required);
   }
+
+  const status = textOf(values, 'Order Status');
+  if (status === '') add('Order Status', E.required);
+  else if (mapOrderStatus(status) === null)
+    add('Order Status', E.invalidStatus);
 
   const quantity = textOf(values, 'Quantity');
   if (quantity === '') add('Quantity', E.required);

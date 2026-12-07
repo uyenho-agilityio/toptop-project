@@ -95,3 +95,11 @@ export const BUYER_DROPPED_COLUMNS = [
   'Detail Address',
   'Additional address information',
 ] as const;
+
+// The order status wordings of the TikTok Shop orders file, as the sample shows them,
+// mapped to ORDER_STATUSES (spec Q-IMP-7). Only the wordings seen so far are listed;
+// a wording not listed here refuses the file with `invalidStatus` until it is added.
+export const TIKTOK_ORDER_STATUS_TEXT: Readonly<Record<string, string>> = {
+  'Đã vận chuyển': 'shipping',
+  'Đã hủy': 'cancelled',
+};

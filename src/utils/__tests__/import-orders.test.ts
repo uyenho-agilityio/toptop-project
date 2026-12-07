@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { checkOrderRows, type OrderFileRow } from '../import-orders';
+import {
+  checkOrderRows,
+  mapOrderStatus,
+  type OrderFileRow,
+} from '../import-orders';
 
-// Checks every row of an orders file before anything is written (spec Q-IMP-3,
-// Q-IMP-7, Q-DUP-2). Each row is a map of file column name to text.
+// Checks every row of a TikTok Shop orders file before anything is written (spec
+// Q-IMP-3, Q-IMP-7, Q-DUP-2). Each row is a map of file column name to text.
 const validValues = (overrides: Record<string, string> = {}) => ({
   'Order ID': 'FAKE-1001',
+  'Order Status': 'Đã vận chuyển',
   'SKU ID': '9000000001',
   Variation: 'Mặc định',
   Quantity: '2',
@@ -21,12 +26,29 @@ const row = (
   values: validValues(overrides),
 });
 
+describe('mapOrderStatus', () => {
+  it('should map a known wording to its order status', () => {
+    expect(mapOrderStatus('Đã vận chuyển')).toBe('shipping');
+    expect(mapOrderStatus(' Đã hủy ')).toBe('cancelled');
+  });
+
+  it('should map no unknown wording', () => {
+    expect(mapOrderStatus('Chờ xử lý')).toBeNull();
+    expect(mapOrderStatus('')).toBeNull();
+  });
+});
+
 describe('checkOrderRows', () => {
   it('should pass rows that are all valid', () => {
     expect(
       checkOrderRows([row(3), row(4, { 'SKU ID': '9000000002' })]),
-    ).toEqual({
-      ok: true,
+    ).toEqual({ ok: true });
+  });
+
+  it('should refuse a status it does not know, with its row and column', () => {
+    expect(checkOrderRows([row(3, { 'Order Status': 'Chờ xử lý' })])).toEqual({
+      ok: false,
+      problems: [{ row: 3, column: 'Order Status', reason: 'invalidStatus' }],
     });
   });
 
@@ -59,16 +81,14 @@ describe('checkOrderRows', () => {
   });
 
   it('should report an empty required cell as required', () => {
-    const result = checkOrderRows([row(3, { 'Order ID': '  ' })]);
-    expect(result).toEqual({
+    expect(checkOrderRows([row(3, { 'Order ID': '  ' })])).toEqual({
       ok: false,
       problems: [{ row: 3, column: 'Order ID', reason: 'required' }],
     });
   });
 
   it('should refuse a repeated line and name the first row', () => {
-    const result = checkOrderRows([row(3), row(14)]);
-    expect(result).toEqual({
+    expect(checkOrderRows([row(3), row(14)])).toEqual({
       ok: false,
       problems: [
         { row: 14, column: 'Order ID', reason: 'duplicateKey', related: 3 },
