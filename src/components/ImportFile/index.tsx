@@ -10,7 +10,11 @@ import {
   Select,
   Text,
 } from '@/components/commons';
-import { SHOP_PLATFORM_LABELS, type ImportFileErrorCode } from '@/constants';
+import {
+  IMPORT_FILE_ERRORS,
+  SHOP_PLATFORM_LABELS,
+  type ImportFileErrorCode,
+} from '@/constants';
 import { HttpError, importOrders, previewOrders } from '@/services';
 import type {
   ImportPlanCounts,
@@ -18,8 +22,9 @@ import type {
   ImportProblem,
   ShopView,
 } from '@/types';
-import { checkImportFile, problemsCsv } from '@/utils';
+import { checkImportFile, pickSheet, problemsCsv, readFileType } from '@/utils';
 import { ImportPreviewDialog } from './ImportPreviewDialog';
+import { openWorkbook, type Workbook } from './workbook';
 
 type ImportFileProps = {
   /** The Business's shops; only the active ones take a file. */
@@ -54,10 +59,14 @@ const outcomeOf = (error: unknown): ImportOutcome => {
 export const ImportFile = ({ shops }: ImportFileProps) => {
   const t = useTranslations('Import');
   const shopSelectId = useId();
+  const sheetSelectId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const activeShops = shops.filter(shop => shop.status === 'active');
   const [shopId, setShopId] = useState('');
   const [picked, setPicked] = useState<PickedFile | null>(null);
+  // The workbook of a picked `.xlsx` file, and the sheet the import reads from it.
+  const [workbook, setWorkbook] = useState<Workbook | null>(null);
+  const [sheet, setSheet] = useState('');
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [outcome, setOutcome] = useState<ImportOutcome | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -69,8 +78,16 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
       label: `${shop.name} (${SHOP_PLATFORM_LABELS[shop.platform]})`,
     })),
   ];
+  const sheetOptions = [
+    { value: '', label: t('chooseSheet') },
+    ...(workbook?.sheetNames ?? []).map(name => ({ value: name, label: name })),
+  ];
   const hasShop = shopId !== '';
-  const isReady = picked !== null && picked.errors.length === 0;
+  // An `.xlsx` file is ready only once its sheet is known; a CSV file needs no sheet.
+  const isReady =
+    picked !== null &&
+    picked.errors.length === 0 &&
+    (workbook === null || sheet !== '');
 
   const openFilePicker = () => fileInputRef.current?.click();
 
@@ -82,30 +99,59 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
   const handleShopChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setShopId(event.target.value);
     setPicked(null);
+    setWorkbook(null);
+    setSheet('');
     resetResult();
   };
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleSheetChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    setSheet(event.target.value);
+    resetResult();
+  };
+
+  // Checks the file at once. An `.xlsx` file is opened here, and its sheet picked when
+  // the workbook has only one; several sheets wait for the Admin to choose.
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     resetResult();
+    setWorkbook(null);
+    setSheet('');
     if (!file) {
       setPicked(null);
       return;
     }
-    setPicked({
-      file,
-      name: file.name,
-      errors: checkImportFile({ name: file.name, size: file.size }),
-    });
+    const errors = checkImportFile({ name: file.name, size: file.size });
+    let book: Workbook | null = null;
+    if (errors.length === 0 && readFileType(file.name) === 'xlsx') {
+      try {
+        book = openWorkbook(await file.arrayBuffer());
+      } catch {
+        errors.push(IMPORT_FILE_ERRORS.unreadable);
+      }
+    }
+    // The Admin may have picked another file while this one was read.
+    if (fileInputRef.current?.files?.[0] !== file) return;
+    if (book) {
+      const chosen = pickSheet(book.sheetNames);
+      if ('name' in chosen) setSheet(chosen.name);
+      else if (chosen.error === IMPORT_FILE_ERRORS.noSheet)
+        errors.push(chosen.error);
+    }
+    setWorkbook(book);
+    setPicked({ file, name: file.name, errors });
   };
 
-  // The file as the API takes it: its text, read in the browser.
-  const bodyOf = async (current: PickedFile) => ({
-    shopId,
-    fileName: current.name,
-    fileSize: current.file.size,
-    text: await current.file.text(),
-  });
+  // The file as the API takes it: the text of the CSV file, or the chosen sheet of the
+  // workbook as CSV text, read in the browser.
+  const bodyOf = async (current: PickedFile) => {
+    const base = {
+      shopId,
+      fileName: current.name,
+      fileSize: current.file.size,
+    };
+    if (workbook) return { ...base, sheet, text: workbook.csvOf(sheet) };
+    return { ...base, sheet: null, text: await current.file.text() };
+  };
 
   const handlePreview = async () => {
     if (!picked) return;
@@ -197,7 +243,7 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".csv"
+            accept=".csv,.xlsx"
             aria-label={t('fileLabel')}
             disabled={!hasShop}
             onChange={handleFileChange}
@@ -219,6 +265,21 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
             </Text>
           )}
         </div>
+
+        {workbook && workbook.sheetNames.length > 1 && (
+          <div className="flex flex-col gap-xs">
+            <label htmlFor={sheetSelectId} className="text-sm font-medium">
+              {t('sheetLabel')}
+            </label>
+            <Select
+              id={sheetSelectId}
+              value={sheet}
+              onChange={handleSheetChange}
+              options={sheetOptions}
+              className="w-full max-w-sm"
+            />
+          </div>
+        )}
 
         {picked && picked.errors.length > 0 && (
           <Alert variant="error" role="alert">

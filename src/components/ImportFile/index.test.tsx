@@ -1,6 +1,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as XLSX from 'xlsx';
 import { renderWithIntl } from '../__tests__/intl';
 import { ImportFile } from '.';
 import { IMPORT_MAX_BYTES } from '@/constants';
@@ -82,7 +83,7 @@ describe('ImportFile: choosing the file', () => {
     ).toBeInTheDocument();
   });
 
-  it('should refuse an .xls file and ask for a CSV file', async () => {
+  it('should refuse an .xls file and ask for a CSV or Excel file', async () => {
     // The picker filters by `accept`; this test checks the file-level rule itself.
     const user = userEvent.setup({ applyAccept: false });
     renderPage();
@@ -92,7 +93,7 @@ describe('ImportFile: choosing the file', () => {
 
     expect(
       screen.getByText(
-        'This file type is not supported. Use a CSV (.csv) file.',
+        'This file type is not supported. Use a CSV (.csv) or Excel (.xlsx) file.',
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/is ready/)).not.toBeInTheDocument();
@@ -298,5 +299,82 @@ describe('ImportFile: previewing and importing the file', () => {
     expect(blob.type).toBe('text/csv;charset=utf-8');
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();
+  });
+});
+
+// A workbook file with the given sheets, each a list of rows, built with SheetJS.
+const workbookFile = (name: string, sheets: Record<string, string[][]>) => {
+  const book = XLSX.utils.book_new();
+  for (const [sheetName, rows] of Object.entries(sheets)) {
+    XLSX.utils.book_append_sheet(
+      book,
+      XLSX.utils.aoa_to_sheet(rows),
+      sheetName,
+    );
+  }
+  const bytes = XLSX.write(book, { type: 'array', bookType: 'xlsx' });
+  return new File([bytes], name);
+};
+
+describe('ImportFile: choosing an Excel file', () => {
+  it('should be ready at once for a workbook with one sheet', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+
+    await user.upload(
+      fileInput(),
+      workbookFile('orders.xlsx', { Orders: [['Order ID', 'Status']] }),
+    );
+
+    expect(
+      await screen.findByText('orders.xlsx is ready to import.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Sheet')).not.toBeInTheDocument();
+  });
+
+  it('should wait for the sheet when the workbook has several', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+
+    await user.upload(
+      fileInput(),
+      workbookFile('orders.xlsx', {
+        Orders: [['Order ID', 'Status']],
+        Lines: [['Order ID', 'Status']],
+      }),
+    );
+
+    expect(await screen.findByLabelText('Sheet')).toBeInTheDocument();
+    expect(screen.queryByText(/is ready to import/)).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Sheet'), 'Lines');
+
+    expect(
+      await screen.findByText('orders.xlsx is ready to import.'),
+    ).toBeInTheDocument();
+  });
+
+  it('should refuse a file that is not a readable workbook', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+
+    await user.upload(
+      fileInput(),
+      // A zip signature followed by junk: an .xlsx file that cannot be opened.
+      new File(
+        [new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x00, 0x01])],
+        'broken.xlsx',
+      ),
+    );
+
+    expect(
+      await screen.findByText(
+        'The Excel file cannot be read. Save it again as .xlsx and upload it again.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/is ready to import/)).not.toBeInTheDocument();
   });
 });

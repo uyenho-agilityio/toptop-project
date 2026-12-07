@@ -415,12 +415,14 @@
     "pickShopFirst": "Choose a shop before you upload a file.",
     "fileLabel": "Report file",
     "dropTitle": "Drop a file here, or choose one",
-    "dropHint": "CSV (.csv), up to 10 MB. Excel (.xls, .xlsx) is not supported yet.",
+    "dropHint": "CSV (.csv) or Excel (.xlsx), up to 10 MB. Old .xls files are not supported.",
+    "sheetLabel": "Sheet",
+    "chooseSheet": "Choose a sheet",
     "chooseFile": "Choose file",
     "accepted": "{name} is ready to import.",
     "refused": "{name} was not accepted. Fix the file and upload it again.",
     "errors": {
-      "unsupportedType": "This file type is not supported. Use a CSV (.csv) file.",
+      "unsupportedType": "This file type is not supported. Use a CSV (.csv) or Excel (.xlsx) file.",
       "tooLarge": "The file is larger than 10 MB. Download a shorter period from Seller Center.",
       "noRows": "The file has no data rows.",
       "tooManyRows": "The file has more than 20,000 data rows. Download a shorter period.",
@@ -429,7 +431,7 @@
       "sheetRequired": "Choose the sheet to import.",
       "sheetNotFound": "The chosen sheet is not in this workbook.",
       "missingColumns": "The file is missing a required column: {columns}.",
-      "excelNotSupported": "Excel (.xlsx) files are not supported yet. Save the report as CSV (.csv) and upload it again."
+      "unreadable": "The Excel file cannot be read. Save it again as .xlsx and upload it again."
     },
     "rowErrors": {
       "required": "This cell is required.",
