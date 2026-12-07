@@ -1,11 +1,19 @@
 import 'server-only';
 
-import { TIKTOK_INCOME_FORMAT, TIKTOK_UNSETTLED_FORMAT } from '@/constants';
+import {
+  TIKTOK_AFFILIATE_FORMAT,
+  TIKTOK_INCOME_FORMAT,
+  TIKTOK_UNSETTLED_FORMAT,
+} from '@/constants';
 import { importOrdersInputSchema, type ImportOrdersParsed } from '@/schemas';
 import { detectDelimiter, detectFileFormat, readCsvRows } from '@/utils';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
+import {
+  importTiktokAffiliate,
+  previewTiktokAffiliateImport,
+} from './import-affiliate';
 import { importTiktokIncome, previewTiktokIncomeImport } from './import-income';
 import {
   importTiktokUnsettled,
@@ -72,9 +80,10 @@ const readBody = async (
   };
 };
 
-// The kind of a file, read from its header: the settlement (income) file has its header
-// on row 1, the unsettled-orders file on row 5; any other file is an orders file.
-type FileKind = 'income' | 'unsettled' | 'orders';
+// The kind of a file, read from its header: the settlement (income) and affiliate files
+// have their header on row 1, the unsettled-orders file on row 5; any other file is an
+// orders file.
+type FileKind = 'income' | 'unsettled' | 'affiliate' | 'orders';
 
 const kindOf = (text: string): FileKind => {
   const rows = readCsvRows(text, detectDelimiter(text));
@@ -89,6 +98,11 @@ const kindOf = (text: string): FileKind => {
     ])?.code === TIKTOK_UNSETTLED_FORMAT.code
   )
     return 'unsettled';
+  if (
+    detectFileFormat(rows[0] ?? [], [TIKTOK_AFFILIATE_FORMAT])?.code ===
+    TIKTOK_AFFILIATE_FORMAT.code
+  )
+    return 'affiliate';
   return 'orders';
 };
 
@@ -112,6 +126,11 @@ export const previewOrdersRoute = (userId: string, request: Request) =>
             ...(await previewTiktokUnsettledImport(db, scope, read.body)),
             rows: [],
           };
+        case 'affiliate':
+          return {
+            ...(await previewTiktokAffiliateImport(db, scope, read.body)),
+            rows: [],
+          };
         case 'orders':
           return previewTiktokOrdersImport(db, scope, read.body);
       }
@@ -133,6 +152,8 @@ export const importOrdersRoute = (userId: string, request: Request) =>
           return importTiktokIncome(db, scope, read.body);
         case 'unsettled':
           return importTiktokUnsettled(db, scope, read.body);
+        case 'affiliate':
+          return importTiktokAffiliate(db, scope, read.body);
         case 'orders':
           return importTiktokOrders(db, scope, read.body);
       }
