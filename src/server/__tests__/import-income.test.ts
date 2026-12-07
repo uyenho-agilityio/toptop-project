@@ -13,7 +13,10 @@ import {
   shop,
   user,
 } from '../database/tables';
-import { importTiktokIncome } from '../import-income';
+import {
+  importTiktokIncome,
+  previewTiktokIncomeImport,
+} from '../import-income';
 import { importTiktokUnsettled } from '../import-unsettled';
 import { ImportError } from '../import-orders';
 
@@ -216,5 +219,44 @@ describe('importTiktokIncome: unsettled lines of a settled order', () => {
     const lines = await rowsOf(tx => tx.select().from(settlementLine));
     const statuses = lines.map(line => line.settlementStatus).sort();
     expect(statuses).toEqual(['replaced', 'settled']);
+  });
+});
+
+describe('previewTiktokIncomeImport: the rows it would save', () => {
+  it('should list each row as new, then as unchanged once it is saved', async () => {
+    const input = {
+      shopId: '',
+      fileName: 'income_fake.csv',
+      fileSize: 0,
+      sheet: 'Chi tiết đơn hàng',
+      text: csvOf([FIRST, SECOND]),
+    };
+    input.shopId = shopA;
+    input.fileSize = new TextEncoder().encode(input.text).length;
+
+    const before = await previewTiktokIncomeImport(testDb.db, adminA, input);
+    expect(before.settlementRows).toEqual([
+      {
+        row: 2,
+        platformOrderId: 'FAKE-3001',
+        date: '2026-11-30',
+        amount: 362130,
+        change: 'new',
+      },
+      {
+        row: 3,
+        platformOrderId: 'FAKE-3002',
+        date: '2026-11-30',
+        amount: -5000,
+        change: 'new',
+      },
+    ]);
+
+    await importText(csvOf([FIRST, SECOND]));
+    const after = await previewTiktokIncomeImport(testDb.db, adminA, input);
+    expect(after.settlementRows.map(row => row.change)).toEqual([
+      'unchanged',
+      'unchanged',
+    ]);
   });
 });

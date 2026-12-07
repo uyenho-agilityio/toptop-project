@@ -452,7 +452,9 @@
       "row": "Row",
       "order": "Order",
       "sku": "SKU",
-      "change": "Change"
+      "change": "Change",
+      "date": "Date",
+      "amount": "Amount"
     },
     "previewMore": "Showing the first {shown} of {total} lines.",
     "problemsMore": "Showing the first {shown} of {total} problems. Download the list to see all.",

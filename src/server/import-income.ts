@@ -5,11 +5,16 @@ import {
   IMPORT_ACTION,
   IMPORT_FILE_ERRORS,
   IMPORT_INCOME_FILE_KIND,
+  IMPORT_PREVIEW_ROWS,
   IMPORT_MAX_BYTES,
   IMPORT_SOURCE_CODE,
   TIKTOK_INCOME_FORMAT,
 } from '@/constants';
-import type { BusinessScope, ImportPlanCounts } from '@/types';
+import type {
+  BusinessScope,
+  ImportPlanCounts,
+  SettlementPreviewRow,
+} from '@/types';
 import {
   checkIncomeRows,
   checkRowCount,
@@ -168,10 +173,23 @@ export const previewTiktokIncomeImport = (
   db: TenantDatabase,
   scope: BusinessScope,
   input: ImportOrdersInput,
-): Promise<{ counts: IncomeCounts }> =>
+): Promise<{ counts: IncomeCounts; settlementRows: SettlementPreviewRow[] }> =>
   withBusiness(db, scope, async context => {
     const { lines, stored } = await planFor(context, input);
-    return { counts: countsOf(lines, stored) };
+    return {
+      counts: countsOf(lines, stored),
+      settlementRows: lines.slice(0, IMPORT_PREVIEW_ROWS).map(line => ({
+        row: line.row,
+        platformOrderId: line.platformOrderId,
+        date: line.settledDate,
+        amount: line.netAmount,
+        change: stored.has(
+          storedKeyOf(line.platformOrderId, line.settledDate, line.netAmount),
+        )
+          ? 'unchanged'
+          : 'new',
+      })),
+    };
   });
 
 export const importTiktokIncome = (

@@ -452,7 +452,9 @@
       "row": "Dòng",
       "order": "Đơn",
       "sku": "SKU",
-      "change": "Thay đổi"
+      "change": "Thay đổi",
+      "date": "Ngày",
+      "amount": "Số tiền"
     },
     "previewMore": "Đang hiển thị {shown} trên {total} dòng.",
     "problemsMore": "Đang hiển thị {shown} trên {total} lỗi. Tải danh sách để xem tất cả.",

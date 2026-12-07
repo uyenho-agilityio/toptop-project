@@ -5,11 +5,16 @@ import {
   IMPORT_ACTION,
   IMPORT_FILE_ERRORS,
   IMPORT_MAX_BYTES,
+  IMPORT_PREVIEW_ROWS,
   IMPORT_SOURCE_CODE,
   IMPORT_UNSETTLED_FILE_KIND,
   TIKTOK_UNSETTLED_FORMAT,
 } from '@/constants';
-import type { BusinessScope, ImportPlanCounts } from '@/types';
+import type {
+  BusinessScope,
+  ImportPlanCounts,
+  SettlementPreviewRow,
+} from '@/types';
 import {
   checkRowCount,
   checkUnsettledRows,
@@ -217,10 +222,31 @@ export const previewTiktokUnsettledImport = (
   db: TenantDatabase,
   scope: BusinessScope,
   input: ImportOrdersInput,
-): Promise<{ counts: ImportPlanCounts }> =>
+): Promise<{
+  counts: ImportPlanCounts;
+  settlementRows: SettlementPreviewRow[];
+}> =>
   withBusiness(db, scope, async context => {
     const { lines, stored } = await planFor(context, input);
-    return { counts: countsOf(lines, stored) };
+    return {
+      counts: countsOf(lines, stored),
+      settlementRows: lines.slice(0, IMPORT_PREVIEW_ROWS).map(line => {
+        const found = stored.get(
+          keyOf(line.platformOrderId, line.lineReference),
+        );
+        return {
+          row: line.row,
+          platformOrderId: line.platformOrderId,
+          date: line.expectedSettleDate,
+          amount: line.netAmount,
+          change: !found
+            ? 'new'
+            : sameAs(found, line)
+              ? 'unchanged'
+              : 'updated',
+        };
+      }),
+    };
   });
 
 export const importTiktokUnsettled = (

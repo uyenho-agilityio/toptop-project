@@ -130,8 +130,20 @@ export type ImportPreviewRow = {
   after: ImportValues;
 };
 
+// One settlement or unsettled line in a preview: its order, the date (settled or
+// expected), the amount, and what the import would do with it.
+export type SettlementPreviewRow = {
+  row: number;
+  platformOrderId: string;
+  date: string | null;
+  amount: number;
+  change: ImportLineChange;
+};
+
 // What the preview answers: the counts of every row and the first rows (spec Q-IMP-3).
+// A settlement or unsettled file lists its rows in `settlementRows` instead of `rows`.
 export type ImportPreview = {
   counts: ImportPlanCounts;
   rows: ImportPreviewRow[];
+  settlementRows?: SettlementPreviewRow[];
 };

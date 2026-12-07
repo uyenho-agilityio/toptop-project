@@ -74,7 +74,49 @@ export const ImportPreviewDialog = ({
             </DialogDescription>
           </div>
 
-          {preview && (
+          {preview?.settlementRows && (
+            <div className="max-h-80 overflow-y-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-background text-muted-foreground text-xs">
+                  <tr className="border-border border-b">
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.row')}
+                    </th>
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.order')}
+                    </th>
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.date')}
+                    </th>
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.amount')}
+                    </th>
+                    <th scope="col" className="px-md py-sm font-medium">
+                      {t('previewColumns.change')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.settlementRows.map(line => (
+                    <tr key={line.row} className="border-border border-b">
+                      <td className="px-md py-sm tabular-nums">{line.row}</td>
+                      <td className="px-md py-sm break-all">
+                        {line.platformOrderId}
+                      </td>
+                      <td className="px-md py-sm">{line.date ?? '-'}</td>
+                      <td className="px-md py-sm tabular-nums">
+                        {formatMoney(line.amount)}
+                      </td>
+                      <td className="px-md py-sm">
+                        {t(`changes.${line.change}`)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {preview && !preview.settlementRows && (
             <div className="max-h-80 overflow-y-auto">
               <table className="w-full text-left text-sm">
                 <thead className="bg-background text-muted-foreground text-xs">
@@ -123,14 +165,16 @@ export const ImportPreviewDialog = ({
               </table>
             </div>
           )}
-          {preview && preview.counts.total > preview.rows.length && (
-            <Text size="sm" variant="muted">
-              {t('previewMore', {
-                shown: preview.rows.length,
-                total: preview.counts.total,
-              })}
-            </Text>
-          )}
+          {preview &&
+            preview.counts.total >
+              (preview.settlementRows ?? preview.rows).length && (
+              <Text size="sm" variant="muted">
+                {t('previewMore', {
+                  shown: (preview.settlementRows ?? preview.rows).length,
+                  total: preview.counts.total,
+                })}
+              </Text>
+            )}
 
           <div className="flex justify-end gap-sm">
             <Button
