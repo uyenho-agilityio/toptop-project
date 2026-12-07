@@ -427,7 +427,17 @@
       "notUtf8": "The file is not UTF-8. Save it as CSV UTF-8 and upload it again.",
       "noSheet": "The workbook has no sheet.",
       "sheetRequired": "Choose the sheet to import.",
-      "sheetNotFound": "The chosen sheet is not in this workbook."
+      "sheetNotFound": "The chosen sheet is not in this workbook.",
+      "missingColumns": "The file is missing a required column: {columns}."
+    },
+    "rowErrors": {
+      "required": "This cell is required.",
+      "wholeNumber": "Must be a whole number.",
+      "positive": "Must be a whole number above 0.",
+      "nonNegative": "Must be 0 or more.",
+      "invalidTime": "Use a date like 2/12/2026 09:30:00.",
+      "invalidStatus": "This status is not known yet.",
+      "duplicateKey": "This line repeats row {related}."
     }
   }
 }

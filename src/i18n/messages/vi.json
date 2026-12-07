@@ -427,7 +427,17 @@
       "notUtf8": "Tệp không phải UTF-8. Hãy lưu lại dưới dạng CSV UTF-8 rồi tải lên lại.",
       "noSheet": "Bảng tính không có trang nào.",
       "sheetRequired": "Hãy chọn trang cần nhập.",
-      "sheetNotFound": "Trang đã chọn không có trong bảng tính này."
+      "sheetNotFound": "Trang đã chọn không có trong bảng tính này.",
+      "missingColumns": "Tệp thiếu cột bắt buộc: {columns}."
+    },
+    "rowErrors": {
+      "required": "Ô này bắt buộc.",
+      "wholeNumber": "Phải là số nguyên.",
+      "positive": "Phải là số nguyên lớn hơn 0.",
+      "nonNegative": "Phải từ 0 trở lên.",
+      "invalidTime": "Dùng dạng ngày như 2/12/2026 09:30:00.",
+      "invalidStatus": "Trạng thái này chưa được hỗ trợ.",
+      "duplicateKey": "Dòng này trùng với dòng {related}."
     }
   }
 }
