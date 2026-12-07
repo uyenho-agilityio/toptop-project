@@ -65,11 +65,32 @@ export type StoredOrder = {
 // What an import will do with one incoming line (spec Q-DUP-2).
 export type ImportLineChange = 'new' | 'updated' | 'unchanged';
 
+// The values of one line as an import saves them: its order's header and its fields.
+export type ImportValues = {
+  header: ImportOrderHeader;
+  fields: ImportLineFields;
+};
+
+// One value an import changes on a row: the name, the stored value and the new one.
+export type ImportChangedValue = {
+  field:
+    | 'status'
+    | 'orderTime'
+    | 'productName'
+    | 'quantity'
+    | 'unitPrice'
+    | 'discount';
+  from: string | number | null;
+  to: string | number | null;
+};
+
 export type PlannedLine = {
   row: number;
   change: ImportLineChange;
   storedId: string | null;
   lineNo: number;
+  /** The values stored for this line now; null for a new line. Shown in the preview. */
+  stored: ImportValues | null;
 };
 
 export type PlannedOrder = {
@@ -103,6 +124,10 @@ export type ImportPreviewRow = {
   platformOrderId: string;
   sku: string;
   change: ImportLineChange;
+  /** The values stored now; null for a new row. */
+  before: ImportValues | null;
+  /** The values the file gives the row. */
+  after: ImportValues;
 };
 
 // What the preview answers: the counts of every row and the first rows (spec Q-IMP-3).

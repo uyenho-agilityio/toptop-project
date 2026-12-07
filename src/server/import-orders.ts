@@ -330,17 +330,33 @@ export const previewTiktokOrdersImport = (
 ): Promise<ImportPreview> =>
   withBusiness(db, scope, async context => {
     const { incoming, plan } = await planFor(context, input);
-    const skuByRow = new Map(
-      incoming.flatMap(order => order.lines.map(line => [line.row, line.sku])),
+    const incomingByRow = new Map(
+      incoming.flatMap(order =>
+        order.lines.map(line => [
+          line.row,
+          {
+            sku: line.sku,
+            after: { header: order.header, fields: line.fields },
+          },
+        ]),
+      ),
     );
     const rows = plan.orders
       .flatMap(order =>
-        order.lines.map(line => ({
-          row: line.row,
-          platformOrderId: order.platformOrderId,
-          sku: skuByRow.get(line.row) ?? '',
-          change: line.change,
-        })),
+        order.lines.flatMap(line => {
+          const incomingLine = incomingByRow.get(line.row);
+          if (!incomingLine) return [];
+          return [
+            {
+              row: line.row,
+              platformOrderId: order.platformOrderId,
+              sku: incomingLine.sku,
+              change: line.change,
+              before: line.stored,
+              after: incomingLine.after,
+            },
+          ];
+        }),
       )
       .sort((a, b) => a.row - b.row)
       .slice(0, IMPORT_PREVIEW_ROWS);

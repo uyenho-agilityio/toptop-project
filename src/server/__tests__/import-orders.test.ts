@@ -407,6 +407,31 @@ describe('previewTiktokOrdersImport', () => {
     ]);
   });
 
+  it('should show the stored and the new values of an updated line side by side', async () => {
+    await importText(adminA, shopA, fixture);
+    const preview = await previewText(
+      csvOf([
+        {
+          'Order ID': 'FAKE-1001',
+          'Order Status': 'Đã vận chuyển',
+          'SKU ID': '9000000001',
+          'Product Name': 'Fake product A',
+          Variation: 'Mặc định',
+          Quantity: '5',
+          'SKU Unit Original Price': '100000',
+          'Created Time': '01/12/2026 09:00:00',
+        },
+      ]),
+    );
+
+    expect(preview.rows[0]).toMatchObject({
+      row: 3,
+      change: 'updated',
+      before: { fields: { quantity: 2 } },
+      after: { fields: { quantity: 5 } },
+    });
+  });
+
   it('should refuse a file with a row problem, as the import does', async () => {
     await expect(
       previewText(csvOf([{ ...baseRow, 'Order Status': 'Chờ xử lý' }])),

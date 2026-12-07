@@ -89,6 +89,26 @@ describe('planOrderImport', () => {
     });
   });
 
+  it('should keep the stored header and values of an updated row, for the preview', () => {
+    const changed = incomingOrder({
+      lines: [
+        {
+          ...incomingOrder().lines[0],
+          fields: { ...fields, quantity: 3 },
+        },
+      ],
+    });
+    const plan = planOrderImport([changed], [storedOrder()]);
+
+    expect(plan.orders[0].lines[0].stored).toEqual({ header, fields });
+  });
+
+  it('should keep no stored values for a new row', () => {
+    const plan = planOrderImport([incomingOrder()], []);
+
+    expect(plan.orders[0].lines[0].stored).toBeNull();
+  });
+
   it('should mark every row of an order as updated when its status changed', () => {
     const moved = incomingOrder({
       header: { ...header, status: 'completed' },

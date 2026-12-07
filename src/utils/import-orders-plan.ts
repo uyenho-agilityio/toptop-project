@@ -55,6 +55,7 @@ export const planOrderImport = (
           change: 'new',
           storedId: null,
           lineNo: nextLineNo++,
+          stored: null,
         };
       }
 
@@ -66,6 +67,9 @@ export const planOrderImport = (
         change: isUpdated ? 'updated' : 'unchanged',
         storedId: found.id,
         lineNo: found.lineNo,
+        stored: existing
+          ? { header: existing.header, fields: found.fields }
+          : null,
       };
     });
 

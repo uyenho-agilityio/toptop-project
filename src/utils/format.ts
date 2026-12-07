@@ -144,6 +144,17 @@ export const formatDate = (value: Date | string, locale: Locale) => {
     : `${MONTHS_EN[month - 1]} ${day}, ${year}`;
 };
 
+/** An ISO timestamp as its date and its Vietnam time, `hh:mm` on a 24-hour clock. */
+export const formatDateTime = (value: string, locale: Locale) => {
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(value));
+  return `${formatDate(value, locale)} ${time}`;
+};
+
 /** The month of a `yyyy-mm-dd` day as `m/yyyy` (vi) or `Mon yyyy` (en). */
 export const formatMonth = (value: string, locale: Locale) => {
   const plain = PLAIN_DATE.exec(value);
