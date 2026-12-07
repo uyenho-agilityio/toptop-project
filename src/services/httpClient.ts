@@ -1,7 +1,10 @@
+// A failed request. `body` is the JSON the server sent with the refusal, when it sent
+// some (the import API lists its row problems there).
 export class HttpError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly body?: unknown,
   ) {
     super(message);
   }
@@ -23,9 +26,11 @@ const request = async <T>(
   });
 
   if (!response.ok) {
+    const failure = await response.json().catch(() => undefined);
     throw new HttpError(
       response.status,
       `${method} ${url} failed with ${response.status}`,
+      failure,
     );
   }
   return response.status === 204

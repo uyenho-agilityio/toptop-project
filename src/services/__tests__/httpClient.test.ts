@@ -46,4 +46,13 @@ describe('httpClient', () => {
     });
     await expect(httpClient.get('/api/shop')).rejects.toBeInstanceOf(HttpError);
   });
+
+  it('should carry the parsed JSON body of a failed response on the HttpError', async () => {
+    mockFetch(Response.json({ error: 'refused' }, { status: 422 }));
+
+    await expect(httpClient.get('/api/shop')).rejects.toMatchObject({
+      status: 422,
+      body: { error: 'refused' },
+    });
+  });
 });
