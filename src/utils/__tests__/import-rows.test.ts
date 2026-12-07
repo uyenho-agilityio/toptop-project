@@ -76,3 +76,30 @@ describe('readImportRows', () => {
     expect(result.ok && result.rows.map(r => r.row)).toEqual([2]);
   });
 });
+
+describe('readImportRows with a header on a later row', () => {
+  it('should read the header from its row and skip the rows above it', () => {
+    const format: FileFormat = {
+      ...TIKTOK_ORDERS_FORMAT,
+      descriptionRow: false,
+      headerRow: 4,
+    };
+    const result = readImportRows(
+      [
+        'disclaimer, not a header',
+        'Download time,2026-12-07',
+        '',
+        toLine(headerLine),
+        dataLine('FAKE-1', '9001'),
+      ].join('\n'),
+      format,
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      rows: [
+        { row: 5, values: expect.objectContaining({ 'Order ID': 'FAKE-1' }) },
+      ],
+    });
+  });
+});

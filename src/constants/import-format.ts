@@ -12,6 +12,8 @@ export type FileFormat = {
   platform: 'tiktok_shop';
   /** True when the second line of the file describes the columns, not data. */
   descriptionRow: boolean;
+  /** The line of the header, counted from 1; the lines above it are not data. Default 1. */
+  headerRow?: number;
   columns: readonly FormatColumn[];
 };
 

@@ -23,17 +23,18 @@ export type ReadRows =
 
 export const readImportRows = (text: string, format: FileFormat): ReadRows => {
   const cells = readCsvRows(text, detectDelimiter(text));
-  const headers = cells[0] ?? [];
+  const headerRow = format.headerRow ?? 1;
+  const headers = cells[headerRow - 1] ?? [];
   const { missing } = matchHeaders(headers, format);
   if (missing.length > 0) {
     return { ok: false, errors: [IMPORT_FILE_ERRORS.missingColumns], missing };
   }
 
-  const firstData = format.descriptionRow ? 2 : 1;
+  const lastBeforeData = headerRow + (format.descriptionRow ? 1 : 0);
   const rows: ImportFileRow[] = [];
   cells.forEach((line, index) => {
     const number = index + 1;
-    if (number < firstData + 1) return;
+    if (number <= lastBeforeData) return;
     if (line.every(cell => cell.trim() === '')) return;
     const values: Record<string, string> = {};
     headers.forEach((header, column) => {
