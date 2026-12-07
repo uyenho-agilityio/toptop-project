@@ -20,7 +20,6 @@
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
     "business": "Doanh nghiệp",
-    "oneBusiness": "Hiện tại mỗi tài khoản thuộc một Doanh nghiệp.",
     "settings": "Cài đặt",
     "askAi": "Hỏi AI",
     "comingSoonHint": "Sắp ra mắt",
@@ -48,7 +47,6 @@
     "points": "{value} điểm %"
   },
   "Overview": {
-    "platforms": "TikTok Shop · Shopee",
     "orders": "Đơn hàng",
     "ordersHint": "Mọi đơn trong kỳ, kể cả đơn hủy và đơn hoàn.",
     "revenue": "Doanh thu",

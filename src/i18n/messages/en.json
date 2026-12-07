@@ -20,7 +20,6 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "business": "Business",
-    "oneBusiness": "An account belongs to one Business for now.",
     "settings": "Settings",
     "askAi": "Ask AI",
     "comingSoonHint": "Coming soon",
@@ -48,7 +47,6 @@
     "points": "{value} pp"
   },
   "Overview": {
-    "platforms": "TikTok Shop · Shopee",
     "orders": "Orders",
     "ordersHint": "Every order in the period, cancelled and returned included.",
     "revenue": "Revenue",
