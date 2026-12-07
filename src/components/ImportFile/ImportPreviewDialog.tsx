@@ -29,7 +29,10 @@ export const ImportPreviewDialog = ({
   const t = useTranslations('Import');
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={t('closePreview')}>
+      <DialogContent
+        closeLabel={t('closePreview')}
+        className="max-h-dvh overflow-y-auto"
+      >
         <div className="flex flex-col gap-xl">
           <div className="flex flex-col gap-sm">
             <DialogTitle className="text-lg">{t('previewTitle')}</DialogTitle>
@@ -46,18 +49,20 @@ export const ImportPreviewDialog = ({
           </div>
 
           {preview && (
-            <ul className="flex flex-col gap-xs text-sm">
-              {preview.rows.map(line => (
-                <li key={line.row}>
-                  {t('previewRow', {
-                    row: line.row,
-                    orderId: line.platformOrderId,
-                    sku: line.sku,
-                    change: t(`changes.${line.change}`),
-                  })}
-                </li>
-              ))}
-            </ul>
+            <div className="max-h-80 overflow-y-auto">
+              <ul className="flex flex-col gap-xs text-sm">
+                {preview.rows.map(line => (
+                  <li key={line.row}>
+                    {t('previewRow', {
+                      row: line.row,
+                      orderId: line.platformOrderId,
+                      sku: line.sku,
+                      change: t(`changes.${line.change}`),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {preview && preview.counts.total > preview.rows.length && (
             <Text size="sm" variant="muted">
