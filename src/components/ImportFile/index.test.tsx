@@ -261,4 +261,42 @@ describe('ImportFile: previewing and importing the file', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it('should download the row problems as a CSV file', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        Response.json(
+          {
+            error: 'The file has rows that cannot be imported',
+            problems: [
+              { row: 3, column: 'Order Status', reason: 'invalidStatus' },
+            ],
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    const createObjectURL = vi.fn<(blob: Blob) => string>(
+      () => 'blob:problems',
+    );
+    vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL: vi.fn() });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+    await user.click(previewButton());
+    await screen.findByText(
+      'Row 3, column Order Status: This status is not known yet.',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Download problems' }));
+
+    const blob = createObjectURL.mock.calls[0][0] as Blob;
+    expect(blob.type).toBe('text/csv;charset=utf-8');
+    expect(click).toHaveBeenCalledTimes(1);
+    click.mockRestore();
+  });
 });

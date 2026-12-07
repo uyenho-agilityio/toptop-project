@@ -457,6 +457,7 @@
     },
     "previewTitle": "Kiểm tra trước khi nhập",
     "saving": "Đang nhập…",
-    "closePreview": "Đóng"
+    "closePreview": "Đóng",
+    "downloadProblems": "Tải danh sách lỗi"
   }
 }

@@ -457,6 +457,7 @@
     },
     "previewTitle": "Check before importing",
     "saving": "Importing…",
-    "closePreview": "Close"
+    "closePreview": "Close",
+    "downloadProblems": "Download problems"
   }
 }

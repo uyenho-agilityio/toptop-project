@@ -18,7 +18,7 @@ import type {
   ImportProblem,
   ShopView,
 } from '@/types';
-import { checkImportFile } from '@/utils';
+import { checkImportFile, problemsCsv } from '@/utils';
 import { ImportPreviewDialog } from './ImportPreviewDialog';
 
 type ImportFileProps = {
@@ -135,6 +135,30 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
     }
   };
 
+  // The reason of a row problem, translated; a repeated line names its first row.
+  const reasonOf = (problem: ImportProblem) =>
+    t(`rowErrors.${problem.reason}`, { related: problem.related ?? '' });
+
+  // The row problems as a CSV file: row, column and reason, formula-safe (Q-IMP-3).
+  const handleDownloadProblems = () => {
+    if (outcome?.kind !== 'problems') return;
+    const csv = problemsCsv(
+      outcome.problems.map(problem => ({
+        row: problem.row,
+        column: problem.column,
+        message: reasonOf(problem),
+      })),
+    );
+    const url = URL.createObjectURL(
+      new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'import-problems.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
   // Closing the dialog (Cancel, the close button or Escape) saves nothing.
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) setPreview(null);
@@ -246,13 +270,18 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
                   {t('problemLine', {
                     row: problem.row,
                     column: problem.column,
-                    reason: t(`rowErrors.${problem.reason}`, {
-                      related: problem.related ?? '',
-                    }),
+                    reason: reasonOf(problem),
                   })}
                 </li>
               ))}
             </ul>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleDownloadProblems}
+            >
+              {t('downloadProblems')}
+            </Button>
           </Alert>
         )}
         {outcome?.kind === 'failed' && (
