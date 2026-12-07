@@ -47,6 +47,23 @@ describe('importOrdersInputSchema', () => {
     ).toBe(false);
   });
 
+  it('should accept the sheet of an xlsx file, and no sheet for a csv file', () => {
+    expect(
+      importOrdersInputSchema.safeParse(
+        validBody({ fileName: 'orders.xlsx', sheet: 'Orders' }),
+      ).success,
+    ).toBe(true);
+    expect(
+      importOrdersInputSchema.safeParse(validBody({ sheet: null })).success,
+    ).toBe(true);
+  });
+
+  it('should refuse a sheet name that is blank', () => {
+    expect(
+      importOrdersInputSchema.safeParse(validBody({ sheet: '  ' })).success,
+    ).toBe(false);
+  });
+
   it('should drop the keys the schema does not name', () => {
     const parsed = importOrdersInputSchema.parse(
       validBody({ businessId: 'biz-b', importedBy: 'someone' }),

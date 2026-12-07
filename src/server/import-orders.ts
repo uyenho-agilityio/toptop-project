@@ -60,6 +60,9 @@ export type ImportOrdersInput = {
   shopId: string;
   fileName: string;
   fileSize: number;
+  /** The sheet of an `.xlsx` file; null for a CSV file. */
+  sheet: string | null;
+  /** The file's text: a CSV file, or the CSV text of the chosen sheet of an `.xlsx` file. */
   text: string;
 };
 
@@ -74,8 +77,11 @@ const byteSizeOf = (text: string) => new TextEncoder().encode(text).length;
 // The file-level checks that need no row (Q-IMP-2, Q-IMP-4). The server checks them
 // again: the browser's copy is not trusted.
 const checkFile = (input: ImportOrdersInput) => {
-  if (readFileType(input.fileName) !== 'csv')
-    throw new ImportError(422, 'Only CSV files can be imported for now');
+  const type = readFileType(input.fileName);
+  if (type === null)
+    throw new ImportError(422, 'Only CSV or Excel files can be imported');
+  if (type === 'xlsx' && !input.sheet)
+    throw new ImportError(422, 'Choose the sheet to import');
   if (byteSizeOf(input.text) > IMPORT_MAX_BYTES)
     throw new ImportError(422, 'The file is larger than 10 MB');
 };
@@ -172,7 +178,7 @@ const writePlan = async (
       fileKind: IMPORT_FILE_KIND,
       fileName: input.fileName,
       fileSize: byteSizeOf(input.text),
-      sheet: null,
+      sheet: input.sheet,
       totalRows,
       newRows: plan.counts.new,
       updatedRows: plan.counts.updated,

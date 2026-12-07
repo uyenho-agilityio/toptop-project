@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { importOrdersInputSchema, type ImportOrdersBody } from '@/schemas';
+import { importOrdersInputSchema, type ImportOrdersParsed } from '@/schemas';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
@@ -44,7 +44,7 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
 const readBody = async (
   request: Request,
 ): Promise<
-  { ok: true; body: ImportOrdersBody } | { ok: false; response: Response }
+  { ok: true; body: ImportOrdersParsed } | { ok: false; response: Response }
 > => {
   const parsed = importOrdersInputSchema.safeParse(
     await request.json().catch(() => null),

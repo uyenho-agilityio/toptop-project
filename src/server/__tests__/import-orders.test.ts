@@ -69,6 +69,7 @@ const importText = (scope: typeof adminA, shopId: string, text: string) =>
   importTiktokOrders(testDb.db, scope, {
     shopId,
     fileName: 'orders.csv',
+    sheet: null,
     fileSize: new TextEncoder().encode(text).length,
     text,
   });
@@ -132,6 +133,7 @@ describe('importTiktokOrders: writing a file', () => {
       shopId: shopA,
       fileKind: 'tiktok_shop_orders',
       fileName: 'orders.csv',
+      sheet: null,
       totalRows: 3,
       newRows: 3,
       status: 'completed',
@@ -260,6 +262,7 @@ describe('importTiktokOrders: refusing a file', () => {
       importTiktokOrders(testDb.db, adminA, {
         shopId: shopA,
         fileName: 'orders.csv',
+        sheet: null,
         fileSize: 1024,
         text: oversized,
       }),
@@ -270,10 +273,37 @@ describe('importTiktokOrders: refusing a file', () => {
     expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
   });
 
+  it('should import an xlsx file as the CSV text of its sheet, and record the sheet on its batch', async () => {
+    const result = await importTiktokOrders(testDb.db, adminA, {
+      shopId: shopA,
+      fileName: 'orders.xlsx',
+      fileSize: 1,
+      sheet: 'Orders',
+      text: fixture,
+    });
+
+    expect(result.counts).toMatchObject({ new: 3 });
+    const [batch] = await rowsOf(tx => tx.select().from(importBatch));
+    expect(batch.sheet).toBe('Orders');
+  });
+
+  it('should refuse an xlsx file that comes without a sheet', async () => {
+    await expect(
+      importTiktokOrders(testDb.db, adminA, {
+        shopId: shopA,
+        fileName: 'orders.xlsx',
+        fileSize: 1,
+        sheet: null,
+        text: fixture,
+      }),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+
   it('should store the measured size of the file on its batch, whatever size the client declared', async () => {
     const result = await importTiktokOrders(testDb.db, adminA, {
       shopId: shopA,
       fileName: 'orders.csv',
+      sheet: null,
       fileSize: 1,
       text: fixture,
     });
@@ -283,12 +313,13 @@ describe('importTiktokOrders: refusing a file', () => {
     expect(batch.fileSize).toBe(new TextEncoder().encode(fixture).length);
   });
 
-  it('should refuse a file that is not a CSV file', async () => {
+  it('should refuse a file that is neither CSV nor Excel', async () => {
     await expect(
       importTiktokOrders(testDb.db, adminA, {
         shopId: shopA,
-        fileName: 'orders.xlsx',
+        fileName: 'orders.xls',
         fileSize: 10,
+        sheet: null,
         text: fixture,
       }),
     ).rejects.toMatchObject({ status: 422 });
@@ -325,6 +356,7 @@ describe('previewTiktokOrdersImport', () => {
     previewTiktokOrdersImport(testDb.db, adminA, {
       shopId,
       fileName: 'orders.csv',
+      sheet: null,
       fileSize: new TextEncoder().encode(text).length,
       text,
     });

@@ -35,10 +35,8 @@ describe('checkImportFile', () => {
     ).toEqual([]);
   });
 
-  it('should refuse an xlsx file, since its rows cannot be read yet', () => {
-    expect(checkImportFile({ name: 'orders.xlsx', size: 1024 })).toEqual([
-      'excelNotSupported',
-    ]);
+  it('should pass an xlsx file under the size limit', () => {
+    expect(checkImportFile({ name: 'orders.xlsx', size: 1024 })).toEqual([]);
   });
 
   it('should refuse an unsupported type', () => {
