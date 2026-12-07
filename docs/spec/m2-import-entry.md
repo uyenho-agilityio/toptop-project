@@ -146,7 +146,7 @@ Settings > **Data import**, Admin only. The steps, as one page with a step indic
 
 1. **Choose the shop** (active shops only). The platform follows from the shop.
 2. **Upload:** pick or drop one file downloaded from the platform, unchanged (Q-IMP-4). File-level checks run at once: type, size, rows, readable text.
-3. **Check:** the app detects the file kind from its headers (Q-IMP-6), checks that the file belongs to the chosen shop (Q-IMP-8) and validates every row. If anything is wrong, the file is refused (Q-IMP-3): the page lists every problem with row number, column and reason in plain words (for example "Row 14, Quantity: must be a whole number above 0"), the list downloads as CSV, and the Admin fixes the file and uploads it again.
+3. **Check:** the app detects the file kind from its headers (Q-IMP-6), checks that the file belongs to the chosen shop (Q-IMP-8) and validates every row. If anything is wrong, the file is refused (Q-IMP-3): the page lists every problem with row number, column and reason in plain words (for example "Row 14, Quantity: must be a whole number above 0"), the list downloads as CSV or as Excel (`.xlsx`), with the same rows and formula protection, and the Admin fixes the file and uploads it again.
 4. **Preview** (only for a file with no problem): the shop, platform and file kind in large type, the first 20 rows, and the counts the import will give: new, updated, unchanged (T-38).
 5. **Confirm:** a dialog repeats the shop, file kind and counts, then "Import N rows" (solid primary). Nothing is written before this.
 6. **Result:** the counts and a link to the import history.
