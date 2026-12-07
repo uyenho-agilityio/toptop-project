@@ -135,6 +135,16 @@ describe('ImportFile: previewing and importing the file', () => {
         platformOrderId: 'FAKE-1001',
         sku: '9000000001',
         change: 'new',
+        before: null,
+        after: {
+          header: { status: 'shipping', orderTime: '2026-12-01T02:00:00.000Z' },
+          fields: {
+            productName: 'Fake product A',
+            quantity: 2,
+            unitPrice: 100000,
+            discount: 0,
+          },
+        },
       },
     ],
   };
@@ -274,6 +284,52 @@ describe('ImportFile: previewing and importing the file', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/^Row \d+, column/)).toHaveLength(20);
+  });
+
+  it('should show the stored and the new value of each changed value of an updated row', async () => {
+    const values = {
+      header: { status: 'shipping', orderTime: '2026-12-01T02:00:00.000Z' },
+      fields: {
+        productName: 'Fake product A',
+        quantity: 2,
+        unitPrice: 100000,
+        discount: 0,
+      },
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        Response.json(
+          {
+            counts: {
+              total: 1,
+              new: 0,
+              updated: 1,
+              unchanged: 0,
+              notInFile: 0,
+            },
+            rows: [
+              {
+                row: 3,
+                platformOrderId: 'FAKE-1001',
+                sku: '9000000001',
+                change: 'updated',
+                before: values,
+                after: { ...values, fields: { ...values.fields, quantity: 5 } },
+              },
+            ],
+          },
+          { status: 200 },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+
+    await user.click(previewButton());
+
+    expect(await screen.findByText('Quantity: 2 → 5')).toBeInTheDocument();
   });
 
   it('should say nothing was saved when the server refuses without row problems', async () => {

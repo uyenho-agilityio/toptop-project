@@ -1,12 +1,14 @@
 import { useTranslations } from 'next-intl';
 import { Button, Text } from '@/components/commons';
+import { useFormat } from '@/hooks';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '@/components/ui';
-import type { ImportPreview } from '@/types';
+import type { ImportChangedValue, ImportPreview } from '@/types';
+import { changedValuesOf } from '@/utils';
 
 // The preview of a file import (spec m2-import-entry, T-37): what the import would save,
 // row by row for the first rows. Nothing is written until the user confirms.
@@ -27,6 +29,30 @@ export const ImportPreviewDialog = ({
   onOpenChange,
 }: ImportPreviewDialogProps) => {
   const t = useTranslations('Import');
+  const tManual = useTranslations('ManualEntry');
+  const { formatDateTime, formatMoney, formatNumber } = useFormat();
+
+  // A value as the preview shows it; a missing value is a dash.
+  const valueText = (
+    field: ImportChangedValue['field'],
+    value: string | number | null,
+  ) => {
+    if (value === null) return '-';
+    switch (field) {
+      case 'status':
+        return tManual(`statuses.${value}`);
+      case 'orderTime':
+        return formatDateTime(String(value));
+      case 'quantity':
+        return formatNumber(Number(value));
+      case 'unitPrice':
+      case 'discount':
+        return formatMoney(Number(value));
+      default:
+        return String(value);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent
@@ -77,6 +103,19 @@ export const ImportPreviewDialog = ({
                       <td className="px-md py-sm break-all">{line.sku}</td>
                       <td className="px-md py-sm">
                         {t(`changes.${line.change}`)}
+                        <ul className="text-muted-foreground flex flex-col gap-xs">
+                          {changedValuesOf(line.before, line.after).map(
+                            change => (
+                              <li key={change.field}>
+                                {t('valueLine', {
+                                  field: t(`valueNames.${change.field}`),
+                                  from: valueText(change.field, change.from),
+                                  to: valueText(change.field, change.to),
+                                })}
+                              </li>
+                            ),
+                          )}
+                        </ul>
                       </td>
                     </tr>
                   ))}

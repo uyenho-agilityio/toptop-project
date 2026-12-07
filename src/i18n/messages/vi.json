@@ -458,6 +458,15 @@
     },
     "previewMore": "Đang hiển thị {shown} trên {total} dòng.",
     "problemsMore": "Đang hiển thị {shown} trên {total} lỗi. Tải danh sách để xem tất cả.",
+    "valueNames": {
+      "status": "Trạng thái",
+      "orderTime": "Thời gian tạo",
+      "productName": "Tên sản phẩm",
+      "quantity": "Số lượng",
+      "unitPrice": "Đơn giá",
+      "discount": "Giảm giá"
+    },
+    "valueLine": "{field}: {from} → {to}",
     "changes": {
       "new": "Mới",
       "updated": "Cập nhật",

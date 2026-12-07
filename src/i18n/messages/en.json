@@ -458,6 +458,15 @@
     },
     "previewMore": "Showing the first {shown} of {total} lines.",
     "problemsMore": "Showing the first {shown} of {total} problems. Download the list to see all.",
+    "valueNames": {
+      "status": "Status",
+      "orderTime": "Created time",
+      "productName": "Product name",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "discount": "Discount"
+    },
+    "valueLine": "{field}: {from} → {to}",
     "changes": {
       "new": "New",
       "updated": "Updated",
