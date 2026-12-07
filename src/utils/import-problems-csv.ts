@@ -7,10 +7,11 @@ export type ProblemLine = { row: number; column: string; message: string };
 const BOM = '﻿';
 const FORMULA_START = /^[=+\-@\t\r]/;
 
-const cell = (value: string) => {
-  const safe = FORMULA_START.test(value) ? `'${value}` : value;
-  return `"${safe.replace(/"/g, '""')}"`;
-};
+// A text cell that starts like a formula gets a leading apostrophe, in CSV and in Excel.
+export const formulaSafe = (value: string) =>
+  FORMULA_START.test(value) ? `'${value}` : value;
+
+const cell = (value: string) => `"${formulaSafe(value).replace(/"/g, '""')}"`;
 
 export const problemsCsv = (problems: readonly ProblemLine[]): string => {
   const lines = [

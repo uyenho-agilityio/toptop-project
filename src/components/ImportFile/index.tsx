@@ -25,7 +25,11 @@ import type {
 } from '@/types';
 import { checkImportFile, pickSheet, problemsCsv, readFileType } from '@/utils';
 import { ImportPreviewDialog } from './ImportPreviewDialog';
+import { problemsWorkbook } from './problems-workbook';
 import { openWorkbook, type Workbook } from './workbook';
+
+const XLSX_MIME_TYPE =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 type ImportFileProps = {
   /** The Business's shops; only the active ones take a file. */
@@ -186,24 +190,39 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
   const reasonOf = (problem: ImportProblem) =>
     t(`rowErrors.${problem.reason}`, { related: problem.related ?? '' });
 
-  // The row problems as a CSV file: row, column and reason, formula-safe (Q-IMP-3).
-  const handleDownloadProblems = () => {
-    if (outcome?.kind !== 'problems') return;
-    const csv = problemsCsv(
-      outcome.problems.map(problem => ({
-        row: problem.row,
-        column: problem.column,
-        message: reasonOf(problem),
-      })),
-    );
-    const url = URL.createObjectURL(
-      new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-    );
+  // The row problems of the last attempt, as the download lists them: row, column and
+  // reason (Q-IMP-3). Every problem is in the file, not only the ones on the page.
+  const problemLines = () =>
+    outcome?.kind === 'problems'
+      ? outcome.problems.map(problem => ({
+          row: problem.row,
+          column: problem.column,
+          message: reasonOf(problem),
+        }))
+      : [];
+
+  const saveFile = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'import-problems.csv';
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
+  const handleDownloadProblems = () => {
+    const csv = problemsCsv(problemLines());
+    saveFile(
+      new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+      'import-problems.csv',
+    );
+  };
+
+  const handleDownloadProblemsExcel = () => {
+    saveFile(
+      new Blob([problemsWorkbook(problemLines())], { type: XLSX_MIME_TYPE }),
+      'import-problems.xlsx',
+    );
   };
 
   // Closing the dialog (Cancel, the close button or Escape) saves nothing.
@@ -351,6 +370,13 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
               onClick={handleDownloadProblems}
             >
               {t('downloadProblems')}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleDownloadProblemsExcel}
+            >
+              {t('downloadProblemsExcel')}
             </Button>
           </Alert>
         )}

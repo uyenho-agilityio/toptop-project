@@ -475,6 +475,7 @@
     "previewTitle": "Check before importing",
     "saving": "Importing…",
     "closePreview": "Close",
-    "downloadProblems": "Download problems"
+    "downloadProblems": "Download problems (CSV)",
+    "downloadProblemsExcel": "Download problems (Excel)"
   }
 }
