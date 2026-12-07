@@ -46,6 +46,16 @@ describe('checkOrderRows', () => {
     ).toEqual({ ok: true });
   });
 
+  it('should list the problems in row order, whatever order the rows come in', () => {
+    const check = checkOrderRows([
+      row(5, { 'Order Status': 'Chờ xử lý' }),
+      row(3, { 'Order Status': 'Chờ xử lý', 'SKU ID': '9000000002' }),
+    ]);
+
+    if (check.ok) throw new Error('the file should be refused');
+    expect(check.problems.map(problem => problem.row)).toEqual([3, 5]);
+  });
+
   it('should refuse a status it does not know, with its row and column', () => {
     expect(checkOrderRows([row(3, { 'Order Status': 'Chờ xử lý' })])).toEqual({
       ok: false,
