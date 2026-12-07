@@ -1,9 +1,12 @@
 import 'server-only';
 
+import { TIKTOK_INCOME_FORMAT } from '@/constants';
 import { importOrdersInputSchema, type ImportOrdersParsed } from '@/schemas';
+import { detectDelimiter, detectFileFormat, readCsvRows } from '@/utils';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
+import { importTiktokIncome, previewTiktokIncomeImport } from './import-income';
 import {
   ImportError,
   importTiktokOrders,
@@ -65,32 +68,47 @@ const readBody = async (
   };
 };
 
-// Previews one orders file for a shop (Admin only): the counts and the first rows the
-// import would save. Nothing is written.
+// A file is an income (settlement) file when its header row has the income format's
+// required columns; any other file goes to the orders import.
+const isIncomeFile = (text: string): boolean => {
+  const headers = readCsvRows(text, detectDelimiter(text))[0] ?? [];
+  return (
+    detectFileFormat(headers, [TIKTOK_INCOME_FORMAT])?.code ===
+    TIKTOK_INCOME_FORMAT.code
+  );
+};
+
+// Previews one file for a shop (Admin only): the counts and, for an orders file, the
+// first rows the import would save. Nothing is written.
 export const previewOrdersRoute = (userId: string, request: Request) =>
   answer(async () => {
     const read = await readBody(request);
     if (!read.ok) return read.response;
 
-    const preview = await withDb(async db =>
-      previewTiktokOrdersImport(
-        db,
-        await invitationScopeFor(db, userId),
-        read.body,
-      ),
-    );
+    const preview = await withDb(async db => {
+      const scope = await invitationScopeFor(db, userId);
+      return isIncomeFile(read.body.text)
+        ? {
+            ...(await previewTiktokIncomeImport(db, scope, read.body)),
+            rows: [],
+          }
+        : await previewTiktokOrdersImport(db, scope, read.body);
+    });
     return json(preview, 200);
   });
 
-// Imports one orders file into a shop (Admin only). A body the schema refuses answers
-// 400 with each path and code; a file with a bad row answers 422 with every problem.
+// Imports one file into a shop (Admin only). A body the schema refuses answers 400
+// with each path and code; a file with a bad row answers 422 with every problem.
 export const importOrdersRoute = (userId: string, request: Request) =>
   answer(async () => {
     const read = await readBody(request);
     if (!read.ok) return read.response;
 
-    const result = await withDb(async db =>
-      importTiktokOrders(db, await invitationScopeFor(db, userId), read.body),
-    );
+    const result = await withDb(async db => {
+      const scope = await invitationScopeFor(db, userId);
+      return isIncomeFile(read.body.text)
+        ? importTiktokIncome(db, scope, read.body)
+        : importTiktokOrders(db, scope, read.body);
+    });
     return json(result, 201);
   });
