@@ -17,7 +17,10 @@ import {
   shop,
   user,
 } from '../database/tables';
-import { importTiktokOrders } from '../import-orders';
+import {
+  importTiktokOrders,
+  previewTiktokOrdersImport,
+} from '../import-orders';
 
 // The orders import (T-37, spec m2-import-entry, Q-IMP-3, Q-IMP-10, Q-DUP-2). Every
 // test runs as the app role, so RLS is in force, as in production. The fixture is fake.
@@ -284,5 +287,84 @@ describe('importTiktokOrders: refusing a file', () => {
     await expect(importText(adminB, shopA, fixture)).rejects.toMatchObject({
       status: 404,
     });
+  });
+});
+
+describe('previewTiktokOrdersImport', () => {
+  const previewText = (text: string, shopId = shopA) =>
+    previewTiktokOrdersImport(testDb.db, adminA, {
+      shopId,
+      fileName: 'orders.csv',
+      fileSize: new TextEncoder().encode(text).length,
+      text,
+    });
+
+  it('should report the counts and the first rows the import would save, and write nothing', async () => {
+    const preview = await previewText(fixture);
+
+    expect(preview.counts).toEqual({
+      total: 3,
+      new: 3,
+      updated: 0,
+      unchanged: 0,
+      notInFile: 0,
+    });
+    expect(preview.rows.map(row => [row.row, row.change])).toEqual([
+      [3, 'new'],
+      [4, 'new'],
+      [5, 'new'],
+    ]);
+    expect(preview.rows[0]).toMatchObject({
+      platformOrderId: 'FAKE-1001',
+      sku: '9000000001',
+    });
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
+    expect(await rowsOf(tx => tx.select().from(salesOrder))).toHaveLength(0);
+  });
+
+  it('should show a stored line that the file changes as updated', async () => {
+    await importText(adminA, shopA, fixture);
+    const preview = await previewText(
+      csvOf([
+        {
+          'Order ID': 'FAKE-1001',
+          'Order Status': 'Đã vận chuyển',
+          'SKU ID': '9000000001',
+          'Product Name': 'Fake product A',
+          Variation: 'Mặc định',
+          Quantity: '5',
+          'SKU Unit Original Price': '100000',
+          'Created Time': '01/12/2026 09:00:00',
+        },
+      ]),
+    );
+
+    expect(preview.counts).toMatchObject({ updated: 1, notInFile: 1 });
+    expect(preview.rows).toEqual([
+      expect.objectContaining({ row: 3, change: 'updated' }),
+    ]);
+  });
+
+  it('should refuse a file with a row problem, as the import does', async () => {
+    await expect(
+      previewText(csvOf([{ ...baseRow, 'Order Status': 'Chờ xử lý' }])),
+    ).rejects.toMatchObject({
+      status: 422,
+      problems: [{ row: 3, column: 'Order Status', reason: 'invalidStatus' }],
+    });
+  });
+
+  it('should show at most 20 rows, while the counts cover every row', async () => {
+    const many = csvOf(
+      Array.from({ length: 25 }, (_, index) => ({
+        ...baseRow,
+        'Order ID': `FAKE-3${String(index).padStart(3, '0')}`,
+      })),
+    );
+
+    const preview = await previewText(many);
+
+    expect(preview.counts.total).toBe(25);
+    expect(preview.rows).toHaveLength(20);
   });
 });

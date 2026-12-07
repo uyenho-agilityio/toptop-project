@@ -48,3 +48,6 @@ export const IMPORT_PATH = '/settings/import';
 export const IMPORT_FILE_KIND = 'tiktok_shop_orders';
 export const IMPORT_SOURCE_CODE = 'import_file';
 export const IMPORT_ACTION = 'import.completed';
+
+// Most rows a preview lists; the counts cover every row of the file.
+export const IMPORT_PREVIEW_ROWS = 20;

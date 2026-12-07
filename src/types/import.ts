@@ -96,3 +96,17 @@ export type ImportPlan = {
 
 // What the import API answers for a saved batch: its id and the counts of its plan.
 export type ImportSaved = { batchId: string; counts: ImportPlanCounts };
+
+// One row of a preview: the file row, its order and SKU, and what the import would do.
+export type ImportPreviewRow = {
+  row: number;
+  platformOrderId: string;
+  sku: string;
+  change: ImportLineChange;
+};
+
+// What the preview answers: the counts of every row and the first rows (spec Q-IMP-3).
+export type ImportPreview = {
+  counts: ImportPlanCounts;
+  rows: ImportPreviewRow[];
+};

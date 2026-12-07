@@ -6,6 +6,7 @@ import {
   IMPORT_FILE_ERRORS,
   IMPORT_FILE_KIND,
   IMPORT_MAX_BYTES,
+  IMPORT_PREVIEW_ROWS,
   IMPORT_SOURCE_CODE,
   TIKTOK_ORDERS_FORMAT,
 } from '@/constants';
@@ -13,6 +14,7 @@ import type {
   BusinessScope,
   ImportPlan,
   ImportPlanCounts,
+  ImportPreview,
   ImportProblem,
   IncomingOrder,
   StoredOrder,
@@ -274,33 +276,73 @@ const writePlan = async (
 
 // Imports one TikTok Shop orders file into a shop (Admin only). The shop must belong
 // to the caller's Business (404 otherwise) and be active (422).
+type Planned = {
+  rows: OrderFileRow[];
+  incoming: IncomingOrder[];
+  plan: ImportPlan;
+};
+
+// The checks and the plan of a file, without a write: the preview and the import share it.
+const planFor = async (
+  context: Context,
+  input: ImportOrdersInput,
+): Promise<Planned> => {
+  await assertAdmin(context);
+  const target = await findShop(context, input.shopId);
+  if (target.status !== 'active')
+    throw new ImportError(422, 'This shop is inactive');
+
+  checkFile(input);
+  const rows = readRows(input.text);
+  const check = checkOrderRows(rows);
+  if (!check.ok)
+    throw new ImportError(
+      422,
+      'The file has rows that cannot be imported',
+      check.problems,
+    );
+
+  const incoming = incomingOrdersOf(rows);
+  const stored = await loadStoredOrders(
+    context,
+    input.shopId,
+    incoming.map(order => order.platformOrderId),
+  );
+  return { rows, incoming, plan: planOrderImport(incoming, stored) };
+};
+
+// What the import would do, read-only (spec Q-IMP-3): the counts of every row, and the
+// first rows in file order. Refuses the same files the import refuses.
+export const previewTiktokOrdersImport = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  input: ImportOrdersInput,
+): Promise<ImportPreview> =>
+  withBusiness(db, scope, async context => {
+    const { incoming, plan } = await planFor(context, input);
+    const skuByRow = new Map(
+      incoming.flatMap(order => order.lines.map(line => [line.row, line.sku])),
+    );
+    const rows = plan.orders
+      .flatMap(order =>
+        order.lines.map(line => ({
+          row: line.row,
+          platformOrderId: order.platformOrderId,
+          sku: skuByRow.get(line.row) ?? '',
+          change: line.change,
+        })),
+      )
+      .sort((a, b) => a.row - b.row)
+      .slice(0, IMPORT_PREVIEW_ROWS);
+    return { counts: plan.counts, rows };
+  });
+
 export const importTiktokOrders = (
   db: TenantDatabase,
   scope: BusinessScope,
   input: ImportOrdersInput,
 ): Promise<ImportResult> =>
   withBusiness(db, scope, async context => {
-    await assertAdmin(context);
-    const target = await findShop(context, input.shopId);
-    if (target.status !== 'active')
-      throw new ImportError(422, 'This shop is inactive');
-
-    checkFile(input);
-    const rows = readRows(input.text);
-    const check = checkOrderRows(rows);
-    if (!check.ok)
-      throw new ImportError(
-        422,
-        'The file has rows that cannot be imported',
-        check.problems,
-      );
-
-    const incoming = incomingOrdersOf(rows);
-    const stored = await loadStoredOrders(
-      context,
-      input.shopId,
-      incoming.map(order => order.platformOrderId),
-    );
-    const plan = planOrderImport(incoming, stored);
+    const { rows, incoming, plan } = await planFor(context, input);
     return writePlan(context, input, rows.length, incoming, plan);
   });
