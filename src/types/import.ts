@@ -14,3 +14,7 @@ export type ImportProblem = {
 // when any row has a problem, with every problem listed; nothing else is written.
 export type ImportCheck =
   { ok: true } | { ok: false; problems: ImportProblem[] };
+
+// One data row of a file: its number as the spreadsheet shows it, and its values by
+// the file's column names.
+export type ImportFileRow = { row: number; values: Record<string, string> };

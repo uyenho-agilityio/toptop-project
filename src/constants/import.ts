@@ -22,6 +22,7 @@ export const IMPORT_FILE_ERRORS = {
   noRows: 'noRows',
   tooManyRows: 'tooManyRows',
   notUtf8: 'notUtf8',
+  missingColumns: 'missingColumns',
   noSheet: 'noSheet',
   sheetRequired: 'sheetRequired',
   sheetNotFound: 'sheetNotFound',
