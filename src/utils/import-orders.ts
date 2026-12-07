@@ -62,6 +62,15 @@ const problemsOf = (row: OrderFileRow): ImportProblem[] => {
   else if (amount === null) add('SKU Unit Original Price', E.wholeNumber);
   else if (amount < 0) add('SKU Unit Original Price', E.nonNegative);
 
+  // A blank discount counts as 0 on import; a filled one must be a whole amount >= 0.
+  for (const column of ['SKU Platform Discount', 'SKU Seller Discount']) {
+    const discount = textOf(values, column);
+    if (discount === '') continue;
+    const amount = parseVnd(discount);
+    if (amount === null) add(column, E.wholeNumber);
+    else if (amount < 0) add(column, E.nonNegative);
+  }
+
   const created = textOf(values, 'Created Time');
   if (created === '') add('Created Time', E.required);
   else if (parseVietnamTimeText(created) === null)

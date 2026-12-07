@@ -87,6 +87,34 @@ describe('checkOrderRows', () => {
     });
   });
 
+  it('should refuse a discount that is not a whole number at or above 0, and accept a blank one', () => {
+    expect(
+      checkOrderRows([
+        row(3, { 'SKU Platform Discount': '1.5' }),
+        row(4, { 'SKU ID': '9000000004', 'SKU Seller Discount': '-2' }),
+        row(5, {
+          'SKU ID': '9000000005',
+          'SKU Platform Discount': '',
+          'SKU Seller Discount': '',
+        }),
+      ]),
+    ).toEqual({
+      ok: false,
+      problems: [
+        {
+          row: 3,
+          column: 'SKU Platform Discount',
+          reason: 'wholeNumber',
+        },
+        {
+          row: 4,
+          column: 'SKU Seller Discount',
+          reason: 'nonNegative',
+        },
+      ],
+    });
+  });
+
   it('should refuse a repeated line and name the first row', () => {
     expect(checkOrderRows([row(3), row(14)])).toEqual({
       ok: false,
