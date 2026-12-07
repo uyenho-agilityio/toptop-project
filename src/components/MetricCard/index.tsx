@@ -107,42 +107,46 @@ export const MetricCard = <T extends number | string>({
           </span>
         )}
       </div>
-      <DataValue
-        value={value}
-        missingReason={missingReason}
-        labels={{
-          notAvailable: tDataValue('notAvailable'),
-          notEntered: tDataValue('notEntered'),
-          notSynced: tDataValue('notSynced'),
-          noAccess: tDataValue('noAccess'),
-        }}
-        format={format}
-        className={cn(
-          'text-2xl leading-tight font-bold tabular-nums',
-          // A missing value is a note, not a number: smaller and muted.
-          isMissing && 'text-muted-foreground text-lg font-medium',
-          isWarning && !isMissing && 'text-error-text',
-        )}
-      />
-      {(sub || hasChangeLine) && (
-        <span className="text-muted-foreground flex flex-wrap items-center gap-xs text-xs">
-          {hasChangeLine && (
-            <>
-              <Badge
-                size="xs"
-                variant={TONES[change.value === null ? 'neutral' : change.tone]}
-                className="font-semibold tabular-nums"
-              >
-                {changeText(change)}
-              </Badge>
-              <span>{t('vsPrevious')}</span>
-            </>
+      <div className="flex min-h-20 flex-col gap-sm">
+        <DataValue
+          value={value}
+          missingReason={missingReason}
+          labels={{
+            notAvailable: tDataValue('notAvailable'),
+            notEntered: tDataValue('notEntered'),
+            notSynced: tDataValue('notSynced'),
+            noAccess: tDataValue('noAccess'),
+          }}
+          format={format}
+          className={cn(
+            'text-2xl leading-tight font-bold tabular-nums min-h-8',
+            // A missing value is a note, not a number: smaller and muted.
+            isMissing && 'text-muted-foreground text-lg font-medium',
+            isWarning && !isMissing && 'text-error-text',
           )}
-          {hasChangeLine && sub && <span aria-hidden>·</span>}
-          {sub && <span>{sub}</span>}
-        </span>
-      )}
-      <span className="text-muted-foreground border-border mt-xs border-t pt-md text-xs">
+        />
+        {(sub || hasChangeLine) && (
+          <span className="text-muted-foreground flex flex-wrap items-center gap-xs text-xs">
+            {hasChangeLine && (
+              <>
+                <Badge
+                  size="xs"
+                  variant={
+                    TONES[change.value === null ? 'neutral' : change.tone]
+                  }
+                  className="font-semibold tabular-nums"
+                >
+                  {changeText(change)}
+                </Badge>
+                <span>{t('vsPrevious')}</span>
+              </>
+            )}
+            {hasChangeLine && sub && <span aria-hidden>·</span>}
+            {sub && <span>{sub}</span>}
+          </span>
+        )}
+      </div>
+      <span className="text-muted-foreground border-border mt-auto border-t pt-md text-xs">
         {explanation}
       </span>
     </>
