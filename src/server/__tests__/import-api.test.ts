@@ -16,7 +16,7 @@ import {
   type TestDb,
 } from '../database/__tests__/test-db';
 import { member, shop, user } from '../database/tables';
-import { importOrdersRoute } from '../import-api';
+import { importOrdersRoute, previewOrdersRoute } from '../import-api';
 
 // The orders import route (T-37, spec m2-import-entry). The route runs for an account
 // that has passed `withAccess('admin')`; here the test calls it with the account id, as
@@ -145,5 +145,42 @@ describe('importOrdersRoute', () => {
     const response = await importOrdersRoute('user-b', post(bodyOf(shopA)));
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe('previewOrdersRoute', () => {
+  it('should answer 200 with the counts and rows, and save nothing', async () => {
+    const response = await previewOrdersRoute('user-a', post(bodyOf(shopA)));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      counts: { total: 3, new: 3 },
+      rows: expect.arrayContaining([
+        expect.objectContaining({ row: 3, change: 'new' }),
+      ]),
+    });
+    const batches = await testDb.db.execute(
+      'select count(*)::int as n from import_batch',
+    );
+    expect(batches.rows[0]).toMatchObject({ n: 0 });
+  });
+
+  it('should answer 422 with the row problems of a file it cannot preview', async () => {
+    const text = fixture.replace('Đã vận chuyển', 'Chờ xử lý');
+    const response = await previewOrdersRoute(
+      'user-a',
+      post(bodyOf(shopA, text)),
+    );
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
+      problems: [expect.objectContaining({ reason: 'invalidStatus' })],
+    });
+  });
+
+  it('should answer 403 to a User who is not an Admin', async () => {
+    const response = await previewOrdersRoute('user-c', post(bodyOf(shopA)));
+
+    expect(response.status).toBe(403);
   });
 });

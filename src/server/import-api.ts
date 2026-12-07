@@ -1,16 +1,21 @@
 import 'server-only';
 
-import { importOrdersInputSchema } from '@/schemas';
+import { importOrdersInputSchema, type ImportOrdersBody } from '@/schemas';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
-import { ImportError, importTiktokOrders } from './import-orders';
+import {
+  ImportError,
+  importTiktokOrders,
+  previewTiktokOrdersImport,
+} from './import-orders';
 import { ModuleAccessError } from './module-access';
 import { ShopError } from './shops';
 
-// The orders import API (T-37). The route runs for an account that has passed
-// `withAccess('admin')`; this resolves the caller's Business, runs the service and
-// turns its errors into HTTP responses. A refused file writes nothing.
+// The orders import API (T-37): a preview and the import itself. The routes run for an
+// account that has passed `withAccess('admin')`; this resolves the caller's Business,
+// runs the service and turns its errors into HTTP responses. A refused file writes
+// nothing, and a preview never writes.
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
@@ -34,27 +39,58 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
   return run(createDb(env.DATABASE_URL));
 };
 
+// Reads the body of either route; a body the schema refuses answers 400 with each path
+// and code, and the route does not run.
+const readBody = async (
+  request: Request,
+): Promise<
+  { ok: true; body: ImportOrdersBody } | { ok: false; response: Response }
+> => {
+  const parsed = importOrdersInputSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+  if (parsed.success) return { ok: true, body: parsed.data };
+  return {
+    ok: false,
+    response: json(
+      {
+        error: 'Check the file: a value is not valid',
+        issues: parsed.error.issues.map(issue => ({
+          path: issue.path.map(String).join('.'),
+          code: issue.message,
+        })),
+      },
+      400,
+    ),
+  };
+};
+
+// Previews one orders file for a shop (Admin only): the counts and the first rows the
+// import would save. Nothing is written.
+export const previewOrdersRoute = (userId: string, request: Request) =>
+  answer(async () => {
+    const read = await readBody(request);
+    if (!read.ok) return read.response;
+
+    const preview = await withDb(async db =>
+      previewTiktokOrdersImport(
+        db,
+        await invitationScopeFor(db, userId),
+        read.body,
+      ),
+    );
+    return json(preview, 200);
+  });
+
 // Imports one orders file into a shop (Admin only). A body the schema refuses answers
 // 400 with each path and code; a file with a bad row answers 422 with every problem.
 export const importOrdersRoute = (userId: string, request: Request) =>
   answer(async () => {
-    const parsed = importOrdersInputSchema.safeParse(
-      await request.json().catch(() => null),
-    );
-    if (!parsed.success)
-      return json(
-        {
-          error: 'Check the file: a value is not valid',
-          issues: parsed.error.issues.map(issue => ({
-            path: issue.path.map(String).join('.'),
-            code: issue.message,
-          })),
-        },
-        400,
-      );
+    const read = await readBody(request);
+    if (!read.ok) return read.response;
 
     const result = await withDb(async db =>
-      importTiktokOrders(db, await invitationScopeFor(db, userId), parsed.data),
+      importTiktokOrders(db, await invitationScopeFor(db, userId), read.body),
     );
     return json(result, 201);
   });
