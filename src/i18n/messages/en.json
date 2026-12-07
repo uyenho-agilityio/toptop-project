@@ -447,7 +447,7 @@
     "problemLine": "Row {row}, column {column}: {reason}",
     "importFailed": "The file was not imported. Nothing was saved; fix the file or try again.",
     "previewButton": "Preview",
-    "confirmButton": "Confirm import",
+    "confirmButton": "Confirm",
     "cancelButton": "Cancel",
     "previewSummary": "This import saves {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
     "previewColumns": {

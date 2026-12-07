@@ -119,8 +119,7 @@ describe('ImportFile: choosing the file', () => {
 
 describe('ImportFile: previewing and importing the file', () => {
   const previewButton = () => screen.getByRole('button', { name: 'Preview' });
-  const confirmButton = () =>
-    screen.getByRole('button', { name: 'Confirm import' });
+  const confirmButton = () => screen.getByRole('button', { name: 'Confirm' });
 
   const pickFile = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
@@ -148,6 +147,51 @@ describe('ImportFile: previewing and importing the file', () => {
       },
     ],
   };
+
+  it('should keep the preview open with a loading state until the import finishes', async () => {
+    let finish: (response: Response) => void = () => {};
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json(preview, { status: 200 }))
+        .mockReturnValueOnce(
+          new Promise<Response>(resolve => {
+            finish = resolve;
+          }),
+        ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+    await user.click(previewButton());
+    await screen.findByText(
+      'This import saves 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file.',
+    );
+    await user.click(confirmButton());
+
+    expect(
+      screen.getAllByRole('status', { name: 'Importing…' }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('dialog', { name: 'Check before importing' }),
+    ).toBeInTheDocument();
+
+    finish(
+      Response.json(
+        {
+          batchId: 'batch-1',
+          counts: { total: 3, new: 2, updated: 1, unchanged: 0, notInFile: 1 },
+        },
+        { status: 201 },
+      ),
+    );
+    expect(
+      await screen.findByText(
+        'Imported 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file.',
+      ),
+    ).toBeInTheDocument();
+  });
 
   it('should show the preview first, and save only after the user confirms', async () => {
     const fetchMock = vi
@@ -222,7 +266,7 @@ describe('ImportFile: previewing and importing the file', () => {
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(
-      screen.queryByRole('button', { name: 'Confirm import' }),
+      screen.queryByRole('button', { name: 'Confirm' }),
     ).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

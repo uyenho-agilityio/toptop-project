@@ -447,7 +447,7 @@
     "problemLine": "Dòng {row}, cột {column}: {reason}",
     "importFailed": "Tệp chưa được nhập. Chưa lưu gì; hãy sửa tệp hoặc thử lại.",
     "previewButton": "Xem trước",
-    "confirmButton": "Xác nhận nhập",
+    "confirmButton": "Xác nhận",
     "cancelButton": "Hủy",
     "previewSummary": "Lần nhập này lưu {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
     "previewColumns": {

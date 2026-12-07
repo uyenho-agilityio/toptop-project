@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Heading,
+  LoadingIndicator,
   Select,
   Text,
 } from '@/components/commons';
@@ -171,10 +172,10 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
     }
   };
 
+  // The preview stays open, with its loading state, until the server answers.
   const handleConfirm = async () => {
     if (!picked) return;
     setIsBusy(true);
-    setPreview(null);
     setOutcome(null);
     try {
       const saved = await importOrders(await bodyOf(picked));
@@ -182,6 +183,7 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
     } catch (error) {
       setOutcome(outcomeOf(error));
     } finally {
+      setPreview(null);
       setIsBusy(false);
     }
   };
@@ -226,8 +228,9 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
   };
 
   // Closing the dialog (Cancel, the close button or Escape) saves nothing.
+  // While the import runs, the dialog cannot be closed.
   const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen) setPreview(null);
+    if (!isOpen && !isBusy) setPreview(null);
   };
 
   return (
@@ -321,6 +324,12 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
             <Button type="button" onClick={handlePreview} disabled={isBusy}>
               {t('previewButton')}
             </Button>
+          </div>
+        )}
+
+        {isBusy && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-background/70">
+            <LoadingIndicator label={t('saving')} size="xl" />
           </div>
         )}
 
