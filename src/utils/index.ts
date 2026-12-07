@@ -34,5 +34,6 @@ export * from './import-orders-incoming';
 export * from './import-orders-plan';
 export * from './import-income';
 export * from './import-unsettled';
+export * from './import-affiliate';
 export * from './import-problems-csv';
 export * from './import-preview-changes';

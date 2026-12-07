@@ -124,9 +124,60 @@ export const TIKTOK_UNSETTLED_FORMAT: FileFormat = {
   ],
 };
 
+// TikTok Shop affiliate orders (creator commission), sheet `Sheet1`, sample checked
+// 2026-12-07. The header is row 1 and every row below it is data. Required columns are
+// proposed in the spec and wait for the product owner's confirmation.
+export const TIKTOK_AFFILIATE_FORMAT: FileFormat = {
+  code: 'tiktok_shop_affiliate',
+  platform: 'tiktok_shop',
+  descriptionRow: false,
+  columns: [
+    { name: 'ID đơn hàng', required: true },
+    { name: 'ID sản phẩm', required: false },
+    { name: 'Tên sản phẩm', required: false },
+    { name: 'ID SKU', required: true },
+    { name: 'Tên SKU', required: false },
+    { name: 'SKU người bán', required: false },
+    { name: 'Giá', required: false },
+    { name: 'Số tiền thanh toán', required: false },
+    { name: 'Đơn vị tiền tệ', required: false },
+    { name: 'Số lượng', required: false },
+    { name: 'Đã trả hàng hoặc hoàn tiền đầy đủ', required: false },
+    { name: 'Phương thức thanh toán', required: false },
+    { name: 'Trạng thái đơn hàng', required: true },
+    { name: 'Tên người dùng nhà sáng tạo', required: false },
+    { name: 'Loại nội dung', required: false },
+    { name: 'Bài xoay vòng', required: false },
+    { name: 'Id nội dung', required: false },
+    { name: 'commission model', required: false },
+    { name: 'Tỷ lệ khấu trừ Thuế TNCN', required: false },
+    { name: 'Thuế TNCN ước tính', required: false },
+    { name: 'Thuế TNCN thực tế', required: false },
+    { name: 'Tỷ lệ hoa hồng tiêu chuẩn', required: false },
+    { name: 'Cơ sở hoa hồng ước tính', required: false },
+    { name: 'Thanh toán hoa hồng tiêu chuẩn ước tính', required: false },
+    { name: 'Cơ sở hoa hồng thực tế', required: false },
+    { name: 'Thanh toán hoa hồng tiêu chuẩn thực tế', required: false },
+    { name: 'Tỷ lệ hoa hồng Quảng cáo cửa hàng', required: false },
+    {
+      name: 'Thanh toán hoa hồng Quảng cáo cửa hàng ước tính',
+      required: false,
+    },
+    { name: 'Thanh toán hoa hồng Quảng cáo cửa hàng thực tế', required: false },
+    { name: 'Thưởng đồng chi trả cho nhà sáng tạo ước tính', required: false },
+    { name: 'Thưởng đồng chi trả cho nhà sáng tạo thực tế', required: false },
+    { name: 'Thời gian đã tạo', required: false },
+    { name: 'Thời gian thanh toán', required: false },
+    { name: 'Thời gian giao hàng', required: false },
+    { name: 'Thời gian hoa hồng đã thanh toán', required: false },
+    { name: 'Platform', required: false },
+  ],
+};
+
 export const FILE_FORMATS: readonly FileFormat[] = [
   TIKTOK_ORDERS_FORMAT,
   TIKTOK_INCOME_FORMAT,
+  TIKTOK_AFFILIATE_FORMAT,
 ];
 
 // Buyer columns of an orders file that are read and then dropped, never stored, in any
