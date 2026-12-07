@@ -32,5 +32,6 @@ export * from './import-orders';
 export * from './import-buyer';
 export * from './import-orders-incoming';
 export * from './import-orders-plan';
+export * from './import-income';
 export * from './import-problems-csv';
 export * from './import-preview-changes';

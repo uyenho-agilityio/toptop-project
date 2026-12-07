@@ -1,0 +1,114 @@
+import { ENTRY_ERRORS, IMPORT_ROW_ERRORS } from '@/constants';
+import type { ImportCheck, ImportFileRow, ImportProblem } from '@/types';
+import { buildCheck } from './import-check';
+import { storedValuesOf } from './import-buyer';
+import { parseDayText } from './entry-date';
+import { parseVnd } from './vnd';
+
+// Checks and reads the rows of a TikTok Shop income file (sheet `Chi tiết đơn hàng`)
+// before anything is written (spec Q-IMP-3, Q-IMP-7, Q-DUP-2). One row is one order or
+// adjustment as settled. Two rows with the same order, settled date and amount refuse
+// the file; rows of one order with other settled dates or amounts are kept.
+
+const E = ENTRY_ERRORS;
+
+const textOf = (values: Record<string, string>, column: string) =>
+  (values[column] ?? '').trim();
+
+// The income file writes days as `yyyy/mm/dd`; the shared day parser reads `yyyy-mm-dd`.
+const settledDayOf = (text: string): string | null =>
+  parseDayText(text.replace(/^(\d{4})\/(\d{2})\/(\d{2})$/, '$1-$2-$3'));
+
+// A money amount that may be negative (a refund or an adjustment), in whole VND.
+const amountProblem = (text: string): ImportProblem['reason'] | null =>
+  parseVnd(text) === null ? E.wholeNumber : null;
+
+const problemsOf = (item: ImportFileRow): ImportProblem[] => {
+  const problems: ImportProblem[] = [];
+  const add = (column: string, reason: ImportProblem['reason']) =>
+    problems.push({ row: item.row, column, reason });
+  const { values } = item;
+
+  for (const column of [
+    'ID đơn hàng/điều chỉnh',
+    'Loại giao dịch',
+    'Thời gian quyết toán đơn hàng',
+    'Tổng số tiền quyết toán',
+  ]) {
+    if (textOf(values, column) === '') add(column, E.required);
+  }
+
+  const settled = textOf(values, 'Thời gian quyết toán đơn hàng');
+  if (settled !== '' && settledDayOf(settled) === null)
+    add('Thời gian quyết toán đơn hàng', E.invalidDay);
+
+  const net = textOf(values, 'Tổng số tiền quyết toán');
+  if (net !== '') {
+    const reason = amountProblem(net);
+    if (reason) add('Tổng số tiền quyết toán', reason);
+  }
+  return problems;
+};
+
+// The key of a settled line: order, settled date and settled amount (decision of the
+// product owner, 2026-12-07; spec m1-data-model "Settlement lines from files").
+const settledKeyOf = (values: Record<string, string>) =>
+  [
+    textOf(values, 'ID đơn hàng/điều chỉnh'),
+    settledDayOf(textOf(values, 'Thời gian quyết toán đơn hàng')) ?? '',
+    String(parseVnd(textOf(values, 'Tổng số tiền quyết toán')) ?? ''),
+  ].join('\u001f');
+
+const duplicatesOf = (rows: readonly ImportFileRow[]): ImportProblem[] => {
+  const firstRow = new Map<string, number>();
+  const problems: ImportProblem[] = [];
+  for (const item of rows) {
+    const key = settledKeyOf(item.values);
+    const first = firstRow.get(key);
+    if (first === undefined) {
+      firstRow.set(key, item.row);
+      continue;
+    }
+    problems.push({
+      row: item.row,
+      column: 'ID đơn hàng/điều chỉnh',
+      reason: IMPORT_ROW_ERRORS.duplicateKey,
+      related: first,
+    });
+  }
+  return problems;
+};
+
+export const checkIncomeRows = (rows: readonly ImportFileRow[]): ImportCheck =>
+  buildCheck([...rows.flatMap(problemsOf), ...duplicatesOf(rows)]);
+
+// A settled line as the import writes it. The fields keep their file meaning; every
+// column of the row is kept in `raw`. A blank optional amount is null, not 0.
+export type IncomeLine = {
+  row: number;
+  platformOrderId: string;
+  settledDate: string;
+  netAmount: number;
+  grossAmount: number | null;
+  platformFee: number | null;
+  raw: Record<string, string>;
+};
+
+const optionalAmountOf = (text: string): number | null =>
+  text === '' ? null : (parseVnd(text) ?? null);
+
+export const incomeLinesOf = (rows: readonly ImportFileRow[]): IncomeLine[] =>
+  rows.map(item => {
+    const { values } = item;
+    return {
+      row: item.row,
+      platformOrderId: textOf(values, 'ID đơn hàng/điều chỉnh'),
+      settledDate: settledDayOf(
+        textOf(values, 'Thời gian quyết toán đơn hàng'),
+      ) as string,
+      netAmount: parseVnd(textOf(values, 'Tổng số tiền quyết toán')) as number,
+      grossAmount: optionalAmountOf(textOf(values, 'Tổng doanh thu')),
+      platformFee: optionalAmountOf(textOf(values, 'Tổng phí')),
+      raw: storedValuesOf(values),
+    };
+  });
