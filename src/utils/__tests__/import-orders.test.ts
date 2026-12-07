@@ -30,6 +30,7 @@ describe('mapOrderStatus', () => {
   it('should map a known wording to its order status', () => {
     expect(mapOrderStatus('Đã vận chuyển')).toBe('shipping');
     expect(mapOrderStatus(' Đã hủy ')).toBe('cancelled');
+    expect(mapOrderStatus('Đã hoàn tất')).toBe('completed');
   });
 
   it('should map no unknown wording', () => {

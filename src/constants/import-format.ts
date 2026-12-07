@@ -102,4 +102,5 @@ export const BUYER_DROPPED_COLUMNS = [
 export const TIKTOK_ORDER_STATUS_TEXT: Readonly<Record<string, string>> = {
   'Đã vận chuyển': 'shipping',
   'Đã hủy': 'cancelled',
+  'Đã hoàn tất': 'completed',
 };
