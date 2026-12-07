@@ -102,16 +102,16 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
     setOutcome(null);
   };
 
-  const handleShopChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setShopId(event.target.value);
+  const handleShopChange = (value: string) => {
+    setShopId(value);
     setPicked(null);
     setWorkbook(null);
     setSheet('');
     resetResult();
   };
 
-  const handleSheetChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setSheet(event.target.value);
+  const handleSheetChange = (value: string) => {
+    setSheet(value);
     resetResult();
   };
 

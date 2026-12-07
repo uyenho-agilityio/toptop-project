@@ -35,6 +35,16 @@ const renderPage = (shops: ShopView[] = [activeShop, inactiveShop]) =>
 
 const fileInput = () => screen.getByLabelText('Report file');
 
+// Opens a select by its label and picks the option with the given name.
+const chooseOption = async (
+  user: ReturnType<typeof userEvent.setup>,
+  field: string,
+  option: string,
+) => {
+  await user.click(screen.getByLabelText(field));
+  await user.click(screen.getByRole('option', { name: option }));
+};
+
 // A synthetic file: the name and size are what the checks read.
 const fakeFile = (name: string, size = 1024) => {
   const file = new File(['Order ID,Status\n'], name, { type: 'text/csv' });
@@ -43,12 +53,14 @@ const fakeFile = (name: string, size = 1024) => {
 };
 
 describe('ImportFile: choosing the shop', () => {
-  it('should offer only the active shops', () => {
+  it('should offer only the active shops', async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    const shopSelect = screen.getByLabelText('Shop');
-    expect(shopSelect).toHaveTextContent('Hoa Mai TikTok');
-    expect(shopSelect).not.toHaveTextContent('Hoa Mai Shopee');
+    await user.click(screen.getByLabelText('Shop'));
+    const options = screen.getAllByRole('option').map(o => o.textContent);
+    expect(options).toContain('Hoa Mai TikTok (TikTok Shop)');
+    expect(options.join(' ')).not.toContain('Hoa Mai Shopee');
   });
 
   it('should keep the file input off until a shop is chosen', async () => {
@@ -56,7 +68,7 @@ describe('ImportFile: choosing the shop', () => {
     renderPage();
 
     expect(fileInput()).toBeDisabled();
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
     expect(fileInput()).toBeEnabled();
   });
 
@@ -74,7 +86,7 @@ describe('ImportFile: choosing the file', () => {
   it('should accept a csv file under the limit and show its name', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
 
     await user.upload(fileInput(), fakeFile('orders.csv'));
 
@@ -87,7 +99,7 @@ describe('ImportFile: choosing the file', () => {
     // The picker filters by `accept`; this test checks the file-level rule itself.
     const user = userEvent.setup({ applyAccept: false });
     renderPage();
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
 
     await user.upload(fileInput(), fakeFile('old.xls'));
 
@@ -102,7 +114,7 @@ describe('ImportFile: choosing the file', () => {
   it('should refuse a file over the size limit', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
 
     await user.upload(
       fileInput(),
@@ -122,7 +134,7 @@ describe('ImportFile: previewing and importing the file', () => {
   const confirmButton = () => screen.getByRole('button', { name: 'Confirm' });
 
   const pickFile = async (user: ReturnType<typeof userEvent.setup>) => {
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
     await user.upload(fileInput(), fakeFile('orders.csv'));
   };
 
@@ -499,7 +511,7 @@ describe('ImportFile: choosing an Excel file', () => {
   it('should be ready at once for a workbook with one sheet', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
 
     await user.upload(
       fileInput(),
@@ -515,7 +527,7 @@ describe('ImportFile: choosing an Excel file', () => {
   it('should wait for the sheet when the workbook has several', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
 
     await user.upload(
       fileInput(),
@@ -528,7 +540,7 @@ describe('ImportFile: choosing an Excel file', () => {
     expect(await screen.findByLabelText('Sheet')).toBeInTheDocument();
     expect(screen.queryByText(/is ready to import/)).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText('Sheet'), 'Lines');
+    await chooseOption(user, 'Sheet', 'Lines');
 
     expect(
       await screen.findByText('orders.xlsx is ready to import.'),
@@ -538,7 +550,7 @@ describe('ImportFile: choosing an Excel file', () => {
   it('should refuse a file that is not a readable workbook', async () => {
     const user = userEvent.setup();
     renderPage();
-    await user.selectOptions(screen.getByLabelText('Shop'), 'shop-1');
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
 
     await user.upload(
       fileInput(),

@@ -11,25 +11,28 @@ const options = [
 ];
 
 describe('Select', () => {
-  it('should list every option with its label', () => {
+  it('should show the chosen option and list every option when opened', async () => {
+    const user = userEvent.setup();
     render(
       <Select
         aria-label="Platform"
-        value=""
+        value="shopee"
         onChange={vi.fn()}
         options={options}
       />,
     );
 
+    const trigger = screen.getByRole('combobox', { name: 'Platform' });
+    expect(trigger).toHaveTextContent('Shopee');
+    await user.click(trigger);
     expect(
-      screen.getByRole('combobox', { name: 'Platform' }),
+      screen.getByRole('option', { name: 'All platforms' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Shopee' })).toHaveValue(
-      'shopee',
-    );
+    expect(screen.getByRole('option', { name: 'Shopee' })).toBeInTheDocument();
   });
 
   it('should pass the chosen value to onChange', async () => {
+    const user = userEvent.setup();
     const onChange = vi.fn();
     render(
       <Select
@@ -40,46 +43,35 @@ describe('Select', () => {
       />,
     );
 
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'shopee');
+    await user.click(screen.getByRole('combobox', { name: 'Platform' }));
+    await user.click(screen.getByRole('option', { name: 'Shopee' }));
 
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('shopee');
   });
 
-  it('should look like the period pill: rounded, one chevron, the theme border', () => {
-    const { container } = render(
+  it('should pass an empty value to onChange for the option with an empty value', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
       <Select
         aria-label="Platform"
-        value=""
-        onChange={vi.fn()}
+        value="shopee"
+        onChange={onChange}
         options={options}
       />,
     );
 
-    expect(screen.getByRole('combobox')).toHaveClass(
-      'rounded-full',
-      'appearance-none',
-      'border-border',
-    );
-    expect(container.querySelectorAll('svg')).toHaveLength(1);
+    await user.click(screen.getByRole('combobox', { name: 'Platform' }));
+    await user.click(screen.getByRole('option', { name: 'All platforms' }));
+
+    expect(onChange).toHaveBeenCalledWith('');
   });
 
-  it('should show the pointer cursor on hover when it can be used', () => {
+  it('should not open when disabled', async () => {
+    const user = userEvent.setup();
     render(
       <Select
         aria-label="Platform"
-        value=""
-        onChange={vi.fn()}
-        options={options}
-      />,
-    );
-
-    expect(screen.getByRole('combobox')).toHaveClass('cursor-pointer');
-  });
-
-  it('should be disabled when the caller disables it', () => {
-    render(
-      <Select
-        aria-label="Shop"
         value=""
         onChange={vi.fn()}
         options={options}
@@ -87,6 +79,8 @@ describe('Select', () => {
       />,
     );
 
-    expect(screen.getByRole('combobox')).toBeDisabled();
+    await user.click(screen.getByRole('combobox', { name: 'Platform' }));
+
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
   });
 });
