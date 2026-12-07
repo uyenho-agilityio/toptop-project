@@ -573,6 +573,8 @@ export const orderLine = pgTable(
     lineNo: integer().notNull(),
     sku: text().notNull(),
     productName: text(),
+    // The variation of the SKU; with the SKU it is the line key of an import (Q-DUP-2).
+    variation: text(),
     quantity: integer().notNull(),
     unitPrice: bigint({ mode: 'number' }).notNull(),
     discount: bigint({ mode: 'number' }).notNull().default(0),
