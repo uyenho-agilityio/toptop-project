@@ -1,0 +1,84 @@
+// The columns of each platform file format (spec m2-import-entry.md, "Platform
+// file formats", Q-IMP-1, Q-IMP-6). A format lists the headers of the file; the
+// required ones must be present. `descriptionRow` tells the reader to skip the
+// platform's own line under the header, which describes the columns and is not data.
+
+export type FormatColumn = { name: string; required: boolean };
+
+export type FileFormat = {
+  /** The file kind code (`import_batch` records it). */
+  code: string;
+  /** The platform the kind comes from. */
+  platform: 'tiktok_shop';
+  /** True when the second line of the file describes the columns, not data. */
+  descriptionRow: boolean;
+  columns: readonly FormatColumn[];
+};
+
+// TikTok Shop orders export (SKU list), sample checked 2026-12-07. Required columns
+// are proposed in the spec and wait for the product owner's confirmation.
+export const TIKTOK_ORDERS_FORMAT: FileFormat = {
+  code: 'tiktok_shop_orders',
+  platform: 'tiktok_shop',
+  descriptionRow: true,
+  columns: [
+    { name: 'Order ID', required: true },
+    { name: 'Order Status', required: true },
+    { name: 'Order Substatus', required: false },
+    { name: 'Cancelation/Return Type', required: false },
+    { name: 'Normal or Pre-order', required: false },
+    { name: 'SKU ID', required: true },
+    { name: 'Seller SKU', required: false },
+    { name: 'Product Name', required: false },
+    { name: 'Variation', required: false },
+    { name: 'Quantity', required: true },
+    { name: 'Sku Quantity of return', required: false },
+    { name: 'SKU Unit Original Price', required: true },
+    { name: 'SKU Subtotal Before Discount', required: false },
+    { name: 'SKU Platform Discount', required: false },
+    { name: 'SKU Seller Discount', required: false },
+    { name: 'SKU Subtotal After Discount', required: false },
+    { name: 'Shipping Fee After Discount', required: false },
+    { name: 'Original Shipping Fee', required: false },
+    { name: 'Shipping Fee Seller Discount', required: false },
+    { name: 'Shipping Fee Platform Discount', required: false },
+    { name: 'Payment platform discount', required: false },
+    { name: 'Taxes', required: false },
+    { name: 'Order Amount', required: false },
+    { name: 'Order Refund Amount', required: false },
+    { name: 'Created Time', required: true },
+    { name: 'Paid Time', required: false },
+    { name: 'RTS Time', required: false },
+    { name: 'Shipped Time', required: false },
+    { name: 'Delivered Time', required: false },
+    { name: 'Cancelled Time', required: false },
+    { name: 'Cancel By', required: false },
+    { name: 'Cancel Reason', required: false },
+    { name: 'Fulfillment Type', required: false },
+    { name: 'Warehouse Name', required: false },
+    { name: 'Tracking ID', required: false },
+    { name: 'Delivery Option', required: false },
+    { name: 'Shipping Provider Name', required: false },
+    { name: 'Buyer Message', required: false },
+    { name: 'Buyer Username', required: false },
+    { name: 'Recipient', required: false },
+    { name: 'Phone #', required: false },
+    { name: 'Country', required: false },
+    { name: 'Province', required: false },
+    { name: 'District', required: false },
+    { name: 'Commune', required: false },
+    { name: 'Detail Address', required: false },
+    { name: 'Additional address information', required: false },
+    { name: 'Payment Method', required: false },
+    { name: 'Weight(kg)', required: false },
+    { name: 'Product Category', required: false },
+    { name: 'Package ID', required: false },
+    { name: 'Seller Note', required: false },
+    { name: 'Checked Status', required: false },
+    { name: 'Checked Marked by', required: false },
+    { name: 'Order Channel', required: false },
+    { name: 'Creator Handle', required: false },
+  ],
+};
+
+export const FILE_FORMATS: readonly FileFormat[] = [TIKTOK_ORDERS_FORMAT];
