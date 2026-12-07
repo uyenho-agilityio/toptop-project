@@ -728,11 +728,11 @@ export const settlementLine = pgTable(
     ),
     check(
       'settlement_line_status_check',
-      sql`${table.settlementStatus} in ('settled', 'unsettled')`,
+      sql`${table.settlementStatus} in ('settled', 'unsettled', 'replaced')`,
     ),
     check(
       'settlement_line_settled_date_check',
-      sql`${table.settlementStatus} = 'unsettled' or ${table.settledDate} is not null`,
+      sql`${table.settlementStatus} <> 'settled' or ${table.settledDate} is not null`,
     ),
     businessIsolation('settlement_line_business_isolation'),
   ],

@@ -13,6 +13,7 @@ import {
   shop,
   user,
 } from '../database/tables';
+import { importTiktokIncome } from '../import-income';
 import { importTiktokUnsettled } from '../import-unsettled';
 import { ImportError } from '../import-orders';
 
@@ -149,6 +150,28 @@ describe('importTiktokUnsettled: writing a file', () => {
     const lines = await rowsOf(tx => tx.select().from(settlementLine));
     expect(lines).toHaveLength(1);
     expect(lines[0].netAmount).toBe(6000);
+  });
+});
+
+describe('importTiktokUnsettled: orders that already settled', () => {
+  it('should not write an unsettled line for an order that is already settled', async () => {
+    const settled = [
+      'ID đơn hàng/điều chỉnh,Loại giao dịch,Thời gian quyết toán đơn hàng,Tổng số tiền quyết toán',
+      'FAKE-4001,Đơn hàng,2026/11/30,5050',
+    ].join('\n');
+    await importTiktokIncome(testDb.db, adminA, {
+      shopId: shopA,
+      fileName: 'income_fake.csv',
+      fileSize: settled.length,
+      sheet: 'Chi tiết đơn hàng',
+      text: settled,
+    });
+
+    const result = await importText(csvOf([FIRST]));
+
+    expect(result.counts).toMatchObject({ total: 0, new: 0 });
+    const lines = await rowsOf(tx => tx.select().from(settlementLine));
+    expect(lines.map(line => line.settlementStatus)).toEqual(['settled']);
   });
 });
 

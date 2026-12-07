@@ -14,6 +14,7 @@ import {
   user,
 } from '../database/tables';
 import { importTiktokIncome } from '../import-income';
+import { importTiktokUnsettled } from '../import-unsettled';
 import { ImportError } from '../import-orders';
 
 // The settlement (income) import (T-37, spec m2-import-entry, Q-IMP-3, Q-DUP-2). Every
@@ -167,5 +168,53 @@ describe('importTiktokIncome: refusing a file', () => {
 
     await expect(importText(text)).rejects.toThrow('missing a required column');
     expect(await rowsOf(tx => tx.select().from(settlementLine))).toEqual([]);
+  });
+});
+
+describe('importTiktokIncome: unsettled lines of a settled order', () => {
+  const unsettledText = [
+    'Tuyên bố miễn trừ FAKE',
+    'Thời gian tải xuống,2026-12-07 17:02:56',
+    'Tổng số tiền giao dịch,1',
+    '',
+    [
+      'Loại giao dịch',
+      'ID đơn hàng/điều chỉnh',
+      'Ngày tạo giao dịch',
+      'Số tiền quyết toán ước tính',
+      'Thời gian quyết toán dự kiến',
+      'Lý do chưa quyết toán',
+      'ID SKU',
+      'Số lượng',
+      'Tổng doanh thu',
+      'Tổng phí',
+    ].join(','),
+    [
+      'Đơn hàng',
+      'FAKE-3001',
+      '2026/11/11',
+      '360000',
+      '2026/12/16',
+      'Đã giao đơn hàng và đang chờ quyết toán',
+      'FAKE-SKU-9',
+      '1',
+      '450000',
+      '-90000',
+    ].join(','),
+  ].join('\n');
+
+  it('should mark the unsettled lines of the order replaced, without deleting them', async () => {
+    await importTiktokUnsettled(testDb.db, adminA, {
+      shopId: shopA,
+      fileName: 'Onhold-unsettled-orders-fake.csv',
+      fileSize: unsettledText.length,
+      sheet: 'Đơn hàng chưa quyết toán và kho',
+      text: unsettledText,
+    });
+    await importText(csvOf([FIRST]));
+
+    const lines = await rowsOf(tx => tx.select().from(settlementLine));
+    const statuses = lines.map(line => line.settlementStatus).sort();
+    expect(statuses).toEqual(['replaced', 'settled']);
   });
 });

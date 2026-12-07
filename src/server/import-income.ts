@@ -227,6 +227,25 @@ export const importTiktokIncome = (
       stored.add(key);
     }
 
+    // A settled order replaces its unsettled lines: they are marked, not deleted.
+    const settledOrders = [...new Set(lines.map(line => line.platformOrderId))];
+    if (settledOrders.length > 0)
+      await tx
+        .update(settlementLine)
+        .set({
+          settlementStatus: 'replaced',
+          importId: batch.id,
+          updatedAt: sql`now()`,
+        })
+        .where(
+          and(
+            eq(settlementLine.businessId, businessId),
+            eq(settlementLine.shopId, input.shopId),
+            eq(settlementLine.settlementStatus, 'unsettled'),
+            inArray(settlementLine.platformOrderId, settledOrders),
+          ),
+        );
+
     await recordChange(context, {
       action: IMPORT_ACTION,
       recordType: 'import',

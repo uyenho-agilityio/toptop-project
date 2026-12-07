@@ -67,6 +67,31 @@ const readRows = (text: string) => {
   return read.rows;
 };
 
+// The orders of the shop that already have a settled line.
+const loadSettledOrders = async (
+  { tx, businessId }: Context,
+  shopId: string,
+  orderIds: string[],
+): Promise<Set<string>> => {
+  if (orderIds.length === 0) return new Set();
+  const rows = await tx
+    .select({ platformOrderId: settlementLine.platformOrderId })
+    .from(settlementLine)
+    .where(
+      and(
+        eq(settlementLine.businessId, businessId),
+        eq(settlementLine.shopId, shopId),
+        eq(settlementLine.settlementStatus, 'settled'),
+        inArray(settlementLine.platformOrderId, orderIds),
+      ),
+    );
+  return new Set(
+    rows.flatMap(row =>
+      row.platformOrderId === null ? [] : [row.platformOrderId],
+    ),
+  );
+};
+
 const keyOf = (orderId: string, sku: string) => [orderId, sku].join('\u001f');
 
 // A stored unsettled line, as the comparison needs it.
@@ -171,7 +196,15 @@ const planFor = async (
       check.problems,
     );
 
-  const lines = unsettledLinesOf(rows);
+  const settled = await loadSettledOrders(
+    context,
+    input.shopId,
+    unsettledLinesOf(rows).map(line => line.platformOrderId),
+  );
+  // An order that already settled is final: its unsettled lines are not written.
+  const lines = unsettledLinesOf(rows).filter(
+    line => !settled.has(line.platformOrderId),
+  );
   const stored = await loadStored(
     context,
     input.shopId,

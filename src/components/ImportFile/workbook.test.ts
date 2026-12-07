@@ -1,7 +1,7 @@
 // @vitest-environment node
 import * as XLSX from 'xlsx';
 import { describe, expect, it } from 'vitest';
-import { openWorkbook } from './workbook';
+import { openWorkbook, rangeFromCells } from './workbook';
 
 // A workbook built in the test, as the platform's file would be read: its sheet names,
 // and the text of one sheet as CSV for the import (spec m2-import-entry, Q-IMP-4).
@@ -44,5 +44,21 @@ describe('openWorkbook', () => {
     const workbook = openWorkbook(workbookBytes({ Orders: [['Order ID']] }));
 
     expect(workbook.csvOf('Missing')).toBe('');
+  });
+});
+
+describe('rangeFromCells', () => {
+  it('should set the range to the cells that exist, when the declared range is shorter', () => {
+    const sheet = XLSX.utils.aoa_to_sheet([
+      ['ID', 'Amount'],
+      ['FAKE-1', 10],
+      ['FAKE-2', 20],
+      ['FAKE-3', 30],
+    ]);
+    sheet['!ref'] = 'A1:B2';
+
+    rangeFromCells(sheet);
+
+    expect(XLSX.utils.sheet_to_csv(sheet).split('\n')).toHaveLength(4);
   });
 });
