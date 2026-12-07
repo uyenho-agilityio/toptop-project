@@ -45,7 +45,8 @@ Filled in before T-37 starts, from real export files downloaded from a seller ac
 | --- | --- | --- |
 | TikTok Shop | Orders export | Columns written below (sample checked 2026-12-07); Q-IMP-6 headers and the Vietnamese names still to confirm |
 | TikTok Shop | Ads (campaign) report | To check |
-| TikTok Shop | Settlement or income statement | To check |
+| TikTok Shop | Settlement (income) statement | Columns written below (sample checked 2026-12-07); Q-IMP-6 headers still to confirm |
+| TikTok Shop | Unsettled orders (on hold) | Columns written below (sample checked 2026-12-07); Q-IMP-6 headers still to confirm |
 | Shopee | Orders export | To check |
 | Shopee | Ads report | To check |
 | Shopee | Income (payout) report | To check |
@@ -118,6 +119,18 @@ Downloaded from TikTok Shop Seller Center as an order SKU list: one row per SKU 
 - **Buyer data:** the buyer columns are dropped on import, except province and country (Q-IMP-10).
 
 Real files used for the formats are kept out of the repository, because they hold buyer data; the tests use files rebuilt with fake values.
+
+#### TikTok Shop settlement (income) statement (sample checked 2026-12-07)
+
+File `income_T10&11.xlsx`, downloaded from TikTok Shop Seller Center as the income export. The file has several sheets; only `Chi tiết đơn hàng` holds transaction lines and is imported. `Báo cáo` (period), `Lịch sử rút tiền` (withdrawals) and `Giải thích về phí` (fee names) are skipped. The sheet has a header row 1 and no description row; each data row is one order or adjustment, with the platform's Vietnamese headers. The sample has 68 columns, all kept in `raw`. Required columns (proposed, to confirm): `ID đơn hàng/điều chỉnh`, `Loại giao dịch`, `Thời gian quyết toán đơn hàng`, `Tổng số tiền quyết toán`. The file has no settlement id and no SKU column.
+
+Key (Q-DUP-1): not settled yet. The sample has 277 data rows for 267 ids: one id appears on up to three rows, so the id alone does not identify a row. The key is to be decided with the product owner before the import is written.
+
+#### TikTok Shop unsettled orders (sample checked 2026-12-07)
+
+File `Onhold-unsettled-orders-T10&11.xlsx`, downloaded from TikTok Shop Seller Center. One sheet, `Đơn hàng chưa quyết toán và kho`. Row 1 is the platform's disclaimer, row 2 the download time, row 3 the transaction count; row 5 is the header row and the data starts on row 6. Each row is one SKU of an order, so an order id repeats over its lines (as in the orders export). Required columns (proposed, to confirm): `ID đơn hàng/điều chỉnh`, `Loại giao dịch`, `Số tiền quyết toán ước tính`, `Thời gian quyết toán dự kiến`, `Lý do chưa quyết toán`, `ID SKU`, `Số lượng`.
+
+Key (Q-DUP-1): shop + `ID đơn hàng/điều chỉnh`. The lines of one order are replaced as a whole, as for the orders export. When the order later appears in the settlement statement, its unsettled lines are replaced by the settled one.
 
 ## Records added in M2
 
