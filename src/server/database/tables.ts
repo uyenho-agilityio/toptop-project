@@ -510,7 +510,7 @@ export const importBatch = pgTable(
     check('import_batch_status_check', sql`${table.status} in ('completed')`),
     check(
       'import_batch_file_kind_check',
-      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income', 'tiktok_shop_unsettled')`,
+      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income', 'tiktok_shop_unsettled', 'tiktok_shop_affiliate')`,
     ),
     businessIsolation('import_batch_business_isolation'),
   ],
@@ -735,5 +735,55 @@ export const settlementLine = pgTable(
       sql`${table.settlementStatus} <> 'settled' or ${table.settledDate} is not null`,
     ),
     businessIsolation('settlement_line_business_isolation'),
+  ],
+);
+
+// One SKU of an order paid to a creator (affiliate), from the affiliate orders file
+// (spec m2-import-entry, Q-DUP-1: shop, order id, SKU id). Commissions are whole VND and
+// null when the file leaves them blank. The commission is not a settlement line.
+export const affiliateLine = pgTable(
+  'affiliate_line',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    platformOrderId: text().notNull(),
+    skuId: text().notNull(),
+    productName: text(),
+    skuName: text(),
+    orderStatus: text().notNull(),
+    creatorName: text(),
+    paidAmount: bigint({ mode: 'number' }),
+    commissionEstimate: bigint({ mode: 'number' }),
+    commissionActual: bigint({ mode: 'number' }),
+    shopAdCommissionEstimate: bigint({ mode: 'number' }),
+    shopAdCommissionActual: bigint({ mode: 'number' }),
+    paidDate: date({ mode: 'string' }),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    importId: uuid(),
+    raw: jsonb(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.importId],
+      foreignColumns: [importBatch.businessId, importBatch.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    uniqueIndex('affiliate_line_key').on(
+      table.businessId,
+      table.shopId,
+      table.platformOrderId,
+      table.skuId,
+    ),
+    businessIsolation('affiliate_line_business_isolation'),
   ],
 );
