@@ -93,3 +93,6 @@ export type ImportPlan = {
   orders: PlannedOrder[];
   counts: ImportPlanCounts;
 };
+
+// What the import API answers for a saved batch: its id and the counts of its plan.
+export type ImportSaved = { batchId: string; counts: ImportPlanCounts };

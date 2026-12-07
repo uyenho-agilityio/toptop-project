@@ -6,3 +6,4 @@ export * from './members';
 export * from './shops';
 export * from './connections';
 export * from './manual-entry';
+export * from './import';
