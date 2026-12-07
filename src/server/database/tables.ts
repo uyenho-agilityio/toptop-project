@@ -654,7 +654,9 @@ export const adSpend = pgTable(
 );
 
 // One line of a platform settlement (Q-DUP-1: shop, settlement id, order id or
-// line reference). Fees are signed, as the platform reports them.
+// line reference). Fees are signed, as the platform reports them. A line of the
+// income file has no settlement id; a line of the unsettled-orders file has no
+// settled date yet and is `unsettled` until a settlement line replaces it.
 export const settlementLine = pgTable(
   'settlement_line',
   {
@@ -663,8 +665,10 @@ export const settlementLine = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: 'restrict' }),
     shopId: uuid().notNull(),
-    settlementId: text().notNull(),
-    settledDate: date({ mode: 'string' }).notNull(),
+    settlementId: text(),
+    settledDate: date({ mode: 'string' }),
+    settlementStatus: text().notNull().default('settled'),
+    expectedSettleDate: date({ mode: 'string' }),
     platformOrderId: text(),
     lineReference: text(),
     grossAmount: bigint({ mode: 'number' }),
@@ -697,9 +701,37 @@ export const settlementLine = pgTable(
       table.settlementId,
       sql`coalesce(${table.platformOrderId}, ${table.lineReference})`,
     ),
+    // Lines of the income file (no settlement id): one per order and settled amount.
+    uniqueIndex('settlement_line_settled_file_key')
+      .on(
+        table.businessId,
+        table.shopId,
+        sql`coalesce(${table.platformOrderId}, ${table.lineReference})`,
+        table.settledDate,
+        table.netAmount,
+      )
+      .where(
+        sql`${table.settlementId} is null and ${table.settlementStatus} = 'settled'`,
+      ),
+    // Lines of the unsettled-orders file: one per order line, replaced when settled.
+    uniqueIndex('settlement_line_unsettled_key')
+      .on(
+        table.businessId,
+        table.shopId,
+        sql`coalesce(${table.platformOrderId}, ${table.lineReference})`,
+      )
+      .where(sql`${table.settlementStatus} = 'unsettled'`),
     check(
       'settlement_line_reference_check',
       sql`${table.platformOrderId} is not null or ${table.lineReference} is not null`,
+    ),
+    check(
+      'settlement_line_status_check',
+      sql`${table.settlementStatus} in ('settled', 'unsettled')`,
+    ),
+    check(
+      'settlement_line_settled_date_check',
+      sql`${table.settlementStatus} = 'unsettled' or ${table.settledDate} is not null`,
     ),
     businessIsolation('settlement_line_business_isolation'),
   ],
