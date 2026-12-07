@@ -6,6 +6,8 @@ export type ImportProblem = {
   row: number;
   column: string;
   reason: ImportRowErrorCode | (typeof ENTRY_ERRORS)[keyof typeof ENTRY_ERRORS];
+  /** For a repeated line: the first row that had the same key. */
+  related?: number;
 };
 
 // The result of checking every row of a file (spec Q-IMP-3): refused as a whole
