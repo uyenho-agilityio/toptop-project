@@ -260,3 +260,32 @@ describe('previewTiktokIncomeImport: the rows it would save', () => {
     ]);
   });
 });
+
+describe('cross-Business refusal', () => {
+  const adminB = { businessId: 'biz-b', userId: 'user-b' };
+  const text = [
+    'ID đơn hàng/điều chỉnh,Loại giao dịch,Thời gian quyết toán đơn hàng,Tổng số tiền quyết toán',
+    'FAKE-4001,Đơn hàng,2026/11/30,5050',
+  ].join('\n');
+  const input = () => ({
+    shopId: shopA,
+    fileName: 'income_fake.csv',
+    fileSize: new TextEncoder().encode(text).length,
+    sheet: 'Chi tiết đơn hàng',
+    text,
+  });
+
+  it('should refuse a shop of another Business as not found, and write nothing', async () => {
+    await expect(
+      importTiktokIncome(testDb.db, adminB, input()),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(await rowsOf(tx => tx.select().from(settlementLine))).toEqual([]);
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toEqual([]);
+  });
+
+  it('should refuse a preview of a shop of another Business as not found', async () => {
+    await expect(
+      previewTiktokIncomeImport(testDb.db, adminB, input()),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

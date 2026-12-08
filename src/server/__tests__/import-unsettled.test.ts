@@ -187,3 +187,21 @@ describe('importTiktokUnsettled: refusing a file', () => {
     expect(await rowsOf(tx => tx.select().from(importBatch))).toEqual([]);
   });
 });
+
+describe('cross-Business refusal', () => {
+  const adminB = { businessId: 'biz-b', userId: 'user-b' };
+
+  it('should refuse a shop of another Business as not found, and write nothing', async () => {
+    await expect(
+      importTiktokUnsettled(testDb.db, adminB, {
+        shopId: shopA,
+        fileName: 'Onhold-unsettled-orders-fake.csv',
+        fileSize: 10,
+        sheet: 'Đơn hàng chưa quyết toán và kho',
+        text: csvOf([FIRST]),
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(await rowsOf(tx => tx.select().from(settlementLine))).toEqual([]);
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toEqual([]);
+  });
+});

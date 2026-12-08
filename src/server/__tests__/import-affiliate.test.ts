@@ -191,3 +191,28 @@ describe('importTiktokAffiliate: refusing a file', () => {
     expect(await rowsOf(tx => tx.select().from(importBatch))).toEqual([]);
   });
 });
+
+describe('cross-Business refusal', () => {
+  const adminB = { businessId: 'biz-b', userId: 'user-b' };
+  const input = () => ({
+    shopId: shopA,
+    fileName: 'affiliate_orders_fake.csv',
+    fileSize: 10,
+    sheet: 'Sheet1',
+    text: csvOf([FIRST]),
+  });
+
+  it('should refuse a shop of another Business as not found, and write nothing', async () => {
+    await expect(
+      importTiktokAffiliate(testDb.db, adminB, input()),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(await rowsOf(tx => tx.select().from(affiliateLine))).toEqual([]);
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toEqual([]);
+  });
+
+  it('should refuse a preview of a shop of another Business as not found', async () => {
+    await expect(
+      previewTiktokAffiliateImport(testDb.db, adminB, input()),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
