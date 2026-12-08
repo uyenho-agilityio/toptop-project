@@ -10,3 +10,4 @@ export * from './change-log';
 export * from './connection';
 export * from './manual-entry';
 export * from './import';
+export * from './import-history';

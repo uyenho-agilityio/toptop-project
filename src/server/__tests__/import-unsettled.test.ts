@@ -142,6 +142,22 @@ describe('importTiktokUnsettled: writing a file', () => {
     });
   });
 
+  it('should count every line unchanged when the same file is imported again, and add nothing', async () => {
+    await importText(csvOf([FIRST, SECOND]));
+    const again = await importText(csvOf([FIRST, SECOND]));
+
+    expect(again.counts).toMatchObject({
+      total: 2,
+      new: 0,
+      updated: 0,
+      unchanged: 2,
+    });
+    const lines = await rowsOf(tx => tx.select().from(settlementLine));
+    expect(lines).toHaveLength(2);
+    const batches = await rowsOf(tx => tx.select().from(importBatch));
+    expect(batches).toHaveLength(2);
+  });
+
   it('should update a line whose estimate changed, and keep the others', async () => {
     await importText(csvOf([FIRST]));
     const changed = [...FIRST.slice(0, 3), '6000', ...FIRST.slice(4)];

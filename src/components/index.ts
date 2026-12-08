@@ -29,3 +29,4 @@ export * from './MockAuthorize';
 export * from './ManualEntryForm';
 export * from './ShopFilter';
 export * from './ImportFile';
+export * from './ImportHistory';

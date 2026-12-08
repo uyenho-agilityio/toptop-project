@@ -1,0 +1,128 @@
+import { cleanup, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { renderWithIntl } from '../__tests__/intl';
+import { ImportHistory } from '.';
+import type { ImportBatchView, ImportHistoryPage } from '@/types';
+
+afterEach(cleanup);
+
+const ordersImport: ImportBatchView = {
+  id: 'batch-1',
+  createdAt: '2026-12-03T03:00:00.000Z',
+  fileKind: 'tiktok_shop_orders',
+  shopName: 'A TikTok',
+  fileName: 'orders-fake.csv',
+  totalRows: 3,
+  newRows: 2,
+  updatedRows: 1,
+  unchangedRows: 0,
+  importedByName: 'Lan Nguyen',
+  importedByEmail: 'lan@example.com',
+};
+
+const page = (
+  overrides: Partial<ImportHistoryPage> = {},
+): ImportHistoryPage => ({
+  batches: [ordersImport],
+  page: 1,
+  hasNext: false,
+  ...overrides,
+});
+
+describe('ImportHistory', () => {
+  it('should show the data type, shop, file, counts and who imported each file', () => {
+    renderWithIntl(<ImportHistory page={page()} />);
+
+    expect(screen.getAllByText('TikTok Shop orders').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('A TikTok').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('orders-fake.csv').length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('3 rows: 2 new, 1 updated, 0 unchanged').length,
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText('Lan Nguyen').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('lan@example.com').length).toBeGreaterThan(0);
+  });
+
+  it('should show the time of each import', () => {
+    renderWithIntl(<ImportHistory page={page()} />);
+
+    expect(screen.getAllByText(/Dec 3, 2026/).length).toBeGreaterThan(0);
+  });
+
+  it('should name the data type of every supported file kind', () => {
+    renderWithIntl(
+      <ImportHistory
+        page={page({
+          batches: [
+            ordersImport,
+            {
+              ...ordersImport,
+              id: 'batch-2',
+              fileKind: 'tiktok_shop_income',
+            },
+            {
+              ...ordersImport,
+              id: 'batch-3',
+              fileKind: 'tiktok_shop_unsettled',
+            },
+            {
+              ...ordersImport,
+              id: 'batch-4',
+              fileKind: 'tiktok_shop_affiliate',
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(
+      screen.getAllByText('TikTok Shop settlement (income)').length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('TikTok Shop unsettled orders').length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('TikTok Shop affiliate orders').length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('should cut a long file name and keep the full name in its title', () => {
+    const longName = `${'report-'.repeat(12)}fake.csv`;
+    renderWithIntl(
+      <ImportHistory
+        page={page({ batches: [{ ...ordersImport, fileName: longName }] })}
+      />,
+    );
+
+    const cell = screen.getAllByTitle(longName)[0];
+    expect(cell.className).toContain('truncate');
+  });
+
+  it('should show an empty note when no file has been imported', () => {
+    renderWithIntl(<ImportHistory page={page({ batches: [] })} />);
+
+    expect(
+      screen.getByText('No file has been imported yet.'),
+    ).toBeInTheDocument();
+  });
+
+  it('should link to the next page and keep the page number in the link', () => {
+    renderWithIntl(<ImportHistory page={page({ hasNext: true })} />);
+
+    expect(screen.getByRole('link', { name: 'Next' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('page=2'),
+    );
+    expect(screen.queryByRole('link', { name: 'Previous' })).toBeNull();
+  });
+
+  it('should link back to the previous page from the second page', () => {
+    renderWithIntl(<ImportHistory page={page({ page: 2 })} />);
+
+    expect(screen.getByRole('link', { name: 'Previous' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('page=1'),
+    );
+    expect(screen.getAllByText('Page 2').length).toBeGreaterThan(0);
+  });
+});

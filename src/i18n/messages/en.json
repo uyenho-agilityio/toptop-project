@@ -478,5 +478,28 @@
     "closePreview": "Close",
     "downloadProblems": "Download problems (CSV)",
     "downloadProblemsExcel": "Download problems (Excel)"
+  },
+  "ImportHistory": {
+    "title": "Import history",
+    "description": "Every import, newest first. A file imported again adds no rows.",
+    "empty": "No file has been imported yet.",
+    "columns": {
+      "when": "When",
+      "kind": "Data type",
+      "shop": "Shop",
+      "file": "File",
+      "rows": "Rows",
+      "importedBy": "Imported by"
+    },
+    "kinds": {
+      "tiktok_shop_orders": "TikTok Shop orders",
+      "tiktok_shop_income": "TikTok Shop settlement (income)",
+      "tiktok_shop_unsettled": "TikTok Shop unsettled orders",
+      "tiktok_shop_affiliate": "TikTok Shop affiliate orders"
+    },
+    "counts": "{total} rows: {new} new, {updated} updated, {unchanged} unchanged",
+    "previous": "Previous",
+    "next": "Next",
+    "pageLabel": "Page {page}"
   }
 }
