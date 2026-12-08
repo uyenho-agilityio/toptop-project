@@ -10,10 +10,17 @@ type SelectProps = {
   id?: string;
   /** Names the select for screen readers; the caller passes it. */
   'aria-label'?: string;
-  value: string;
+  /** The chosen value; with `defaultValue` instead, the select keeps its own choice. */
+  value?: string;
+  defaultValue?: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   options: readonly SelectOption[];
   disabled?: boolean;
+  /** Set when the value is invalid; the trigger then says so to screen readers. */
+  'aria-invalid'?: boolean;
+  /** The id of the hint or error text that describes the select. */
+  'aria-describedby'?: string;
   className?: string;
 };
 
@@ -32,19 +39,29 @@ export const Select = ({
   id,
   'aria-label': ariaLabel,
   value,
+  defaultValue,
   onChange,
+  onBlur,
   options,
   disabled,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
   className,
 }: SelectProps) => (
   <SelectPrimitive.Root
-    value={toItemValue(value)}
+    value={value === undefined ? undefined : toItemValue(value)}
+    defaultValue={
+      defaultValue === undefined ? undefined : toItemValue(defaultValue)
+    }
     onValueChange={next => onChange(fromItemValue(next))}
     disabled={disabled}
   >
     <SelectPrimitive.Trigger
       id={id}
       aria-label={ariaLabel}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
+      onBlur={onBlur}
       className={cn(
         'relative inline-flex h-control-sm min-h-control-sm w-full min-w-0 max-w-full items-center justify-between gap-sm overflow-hidden rounded-full border border-border bg-surface pr-9 pl-md text-sm font-semibold text-foreground shadow-xs transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-60',
         className,

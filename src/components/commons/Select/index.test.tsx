@@ -83,4 +83,62 @@ describe('Select', () => {
 
     expect(screen.queryByRole('option')).not.toBeInTheDocument();
   });
+
+  it('should mark the trigger invalid and link its description', () => {
+    render(
+      <Select
+        aria-label="Platform"
+        value=""
+        onChange={vi.fn()}
+        options={options}
+        aria-invalid
+        aria-describedby="platform-hint"
+      />,
+    );
+
+    const trigger = screen.getByRole('combobox', { name: 'Platform' });
+    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    expect(trigger).toHaveAttribute('aria-describedby', 'platform-hint');
+  });
+
+  it('should call onBlur when the trigger loses focus', async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    render(
+      <>
+        <Select
+          aria-label="Platform"
+          value=""
+          onChange={vi.fn()}
+          options={options}
+          onBlur={onBlur}
+        />
+        <button type="button">Next</button>
+      </>,
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Platform' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(onBlur).toHaveBeenCalled();
+  });
+
+  it('should start from defaultValue when no value is given', async () => {
+    const user = userEvent.setup();
+    render(
+      <Select
+        aria-label="Platform"
+        defaultValue="shopee"
+        onChange={vi.fn()}
+        options={options}
+      />,
+    );
+
+    expect(
+      screen.getByRole('combobox', { name: 'Platform' }),
+    ).toHaveTextContent('Shopee');
+    await user.click(screen.getByRole('combobox', { name: 'Platform' }));
+    expect(screen.getByRole('option', { name: 'Shopee' })).toBeInTheDocument();
+  });
 });
