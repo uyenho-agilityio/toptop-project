@@ -75,31 +75,31 @@ describe('ShopFilter', () => {
   it('should give the selects a fixed width, so the page does not jump when the text changes', () => {
     renderWithIntl(<ShopFilter shops={mixed} />);
 
-    // The box around each select carries the width, not the select's longest option.
+    // Each select carries its width, not the width of its longest option.
     const platform = screen.getByRole('combobox', { name: 'Platform' });
     const shop = screen.getByRole('combobox', { name: 'Shop' });
-    expect(platform.parentElement).toHaveClass('w-40');
-    expect(shop.parentElement).toHaveClass('w-56');
+    expect(platform).toHaveClass('w-40');
+    expect(shop).toHaveClass('w-56');
   });
 
-  it('should list All platforms and each platform with an active shop', () => {
+  it('should list All platforms and each platform with an active shop', async () => {
     renderWithIntl(<ShopFilter shops={mixed} />);
 
-    const platform = screen.getByRole('combobox', { name: 'Platform' });
+    await userEvent.click(screen.getByRole('combobox', { name: 'Platform' }));
     expect(
-      within(platform)
+      within(screen.getByRole('listbox'))
         .getAllByRole('option')
         .map(o => o.textContent),
     ).toEqual(['All platforms', 'TikTok Shop', 'Shopee']);
   });
 
-  it('should list only the shops of the chosen platform', () => {
+  it('should list only the shops of the chosen platform', async () => {
     url.search = 'platform=tiktok_shop';
     renderWithIntl(<ShopFilter shops={mixed} />);
 
-    const shop = screen.getByRole('combobox', { name: 'Shop' });
+    await userEvent.click(screen.getByRole('combobox', { name: 'Shop' }));
     expect(
-      within(shop)
+      within(screen.getByRole('listbox'))
         .getAllByRole('option')
         .map(o => o.textContent),
     ).toEqual(['All shops', 'Mộc Mạc Official', 'Mộc Mạc Gốm']);
@@ -108,10 +108,8 @@ describe('ShopFilter', () => {
   it('should write the platform to the URL when a platform is chosen', async () => {
     renderWithIntl(<ShopFilter shops={mixed} />);
 
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Platform' }),
-      'shopee',
-    );
+    await userEvent.click(screen.getByRole('combobox', { name: 'Platform' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Shopee' }));
 
     expect(String(url.replace.mock.calls[0][0])).toBe('/sales?platform=shopee');
   });
@@ -119,10 +117,8 @@ describe('ShopFilter', () => {
   it('should write the shop to the URL when a shop is chosen', async () => {
     renderWithIntl(<ShopFilter shops={mixed} />);
 
-    await userEvent.selectOptions(
-      screen.getByRole('combobox', { name: 'Shop' }),
-      SHOPEE_C.id,
-    );
+    await userEvent.click(screen.getByRole('combobox', { name: 'Shop' }));
+    await userEvent.click(screen.getByRole('option', { name: SHOPEE_C.name }));
 
     expect(String(url.replace.mock.calls[0][0])).toBe(
       `/sales?shop=${SHOPEE_C.id}`,

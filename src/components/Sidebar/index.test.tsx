@@ -104,7 +104,7 @@ describe('Sidebar', () => {
     );
   });
 
-  it('should show the Business as display only, with the one-Business note', () => {
+  it('should show the Business name as display only', () => {
     renderWithIntl(
       <Sidebar
         viewer={adminViewer}
@@ -115,8 +115,8 @@ describe('Sidebar', () => {
 
     expect(screen.getByText('Hoa Mai Store')).toBeInTheDocument();
     expect(
-      screen.getByText('An account belongs to one Business for now.'),
-    ).toBeInTheDocument();
+      screen.queryByText('An account belongs to one Business for now.'),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Hoa Mai Store/ }),
     ).not.toBeInTheDocument();

@@ -474,6 +474,48 @@ export const platformAuthState = pgTable(
 // Every table: `source_code` (`record_source`), `raw` (the original row, null for a
 // manual entry), money as whole VND in bigint (Q-ENG-7), tenant RLS (Q-FND-2).
 
+// One completed import of a platform file (spec m2-import-entry.md, T-37). It is
+// written in the same transaction as the rows it created or changed. A refused file
+// writes no batch, and no row, at all (Q-IMP-3).
+export const importBatch = pgTable(
+  'import_batch',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    fileKind: text().notNull(),
+    formatVersion: integer().notNull().default(1),
+    fileName: text().notNull(),
+    fileSize: integer().notNull(),
+    sheet: text(),
+    totalRows: integer().notNull(),
+    newRows: integer().notNull(),
+    updatedRows: integer().notNull(),
+    unchangedRows: integer().notNull(),
+    status: text().notNull(),
+    importedBy: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    createdAt: createdAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    // Target of the composite foreign keys from the rows an import writes.
+    unique('import_batch_business_id_id_key').on(table.businessId, table.id),
+    check('import_batch_status_check', sql`${table.status} in ('completed')`),
+    check(
+      'import_batch_file_kind_check',
+      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income', 'tiktok_shop_unsettled', 'tiktok_shop_affiliate')`,
+    ),
+    businessIsolation('import_batch_business_isolation'),
+  ],
+);
+
 // An order, keyed by shop and platform order id (Q-DUP-1). Its lines are below.
 export const salesOrder = pgTable(
   'sales_order',
@@ -490,11 +532,16 @@ export const salesOrder = pgTable(
     sourceCode: text()
       .notNull()
       .references(() => recordSource.code, { onDelete: 'restrict' }),
+    importId: uuid(),
     raw: jsonb(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   table => [
+    foreignKey({
+      columns: [table.businessId, table.importId],
+      foreignColumns: [importBatch.businessId, importBatch.id],
+    }).onDelete('restrict'),
     foreignKey({
       columns: [table.businessId, table.shopId],
       foreignColumns: [shop.businessId, shop.id],
@@ -526,17 +573,24 @@ export const orderLine = pgTable(
     lineNo: integer().notNull(),
     sku: text().notNull(),
     productName: text(),
+    // The variation of the SKU; with the SKU it is the line key of an import (Q-DUP-2).
+    variation: text(),
     quantity: integer().notNull(),
     unitPrice: bigint({ mode: 'number' }).notNull(),
     discount: bigint({ mode: 'number' }).notNull().default(0),
     sourceCode: text()
       .notNull()
       .references(() => recordSource.code, { onDelete: 'restrict' }),
+    importId: uuid(),
     raw: jsonb(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   table => [
+    foreignKey({
+      columns: [table.businessId, table.importId],
+      foreignColumns: [importBatch.businessId, importBatch.id],
+    }).onDelete('restrict'),
     foreignKey({
       columns: [table.businessId, table.salesOrderId],
       foreignColumns: [salesOrder.businessId, salesOrder.id],
@@ -574,11 +628,16 @@ export const adSpend = pgTable(
     sourceCode: text()
       .notNull()
       .references(() => recordSource.code, { onDelete: 'restrict' }),
+    importId: uuid(),
     raw: jsonb(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   table => [
+    foreignKey({
+      columns: [table.businessId, table.importId],
+      foreignColumns: [importBatch.businessId, importBatch.id],
+    }).onDelete('restrict'),
     foreignKey({
       columns: [table.businessId, table.shopId],
       foreignColumns: [shop.businessId, shop.id],
@@ -595,7 +654,9 @@ export const adSpend = pgTable(
 );
 
 // One line of a platform settlement (Q-DUP-1: shop, settlement id, order id or
-// line reference). Fees are signed, as the platform reports them.
+// line reference). Fees are signed, as the platform reports them. A line of the
+// income file has no settlement id; a line of the unsettled-orders file has no
+// settled date yet and is `unsettled` until a settlement line replaces it.
 export const settlementLine = pgTable(
   'settlement_line',
   {
@@ -604,8 +665,10 @@ export const settlementLine = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: 'restrict' }),
     shopId: uuid().notNull(),
-    settlementId: text().notNull(),
-    settledDate: date({ mode: 'string' }).notNull(),
+    settlementId: text(),
+    settledDate: date({ mode: 'string' }),
+    settlementStatus: text().notNull().default('settled'),
+    expectedSettleDate: date({ mode: 'string' }),
     platformOrderId: text(),
     lineReference: text(),
     grossAmount: bigint({ mode: 'number' }),
@@ -618,11 +681,16 @@ export const settlementLine = pgTable(
     sourceCode: text()
       .notNull()
       .references(() => recordSource.code, { onDelete: 'restrict' }),
+    importId: uuid(),
     raw: jsonb(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   table => [
+    foreignKey({
+      columns: [table.businessId, table.importId],
+      foreignColumns: [importBatch.businessId, importBatch.id],
+    }).onDelete('restrict'),
     foreignKey({
       columns: [table.businessId, table.shopId],
       foreignColumns: [shop.businessId, shop.id],
@@ -633,10 +701,89 @@ export const settlementLine = pgTable(
       table.settlementId,
       sql`coalesce(${table.platformOrderId}, ${table.lineReference})`,
     ),
+    // Lines of the income file (no settlement id): one per order and settled amount.
+    uniqueIndex('settlement_line_settled_file_key')
+      .on(
+        table.businessId,
+        table.shopId,
+        sql`coalesce(${table.platformOrderId}, ${table.lineReference})`,
+        table.settledDate,
+        table.netAmount,
+      )
+      .where(
+        sql`${table.settlementId} is null and ${table.settlementStatus} = 'settled'`,
+      ),
+    // Lines of the unsettled-orders file: one per order line, replaced when settled.
+    uniqueIndex('settlement_line_unsettled_key')
+      .on(
+        table.businessId,
+        table.shopId,
+        table.platformOrderId,
+        table.lineReference,
+      )
+      .where(sql`${table.settlementStatus} = 'unsettled'`),
     check(
       'settlement_line_reference_check',
       sql`${table.platformOrderId} is not null or ${table.lineReference} is not null`,
     ),
+    check(
+      'settlement_line_status_check',
+      sql`${table.settlementStatus} in ('settled', 'unsettled', 'replaced')`,
+    ),
+    check(
+      'settlement_line_settled_date_check',
+      sql`${table.settlementStatus} <> 'settled' or ${table.settledDate} is not null`,
+    ),
     businessIsolation('settlement_line_business_isolation'),
+  ],
+);
+
+// One SKU of an order paid to a creator (affiliate), from the affiliate orders file
+// (spec m2-import-entry, Q-DUP-1: shop, order id, SKU id). Commissions are whole VND and
+// null when the file leaves them blank. The commission is not a settlement line.
+export const affiliateLine = pgTable(
+  'affiliate_line',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    platformOrderId: text().notNull(),
+    skuId: text().notNull(),
+    productName: text(),
+    skuName: text(),
+    orderStatus: text().notNull(),
+    creatorName: text(),
+    paidAmount: bigint({ mode: 'number' }),
+    commissionEstimate: bigint({ mode: 'number' }),
+    commissionActual: bigint({ mode: 'number' }),
+    shopAdCommissionEstimate: bigint({ mode: 'number' }),
+    shopAdCommissionActual: bigint({ mode: 'number' }),
+    paidDate: date({ mode: 'string' }),
+    sourceCode: text()
+      .notNull()
+      .references(() => recordSource.code, { onDelete: 'restrict' }),
+    importId: uuid(),
+    raw: jsonb(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.importId],
+      foreignColumns: [importBatch.businessId, importBatch.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    uniqueIndex('affiliate_line_key').on(
+      table.businessId,
+      table.shopId,
+      table.platformOrderId,
+      table.skuId,
+    ),
+    businessIsolation('affiliate_line_business_isolation'),
   ],
 );

@@ -1,7 +1,12 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
-import { CHANGE_LOG_PATH, MANUAL_ENTRY_PATH, SHOPS_PATH } from '@/constants';
+import {
+  CHANGE_LOG_PATH,
+  IMPORT_PATH,
+  MANUAL_ENTRY_PATH,
+  SHOPS_PATH,
+} from '@/constants';
 import { Link } from '@/i18n';
 import { hasPermission, requireAccess } from '@/server';
 
@@ -20,6 +25,7 @@ const SettingsPage = async ({ params }: SettingsPageProps) => {
   const tLog = await getTranslations('ChangeLog');
   const tShops = await getTranslations('Shops');
   const tEntry = await getTranslations('ManualEntry');
+  const tImport = await getTranslations('Import');
 
   return (
     <div className="flex justify-center">
@@ -36,6 +42,25 @@ const SettingsPage = async ({ params }: SettingsPageProps) => {
                 </span>
                 <span className="text-muted-foreground text-sm">
                   {tShops('settingsDescription')}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className="text-muted-foreground size-icon-md shrink-0 transition-transform group-hover:translate-x-xs"
+              />
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={IMPORT_PATH}
+              className="group border-border bg-surface shadow-xs hover:bg-primary-soft focus-visible:ring-ring flex items-center justify-between gap-md rounded-xl border p-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <span className="flex min-w-0 flex-col gap-xs">
+                <span className="font-medium">
+                  {tImport('openFromSettings')}
+                </span>
+                <span className="text-muted-foreground text-sm">
+                  {tImport('settingsDescription')}
                 </span>
               </span>
               <ChevronRight

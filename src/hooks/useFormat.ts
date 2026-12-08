@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE, LOCALES } from '@/constants';
 import type { DateRange } from '@/types';
 import {
   formatDate,
+  formatDateTime,
   formatMonth,
   formatMoney,
   formatMoneyCompact,
@@ -24,6 +25,7 @@ export const useFormat = () => {
     formatNumber: (value: Amount, fractionDigits?: number) =>
       formatNumber(value, locale, fractionDigits),
     formatDate: (value: Date | string) => formatDate(value, locale),
+    formatDateTime: (value: string) => formatDateTime(value, locale),
     formatMonth: (value: string) => formatMonth(value, locale),
     formatRangeLabel: (range: DateRange) => formatRangeLabel(range, locale),
     weekdayLabels: () => getWeekdayLabels(locale),

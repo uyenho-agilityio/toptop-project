@@ -1,0 +1,457 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  createTestDb,
+  seedTwoBusinesses,
+  type TestDb,
+} from '../database/__tests__/test-db';
+import { withBusiness } from '../database/scope';
+import {
+  dataChangeLog,
+  importBatch,
+  member,
+  orderLine,
+  salesOrder,
+  shop,
+  user,
+} from '../database/tables';
+import {
+  importTiktokOrders,
+  previewTiktokOrdersImport,
+} from '../import-orders';
+
+// The orders import (T-37, spec m2-import-entry, Q-IMP-3, Q-IMP-10, Q-DUP-2). Every
+// test runs as the app role, so RLS is in force, as in production. The fixture is fake.
+
+const fixture = readFileSync(
+  resolve(
+    process.cwd(),
+    'src/server/__tests__/fixtures/tiktok-orders.fake.csv',
+  ),
+  'utf-8',
+);
+const headers = fixture
+  .split(/\r?\n/)[0]
+  .split(',')
+  .map(header => header.trim());
+
+const adminA = { businessId: 'biz-a', userId: 'user-a' };
+const adminB = { businessId: 'biz-b', userId: 'user-b' };
+const memberC = { businessId: 'biz-a', userId: 'user-c' };
+
+let testDb: TestDb;
+let shopA = '';
+let shopAInactive = '';
+
+// A file of the given rows, with the header line, a description line and the data.
+const csvOf = (rows: Array<Record<string, string>>) =>
+  [
+    headers.join(','),
+    'FAKE description row, skipped on import',
+    ...rows.map(row => headers.map(header => row[header] ?? '').join(',')),
+  ].join('\n');
+
+const baseRow = {
+  'Order ID': 'FAKE-2001',
+  'Order Status': 'Đã vận chuyển',
+  'SKU ID': '9000000101',
+  'Product Name': 'Fake B',
+  Variation: '',
+  Quantity: '2',
+  'SKU Unit Original Price': '100000',
+  'Created Time': '01/12/2026 09:00:00',
+  Recipient: 'FAKE PERSON',
+};
+
+const importText = (scope: typeof adminA, shopId: string, text: string) =>
+  importTiktokOrders(testDb.db, scope, {
+    shopId,
+    fileName: 'orders.csv',
+    sheet: null,
+    fileSize: new TextEncoder().encode(text).length,
+    text,
+  });
+
+const rowsOf = <T>(
+  run: (
+    tx: Parameters<Parameters<typeof withBusiness>[2]>[0]['tx'],
+  ) => Promise<T>,
+  scope = adminA,
+) => withBusiness(testDb.db, scope, ({ tx }) => run(tx));
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+}, 30_000);
+
+afterAll(async () => {
+  await testDb.client.close();
+});
+
+beforeEach(async () => {
+  await testDb.client.exec(`
+    reset role;
+    truncate order_line, sales_order, import_batch, data_change_log, member_permission, invitation, rate_limit, member, session, shop, organization, "user" cascade;
+  `);
+  await seedTwoBusinesses(testDb.db);
+  await testDb.db.insert(user).values({
+    id: 'user-c',
+    name: 'Minh',
+    email: 'minh@example.com',
+  });
+  await testDb.db.insert(member).values({
+    id: 'member-c',
+    organizationId: 'biz-a',
+    userId: 'user-c',
+    role: 'user',
+  });
+  const shops = await testDb.db.select().from(shop);
+  shopA = shops.find(row => row.name === 'A TikTok')!.id;
+  shopAInactive = shops.find(row => row.name === 'A Shopee')!.id;
+  await testDb.client.exec(
+    `update shop set status = 'inactive' where id = '${shopAInactive}';`,
+  );
+  await testDb.actAsApp();
+});
+
+describe('importTiktokOrders: writing a file', () => {
+  it('should save the orders and lines of the file, with the batch and its change-log entry', async () => {
+    const result = await importText(adminA, shopA, fixture);
+
+    expect(result.counts).toEqual({
+      total: 3,
+      new: 3,
+      updated: 0,
+      unchanged: 0,
+      notInFile: 0,
+    });
+
+    const [batch] = await rowsOf(tx => tx.select().from(importBatch));
+    expect(batch).toMatchObject({
+      id: result.batchId,
+      shopId: shopA,
+      fileKind: 'tiktok_shop_orders',
+      fileName: 'orders.csv',
+      sheet: null,
+      totalRows: 3,
+      newRows: 3,
+      status: 'completed',
+      importedBy: 'user-a',
+    });
+
+    const orders = await rowsOf(tx => tx.select().from(salesOrder));
+    expect(orders).toHaveLength(2);
+    expect(orders.every(order => order.sourceCode === 'import_file')).toBe(
+      true,
+    );
+    expect(orders.every(order => order.importId === result.batchId)).toBe(true);
+
+    const lines = await rowsOf(tx => tx.select().from(orderLine));
+    expect(lines).toHaveLength(3);
+    expect(lines.every(line => line.importId === result.batchId)).toBe(true);
+
+    const log = await rowsOf(tx => tx.select().from(dataChangeLog));
+    expect(log).toEqual([
+      expect.objectContaining({
+        action: 'import.completed',
+        recordType: 'import',
+        recordId: result.batchId,
+      }),
+    ]);
+  });
+
+  it('should count every line unchanged when the same file is imported again', async () => {
+    await importText(adminA, shopA, fixture);
+    const again = await importText(adminA, shopA, fixture);
+
+    expect(again.counts).toMatchObject({ new: 0, updated: 0, unchanged: 3 });
+    const lines = await rowsOf(tx => tx.select().from(orderLine));
+    expect(lines).toHaveLength(3);
+  });
+
+  it('should update a changed line in place and keep the lines the file no longer has', async () => {
+    await importText(adminA, shopA, fixture);
+    const changed = await importText(
+      adminA,
+      shopA,
+      csvOf([
+        {
+          'Order ID': 'FAKE-1001',
+          'Order Status': 'Đã vận chuyển',
+          'SKU ID': '9000000001',
+          'Product Name': 'Fake product A',
+          Variation: 'Mặc định',
+          Quantity: '5',
+          'SKU Unit Original Price': '100000',
+          'Created Time': '01/12/2026 09:00:00',
+        },
+      ]),
+    );
+
+    expect(changed.counts).toEqual({
+      total: 1,
+      new: 0,
+      updated: 1,
+      unchanged: 0,
+      notInFile: 1,
+    });
+    const lines = await rowsOf(tx => tx.select().from(orderLine));
+    expect(lines).toHaveLength(3);
+    const first = lines.find(line => line.sku === '9000000001');
+    expect(first).toMatchObject({
+      quantity: 5,
+      lineNo: 1,
+      importId: changed.batchId,
+    });
+  });
+
+  it('should add a new line to a stored order with the next line number', async () => {
+    await importText(adminA, shopA, fixture);
+    const extra = await importText(
+      adminA,
+      shopA,
+      csvOf([
+        {
+          'Order ID': 'FAKE-1001',
+          'Order Status': 'Đã vận chuyển',
+          'SKU ID': '9000000007',
+          Quantity: '1',
+          'SKU Unit Original Price': '30000',
+          'Created Time': '01/12/2026 09:00:00',
+        },
+      ]),
+    );
+
+    expect(extra.counts).toMatchObject({ new: 1, notInFile: 2 });
+    const lines = await rowsOf(tx => tx.select().from(orderLine));
+    const added = lines.find(line => line.sku === '9000000007');
+    expect(added?.lineNo).toBe(3);
+  });
+
+  it('should save no buyer column in a stored row', async () => {
+    await importText(adminA, shopA, csvOf([{ ...baseRow, Quantity: '2' }]));
+
+    const [line] = await rowsOf(tx => tx.select().from(orderLine));
+    expect(line.raw).not.toHaveProperty('Recipient');
+    expect(line.raw).toMatchObject({ 'Order ID': 'FAKE-2001' });
+  });
+});
+
+describe('importTiktokOrders: refusing a file', () => {
+  it('should refuse a file with a row problem and write nothing', async () => {
+    await expect(
+      importText(
+        adminA,
+        shopA,
+        csvOf([{ ...baseRow, 'Order Status': 'Chờ xử lý' }]),
+      ),
+    ).rejects.toMatchObject({
+      status: 422,
+      problems: [{ row: 3, column: 'Order Status', reason: 'invalidStatus' }],
+    });
+
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
+    expect(await rowsOf(tx => tx.select().from(salesOrder))).toHaveLength(0);
+  });
+
+  it('should measure the file itself, not the size the client declares', async () => {
+    const oversized = `${fixture}${'x'.repeat(10 * 1024 * 1024)}`;
+
+    await expect(
+      importTiktokOrders(testDb.db, adminA, {
+        shopId: shopA,
+        fileName: 'orders.csv',
+        sheet: null,
+        fileSize: 1024,
+        text: oversized,
+      }),
+    ).rejects.toMatchObject({
+      status: 422,
+      message: 'The file is larger than 10 MB',
+    });
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
+  });
+
+  it('should import an xlsx file as the CSV text of its sheet, and record the sheet on its batch', async () => {
+    const result = await importTiktokOrders(testDb.db, adminA, {
+      shopId: shopA,
+      fileName: 'orders.xlsx',
+      fileSize: 1,
+      sheet: 'Orders',
+      text: fixture,
+    });
+
+    expect(result.counts).toMatchObject({ new: 3 });
+    const [batch] = await rowsOf(tx => tx.select().from(importBatch));
+    expect(batch.sheet).toBe('Orders');
+  });
+
+  it('should refuse an xlsx file that comes without a sheet', async () => {
+    await expect(
+      importTiktokOrders(testDb.db, adminA, {
+        shopId: shopA,
+        fileName: 'orders.xlsx',
+        fileSize: 1,
+        sheet: null,
+        text: fixture,
+      }),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+
+  it('should store the measured size of the file on its batch, whatever size the client declared', async () => {
+    const result = await importTiktokOrders(testDb.db, adminA, {
+      shopId: shopA,
+      fileName: 'orders.csv',
+      sheet: null,
+      fileSize: 1,
+      text: fixture,
+    });
+
+    const [batch] = await rowsOf(tx => tx.select().from(importBatch));
+    expect(batch.id).toBe(result.batchId);
+    expect(batch.fileSize).toBe(new TextEncoder().encode(fixture).length);
+  });
+
+  it('should refuse a file that is neither CSV nor Excel', async () => {
+    await expect(
+      importTiktokOrders(testDb.db, adminA, {
+        shopId: shopA,
+        fileName: 'orders.xls',
+        fileSize: 10,
+        sheet: null,
+        text: fixture,
+      }),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+
+  it('should refuse a file without the required columns', async () => {
+    await expect(
+      importText(adminA, shopA, 'Order ID,Quantity\nFAKE-1,2'),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+
+  it('should refuse a shop that is inactive', async () => {
+    await expect(
+      importText(adminA, shopAInactive, fixture),
+    ).rejects.toMatchObject({ status: 422, message: 'This shop is inactive' });
+  });
+
+  it('should refuse a user who is not an Admin', async () => {
+    await expect(importText(memberC, shopA, fixture)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
+  });
+
+  it('should refuse a shop of another Business as not found', async () => {
+    await expect(importText(adminB, shopA, fixture)).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+});
+
+describe('previewTiktokOrdersImport', () => {
+  const previewText = (text: string, shopId = shopA) =>
+    previewTiktokOrdersImport(testDb.db, adminA, {
+      shopId,
+      fileName: 'orders.csv',
+      sheet: null,
+      fileSize: new TextEncoder().encode(text).length,
+      text,
+    });
+
+  it('should report the counts and the first rows the import would save, and write nothing', async () => {
+    const preview = await previewText(fixture);
+
+    expect(preview.counts).toEqual({
+      total: 3,
+      new: 3,
+      updated: 0,
+      unchanged: 0,
+      notInFile: 0,
+    });
+    expect(preview.rows.map(row => [row.row, row.change])).toEqual([
+      [3, 'new'],
+      [4, 'new'],
+      [5, 'new'],
+    ]);
+    expect(preview.rows[0]).toMatchObject({
+      platformOrderId: 'FAKE-1001',
+      sku: '9000000001',
+    });
+    expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
+    expect(await rowsOf(tx => tx.select().from(salesOrder))).toHaveLength(0);
+  });
+
+  it('should show a stored line that the file changes as updated', async () => {
+    await importText(adminA, shopA, fixture);
+    const preview = await previewText(
+      csvOf([
+        {
+          'Order ID': 'FAKE-1001',
+          'Order Status': 'Đã vận chuyển',
+          'SKU ID': '9000000001',
+          'Product Name': 'Fake product A',
+          Variation: 'Mặc định',
+          Quantity: '5',
+          'SKU Unit Original Price': '100000',
+          'Created Time': '01/12/2026 09:00:00',
+        },
+      ]),
+    );
+
+    expect(preview.counts).toMatchObject({ updated: 1, notInFile: 1 });
+    expect(preview.rows).toEqual([
+      expect.objectContaining({ row: 3, change: 'updated' }),
+    ]);
+  });
+
+  it('should show the stored and the new values of an updated line side by side', async () => {
+    await importText(adminA, shopA, fixture);
+    const preview = await previewText(
+      csvOf([
+        {
+          'Order ID': 'FAKE-1001',
+          'Order Status': 'Đã vận chuyển',
+          'SKU ID': '9000000001',
+          'Product Name': 'Fake product A',
+          Variation: 'Mặc định',
+          Quantity: '5',
+          'SKU Unit Original Price': '100000',
+          'Created Time': '01/12/2026 09:00:00',
+        },
+      ]),
+    );
+
+    expect(preview.rows[0]).toMatchObject({
+      row: 3,
+      change: 'updated',
+      before: { fields: { quantity: 2 } },
+      after: { fields: { quantity: 5 } },
+    });
+  });
+
+  it('should refuse a file with a row problem, as the import does', async () => {
+    await expect(
+      previewText(csvOf([{ ...baseRow, 'Order Status': 'Chờ xử lý' }])),
+    ).rejects.toMatchObject({
+      status: 422,
+      problems: [{ row: 3, column: 'Order Status', reason: 'invalidStatus' }],
+    });
+  });
+
+  it('should show at most 20 rows, while the counts cover every row', async () => {
+    const many = csvOf(
+      Array.from({ length: 25 }, (_, index) => ({
+        ...baseRow,
+        'Order ID': `FAKE-3${String(index).padStart(3, '0')}`,
+      })),
+    );
+
+    const preview = await previewText(many);
+
+    expect(preview.counts.total).toBe(25);
+    expect(preview.rows).toHaveLength(20);
+  });
+});

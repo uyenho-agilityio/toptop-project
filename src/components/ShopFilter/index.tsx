@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, type ChangeEvent } from 'react';
+import { useCallback } from 'react';
 import { Select, type SelectOption } from '@/components/commons';
 import { ALL_FILTER_VALUE, SHOP_PLATFORM_LABELS } from '@/constants';
 import { useShopFilter } from '@/hooks';
@@ -33,15 +33,11 @@ export const ShopFilter = ({ shops, className }: ShopFilterProps) => {
   ];
 
   const handlePlatformChange = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) =>
-      setPlatform(platformFromValue(event.target.value)),
+    (value: string) => setPlatform(platformFromValue(value)),
     [setPlatform],
   );
   const handleShopChange = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) =>
-      setShop(
-        event.target.value === ALL_FILTER_VALUE ? null : event.target.value,
-      ),
+    (value: string) => setShop(value === ALL_FILTER_VALUE ? null : value),
     [setShop],
   );
 

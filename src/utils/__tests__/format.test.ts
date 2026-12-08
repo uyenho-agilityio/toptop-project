@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatDate,
+  formatDateTime,
   formatMonth,
   formatMoney,
   formatMoneyCompact,
@@ -121,5 +122,14 @@ describe('formatMonth', () => {
 
   it('should refuse a day that does not exist', () => {
     expect(() => formatMonth('2026-02-30', 'en')).toThrow(RangeError);
+  });
+});
+
+describe('formatDateTime', () => {
+  it('should write the date and the Vietnam time of a moment', () => {
+    // 18:30 UTC on Nov 26 is 01:30 on Nov 27 in Vietnam (UTC+7).
+    const moment = '2026-11-26T18:30:00Z';
+    expect(formatDateTime(moment, 'vi')).toBe('27/11/2026 01:30');
+    expect(formatDateTime(moment, 'en')).toBe('Nov 27, 2026 01:30');
   });
 });

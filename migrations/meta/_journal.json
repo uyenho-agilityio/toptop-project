@@ -99,6 +99,55 @@
       "when": 1796375094658,
       "tag": "0013_manual_entry_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796620377278,
+      "tag": "0014_lame_franklin_richards",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796625943719,
+      "tag": "0015_natural_the_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796639547204,
+      "tag": "0016_overconfident_thunderbolt_ross",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796639677632,
+      "tag": "0017_safe_pretty_boy",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796640384891,
+      "tag": "0018_greedy_sentinel",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796641818526,
+      "tag": "0019_faulty_switch",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796649776998,
+      "tag": "0020_fluffy_pepper_potts",
+      "breakpoints": true
     }
   ]
 }

@@ -20,7 +20,6 @@
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
     "business": "Doanh nghiệp",
-    "oneBusiness": "Hiện tại mỗi tài khoản thuộc một Doanh nghiệp.",
     "settings": "Cài đặt",
     "askAi": "Hỏi AI",
     "comingSoonHint": "Sắp ra mắt",
@@ -48,7 +47,6 @@
     "points": "{value} điểm %"
   },
   "Overview": {
-    "platforms": "TikTok Shop · Shopee",
     "orders": "Đơn hàng",
     "ordersHint": "Mọi đơn trong kỳ, kể cả đơn hủy và đơn hoàn.",
     "revenue": "Doanh thu",
@@ -403,5 +401,81 @@
     },
     "openFromSettings": "Thêm bản ghi thủ công",
     "settingsDescription": "Nhập một đơn hàng, một dòng chi phí quảng cáo hoặc một dòng đối soát."
+  },
+  "Import": {
+    "title": "Nhập tệp",
+    "description": "Tải tệp báo cáo từ Seller Center về và giữ nguyên tệp. Chưa có gì được lưu cho đến khi bạn xác nhận.",
+    "openFromSettings": "Nhập tệp",
+    "settingsDescription": "Tải tệp báo cáo của sàn cho một gian hàng.",
+    "shopLabel": "Gian hàng",
+    "chooseShop": "Chọn gian hàng",
+    "noShops": "Hãy thêm một gian hàng đang hoạt động trước. Tệp được nhập vào một gian hàng.",
+    "pickShopFirst": "Chọn gian hàng trước khi tải tệp lên.",
+    "fileLabel": "Tệp báo cáo",
+    "dropTitle": "Kéo tệp vào đây hoặc chọn tệp",
+    "dropHint": "CSV (.csv) hoặc Excel (.xlsx), tối đa 10 MB. Chưa hỗ trợ tệp .xls cũ.",
+    "sheetLabel": "Trang tính",
+    "chooseSheet": "Chọn trang tính",
+    "chooseFile": "Chọn tệp",
+    "accepted": "{name} đã sẵn sàng để nhập.",
+    "refused": "{name} chưa được chấp nhận. Hãy sửa tệp rồi tải lên lại.",
+    "errors": {
+      "unsupportedType": "Loại tệp này chưa được hỗ trợ. Hãy dùng tệp CSV (.csv) hoặc Excel (.xlsx).",
+      "tooLarge": "Tệp lớn hơn 10 MB. Hãy tải lại báo cáo từ Seller Center với khoảng thời gian ngắn hơn.",
+      "noRows": "Tệp không có dòng dữ liệu nào.",
+      "tooManyRows": "Tệp có hơn 20.000 dòng dữ liệu. Hãy tải báo cáo với khoảng thời gian ngắn hơn.",
+      "notUtf8": "Tệp không phải UTF-8. Hãy lưu lại dưới dạng CSV UTF-8 rồi tải lên lại.",
+      "noSheet": "Bảng tính không có trang nào.",
+      "sheetRequired": "Hãy chọn trang cần nhập.",
+      "sheetNotFound": "Trang đã chọn không có trong bảng tính này.",
+      "missingColumns": "Tệp thiếu cột bắt buộc: {columns}.",
+      "unreadable": "Không đọc được tệp Excel. Hãy lưu lại dưới dạng .xlsx rồi tải lên lại."
+    },
+    "rowErrors": {
+      "required": "Ô này bắt buộc.",
+      "wholeNumber": "Phải là số nguyên.",
+      "positive": "Phải là số nguyên lớn hơn 0.",
+      "nonNegative": "Phải từ 0 trở lên.",
+      "invalidTime": "Dùng dạng ngày như 2/12/2026 09:30:00.",
+      "invalidStatus": "Trạng thái này chưa được hỗ trợ.",
+      "duplicateKey": "Dòng này trùng với dòng {related}.",
+      "orderConflict": "Trạng thái hoặc thời gian tạo khác dòng {related} của cùng đơn."
+    },
+    "imported": "Đã nhập {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
+    "problemLine": "Dòng {row}, cột {column}: {reason}",
+    "importFailed": "Tệp chưa được nhập. Chưa lưu gì; hãy sửa tệp hoặc thử lại.",
+    "previewButton": "Xem trước",
+    "confirmButton": "Xác nhận",
+    "cancelButton": "Hủy",
+    "previewSummary": "Lần nhập này lưu {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
+    "previewColumns": {
+      "row": "Dòng",
+      "order": "Đơn",
+      "sku": "SKU",
+      "change": "Thay đổi",
+      "date": "Ngày",
+      "amount": "Số tiền"
+    },
+    "previewMore": "Đang hiển thị {shown} trên {total} dòng.",
+    "problemsMore": "Đang hiển thị {shown} trên {total} lỗi. Tải danh sách để xem tất cả.",
+    "valueNames": {
+      "status": "Trạng thái",
+      "orderTime": "Thời gian tạo",
+      "productName": "Tên sản phẩm",
+      "quantity": "Số lượng",
+      "unitPrice": "Đơn giá",
+      "discount": "Giảm giá"
+    },
+    "valueLine": "{field}: {from} → {to}",
+    "changes": {
+      "new": "Mới",
+      "updated": "Cập nhật",
+      "unchanged": "Không đổi"
+    },
+    "previewTitle": "Kiểm tra trước khi nhập",
+    "saving": "Đang nhập…",
+    "closePreview": "Đóng",
+    "downloadProblems": "Tải danh sách lỗi (CSV)",
+    "downloadProblemsExcel": "Tải danh sách lỗi (Excel)"
   }
 }

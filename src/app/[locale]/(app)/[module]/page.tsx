@@ -143,7 +143,6 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
                 : formatNumber(value, locale)
             }
             change={isOpen ? change : undefined}
-            sub={t('platforms')}
             explanation={t(`${card.label}Hint`)}
             href={`/${card.module}`}
             isOpen={isOpen}

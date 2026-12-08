@@ -155,9 +155,6 @@ export const Sidebar = ({
           <p className="truncate text-sm font-semibold">
             {viewer.business.name}
           </p>
-          <p className="mt-xs text-xs text-muted-foreground">
-            {t('oneBusiness')}
-          </p>
         </div>
       </div>
 
