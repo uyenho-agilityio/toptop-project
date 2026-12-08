@@ -62,3 +62,19 @@ export const IMPORT_PREVIEW_ROWS = 20;
 
 // Most row problems the page lists; the CSV download holds them all.
 export const IMPORT_PROBLEM_ROWS = 20;
+
+// Every file kind an import writes, in the order the history labels them (T-38).
+export const IMPORT_FILE_KINDS = [
+  IMPORT_FILE_KIND,
+  IMPORT_INCOME_FILE_KIND,
+  IMPORT_UNSETTLED_FILE_KIND,
+  IMPORT_AFFILIATE_FILE_KIND,
+] as const;
+export type ImportFileKind = (typeof IMPORT_FILE_KINDS)[number];
+
+// Imports per page of the import history (T-38, spec: 20 per page, newest first).
+export const IMPORT_HISTORY_PAGE_SIZE = 20;
+
+// The highest page the history accepts, so a huge page number is refused instead of
+// reaching the database.
+export const IMPORT_HISTORY_MAX_PAGE = 10_000;

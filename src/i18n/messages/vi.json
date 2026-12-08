@@ -478,5 +478,28 @@
     "closePreview": "Đóng",
     "downloadProblems": "Tải danh sách lỗi (CSV)",
     "downloadProblemsExcel": "Tải danh sách lỗi (Excel)"
+  },
+  "ImportHistory": {
+    "title": "Lịch sử nhập",
+    "description": "Mọi lần nhập, mới nhất trước. Nhập lại một file không thêm dòng nào.",
+    "empty": "Chưa có file nào được nhập.",
+    "columns": {
+      "when": "Thời gian",
+      "kind": "Loại dữ liệu",
+      "shop": "Shop",
+      "file": "File",
+      "rows": "Số dòng",
+      "importedBy": "Người nhập"
+    },
+    "kinds": {
+      "tiktok_shop_orders": "Đơn hàng TikTok Shop",
+      "tiktok_shop_income": "Quyết toán (thu nhập) TikTok Shop",
+      "tiktok_shop_unsettled": "Đơn chưa quyết toán TikTok Shop",
+      "tiktok_shop_affiliate": "Đơn affiliate TikTok Shop"
+    },
+    "counts": "{total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi",
+    "previous": "Trước",
+    "next": "Sau",
+    "pageLabel": "Trang {page}"
   }
 }
