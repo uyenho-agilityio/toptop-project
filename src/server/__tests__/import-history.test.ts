@@ -7,6 +7,7 @@ import {
 } from '../database/__tests__/test-db';
 import { importBatch, member, shop, user } from '../database/tables';
 import { listImportHistory } from '../import-history';
+import { invitationScopeFor } from '../invitations';
 
 // The import history (T-38, spec m2-import-entry, Behavior "Duplicates and import
 // history"): one row per completed import, newest first, 20 per page, Admin only,
@@ -185,9 +186,52 @@ describe('listImportHistory', () => {
     expect(page.batches.map(row => row.fileName)).toEqual(['orders-fake.csv']);
   });
 
-  it('should refuse a user who is not an Admin', async () => {
+  it('should refuse a user who is not an Admin with HTTP 403', async () => {
     await seed([batch()]);
 
-    await expect(list(1, userC)).rejects.toThrow();
+    await expect(list(1, userC)).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('should show Business B its own imports only, while Business A imports exist', async () => {
+    await seed([
+      batch({ fileName: 'a-orders.csv' }),
+      batch({
+        businessId: 'biz-b',
+        shopId: shopB,
+        importedBy: 'user-b',
+        fileName: 'b-orders.csv',
+      }),
+    ]);
+
+    const page = await list(1, { businessId: 'biz-b', userId: 'user-b' });
+
+    expect(page.batches.map(row => row.fileName)).toEqual(['b-orders.csv']);
+    expect(page.batches[0].shopName).toBe('B TikTok');
+  });
+
+  it('should refuse a scope the caller is not a member of', async () => {
+    await seed([batch()]);
+
+    await expect(
+      list(1, { businessId: 'biz-b', userId: 'user-a' }),
+    ).rejects.toThrow('not a member of this Business');
+  });
+
+  it('should resolve the caller Business from its membership, then list only that Business', async () => {
+    await seed([
+      batch({ fileName: 'a-orders.csv' }),
+      batch({
+        businessId: 'biz-b',
+        shopId: shopB,
+        importedBy: 'user-b',
+        fileName: 'b-orders.csv',
+      }),
+    ]);
+
+    const scope = await invitationScopeFor(testDb.db, 'user-b');
+    const page = await listImportHistory(testDb.db, scope);
+
+    expect(scope).toEqual({ businessId: 'biz-b', userId: 'user-b' });
+    expect(page.batches.map(row => row.fileName)).toEqual(['b-orders.csv']);
   });
 });
