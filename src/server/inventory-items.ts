@@ -1,0 +1,401 @@
+import 'server-only';
+
+import {
+  and,
+  asc,
+  eq,
+  ilike,
+  isNull,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
+import {
+  INVENTORY_GENERATED_CODE_ATTEMPTS,
+  INVENTORY_ITEM_RECORD_TYPE,
+  type InventoryItemStatus,
+} from '@/constants';
+import type {
+  CreateInventoryItemInput,
+  UpdateInventoryItemInput,
+} from '@/schemas';
+import type {
+  BusinessScope,
+  InventoryItemView,
+  InventoryListFilter,
+  InventoryListPage,
+} from '@/types';
+import { escapeLikePattern, generateSkuCode, itemVariantText } from '@/utils';
+import { recordChange } from './change-log';
+import {
+  isUniqueViolation,
+  withBusiness,
+  type BusinessContext,
+  type TenantDatabase,
+} from './database';
+import { product, productCategory, sku } from './database/tables';
+import { assertAdmin, canOpenModule } from './module-access';
+
+// Inventory items (T-64, spec m3-catalog, Q-CAT-1 to Q-CAT-6, Q-PERM-1). Every function
+// runs inside `withBusiness`, so it only sees the caller's Business. The list needs the
+// `inventory` permission; writes need the Admin role (checked here, not only in the
+// route). Items are deactivated, never deleted (Q-CAT-6).
+
+export class InventoryItemError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const NOT_FOUND = 'Item not found';
+const CODE_TAKEN = 'An item with this code already exists in this Business';
+const NO_ACCESS = 'No access to the inventory';
+
+type Context = BusinessContext;
+
+// The columns of one item row: the item, its product and the product's category.
+const selectItems = (context: Context, conditions: (SQL | undefined)[]) =>
+  context.tx
+    .select({
+      id: sku.id,
+      productId: sku.productId,
+      productName: product.name,
+      optionValues: sku.optionValues,
+      code: sku.code,
+      unit: sku.unit,
+      salePrice: sku.salePrice,
+      manualReorderLevel: sku.manualReorderLevel,
+      status: sku.status,
+      categoryId: product.categoryId,
+      categoryName: productCategory.name,
+    })
+    .from(sku)
+    .innerJoin(
+      product,
+      and(
+        eq(product.businessId, sku.businessId),
+        eq(product.id, sku.productId),
+      ),
+    )
+    .leftJoin(
+      productCategory,
+      and(
+        eq(productCategory.businessId, product.businessId),
+        eq(productCategory.id, product.categoryId),
+      ),
+    )
+    .where(and(eq(sku.businessId, context.businessId), ...conditions))
+    .orderBy(asc(product.name), asc(sku.code));
+
+type ItemRow = Awaited<ReturnType<typeof selectItems>>[number];
+
+// The view the list and the API send. Stock and the main supplier are not known yet
+// (T-72, T-76), so they are null, and the item has no opening stock until the ledger
+// exists. No purchase money is ever part of it (Q-PERM-1).
+const toView = (row: ItemRow): InventoryItemView => ({
+  id: row.id,
+  productId: row.productId,
+  name: row.productName,
+  variant: itemVariantText(row.optionValues),
+  code: row.code,
+  categoryId: row.categoryId ?? null,
+  categoryName: row.categoryName ?? null,
+  unit: row.unit,
+  sellingPrice: row.salePrice ?? null,
+  mainSupplierName: null,
+  stock: null,
+  reorderLevel: row.manualReorderLevel ?? null,
+  status: row.status as InventoryItemStatus,
+  openingStockEntered: false,
+});
+
+// One item of the caller's Business by id. Another Business's item is not found.
+const findItem = async (context: Context, skuId: string) => {
+  const [row] = await selectItems(context, [eq(sku.id, skuId)]).limit(1);
+  if (!row) throw new InventoryItemError(404, NOT_FOUND);
+  return toView(row);
+};
+
+// Whether another item of the Business already uses this code, ignoring case and
+// surrounding spaces (Q-CAT-4). The unique index is the last guard.
+const isCodeTaken = async (
+  { tx, businessId }: Context,
+  code: string,
+  exceptSkuId?: string,
+) => {
+  const [row] = await tx
+    .select({ id: sku.id })
+    .from(sku)
+    .where(
+      and(
+        eq(sku.businessId, businessId),
+        sql`lower(btrim(${sku.code})) = ${code.trim().toLowerCase()}`,
+        exceptSkuId ? ne(sku.id, exceptSkuId) : undefined,
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+};
+
+// A code the Business does not use yet, for an item saved with no code (Q-CAT-4).
+const freeGeneratedCode = async (context: Context): Promise<string> => {
+  for (
+    let attempt = 0;
+    attempt < INVENTORY_GENERATED_CODE_ATTEMPTS;
+    attempt++
+  ) {
+    const candidate = generateSkuCode();
+    if (!(await isCodeTaken(context, candidate))) return candidate;
+  }
+  throw new InventoryItemError(409, CODE_TAKEN);
+};
+
+// The category with this name in the Business, created on first use. An empty name
+// means no category (Uncategorised, Q-CAT-5).
+const resolveCategoryId = async (
+  { tx, businessId }: Context,
+  name: string,
+): Promise<string | null> => {
+  if (name === '') return null;
+  const [existing] = await tx
+    .select({ id: productCategory.id })
+    .from(productCategory)
+    .where(
+      and(
+        eq(productCategory.businessId, businessId),
+        sql`lower(btrim(${productCategory.name})) = ${name.trim().toLowerCase()}`,
+      ),
+    )
+    .limit(1);
+  if (existing) return existing.id;
+
+  const [created] = await tx
+    .insert(productCategory)
+    .values({ businessId, name })
+    .returning({ id: productCategory.id });
+  return created.id;
+};
+
+const createItemIn = async (
+  context: Context,
+  input: CreateInventoryItemInput,
+): Promise<InventoryItemView> => {
+  await assertAdmin(context);
+  if (input.code !== '' && (await isCodeTaken(context, input.code)))
+    throw new InventoryItemError(409, CODE_TAKEN);
+  const code =
+    input.code !== '' ? input.code : await freeGeneratedCode(context);
+  const categoryId = await resolveCategoryId(context, input.category);
+
+  const [productRow] = await context.tx
+    .insert(product)
+    .values({ businessId: context.businessId, name: input.name, categoryId })
+    .returning({ id: product.id });
+  const [skuRow] = await context.tx
+    .insert(sku)
+    .values({
+      businessId: context.businessId,
+      productId: productRow.id,
+      code,
+      unit: input.unit,
+      salePrice: input.sellingPrice,
+      status: 'active',
+    })
+    .returning({ id: sku.id });
+
+  await recordChange(context, {
+    action: 'inventory_item.created',
+    recordType: INVENTORY_ITEM_RECORD_TYPE,
+    recordId: skuRow.id,
+    after: {
+      name: input.name,
+      unit: input.unit,
+      code,
+      category: input.category || null,
+      sellingPrice: input.sellingPrice,
+      status: 'active',
+    },
+  });
+  return findItem(context, skuRow.id);
+};
+
+// The fields the change log records for an item (the product name and category are
+// shared by its product, so they are logged with it).
+const loggedFields = (view: InventoryItemView) => ({
+  name: view.name,
+  unit: view.unit,
+  code: view.code,
+  category: view.categoryName,
+  sellingPrice: view.sellingPrice,
+  status: view.status,
+});
+
+type Fields = ReturnType<typeof loggedFields>;
+
+// Only the fields that differ, before and after (Q-LOG-1: the change, not a copy).
+const changedOf = (
+  before: Fields,
+  after: Fields,
+  keys: readonly (keyof Fields)[],
+) => {
+  const changed = keys.filter(key => before[key] !== after[key]);
+  const pick = (source: Fields) =>
+    Object.fromEntries(changed.map(key => [key, source[key]]));
+  return { changed, before: pick(before), after: pick(after) };
+};
+
+const OTHER_FIELDS = [
+  'name',
+  'unit',
+  'code',
+  'category',
+  'sellingPrice',
+] as const satisfies readonly (keyof Fields)[];
+
+const updateItemIn = async (
+  context: Context,
+  skuId: string,
+  input: UpdateInventoryItemInput,
+): Promise<InventoryItemView> => {
+  await assertAdmin(context);
+  const before = await findItem(context, skuId);
+  if (
+    input.code !== undefined &&
+    (await isCodeTaken(context, input.code, skuId))
+  )
+    throw new InventoryItemError(409, CODE_TAKEN);
+
+  const productChanges: { name?: string; categoryId?: string | null } = {};
+  if (input.name !== undefined) productChanges.name = input.name;
+  if (input.category !== undefined)
+    productChanges.categoryId = await resolveCategoryId(
+      context,
+      input.category,
+    );
+  if (Object.keys(productChanges).length > 0)
+    await context.tx
+      .update(product)
+      .set(productChanges)
+      .where(
+        and(
+          eq(product.businessId, context.businessId),
+          eq(product.id, before.productId),
+        ),
+      );
+
+  const skuChanges: Partial<typeof sku.$inferInsert> = {};
+  if (input.unit !== undefined) skuChanges.unit = input.unit;
+  if (input.code !== undefined) skuChanges.code = input.code;
+  if (input.sellingPrice !== undefined)
+    skuChanges.salePrice = input.sellingPrice;
+  if (input.status !== undefined) skuChanges.status = input.status;
+  if (Object.keys(skuChanges).length > 0)
+    await context.tx
+      .update(sku)
+      .set(skuChanges)
+      .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)));
+
+  const after = await findItem(context, skuId);
+  const oldFields = loggedFields(before);
+  const newFields = loggedFields(after);
+
+  if (oldFields.status !== newFields.status) {
+    const action =
+      newFields.status === 'inactive'
+        ? 'inventory_item.deactivated'
+        : oldFields.status === 'inactive'
+          ? 'inventory_item.reactivated'
+          : 'inventory_item.updated';
+    await recordChange(context, {
+      action,
+      recordType: INVENTORY_ITEM_RECORD_TYPE,
+      recordId: skuId,
+      before: { status: oldFields.status },
+      after: { status: newFields.status },
+    });
+  }
+
+  const edit = changedOf(oldFields, newFields, OTHER_FIELDS);
+  if (edit.changed.length > 0)
+    await recordChange(context, {
+      action: 'inventory_item.updated',
+      recordType: INVENTORY_ITEM_RECORD_TYPE,
+      recordId: skuId,
+      before: edit.before,
+      after: edit.after,
+    });
+
+  return after;
+};
+
+// A unique violation from a race between two saves becomes the same refusal as the
+// check above (the transaction has already rolled back).
+const refuseTakenCode = (error: unknown): never => {
+  if (isUniqueViolation(error)) throw new InventoryItemError(409, CODE_TAKEN);
+  throw error;
+};
+
+// Adds a product with one active item (Admin only). The code is generated when empty.
+export const createInventoryItem = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  input: CreateInventoryItemInput,
+): Promise<InventoryItemView> =>
+  withBusiness(db, scope, context => createItemIn(context, input)).catch(
+    refuseTakenCode,
+  );
+
+// Changes an item's fields or status (Admin only). Setting `inactive` deactivates it.
+export const updateInventoryItem = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  skuId: string,
+  input: UpdateInventoryItemInput,
+): Promise<InventoryItemView> =>
+  withBusiness(db, scope, context => updateItemIn(context, skuId, input)).catch(
+    refuseTakenCode,
+  );
+
+// The Inventory list (T-64): the items of the caller's Business, with the search and
+// the filters, and the categories for the filter. Needs the `inventory` permission.
+export const listInventoryItems = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  filter: InventoryListFilter = {},
+): Promise<InventoryListPage> =>
+  withBusiness(db, scope, async context => {
+    if (!(await canOpenModule(context, 'inventory')))
+      throw new InventoryItemError(403, NO_ACCESS);
+
+    const conditions: (SQL | undefined)[] = [];
+    if (filter.q) {
+      const pattern = `%${escapeLikePattern(filter.q)}%`;
+      conditions.push(
+        or(ilike(product.name, pattern), ilike(sku.code, pattern)),
+      );
+    }
+    if (filter.category === 'none') conditions.push(isNull(product.categoryId));
+    else if (filter.category)
+      conditions.push(eq(product.categoryId, filter.category));
+    if (filter.status) conditions.push(eq(sku.status, filter.status));
+    if (filter.pending) conditions.push(eq(sku.status, 'draft'));
+
+    const rows = await selectItems(context, conditions);
+    // "Opening stock not entered" needs the stock ledger (T-72); until then no item
+    // has an opening stock, so the filter keeps them all.
+    const items = rows
+      .map(toView)
+      .filter(item => !filter.noStock || !item.openingStockEntered);
+
+    const categories = await context.tx
+      .select({ id: productCategory.id, name: productCategory.name })
+      .from(productCategory)
+      .where(eq(productCategory.businessId, context.businessId))
+      .orderBy(asc(productCategory.name));
+
+    return { items, categories };
+  });

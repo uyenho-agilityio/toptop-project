@@ -148,6 +148,13 @@
       "when": 1796649776998,
       "tag": "0020_fluffy_pepper_potts",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796724486370,
+      "tag": "0021_inventory_items",
+      "breakpoints": true
     }
   ]
 }

@@ -320,7 +320,7 @@ export const dataChangeLog = pgTable(
     ),
     check(
       'data_change_log_record_type_check',
-      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation')`,
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item')`,
     ),
     businessRead('data_change_log_business_read'),
     businessInsert('data_change_log_business_insert'),
@@ -785,5 +785,134 @@ export const affiliateLine = pgTable(
       table.skuId,
     ),
     businessIsolation('affiliate_line_business_isolation'),
+  ],
+);
+
+// ---- Products and inventory items (M3, T-64, spec m3-catalog, design m3-data-model) ----
+// A product groups its inventory items; each item (`sku`) is one sellable variant
+// with its own code, unit and selling price (Q-CAT-2). Tenant tables: RLS by Business.
+
+// Categories are one level in M3 (Q-CAT-5); `parent_id` stays empty until multi-level
+// categories are added, with no rebuild.
+export const productCategory = pgTable(
+  'product_category',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    name: text().notNull(),
+    parentId: uuid(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.parentId],
+      foreignColumns: [table.businessId, table.id],
+    }).onDelete('restrict'),
+    // Target of the composite foreign keys from product.
+    unique('product_category_business_id_id_key').on(
+      table.businessId,
+      table.id,
+    ),
+    // Category names are unique per Business, without regard to case or spaces.
+    uniqueIndex('product_category_business_id_normalized_name_key').on(
+      table.businessId,
+      sql`lower(btrim(${table.name}))`,
+    ),
+    check(
+      'product_category_name_check',
+      sql`char_length(${table.name}) between 1 and 60`,
+    ),
+    businessIsolation('product_category_business_isolation'),
+  ],
+);
+
+export const product = pgTable(
+  'product',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    name: text().notNull(),
+    categoryId: uuid(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.categoryId],
+      foreignColumns: [productCategory.businessId, productCategory.id],
+    }).onDelete('restrict'),
+    // Target of the composite foreign key from sku.
+    unique('product_business_id_id_key').on(table.businessId, table.id),
+    check(
+      'product_name_check',
+      sql`char_length(${table.name}) between 1 and 120`,
+    ),
+    businessIsolation('product_business_isolation'),
+  ],
+);
+
+// An inventory item. `code` is unique within the Business, without regard to case or
+// spaces (Q-CAT-4). A `draft` item is "Pending confirmation" (Q-MAP-4). Items are never
+// deleted; an item with history is deactivated (Q-CAT-6).
+export const sku = pgTable(
+  'sku',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    productId: uuid().notNull(),
+    code: text().notNull(),
+    // Up to 3 variant values, in the order of the product's variant names (Q-CAT-3).
+    optionValues: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    unit: text().notNull(),
+    // Selling price in whole VND (Q-ENG-7); null until the Admin enters one.
+    salePrice: bigint({ mode: 'number' }),
+    manualReorderLevel: integer(),
+    status: text().notNull().default('active'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.productId],
+      foreignColumns: [product.businessId, product.id],
+    }).onDelete('restrict'),
+    unique('sku_business_id_id_key').on(table.businessId, table.id),
+    uniqueIndex('sku_business_id_normalized_code_key').on(
+      table.businessId,
+      sql`lower(btrim(${table.code}))`,
+    ),
+    index('sku_business_id_product_id_idx').on(
+      table.businessId,
+      table.productId,
+    ),
+    check('sku_code_check', sql`char_length(${table.code}) between 1 and 40`),
+    check('sku_unit_check', sql`char_length(${table.unit}) between 1 and 20`),
+    check(
+      'sku_option_values_check',
+      sql`cardinality(${table.optionValues}) <= 3`,
+    ),
+    check(
+      'sku_sale_price_check',
+      sql`${table.salePrice} is null or ${table.salePrice} >= 0`,
+    ),
+    check(
+      'sku_manual_reorder_level_check',
+      sql`${table.manualReorderLevel} is null or ${table.manualReorderLevel} >= 0`,
+    ),
+    check(
+      'sku_status_check',
+      sql`${table.status} in ('draft', 'active', 'inactive')`,
+    ),
+    businessIsolation('sku_business_isolation'),
   ],
 );
