@@ -1,0 +1,82 @@
+# Spec: M3 Products, Inventory Items and Platform Links
+
+**Tickets:** T-39, T-64, T-65, T-66, T-135
+**Milestone:** M3
+**Status:** Approved by the product owner on 2026-12-08.
+
+## Terms
+
+| On screen | Meaning |
+| --- | --- |
+| Inventory item | A physical thing the shop counts (an internal SKU). Only inventory items hold stock. |
+| Platform product | What a buyer orders on a platform. The platform issues its SKU ID; each shop has its own. It holds no stock. |
+| Platform link | A recipe: one platform product = one or more inventory items × a quantity. |
+
+## Decisions
+
+| ID | Answer |
+| --- | --- |
+| Q-CAT-1 | The product catalog is one for the whole Business, shared by all platforms and shops. |
+| Q-CAT-2 | A **product** has one or more **inventory items**. Each different variant (size, weight, colour) is its own inventory item. A combo is not an inventory item. |
+| Q-CAT-3 | The Admin names variant dimensions and their values, up to 3 dimensions. Each combination is one inventory item. Nothing is hard-coded for any industry. |
+| Q-CAT-4 | SKU codes are optional when entering an item. If left empty, the app generates one. A code is unique within the Business. |
+| Q-CAT-5 | Categories are a single level, optional. Items without one show "Uncategorised". The database has a parent-category column, left empty in M3. |
+| Q-CAT-6 | An item with history can only be **deactivated**, never deleted. |
+| Q-CAT-7 | The Admin sets the unit of measure for each item. Quantities are always whole numbers. |
+| Q-CAT-8 | Optional: a purchase unit and a conversion factor to the stock unit. |
+| Q-MAP-1 | A platform product is identified by shop + the platform's SKU ID. The seller's own SKU code is not a key, because it can be empty or duplicated. |
+| Q-MAP-2 | A link has one to many lines of "inventory item × quantity": single units, multi-unit packs, mixed combos, free gifts. |
+| Q-MAP-3 | Two sources bring platform products into the app: order files (already in M2) and the **platform product file** (T-135). Same rule for both: a match is linked; no match creates a "Pending confirmation" item. |
+| Q-MAP-4 | The app creates products and items in the state **Pending confirmation** from the name, variant and code in the file. The Admin confirms "single item" or "combo of item X × N". Choosing combo removes the auto-created item. |
+| Q-MAP-5 | Stock and price figures in platform files are not used as stock or cost. |
+| Q-TPL-2 | Template files (CSV and .xlsx) for: products and items, opening stock, purchase records. Templates for cost and expenses come in M4. |
+
+## Behaviour
+
+### Item list (Inventory tab, T-64)
+
+- Columns: name, variant, SKU code, category, selling price, main supplier, stock, threshold, status. Money columns follow the permissions in `m3-suppliers.md` (Q-PERM-1).
+- Search by name or code. Filter by category, status, "Pending confirmation", "Opening stock not entered".
+- The Admin adds, edits, and deactivates. The form requires only the product name and the unit of measure.
+
+### Configuration attributes (T-66)
+
+Unit of measure, purchase unit, variants, tracking mode, own lead time, safety stock, manual reorder threshold. Pick from lists wherever possible.
+
+### Platform links (T-65)
+
+1. After an import, if new platform products appear, the app takes the Admin to the confirmation screen.
+2. Each row shows the platform product name, variant, code, shop, and the number of orders waiting.
+3. Actions: **Single item**, **Combo**, **Link to an existing item**. Several rows can be selected.
+4. Once confirmed, the app deducts stock for the orders that were waiting.
+
+### Import platform product files (T-135)
+
+- Reuses the M2 import flow: pick the shop, upload, preview, confirm; one bad row refuses the whole file.
+- M3 supports only platforms that have a template file. Other platforms are **skipped for now** until their template is available.
+
+### Templates (T-39)
+
+Downloaded from the import screen. The same validation rules as the manual entry form.
+
+## Edge cases
+
+- Two platform products with the same seller SKU code: no automatic link; both go to "Pending confirmation".
+- Changing a link that is in use: applies to new orders; orders already deducted keep their result (P-CAT-2).
+- Importing the same file again: creates no new items and does not deduct twice.
+- Deactivating an item that sits in a link: warn before saving.
+
+## Additional decisions (approved 2026-12-08)
+
+| ID | Answer |
+| --- | --- |
+| P-CAT-1 | Automatic linking happens only when the seller's SKU code matches exactly one item and that code appears on only one platform product. Otherwise the product stays "Pending confirmation". |
+| P-CAT-2 | Changing a link does not recalculate old orders. To correct old figures, the Admin recounts stock. |
+
+## Acceptance criteria
+
+- [ ] One inventory item receives orders from several platforms and holds one stock figure.
+- [ ] A combo deducts the right quantity from each component item.
+- [ ] An unknown platform product creates a "Pending confirmation" item shown on the confirmation screen.
+- [ ] Two items cannot share a SKU code within one Business.
+- [ ] A User cannot add, edit or confirm anything (checked in the API).
