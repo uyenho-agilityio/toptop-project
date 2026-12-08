@@ -64,6 +64,7 @@ let shopA = '';
 const importText = (text: string) =>
   importTiktokAffiliate(testDb.db, adminA, {
     shopId: shopA,
+    confirmShop: true,
     fileName: 'affiliate_orders_fake.csv',
     fileSize: new TextEncoder().encode(text).length,
     sheet: 'Sheet1',
@@ -159,6 +160,7 @@ describe('previewTiktokAffiliateImport', () => {
   it('should list the rows with their paid day and commission, and write nothing', async () => {
     const preview = await previewTiktokAffiliateImport(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'affiliate_orders_fake.csv',
       fileSize: 10,
       sheet: 'Sheet1',
@@ -196,6 +198,7 @@ describe('cross-Business refusal', () => {
   const adminB = { businessId: 'biz-b', userId: 'user-b' };
   const input = () => ({
     shopId: shopA,
+    confirmShop: true,
     fileName: 'affiliate_orders_fake.csv',
     fileSize: 10,
     sheet: 'Sheet1',

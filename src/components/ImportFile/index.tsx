@@ -173,12 +173,15 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
   };
 
   // The preview stays open, with its loading state, until the server answers.
-  const handleConfirm = async () => {
+  const handleConfirm = async (confirmShop: boolean) => {
     if (!picked) return;
     setIsBusy(true);
     setOutcome(null);
     try {
-      const saved = await importOrders(await bodyOf(picked));
+      const saved = await importOrders({
+        ...(await bodyOf(picked)),
+        confirmShop,
+      });
       setOutcome({ kind: 'saved', counts: saved.counts });
     } catch (error) {
       setOutcome(outcomeOf(error));
@@ -337,6 +340,9 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
           isOpen={preview !== null}
           preview={preview}
           isSaving={isBusy}
+          shopLabel={
+            shopOptions.find(option => option.value === shopId)?.label ?? ''
+          }
           onConfirm={handleConfirm}
           onOpenChange={handleOpenChange}
         />

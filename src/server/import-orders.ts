@@ -36,7 +36,7 @@ import {
 } from './database';
 import { recordChange } from './change-log';
 import { importBatch, orderLine, salesOrder } from './database/tables';
-import { otherShopNameOf } from './import-shop-owner';
+import { otherShopNameOf, requireShopConfirmed } from './import-shop-owner';
 import { assertAdmin } from './module-access';
 import { findShop } from './shops';
 
@@ -65,6 +65,8 @@ export type ImportOrdersInput = {
   sheet: string | null;
   /** The file's text: a CSV file, or the CSV text of the chosen sheet of an `.xlsx` file. */
   text: string;
+  /** The Admin confirmed the shop, needed for a shop's first import (Q-IMP-9). */
+  confirmShop?: boolean;
 };
 
 export type ImportResult = { batchId: string; counts: ImportPlanCounts };
@@ -381,5 +383,11 @@ export const importTiktokOrders = (
 ): Promise<ImportResult> =>
   withBusiness(db, scope, async context => {
     const { rows, incoming, plan } = await planFor(context, input);
+    const problem = await requireShopConfirmed(
+      context,
+      input.shopId,
+      input.confirmShop === true,
+    );
+    if (problem) throw new ImportError(422, problem);
     return writePlan(context, input, rows.length, incoming, plan);
   });

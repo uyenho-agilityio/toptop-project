@@ -1,9 +1,15 @@
 import 'server-only';
 
 import { and, eq, inArray, ne } from 'drizzle-orm';
-import type { BusinessContext } from './database';
+import type { BusinessScope } from '@/types';
+import {
+  withBusiness,
+  type BusinessContext,
+  type TenantDatabase,
+} from './database';
 import {
   affiliateLine,
+  importBatch,
   salesOrder,
   settlementLine,
   shop,
@@ -51,3 +57,47 @@ export const otherShopNameOf = async (
     .where(and(eq(shop.businessId, context.businessId), eq(shop.id, otherId)));
   return row?.name ?? null;
 };
+
+// Q-IMP-9: a shop's first import is confirmed by the Admin. A shop with no completed
+// import yet is in its first import.
+const isFirstImport = async (
+  { tx, businessId }: BusinessContext,
+  shopId: string,
+): Promise<boolean> => {
+  const [found] = await tx
+    .select({ id: importBatch.id })
+    .from(importBatch)
+    .where(
+      and(
+        eq(importBatch.businessId, businessId),
+        eq(importBatch.shopId, shopId),
+      ),
+    )
+    .limit(1);
+  return found === undefined;
+};
+
+export const firstImportOfShop = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  shopId: string,
+): Promise<boolean> =>
+  withBusiness(db, scope, context => isFirstImport(context, shopId));
+
+// The first-import check of an import, run inside its transaction after the Admin and
+// shop checks; the import writes nothing when it refuses.
+export const requireShopConfirmed = async (
+  context: BusinessContext,
+  shopId: string,
+  confirmed: boolean,
+): Promise<string | null> =>
+  shopConfirmationProblem(await isFirstImport(context, shopId), confirmed);
+
+// The refusal of a first import the Admin has not confirmed; null when it may go on.
+export const shopConfirmationProblem = (
+  firstImport: boolean,
+  confirmed: boolean,
+): string | null =>
+  firstImport && !confirmed
+    ? 'This is the first import of this shop. Confirm that the file belongs to it.'
+    : null;

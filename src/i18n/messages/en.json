@@ -457,6 +457,7 @@
       "amount": "Amount"
     },
     "previewMore": "Showing the first {shown} of {total} lines.",
+    "firstImportConfirm": "This is the first import of {shop}. I confirm the file belongs to this shop.",
     "problemsMore": "Showing the first {shown} of {total} problems. Download the list to see all.",
     "valueNames": {
       "status": "Status",

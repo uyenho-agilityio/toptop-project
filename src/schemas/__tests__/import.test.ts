@@ -72,4 +72,15 @@ describe('importOrdersInputSchema', () => {
     expect(parsed).not.toHaveProperty('businessId');
     expect(parsed).not.toHaveProperty('importedBy');
   });
+
+  it('should accept the shop confirmation flag, and refuse a flag that is not true or false', () => {
+    expect(
+      importOrdersInputSchema.safeParse({ ...validBody(), confirmShop: true })
+        .success,
+    ).toBe(true);
+    expect(
+      importOrdersInputSchema.safeParse({ ...validBody(), confirmShop: 'yes' })
+        .success,
+    ).toBe(false);
+  });
 });

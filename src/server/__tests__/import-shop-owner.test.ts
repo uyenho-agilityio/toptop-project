@@ -15,6 +15,10 @@ import {
   user,
 } from '../database/tables';
 import { importTiktokAffiliate } from '../import-affiliate';
+import {
+  firstImportOfShop,
+  shopConfirmationProblem,
+} from '../import-shop-owner';
 import { importTiktokIncome } from '../import-income';
 import { ImportError, importTiktokOrders } from '../import-orders';
 
@@ -105,6 +109,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
 
     const error = await importTiktokAffiliate(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'affiliate_orders_fake.csv',
       fileSize: 10,
       sheet: 'Sheet1',
@@ -122,6 +127,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
 
     const error = await importTiktokIncome(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'income_fake.csv',
       fileSize: 10,
       sheet: 'Chi tiết đơn hàng',
@@ -138,6 +144,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
 
     const result = await importTiktokAffiliate(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'affiliate_orders_fake.csv',
       fileSize: 10,
       sheet: 'Sheet1',
@@ -157,6 +164,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
 
     const error = await importTiktokOrders(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'orders_fake.csv',
       fileSize: new TextEncoder().encode(text).length,
       sheet: null,
@@ -166,5 +174,28 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
     expect(error).toBeInstanceOf(ImportError);
     expect((error as ImportError).message).toContain('A Shopee');
     expect(await rowsOf(tx => tx.select().from(importBatch))).toEqual([]);
+  });
+});
+
+describe('first import of a shop (Q-IMP-9)', () => {
+  it('should report a shop with no import yet as a first import, and not after one', async () => {
+    expect(await firstImportOfShop(testDb.db, adminA, shopA)).toBe(true);
+
+    await importTiktokAffiliate(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'affiliate_orders_fake.csv',
+      fileSize: 10,
+      sheet: 'Sheet1',
+      text: affiliateText('FAKE-7100'),
+    });
+
+    expect(await firstImportOfShop(testDb.db, adminA, shopA)).toBe(false);
+  });
+
+  it('should refuse a first import that is not confirmed, and accept one that is', () => {
+    expect(shopConfirmationProblem(true, false)).toContain('first import');
+    expect(shopConfirmationProblem(true, true)).toBeNull();
+    expect(shopConfirmationProblem(false, false)).toBeNull();
   });
 });

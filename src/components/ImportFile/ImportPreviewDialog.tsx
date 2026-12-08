@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, Text } from '@/components/commons';
 import { useFormat } from '@/hooks';
@@ -17,7 +18,10 @@ type ImportPreviewDialogProps = {
   isOpen: boolean;
   preview: ImportPreview | null;
   isSaving: boolean;
-  onConfirm: () => void;
+  /** The shop the file goes to, as the picker names it; the first-import text names it. */
+  shopLabel: string;
+  /** Called with the Admin's shop confirmation; false when the shop has imported before. */
+  onConfirm: (confirmShop: boolean) => void;
   onOpenChange: (isOpen: boolean) => void;
 };
 
@@ -25,12 +29,18 @@ export const ImportPreviewDialog = ({
   isOpen,
   preview,
   isSaving,
+  shopLabel,
   onConfirm,
   onOpenChange,
 }: ImportPreviewDialogProps) => {
   const t = useTranslations('Import');
   const tManual = useTranslations('ManualEntry');
   const { formatDateTime, formatMoney, formatNumber } = useFormat();
+  // The preview the Admin ticked the shop box for: a new preview starts unconfirmed.
+  const [confirmedPreview, setConfirmedPreview] =
+    useState<ImportPreview | null>(null);
+  const isShopConfirmed = preview !== null && confirmedPreview === preview;
+  const needsShopConfirm = preview?.firstImport === true;
 
   // A value as the preview shows it; a missing value is a dash.
   const valueText = (
@@ -176,6 +186,20 @@ export const ImportPreviewDialog = ({
               </Text>
             )}
 
+          {needsShopConfirm && (
+            <label className="flex items-start gap-sm text-sm">
+              <input
+                type="checkbox"
+                checked={isShopConfirmed}
+                onChange={event =>
+                  setConfirmedPreview(event.target.checked ? preview : null)
+                }
+                className="mt-xs size-4 accent-primary"
+              />
+              <span>{t('firstImportConfirm', { shop: shopLabel })}</span>
+            </label>
+          )}
+
           <div className="flex justify-end gap-sm">
             <Button
               variant="secondary"
@@ -188,7 +212,8 @@ export const ImportPreviewDialog = ({
             <Button
               isLoading={isSaving}
               loadingLabel={t('saving')}
-              onClick={onConfirm}
+              disabled={needsShopConfirm && !isShopConfirmed}
+              onClick={() => onConfirm(isShopConfirmed)}
             >
               {t('confirmButton')}
             </Button>

@@ -66,6 +66,7 @@ let shopA = '';
 const importText = (text: string) =>
   importTiktokIncome(testDb.db, adminA, {
     shopId: shopA,
+    confirmShop: true,
     fileName: 'income_fake.csv',
     fileSize: new TextEncoder().encode(text).length,
     sheet: 'Chi tiết đơn hàng',
@@ -209,6 +210,7 @@ describe('importTiktokIncome: unsettled lines of a settled order', () => {
   it('should mark the unsettled lines of the order replaced, without deleting them', async () => {
     await importTiktokUnsettled(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'Onhold-unsettled-orders-fake.csv',
       fileSize: unsettledText.length,
       sheet: 'Đơn hàng chưa quyết toán và kho',
@@ -226,6 +228,7 @@ describe('previewTiktokIncomeImport: the rows it would save', () => {
   it('should list each row as new, then as unchanged once it is saved', async () => {
     const input = {
       shopId: '',
+      confirmShop: true,
       fileName: 'income_fake.csv',
       fileSize: 0,
       sheet: 'Chi tiết đơn hàng',
@@ -269,6 +272,7 @@ describe('cross-Business refusal', () => {
   ].join('\n');
   const input = () => ({
     shopId: shopA,
+    confirmShop: true,
     fileName: 'income_fake.csv',
     fileSize: new TextEncoder().encode(text).length,
     sheet: 'Chi tiết đơn hàng',
