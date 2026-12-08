@@ -1,0 +1,73 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Card, Heading } from '@/components/commons';
+import type { InventoryItemView } from '@/types';
+import { ItemActions } from './ItemActions';
+import {
+  ItemCategory,
+  ItemPrice,
+  ItemReorderLevel,
+  ItemStatus,
+  ItemVariant,
+  NotAvailable,
+} from './ItemCells';
+
+type InventoryCardProps = {
+  item: InventoryItemView;
+  canEdit: boolean;
+  onEdit: (item: InventoryItemView) => void;
+  onToggle: (item: InventoryItemView) => void;
+};
+
+// One item on a phone (below md): the same values as the table row, stacked with their
+// labels, so nothing scrolls sideways.
+export const InventoryCard = ({
+  item,
+  canEdit,
+  onEdit,
+  onToggle,
+}: InventoryCardProps) => {
+  const t = useTranslations('Inventory.columns');
+  return (
+    <Card size="sm" className="flex flex-col gap-md">
+      <div className="flex flex-wrap items-start justify-between gap-sm">
+        <Heading level={3} size="sm">
+          {item.name}
+        </Heading>
+        <ItemStatus item={item} />
+      </div>
+      <dl className="grid grid-cols-2 gap-sm text-sm">
+        <dt className="text-muted-foreground">{t('variant')}</dt>
+        <dd>
+          <ItemVariant item={item} />
+        </dd>
+        <dt className="text-muted-foreground">{t('code')}</dt>
+        <dd className="tabular-nums">{item.code}</dd>
+        <dt className="text-muted-foreground">{t('category')}</dt>
+        <dd>
+          <ItemCategory item={item} />
+        </dd>
+        <dt className="text-muted-foreground">{t('sellingPrice')}</dt>
+        <dd>
+          <ItemPrice item={item} />
+        </dd>
+        <dt className="text-muted-foreground">{t('mainSupplier')}</dt>
+        <dd>
+          <NotAvailable />
+        </dd>
+        <dt className="text-muted-foreground">{t('stock')}</dt>
+        <dd>
+          <NotAvailable />
+        </dd>
+        <dt className="text-muted-foreground">{t('reorderLevel')}</dt>
+        <dd>
+          <ItemReorderLevel item={item} />
+        </dd>
+      </dl>
+      {canEdit && (
+        <ItemActions item={item} onEdit={onEdit} onToggle={onToggle} />
+      )}
+    </Card>
+  );
+};

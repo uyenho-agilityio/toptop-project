@@ -1,0 +1,133 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useId, useState } from 'react';
+import { Button, Card, Input, Select } from '@/components/commons';
+import { INVENTORY_PATH } from '@/constants';
+import { Link } from '@/i18n';
+import type { InventoryCategoryOption, InventoryListFilter } from '@/types';
+import { cn } from '@/utils';
+
+type InventoryFiltersProps = {
+  categories: readonly InventoryCategoryOption[];
+  /** The filter the page was loaded with, so the form keeps it. */
+  filter: InventoryListFilter;
+};
+
+// The search and the filters of the Inventory list (T-64). It is a plain GET form, so
+// the URL carries the filter and the page loads it on the server. A blank select
+// value means "all" and is dropped by the page.
+export const InventoryFilters = ({
+  categories,
+  filter,
+}: InventoryFiltersProps) => {
+  const t = useTranslations('Inventory');
+  const searchId = useId();
+  const categoryId = useId();
+  const statusId = useId();
+  const pendingId = useId();
+  const noStockId = useId();
+  const [category, setCategory] = useState(filter.category ?? '');
+  const [status, setStatus] = useState(filter.status ?? '');
+
+  const categoryOptions = [
+    { value: '', label: t('allCategories') },
+    { value: 'none', label: t('uncategorisedFilter') },
+    ...categories.map(option => ({ value: option.id, label: option.name })),
+  ];
+  const statusOptions = [
+    { value: '', label: t('allStatuses') },
+    { value: 'active', label: t('status.active') },
+    { value: 'inactive', label: t('status.inactive') },
+  ];
+
+  return (
+    <Card size="sm">
+      <form
+        method="get"
+        role="search"
+        aria-label={t('title')}
+        className="flex flex-wrap items-end gap-md"
+      >
+        <div className="flex min-w-0 flex-col gap-xs sm:w-72">
+          <label htmlFor={searchId} className="text-sm font-medium">
+            {t('search')}
+          </label>
+          <Input
+            id={searchId}
+            name="q"
+            type="search"
+            defaultValue={filter.q ?? ''}
+            placeholder={t('searchPlaceholder')}
+          />
+        </div>
+
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={categoryId} className="text-sm font-medium">
+            {t('categoryFilter')}
+          </label>
+          <Select
+            id={categoryId}
+            aria-label={t('categoryFilter')}
+            value={category}
+            onChange={setCategory}
+            options={categoryOptions}
+            className="w-48"
+          />
+          <input type="hidden" name="category" value={category} />
+        </div>
+
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={statusId} className="text-sm font-medium">
+            {t('statusFilter')}
+          </label>
+          <Select
+            id={statusId}
+            aria-label={t('statusFilter')}
+            value={status}
+            onChange={setStatus}
+            options={statusOptions}
+            className="w-40"
+          />
+          <input type="hidden" name="status" value={status} />
+        </div>
+
+        <label htmlFor={pendingId} className="text-sm flex items-center gap-sm">
+          <input
+            id={pendingId}
+            type="checkbox"
+            name="pending"
+            value="1"
+            defaultChecked={filter.pending}
+            className="size-4 accent-primary"
+          />
+          {t('pendingFilter')}
+        </label>
+
+        <label htmlFor={noStockId} className="text-sm flex items-center gap-sm">
+          <input
+            id={noStockId}
+            type="checkbox"
+            name="noStock"
+            value="1"
+            defaultChecked={filter.noStock}
+            className="size-4 accent-primary"
+          />
+          {t('noStockFilter')}
+        </label>
+
+        <div className="flex items-center gap-sm">
+          <Button type="submit">{t('apply')}</Button>
+          <Link
+            href={INVENTORY_PATH}
+            className={cn(
+              'inline-flex h-control-md items-center rounded-md border border-border px-md text-sm',
+            )}
+          >
+            {t('reset')}
+          </Link>
+        </div>
+      </form>
+    </Card>
+  );
+};

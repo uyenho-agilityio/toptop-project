@@ -1,0 +1,158 @@
+import { cleanup, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { InventoryItemView, InventoryListPage } from '@/types';
+import { renderWithIntl } from '../__tests__/intl';
+import { InventoryList } from '.';
+
+vi.mock('next/navigation', async importOriginal => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+const shirt: InventoryItemView = {
+  id: 'sku-1',
+  productId: 'product-1',
+  name: 'Ao so mi',
+  variant: 'M / Trang',
+  code: 'AO-01',
+  categoryId: 'category-1',
+  categoryName: 'Ao',
+  unit: 'cai',
+  sellingPrice: 150000,
+  mainSupplierName: null,
+  stock: null,
+  reorderLevel: null,
+  status: 'active',
+  openingStockEntered: false,
+};
+
+const jeans: InventoryItemView = {
+  ...shirt,
+  id: 'sku-2',
+  productId: 'product-2',
+  name: 'Quan jean',
+  variant: null,
+  code: 'QJ-01',
+  categoryId: null,
+  categoryName: null,
+  sellingPrice: null,
+  status: 'draft',
+};
+
+const pageOf = (items: InventoryItemView[]): InventoryListPage => ({
+  items,
+  categories: [{ id: 'category-1', name: 'Ao' }],
+});
+
+const renderList = (
+  overrides: Partial<Parameters<typeof InventoryList>[0]> = {},
+) =>
+  renderWithIntl(
+    <InventoryList
+      page={pageOf([shirt, jeans])}
+      filter={{}}
+      canEdit
+      {...overrides}
+    />,
+  );
+
+describe('InventoryList', () => {
+  it('should show the nine columns of the item list', () => {
+    renderList();
+
+    for (const heading of [
+      'Name',
+      'Variant',
+      'SKU code',
+      'Category',
+      'Selling price',
+      'Main supplier',
+      'Stock',
+      'Reorder level',
+      'Status',
+    ]) {
+      expect(
+        screen.getAllByRole('columnheader', { name: heading }).length,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it('should show "Uncategorised" for an item without a category', () => {
+    renderList();
+
+    expect(screen.getAllByText('Uncategorised').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Ao').length).toBeGreaterThan(0);
+  });
+
+  it('should show "Not available yet" for stock and the main supplier, never 0', () => {
+    renderList();
+
+    expect(
+      screen.getAllByText('Not available yet').length,
+    ).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText('0')).toBeNull();
+  });
+
+  it('should show the selling price in VND and "Not entered" when there is none', () => {
+    renderList();
+
+    expect(screen.getAllByText(/150[.,  ]?000/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Not entered').length).toBeGreaterThan(0);
+  });
+
+  it('should show the pending confirmation status of a draft item', () => {
+    renderList();
+
+    expect(screen.getAllByText('Pending confirmation').length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('should show the Add item button and the edit controls to the Admin', () => {
+    renderList({ canEdit: true });
+
+    expect(
+      screen.getByRole('button', { name: 'Add item' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('button', { name: 'Edit' }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('should hide every change control from a User with the Inventory permission', () => {
+    renderList({ canEdit: false });
+
+    expect(screen.queryByRole('button', { name: 'Add item' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Deactivate' })).toBeNull();
+  });
+
+  it('should show an empty state when no item matches', () => {
+    renderList({ page: pageOf([]) });
+
+    expect(
+      screen.getByText(
+        'No items found. Add one, or change the search or the filters.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('should label the filter form and offer the search and the four filters', () => {
+    renderList();
+
+    const form = screen.getByRole('search', { name: 'Inventory items' });
+    expect(
+      within(form).getByLabelText('Search by name or code'),
+    ).toBeInTheDocument();
+    expect(
+      within(form).getByLabelText('Pending confirmation'),
+    ).toBeInTheDocument();
+    expect(
+      within(form).getByLabelText('Opening stock not entered'),
+    ).toBeInTheDocument();
+  });
+});
