@@ -1,0 +1,43 @@
+import type { InventoryItemStatus } from '@/constants';
+
+// One row of the Inventory list (T-64). Purchase money never appears here (Q-PERM-1).
+// `stock`, `mainSupplierName` and `openingStockEntered` are filled once the stock
+// ledger (T-72) and the suppliers (T-76) exist; until then they are null or false and
+// the screen says "Not available yet".
+export type InventoryItemView = {
+  /** The inventory item (sku) id. */
+  id: string;
+  productId: string;
+  name: string;
+  /** The variant values joined for display; null when the item has no variant. */
+  variant: string | null;
+  code: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  unit: string;
+  /** Selling price in whole VND; null when the Admin has not entered one. */
+  sellingPrice: number | null;
+  mainSupplierName: string | null;
+  stock: number | null;
+  /** The manual reorder level; null when none is set. */
+  reorderLevel: number | null;
+  status: InventoryItemStatus;
+  openingStockEntered: boolean;
+};
+
+export type InventoryCategoryOption = { id: string; name: string };
+
+// The filters of the Inventory list, read from the URL (T-64). `category` is a
+// category id, or `none` for items without one.
+export type InventoryListFilter = {
+  q?: string;
+  category?: string;
+  status?: 'active' | 'inactive';
+  pending?: boolean;
+  noStock?: boolean;
+};
+
+export type InventoryListPage = {
+  items: InventoryItemView[];
+  categories: InventoryCategoryOption[];
+};

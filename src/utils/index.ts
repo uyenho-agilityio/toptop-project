@@ -37,3 +37,4 @@ export * from './import-unsettled';
 export * from './import-affiliate';
 export * from './import-problems-csv';
 export * from './import-preview-changes';
+export * from './inventory';
