@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+'use client';
+
+import { useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Badge,
@@ -7,6 +8,7 @@ import {
   Card,
   Heading,
   Input,
+  Select,
   Text,
 } from '@/components/commons';
 import {
@@ -39,6 +41,14 @@ type Translate = ReturnType<typeof useTranslations<'ChangeLog'>>;
 export const ChangeLog = ({ page, filter, className }: ChangeLogProps) => {
   const t = useTranslations('ChangeLog');
   const locale = useLocale();
+  const [recordType, setRecordType] = useState(filter.recordType ?? '');
+  const typeOptions = [
+    { value: '', label: t('allTypes') },
+    ...CHANGE_RECORD_TYPES.map(type => ({
+      value: type,
+      label: t(`recordTypes.${type}`),
+    })),
+  ];
 
   return (
     <div className={cn('flex flex-col gap-xl', className)}>
@@ -56,24 +66,15 @@ export const ChangeLog = ({ page, filter, className }: ChangeLogProps) => {
           aria-label={t('title')}
         >
           <Field id="change-log-type" label={t('filterType')}>
-            <div className="relative w-full sm:w-56">
-              <select
+            <div className="w-full sm:w-56">
+              <Select
                 id="change-log-type"
-                name="type"
-                defaultValue={filter.recordType ?? ''}
-                className={selectClass}
-              >
-                <option value="">{t('allTypes')}</option>
-                {CHANGE_RECORD_TYPES.map(type => (
-                  <option key={type} value={type}>
-                    {t(`recordTypes.${type}`)}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="text-muted-foreground pointer-events-none absolute top-1/2 right-md size-icon-sm -translate-y-1/2"
+                value={recordType}
+                onChange={setRecordType}
+                options={typeOptions}
+                className="w-full"
               />
+              <input type="hidden" name="type" value={recordType} />
             </div>
           </Field>
           <Field id="change-log-from" label={t('filterFrom')}>
@@ -208,9 +209,6 @@ export const ChangeLog = ({ page, filter, className }: ChangeLogProps) => {
     </div>
   );
 };
-
-const selectClass =
-  'h-control-md w-full min-w-0 appearance-none rounded-md border border-border bg-background pl-md pr-xl text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 // A link that looks like a text button, same height as the controls around it.
 const linkButtonClass =

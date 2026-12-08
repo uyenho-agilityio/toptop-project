@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { Button, Input, Text } from '@/components/commons';
+import { Button, Input, Select, Text } from '@/components/commons';
 import { ORDER_STATUSES, type ManualEntryRecordType } from '@/constants';
 import {
   AD_SPEND,
@@ -36,9 +36,6 @@ type FieldsProps = {
   onRemoveRow: (index: number) => void;
   onBlur: (key: string) => void;
 };
-
-const SELECT_CLASS =
-  'border-border bg-background text-foreground focus-visible:ring-ring h-control-md w-full min-w-0 rounded-md border px-md text-sm focus-visible:ring-2 focus-visible:outline-none aria-invalid:border-error';
 
 // The hint under a column or field: its format, and "Optional" when it may be left blank.
 const useHint = () => {
@@ -83,22 +80,22 @@ const HeaderField = ({
         {t(spec.label)}
       </label>
       {spec.name === 'status' ? (
-        <select
+        <Select
           id={id}
           value={value}
           aria-invalid={invalid}
           aria-describedby={describedBy}
-          onChange={event => onChange(event.target.value)}
+          onChange={onChange}
           onBlur={() => onBlur(spec.name)}
-          className={SELECT_CLASS}
-        >
-          <option value="">{t('chooseStatus')}</option>
-          {ORDER_STATUSES.map(status => (
-            <option key={status} value={status}>
-              {t(`statuses.${status}`)}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: '', label: t('chooseStatus') },
+            ...ORDER_STATUSES.map(status => ({
+              value: status,
+              label: t(`statuses.${status}`),
+            })),
+          ]}
+          className="w-full"
+        />
       ) : (
         <Input
           id={id}
