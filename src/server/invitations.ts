@@ -56,6 +56,7 @@ export const invitationScopeFor = async (
     .from(member)
     .innerJoin(organization, eq(member.organizationId, organization.id))
     .where(and(eq(member.userId, userId), eq(organization.status, 'active')))
+    .orderBy(asc(member.createdAt), asc(member.id))
     .limit(1);
   if (!row) throw new InvitationError(403, 'No Business for this account');
   return { businessId: row.businessId, userId };
