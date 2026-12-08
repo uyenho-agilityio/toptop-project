@@ -32,6 +32,7 @@ import { recordChange } from './change-log';
 import { importBatch, settlementLine } from './database/tables';
 import { assertAdmin } from './module-access';
 import { ImportError, type ImportOrdersInput } from './import-orders';
+import { otherShopNameOf } from './import-shop-owner';
 import { findShop } from './shops';
 
 // The settlement (income) import (T-37, spec m2-import-entry, Q-IMP-3, Q-IMP-7,
@@ -160,6 +161,16 @@ const planFor = async (
     );
 
   const lines = incomeLinesOf(rows);
+  const owner = await otherShopNameOf(
+    context,
+    input.shopId,
+    lines.map(line => line.platformOrderId),
+  );
+  if (owner)
+    throw new ImportError(
+      422,
+      `This file holds orders of ${owner}, not this shop. Choose that shop.`,
+    );
   const stored = await loadStoredKeys(
     context,
     input.shopId,

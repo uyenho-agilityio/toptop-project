@@ -32,6 +32,7 @@ import { recordChange } from './change-log';
 import { affiliateLine, importBatch } from './database/tables';
 import { assertAdmin } from './module-access';
 import { ImportError, type ImportOrdersInput } from './import-orders';
+import { otherShopNameOf } from './import-shop-owner';
 import { findShop } from './shops';
 
 // The affiliate orders import (T-37, spec m2-import-entry, Q-IMP-3, Q-DUP-1). A line is
@@ -190,6 +191,16 @@ const planFor = async (
     );
 
   const lines = affiliateLinesOf(rows);
+  const owner = await otherShopNameOf(
+    context,
+    input.shopId,
+    lines.map(line => line.platformOrderId),
+  );
+  if (owner)
+    throw new ImportError(
+      422,
+      `This file holds orders of ${owner}, not this shop. Choose that shop.`,
+    );
   const stored = await loadStored(
     context,
     input.shopId,

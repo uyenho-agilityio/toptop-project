@@ -36,6 +36,7 @@ import {
 } from './database';
 import { recordChange } from './change-log';
 import { importBatch, orderLine, salesOrder } from './database/tables';
+import { otherShopNameOf } from './import-shop-owner';
 import { assertAdmin } from './module-access';
 import { findShop } from './shops';
 
@@ -313,6 +314,16 @@ const planFor = async (
     );
 
   const incoming = incomingOrdersOf(rows);
+  const owner = await otherShopNameOf(
+    context,
+    input.shopId,
+    incoming.map(order => order.platformOrderId),
+  );
+  if (owner)
+    throw new ImportError(
+      422,
+      `This file holds orders of ${owner}, not this shop. Choose that shop.`,
+    );
   const stored = await loadStoredOrders(
     context,
     input.shopId,
