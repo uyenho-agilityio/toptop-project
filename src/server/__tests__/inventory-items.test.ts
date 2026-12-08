@@ -215,6 +215,29 @@ describe('updateInventoryItem', () => {
     );
   });
 
+  it('should reactivate a deactivated item and log the reactivation', async () => {
+    const item = await createInventoryItem(
+      testDb.db,
+      adminA,
+      newItem({ code: 'AO-01' }),
+    );
+    await updateInventoryItem(testDb.db, adminA, item.id, {
+      status: 'inactive',
+    });
+
+    const updated = await updateInventoryItem(testDb.db, adminA, item.id, {
+      status: 'active',
+    });
+
+    expect(updated.status).toBe('active');
+    const entries = await withBusiness(testDb.db, adminA, context =>
+      context.tx.select().from(dataChangeLog),
+    );
+    expect(entries.map(entry => entry.action)).toContain(
+      'inventory_item.reactivated',
+    );
+  });
+
   it('should refuse to move an item onto a code another item uses', async () => {
     await createInventoryItem(testDb.db, adminA, newItem({ code: 'AO-01' }));
     const second = await createInventoryItem(

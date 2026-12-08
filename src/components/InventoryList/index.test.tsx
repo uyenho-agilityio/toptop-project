@@ -1,4 +1,5 @@
 import { cleanup, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InventoryItemView, InventoryListPage } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
@@ -11,6 +12,7 @@ vi.mock('next/navigation', async importOriginal => ({
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 const shirt: InventoryItemView = {
@@ -154,5 +156,47 @@ describe('InventoryList', () => {
     expect(
       within(form).getByLabelText('Opening stock not entered'),
     ).toBeInTheDocument();
+    expect(
+      within(form).getByRole('combobox', { name: 'Category' }),
+    ).toBeInTheDocument();
+    expect(
+      within(form).getByRole('combobox', { name: 'Status' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should send an inactive status when the Admin deactivates an active item', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(shirt));
+    vi.stubGlobal('fetch', fetchMock);
+    renderList();
+
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Deactivate' })[0],
+    );
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/api/inventory-items/sku-1'),
+      expect.objectContaining({
+        method: 'PATCH',
+        body: expect.stringContaining('"status":"inactive"'),
+      }),
+    );
+  });
+
+  it('should send an active status when the Admin reactivates an inactive item', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(shirt));
+    vi.stubGlobal('fetch', fetchMock);
+    renderList({ page: pageOf([{ ...shirt, status: 'inactive' }]) });
+
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'Reactivate' })[0],
+    );
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/api/inventory-items/sku-1'),
+      expect.objectContaining({
+        method: 'PATCH',
+        body: expect.stringContaining('"status":"active"'),
+      }),
+    );
   });
 });
