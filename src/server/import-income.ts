@@ -32,6 +32,7 @@ import { recordChange } from './change-log';
 import { importBatch, settlementLine } from './database/tables';
 import { assertAdmin } from './module-access';
 import { ImportError, type ImportOrdersInput } from './import-orders';
+import { otherShopNameOf, requireShopConfirmed } from './import-shop-owner';
 import { findShop } from './shops';
 
 // The settlement (income) import (T-37, spec m2-import-entry, Q-IMP-3, Q-IMP-7,
@@ -160,6 +161,16 @@ const planFor = async (
     );
 
   const lines = incomeLinesOf(rows);
+  const owner = await otherShopNameOf(
+    context,
+    input.shopId,
+    lines.map(line => line.platformOrderId),
+  );
+  if (owner)
+    throw new ImportError(
+      422,
+      `This file holds orders of ${owner}, not this shop. Choose that shop.`,
+    );
   const stored = await loadStoredKeys(
     context,
     input.shopId,
@@ -200,6 +211,12 @@ export const importTiktokIncome = (
   withBusiness(db, scope, async context => {
     const { tx, businessId, userId } = context;
     const { rowCount, lines, stored } = await planFor(context, input);
+    const problem = await requireShopConfirmed(
+      context,
+      input.shopId,
+      input.confirmShop === true,
+    );
+    if (problem) throw new ImportError(422, problem);
     const counts = countsOf(lines, stored);
 
     const [batch] = await tx

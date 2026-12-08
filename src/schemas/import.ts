@@ -11,6 +11,8 @@ export const importOrdersInputSchema = z.object({
   fileSize: z.number().int().min(0).max(IMPORT_MAX_BYTES),
   sheet: z.string().trim().min(1).max(255).nullable().default(null),
   text: z.string().min(1).max(IMPORT_MAX_BYTES),
+  // The Admin's confirmation of the shop, needed for a shop's first import (Q-IMP-9).
+  confirmShop: z.boolean().optional(),
 });
 
 // What a caller sends: `sheet` may be left out, which means no sheet.

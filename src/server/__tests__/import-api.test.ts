@@ -52,6 +52,7 @@ const post = (body: unknown) =>
 
 const bodyOf = (shopId: string, text = fixture) => ({
   shopId,
+  confirmShop: true,
   fileName: 'orders.csv',
   fileSize: new TextEncoder().encode(text).length,
   text,

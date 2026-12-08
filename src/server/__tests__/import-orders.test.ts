@@ -68,6 +68,7 @@ const baseRow = {
 const importText = (scope: typeof adminA, shopId: string, text: string) =>
   importTiktokOrders(testDb.db, scope, {
     shopId,
+    confirmShop: true,
     fileName: 'orders.csv',
     sheet: null,
     fileSize: new TextEncoder().encode(text).length,
@@ -261,6 +262,7 @@ describe('importTiktokOrders: refusing a file', () => {
     await expect(
       importTiktokOrders(testDb.db, adminA, {
         shopId: shopA,
+        confirmShop: true,
         fileName: 'orders.csv',
         sheet: null,
         fileSize: 1024,
@@ -276,6 +278,7 @@ describe('importTiktokOrders: refusing a file', () => {
   it('should import an xlsx file as the CSV text of its sheet, and record the sheet on its batch', async () => {
     const result = await importTiktokOrders(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'orders.xlsx',
       fileSize: 1,
       sheet: 'Orders',
@@ -291,6 +294,7 @@ describe('importTiktokOrders: refusing a file', () => {
     await expect(
       importTiktokOrders(testDb.db, adminA, {
         shopId: shopA,
+        confirmShop: true,
         fileName: 'orders.xlsx',
         fileSize: 1,
         sheet: null,
@@ -302,6 +306,7 @@ describe('importTiktokOrders: refusing a file', () => {
   it('should store the measured size of the file on its batch, whatever size the client declared', async () => {
     const result = await importTiktokOrders(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'orders.csv',
       sheet: null,
       fileSize: 1,
@@ -317,6 +322,7 @@ describe('importTiktokOrders: refusing a file', () => {
     await expect(
       importTiktokOrders(testDb.db, adminA, {
         shopId: shopA,
+        confirmShop: true,
         fileName: 'orders.xls',
         fileSize: 10,
         sheet: null,
@@ -355,6 +361,7 @@ describe('previewTiktokOrdersImport', () => {
   const previewText = (text: string, shopId = shopA) =>
     previewTiktokOrdersImport(testDb.db, adminA, {
       shopId,
+      confirmShop: true,
       fileName: 'orders.csv',
       sheet: null,
       fileSize: new TextEncoder().encode(text).length,

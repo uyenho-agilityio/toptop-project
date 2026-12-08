@@ -146,4 +146,6 @@ export type ImportPreview = {
   counts: ImportPlanCounts;
   rows: ImportPreviewRow[];
   settlementRows?: SettlementPreviewRow[];
+  /** True when the shop has no import yet: the Admin must confirm the shop (Q-IMP-9). */
+  firstImport?: boolean;
 };

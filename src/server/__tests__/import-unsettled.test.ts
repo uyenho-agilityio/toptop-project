@@ -72,6 +72,7 @@ let shopA = '';
 const importText = (text: string) =>
   importTiktokUnsettled(testDb.db, adminA, {
     shopId: shopA,
+    confirmShop: true,
     fileName: 'Onhold-unsettled-orders-fake.csv',
     fileSize: new TextEncoder().encode(text).length,
     sheet: 'Đơn hàng chưa quyết toán và kho',
@@ -161,6 +162,7 @@ describe('importTiktokUnsettled: orders that already settled', () => {
     ].join('\n');
     await importTiktokIncome(testDb.db, adminA, {
       shopId: shopA,
+      confirmShop: true,
       fileName: 'income_fake.csv',
       fileSize: settled.length,
       sheet: 'Chi tiết đơn hàng',
@@ -195,6 +197,7 @@ describe('cross-Business refusal', () => {
     await expect(
       importTiktokUnsettled(testDb.db, adminB, {
         shopId: shopA,
+        confirmShop: true,
         fileName: 'Onhold-unsettled-orders-fake.csv',
         fileSize: 10,
         sheet: 'Đơn hàng chưa quyết toán và kho',

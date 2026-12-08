@@ -457,6 +457,7 @@
       "amount": "Số tiền"
     },
     "previewMore": "Đang hiển thị {shown} trên {total} dòng.",
+    "firstImportConfirm": "Đây là lần nhập đầu tiên của {shop}. Tôi xác nhận file này thuộc gian hàng này.",
     "problemsMore": "Đang hiển thị {shown} trên {total} lỗi. Tải danh sách để xem tất cả.",
     "valueNames": {
       "status": "Trạng thái",

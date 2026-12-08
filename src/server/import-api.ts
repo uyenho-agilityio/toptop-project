@@ -6,6 +6,7 @@ import {
   TIKTOK_UNSETTLED_FORMAT,
 } from '@/constants';
 import { importOrdersInputSchema, type ImportOrdersParsed } from '@/schemas';
+import type { BusinessScope, ImportPreview } from '@/types';
 import { detectDelimiter, detectFileFormat, readCsvRows } from '@/utils';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
@@ -26,6 +27,7 @@ import {
 } from './import-orders';
 import { ModuleAccessError } from './module-access';
 import { ShopError } from './shops';
+import { firstImportOfShop } from './import-shop-owner';
 
 // The orders import API (T-37): a preview and the import itself. The routes run for an
 // account that has passed `withAccess('admin')`; this resolves the caller's Business,
@@ -115,28 +117,39 @@ export const previewOrdersRoute = (userId: string, request: Request) =>
 
     const preview = await withDb(async db => {
       const scope = await invitationScopeFor(db, userId);
-      switch (kindOf(read.body.text)) {
-        case 'income':
-          return {
-            ...(await previewTiktokIncomeImport(db, scope, read.body)),
-            rows: [],
-          };
-        case 'unsettled':
-          return {
-            ...(await previewTiktokUnsettledImport(db, scope, read.body)),
-            rows: [],
-          };
-        case 'affiliate':
-          return {
-            ...(await previewTiktokAffiliateImport(db, scope, read.body)),
-            rows: [],
-          };
-        case 'orders':
-          return previewTiktokOrdersImport(db, scope, read.body);
-      }
+      const firstImport = await firstImportOfShop(db, scope, read.body.shopId);
+      const result = await previewFor(db, scope, read.body);
+      return { ...result, firstImport };
     });
     return json(preview, 200);
   });
+
+// The preview of one file, by its kind. Nothing is written.
+const previewFor = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  body: ImportOrdersParsed,
+): Promise<ImportPreview> => {
+  switch (kindOf(body.text)) {
+    case 'income':
+      return previewTiktokIncomeImport(db, scope, body).then(result => ({
+        ...result,
+        rows: [],
+      }));
+    case 'unsettled':
+      return previewTiktokUnsettledImport(db, scope, body).then(result => ({
+        ...result,
+        rows: [],
+      }));
+    case 'affiliate':
+      return previewTiktokAffiliateImport(db, scope, body).then(result => ({
+        ...result,
+        rows: [],
+      }));
+    case 'orders':
+      return previewTiktokOrdersImport(db, scope, body);
+  }
+};
 
 // Imports one file into a shop (Admin only). A body the schema refuses answers 400
 // with each path and code; a file with a bad row answers 422 with every problem.
