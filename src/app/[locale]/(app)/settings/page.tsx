@@ -5,6 +5,7 @@ import {
   CHANGE_LOG_PATH,
   IMPORT_PATH,
   MANUAL_ENTRY_PATH,
+  MEMBERS_PATH,
   SHOPS_PATH,
 } from '@/constants';
 import { Link } from '@/i18n';
@@ -26,11 +27,31 @@ const SettingsPage = async ({ params }: SettingsPageProps) => {
   const tShops = await getTranslations('Shops');
   const tEntry = await getTranslations('ManualEntry');
   const tImport = await getTranslations('Import');
+  const tMembers = await getTranslations('Members');
 
   return (
     <div className="flex justify-center">
       <div className="flex w-full max-w-2xl flex-col gap-xl">
         <ul className="flex flex-col gap-md">
+          <li>
+            <Link
+              href={MEMBERS_PATH}
+              className="group border-border bg-surface shadow-xs hover:bg-primary-soft focus-visible:ring-ring flex items-center justify-between gap-md rounded-xl border p-lg transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <span className="flex min-w-0 flex-col gap-xs">
+                <span className="font-medium">
+                  {tMembers('openFromSettings')}
+                </span>
+                <span className="text-muted-foreground text-sm">
+                  {tMembers('settingsDescription')}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className="text-muted-foreground size-icon-md shrink-0 transition-transform group-hover:translate-x-xs"
+              />
+            </Link>
+          </li>
           <li>
             <Link
               href={SHOPS_PATH}

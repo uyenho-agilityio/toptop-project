@@ -168,7 +168,9 @@
     "confirmRemove": "Xác nhận xóa",
     "cancel": "Hủy",
     "accessFailed": "Không thể đổi quyền. Thử lại.",
-    "removeFailed": "Không thể xóa thành viên. Thử lại."
+    "removeFailed": "Không thể xóa thành viên. Thử lại.",
+    "openFromSettings": "Thành viên",
+    "settingsDescription": "Mời người dùng qua email và chọn các module mỗi người được mở."
   },
   "ChangeLog": {
     "title": "Nhật ký thay đổi",
