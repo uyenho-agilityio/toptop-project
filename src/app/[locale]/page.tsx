@@ -13,7 +13,9 @@ const HomePage = async ({
   const { locale } = await params;
   setRequestLocale(locale);
   const access = await requireAccess();
-  const [first] = await permittedModulesFor(access);
+  const modules = await permittedModulesFor(access);
+  // Overview is the first tab after sign-in when the person may open it.
+  const first = modules.includes('overview') ? 'overview' : modules[0];
   if (first) redirect(`/${first}`);
   return null;
 };
