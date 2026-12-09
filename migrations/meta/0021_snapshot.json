@@ -1,5 +1,5 @@
 {
-  "id": "beb5de0e-9a3b-4849-b071-acabf623d73b",
+  "id": "52af5559-46e8-4aea-8cee-a65f291dd087",
   "prevId": "97b2f049-919b-4627-91de-ebfb7fbd53ed",
   "version": "7",
   "dialect": "postgresql",
@@ -101,24 +101,24 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "account_user_id_user_id_fk": {
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -249,73 +249,73 @@
             },
             {
               "expression": "coalesce(\"campaign_id\", \"campaign_name\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "ad_spend_business_id_organization_id_fk": {
           "name": "ad_spend_business_id_organization_id_fk",
           "tableFrom": "ad_spend",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "ad_spend_source_code_record_source_code_fk": {
           "name": "ad_spend_source_code_record_source_code_fk",
           "tableFrom": "ad_spend",
-          "tableTo": "record_source",
           "columnsFrom": [
             "source_code"
           ],
+          "tableTo": "record_source",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "ad_spend_business_id_import_id_import_batch_business_id_id_fk": {
           "name": "ad_spend_business_id_import_id_import_batch_business_id_id_fk",
           "tableFrom": "ad_spend",
-          "tableTo": "import_batch",
           "columnsFrom": [
             "business_id",
             "import_id"
           ],
+          "tableTo": "import_batch",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "ad_spend_business_id_shop_id_shop_business_id_id_fk": {
           "name": "ad_spend_business_id_shop_id_shop_business_id_id_fk",
           "tableFrom": "ad_spend",
-          "tableTo": "shop",
           "columnsFrom": [
             "business_id",
             "shop_id"
           ],
+          "tableTo": "shop",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -498,67 +498,67 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "affiliate_line_business_id_organization_id_fk": {
           "name": "affiliate_line_business_id_organization_id_fk",
           "tableFrom": "affiliate_line",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "affiliate_line_source_code_record_source_code_fk": {
           "name": "affiliate_line_source_code_record_source_code_fk",
           "tableFrom": "affiliate_line",
-          "tableTo": "record_source",
           "columnsFrom": [
             "source_code"
           ],
+          "tableTo": "record_source",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "affiliate_line_business_id_import_id_import_batch_business_id_id_fk": {
           "name": "affiliate_line_business_id_import_id_import_batch_business_id_id_fk",
           "tableFrom": "affiliate_line",
-          "tableTo": "import_batch",
           "columnsFrom": [
             "business_id",
             "import_id"
           ],
+          "tableTo": "import_batch",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "affiliate_line_business_id_shop_id_shop_business_id_id_fk": {
           "name": "affiliate_line_business_id_shop_id_shop_business_id_id_fk",
           "tableFrom": "affiliate_line",
-          "tableTo": "shop",
           "columnsFrom": [
             "business_id",
             "shop_id"
           ],
+          "tableTo": "shop",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -689,37 +689,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "data_change_log_business_id_organization_id_fk": {
           "name": "data_change_log_business_id_organization_id_fk",
           "tableFrom": "data_change_log",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "data_change_log_actor_user_id_user_id_fk": {
           "name": "data_change_log_actor_user_id_user_id_fk",
           "tableFrom": "data_change_log",
-          "tableTo": "user",
           "columnsFrom": [
             "actor_user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -747,7 +747,7 @@
       "checkConstraints": {
         "data_change_log_record_type_check": {
           "name": "data_change_log_record_type_check",
-          "value": "\"data_change_log\".\"record_type\" in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item')"
+          "value": "\"data_change_log\".\"record_type\" in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation')"
         }
       },
       "isRLSEnabled": false
@@ -855,54 +855,54 @@
         "import_batch_business_id_organization_id_fk": {
           "name": "import_batch_business_id_organization_id_fk",
           "tableFrom": "import_batch",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "import_batch_imported_by_user_id_fk": {
           "name": "import_batch_imported_by_user_id_fk",
           "tableFrom": "import_batch",
-          "tableTo": "user",
           "columnsFrom": [
             "imported_by"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "import_batch_business_id_shop_id_shop_business_id_id_fk": {
           "name": "import_batch_business_id_shop_id_shop_business_id_id_fk",
           "tableFrom": "import_batch",
-          "tableTo": "shop",
           "columnsFrom": [
             "business_id",
             "shop_id"
           ],
+          "tableTo": "shop",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "import_batch_business_id_id_key": {
           "name": "import_batch_business_id_id_key",
-          "nullsNotDistinct": false,
           "columns": [
             "business_id",
             "id"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {
@@ -1002,9 +1002,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "invitation_email_idx": {
           "name": "invitation_email_idx",
@@ -1017,47 +1017,47 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "invitation_organization_id_organization_id_fk": {
           "name": "invitation_organization_id_organization_id_fk",
           "tableFrom": "invitation",
-          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "invitation_inviter_id_user_id_fk": {
           "name": "invitation_inviter_id_user_id_fk",
           "tableFrom": "invitation",
-          "tableTo": "user",
           "columnsFrom": [
             "inviter_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "invitation_tokenHash_unique": {
           "name": "invitation_tokenHash_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "token_hash"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -1112,9 +1112,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "member_user_id_idx": {
           "name": "member_user_id_idx",
@@ -1127,9 +1127,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "member_organization_id_id_key": {
           "name": "member_organization_id_id_key",
@@ -1148,9 +1148,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "member_one_admin_per_business": {
           "name": "member_one_admin_per_business",
@@ -1163,38 +1163,38 @@
             }
           ],
           "isUnique": true,
-          "where": "\"member\".\"role\" = 'admin'",
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"member\".\"role\" = 'admin'",
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "member_organization_id_organization_id_fk": {
           "name": "member_organization_id_organization_id_fk",
           "tableFrom": "member",
-          "tableTo": "organization",
           "columnsFrom": [
             "organization_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "member_user_id_user_id_fk": {
           "name": "member_user_id_user_id_fk",
           "tableFrom": "member",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -1263,67 +1263,67 @@
         "member_permission_business_id_organization_id_fk": {
           "name": "member_permission_business_id_organization_id_fk",
           "tableFrom": "member_permission",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "member_permission_module_code_module_code_fk": {
           "name": "member_permission_module_code_module_code_fk",
           "tableFrom": "member_permission",
-          "tableTo": "module",
           "columnsFrom": [
             "module_code"
           ],
+          "tableTo": "module",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "member_permission_level_code_permission_level_code_fk": {
           "name": "member_permission_level_code_permission_level_code_fk",
           "tableFrom": "member_permission",
-          "tableTo": "permission_level",
           "columnsFrom": [
             "level_code"
           ],
+          "tableTo": "permission_level",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "member_permission_business_id_member_id_member_organization_id_id_fk": {
           "name": "member_permission_business_id_member_id_member_organization_id_id_fk",
           "tableFrom": "member_permission",
-          "tableTo": "member",
           "columnsFrom": [
             "business_id",
             "member_id"
           ],
+          "tableTo": "member",
           "columnsTo": [
             "organization_id",
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "member_permission_member_id_module_code_key": {
           "name": "member_permission_member_id_module_code_key",
-          "nullsNotDistinct": false,
           "columns": [
             "member_id",
             "module_code"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {
@@ -1450,70 +1450,70 @@
         "order_line_business_id_organization_id_fk": {
           "name": "order_line_business_id_organization_id_fk",
           "tableFrom": "order_line",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "order_line_source_code_record_source_code_fk": {
           "name": "order_line_source_code_record_source_code_fk",
           "tableFrom": "order_line",
-          "tableTo": "record_source",
           "columnsFrom": [
             "source_code"
           ],
+          "tableTo": "record_source",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "order_line_business_id_import_id_import_batch_business_id_id_fk": {
           "name": "order_line_business_id_import_id_import_batch_business_id_id_fk",
           "tableFrom": "order_line",
-          "tableTo": "import_batch",
           "columnsFrom": [
             "business_id",
             "import_id"
           ],
+          "tableTo": "import_batch",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "order_line_business_id_sales_order_id_sales_order_business_id_id_fk": {
           "name": "order_line_business_id_sales_order_id_sales_order_business_id_id_fk",
           "tableFrom": "order_line",
-          "tableTo": "sales_order",
           "columnsFrom": [
             "business_id",
             "sales_order_id"
           ],
+          "tableTo": "sales_order",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "order_line_sales_order_line_no_key": {
           "name": "order_line_sales_order_line_no_key",
-          "nullsNotDistinct": false,
           "columns": [
             "business_id",
             "sales_order_id",
             "line_no"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {
@@ -1600,32 +1600,32 @@
         "organization_seller_type_code_seller_type_code_fk": {
           "name": "organization_seller_type_code_seller_type_code_fk",
           "tableFrom": "organization",
-          "tableTo": "seller_type",
           "columnsFrom": [
             "seller_type_code"
           ],
+          "tableTo": "seller_type",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "organization_name_unique": {
           "name": "organization_name_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "name"
-          ]
+          ],
+          "nullsNotDistinct": false
         },
         "organization_slug_unique": {
           "name": "organization_slug_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -1766,62 +1766,62 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "platform_auth_state_business_id_organization_id_fk": {
           "name": "platform_auth_state_business_id_organization_id_fk",
           "tableFrom": "platform_auth_state",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "platform_auth_state_user_id_user_id_fk": {
           "name": "platform_auth_state_user_id_user_id_fk",
           "tableFrom": "platform_auth_state",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "platform_auth_state_business_id_shop_id_shop_business_id_id_fk": {
           "name": "platform_auth_state_business_id_shop_id_shop_business_id_id_fk",
           "tableFrom": "platform_auth_state",
-          "tableTo": "shop",
           "columnsFrom": [
             "business_id",
             "shop_id"
           ],
+          "tableTo": "shop",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "platform_auth_state_state_hash_key": {
           "name": "platform_auth_state_state_hash_key",
-          "nullsNotDistinct": false,
           "columns": [
             "state_hash"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {
@@ -1986,10 +1986,10 @@
             }
           ],
           "isUnique": true,
-          "where": "\"platform_connection\".\"external_shop_id\" is not null and \"platform_connection\".\"status\" <> 'disconnected'",
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"platform_connection\".\"external_shop_id\" is not null and \"platform_connection\".\"status\" <> 'disconnected'",
+          "concurrently": false
         },
         "platform_connection_business_id_idx": {
           "name": "platform_connection_business_id_idx",
@@ -2002,9 +2002,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "platform_connection_status_idx": {
           "name": "platform_connection_status_idx",
@@ -2017,64 +2017,64 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "platform_connection_business_id_organization_id_fk": {
           "name": "platform_connection_business_id_organization_id_fk",
           "tableFrom": "platform_connection",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "platform_connection_platform_code_platform_code_fk": {
           "name": "platform_connection_platform_code_platform_code_fk",
           "tableFrom": "platform_connection",
-          "tableTo": "platform",
           "columnsFrom": [
             "platform_code"
           ],
+          "tableTo": "platform",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "platform_connection_business_id_shop_id_platform_code_shop_business_id_id_platform_code_fk": {
           "name": "platform_connection_business_id_shop_id_platform_code_shop_business_id_id_platform_code_fk",
           "tableFrom": "platform_connection",
-          "tableTo": "shop",
           "columnsFrom": [
             "business_id",
             "shop_id",
             "platform_code"
           ],
+          "tableTo": "shop",
           "columnsTo": [
             "business_id",
             "id",
             "platform_code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "platform_connection_shop_id_key": {
           "name": "platform_connection_shop_id_key",
-          "nullsNotDistinct": false,
           "columns": [
             "shop_id"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {
@@ -2097,240 +2097,6 @@
         "platform_connection_last_sync_status_check": {
           "name": "platform_connection_last_sync_status_check",
           "value": "\"platform_connection\".\"last_sync_status\" in ('running', 'succeeded', 'failed')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.product": {
-      "name": "product",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "business_id": {
-          "name": "business_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "category_id": {
-          "name": "category_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "product_business_id_organization_id_fk": {
-          "name": "product_business_id_organization_id_fk",
-          "tableFrom": "product",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "business_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "product_business_id_category_id_product_category_business_id_id_fk": {
-          "name": "product_business_id_category_id_product_category_business_id_id_fk",
-          "tableFrom": "product",
-          "tableTo": "product_category",
-          "columnsFrom": [
-            "business_id",
-            "category_id"
-          ],
-          "columnsTo": [
-            "business_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "product_business_id_id_key": {
-          "name": "product_business_id_id_key",
-          "nullsNotDistinct": false,
-          "columns": [
-            "business_id",
-            "id"
-          ]
-        }
-      },
-      "policies": {
-        "product_business_isolation": {
-          "name": "product_business_isolation",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "business_id = current_setting('app.business_id', true)",
-          "withCheck": "business_id = current_setting('app.business_id', true)"
-        }
-      },
-      "checkConstraints": {
-        "product_name_check": {
-          "name": "product_name_check",
-          "value": "char_length(\"product\".\"name\") between 1 and 120"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.product_category": {
-      "name": "product_category",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "business_id": {
-          "name": "business_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "product_category_business_id_normalized_name_key": {
-          "name": "product_category_business_id_normalized_name_key",
-          "columns": [
-            {
-              "expression": "business_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(btrim(\"name\"))",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "product_category_business_id_organization_id_fk": {
-          "name": "product_category_business_id_organization_id_fk",
-          "tableFrom": "product_category",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "business_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "product_category_business_id_parent_id_product_category_business_id_id_fk": {
-          "name": "product_category_business_id_parent_id_product_category_business_id_id_fk",
-          "tableFrom": "product_category",
-          "tableTo": "product_category",
-          "columnsFrom": [
-            "business_id",
-            "parent_id"
-          ],
-          "columnsTo": [
-            "business_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "product_category_business_id_id_key": {
-          "name": "product_category_business_id_id_key",
-          "nullsNotDistinct": false,
-          "columns": [
-            "business_id",
-            "id"
-          ]
-        }
-      },
-      "policies": {
-        "product_category_business_isolation": {
-          "name": "product_category_business_isolation",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "business_id = current_setting('app.business_id', true)",
-          "withCheck": "business_id = current_setting('app.business_id', true)"
-        }
-      },
-      "checkConstraints": {
-        "product_category_name_check": {
-          "name": "product_category_name_check",
-          "value": "char_length(\"product_category\".\"name\") between 1 and 60"
         }
       },
       "isRLSEnabled": false
@@ -2370,10 +2136,10 @@
       "uniqueConstraints": {
         "rate_limit_key_unique": {
           "name": "rate_limit_key_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "key"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -2503,78 +2269,78 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "sales_order_business_id_organization_id_fk": {
           "name": "sales_order_business_id_organization_id_fk",
           "tableFrom": "sales_order",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "sales_order_source_code_record_source_code_fk": {
           "name": "sales_order_source_code_record_source_code_fk",
           "tableFrom": "sales_order",
-          "tableTo": "record_source",
           "columnsFrom": [
             "source_code"
           ],
+          "tableTo": "record_source",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "sales_order_business_id_import_id_import_batch_business_id_id_fk": {
           "name": "sales_order_business_id_import_id_import_batch_business_id_id_fk",
           "tableFrom": "sales_order",
-          "tableTo": "import_batch",
           "columnsFrom": [
             "business_id",
             "import_id"
           ],
+          "tableTo": "import_batch",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "sales_order_business_id_shop_id_shop_business_id_id_fk": {
           "name": "sales_order_business_id_shop_id_shop_business_id_id_fk",
           "tableFrom": "sales_order",
-          "tableTo": "shop",
           "columnsFrom": [
             "business_id",
             "shop_id"
           ],
+          "tableTo": "shop",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "sales_order_business_id_id_key": {
           "name": "sales_order_business_id_id_key",
-          "nullsNotDistinct": false,
           "columns": [
             "business_id",
             "id"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {
@@ -2702,34 +2468,34 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "session_user_id_user_id_fk": {
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
-          "tableTo": "user",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "token"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -2895,15 +2661,15 @@
             },
             {
               "expression": "coalesce(\"platform_order_id\", \"line_reference\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "settlement_line_settled_file_key": {
           "name": "settlement_line_settled_file_key",
@@ -2922,8 +2688,8 @@
             },
             {
               "expression": "coalesce(\"platform_order_id\", \"line_reference\")",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             },
             {
@@ -2940,10 +2706,10 @@
             }
           ],
           "isUnique": true,
-          "where": "\"settlement_line\".\"settlement_id\" is null and \"settlement_line\".\"settlement_status\" = 'settled'",
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"settlement_line\".\"settlement_id\" is null and \"settlement_line\".\"settlement_status\" = 'settled'",
+          "concurrently": false
         },
         "settlement_line_unsettled_key": {
           "name": "settlement_line_unsettled_key",
@@ -2974,68 +2740,68 @@
             }
           ],
           "isUnique": true,
-          "where": "\"settlement_line\".\"settlement_status\" = 'unsettled'",
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"settlement_line\".\"settlement_status\" = 'unsettled'",
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "settlement_line_business_id_organization_id_fk": {
           "name": "settlement_line_business_id_organization_id_fk",
           "tableFrom": "settlement_line",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "settlement_line_source_code_record_source_code_fk": {
           "name": "settlement_line_source_code_record_source_code_fk",
           "tableFrom": "settlement_line",
-          "tableTo": "record_source",
           "columnsFrom": [
             "source_code"
           ],
+          "tableTo": "record_source",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "settlement_line_business_id_import_id_import_batch_business_id_id_fk": {
           "name": "settlement_line_business_id_import_id_import_batch_business_id_id_fk",
           "tableFrom": "settlement_line",
-          "tableTo": "import_batch",
           "columnsFrom": [
             "business_id",
             "import_id"
           ],
+          "tableTo": "import_batch",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "settlement_line_business_id_shop_id_shop_business_id_id_fk": {
           "name": "settlement_line_business_id_shop_id_shop_business_id_id_fk",
           "tableFrom": "settlement_line",
-          "tableTo": "shop",
           "columnsFrom": [
             "business_id",
             "shop_id"
           ],
+          "tableTo": "shop",
           "columnsTo": [
             "business_id",
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -3137,9 +2903,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "shop_business_id_normalized_name_key": {
           "name": "shop_business_id_normalized_name_key",
@@ -3152,84 +2918,84 @@
             },
             {
               "expression": "lower(btrim(\"name\"))",
-              "asc": true,
               "isExpression": true,
+              "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "shop_business_id_organization_id_fk": {
           "name": "shop_business_id_organization_id_fk",
           "tableFrom": "shop",
-          "tableTo": "organization",
           "columnsFrom": [
             "business_id"
           ],
+          "tableTo": "organization",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "shop_platform_code_platform_code_fk": {
           "name": "shop_platform_code_platform_code_fk",
           "tableFrom": "shop",
-          "tableTo": "platform",
           "columnsFrom": [
             "platform_code"
           ],
+          "tableTo": "platform",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "shop_source_code_record_source_code_fk": {
           "name": "shop_source_code_record_source_code_fk",
           "tableFrom": "shop",
-          "tableTo": "record_source",
           "columnsFrom": [
             "source_code"
           ],
+          "tableTo": "record_source",
           "columnsTo": [
             "code"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "shop_business_id_name_key": {
           "name": "shop_business_id_name_key",
-          "nullsNotDistinct": false,
           "columns": [
             "business_id",
             "name"
-          ]
+          ],
+          "nullsNotDistinct": false
         },
         "shop_business_id_id_key": {
           "name": "shop_business_id_id_key",
-          "nullsNotDistinct": false,
           "columns": [
             "business_id",
             "id"
-          ]
+          ],
+          "nullsNotDistinct": false
         },
         "shop_business_id_id_platform_code_key": {
           "name": "shop_business_id_id_platform_code_key",
-          "nullsNotDistinct": false,
           "columns": [
             "business_id",
             "id",
             "platform_code"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {
@@ -3252,207 +3018,6 @@
         "shop_status_check": {
           "name": "shop_status_check",
           "value": "\"shop\".\"status\" in ('active', 'inactive')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.sku": {
-      "name": "sku",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "business_id": {
-          "name": "business_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "product_id": {
-          "name": "product_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "code": {
-          "name": "code",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "option_values": {
-          "name": "option_values",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
-        },
-        "unit": {
-          "name": "unit",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sale_price": {
-          "name": "sale_price",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "manual_reorder_level": {
-          "name": "manual_reorder_level",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'active'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "sku_business_id_normalized_code_key": {
-          "name": "sku_business_id_normalized_code_key",
-          "columns": [
-            {
-              "expression": "business_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(btrim(\"code\"))",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "sku_business_id_product_id_idx": {
-          "name": "sku_business_id_product_id_idx",
-          "columns": [
-            {
-              "expression": "business_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "product_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "sku_business_id_organization_id_fk": {
-          "name": "sku_business_id_organization_id_fk",
-          "tableFrom": "sku",
-          "tableTo": "organization",
-          "columnsFrom": [
-            "business_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "sku_business_id_product_id_product_business_id_id_fk": {
-          "name": "sku_business_id_product_id_product_business_id_id_fk",
-          "tableFrom": "sku",
-          "tableTo": "product",
-          "columnsFrom": [
-            "business_id",
-            "product_id"
-          ],
-          "columnsTo": [
-            "business_id",
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "sku_business_id_id_key": {
-          "name": "sku_business_id_id_key",
-          "nullsNotDistinct": false,
-          "columns": [
-            "business_id",
-            "id"
-          ]
-        }
-      },
-      "policies": {
-        "sku_business_isolation": {
-          "name": "sku_business_isolation",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": [
-            "public"
-          ],
-          "using": "business_id = current_setting('app.business_id', true)",
-          "withCheck": "business_id = current_setting('app.business_id', true)"
-        }
-      },
-      "checkConstraints": {
-        "sku_code_check": {
-          "name": "sku_code_check",
-          "value": "char_length(\"sku\".\"code\") between 1 and 40"
-        },
-        "sku_unit_check": {
-          "name": "sku_unit_check",
-          "value": "char_length(\"sku\".\"unit\") between 1 and 20"
-        },
-        "sku_option_values_check": {
-          "name": "sku_option_values_check",
-          "value": "cardinality(\"sku\".\"option_values\") <= 3"
-        },
-        "sku_sale_price_check": {
-          "name": "sku_sale_price_check",
-          "value": "\"sku\".\"sale_price\" is null or \"sku\".\"sale_price\" >= 0"
-        },
-        "sku_manual_reorder_level_check": {
-          "name": "sku_manual_reorder_level_check",
-          "value": "\"sku\".\"manual_reorder_level\" is null or \"sku\".\"manual_reorder_level\" >= 0"
-        },
-        "sku_status_check": {
-          "name": "sku_status_check",
-          "value": "\"sku\".\"status\" in ('draft', 'active', 'inactive')"
         }
       },
       "isRLSEnabled": false
@@ -3517,15 +3082,15 @@
         "system_audit_log_actor_user_id_user_id_fk": {
           "name": "system_audit_log_actor_user_id_user_id_fk",
           "tableFrom": "system_audit_log",
-          "tableTo": "user",
           "columnsFrom": [
             "actor_user_id"
           ],
+          "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -3602,10 +3167,10 @@
       "uniqueConstraints": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "email"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -3672,9 +3237,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -3687,10 +3252,10 @@
   },
   "enums": {},
   "schemas": {},
+  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
-  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

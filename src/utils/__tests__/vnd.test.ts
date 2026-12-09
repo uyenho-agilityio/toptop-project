@@ -67,6 +67,11 @@ describe('formatVndInput', () => {
     expect(formatVndInput('')).toBe('');
   });
 
+  it('should keep a minus sign in front of a signed amount', () => {
+    expect(formatVndInput('-2500000')).toBe('-2.500.000');
+    expect(formatVndInput('-')).toBe('-');
+  });
+
   it('should leave text that is not digits as typed', () => {
     expect(formatVndInput('abc')).toBe('abc');
     expect(formatVndInput('12a')).toBe('12a');

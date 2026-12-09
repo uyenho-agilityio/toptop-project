@@ -97,6 +97,10 @@
     "title": "Chưa có quyền truy cập",
     "body": "Tài khoản của bạn đã đăng nhập nhưng chưa có quyền dùng TopTop. Hãy liên hệ Admin của shop để được cấp quyền."
   },
+  "PendingInvite": {
+    "title": "Bạn đã được mời",
+    "body": "Bạn đã được mời vào {business}. Hãy mở link lời mời mà Admin đã gửi để chấp nhận."
+  },
   "Profile": {
     "name": "Tên",
     "email": "Email",

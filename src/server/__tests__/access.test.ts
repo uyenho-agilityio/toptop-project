@@ -6,7 +6,7 @@ import {
   type TestDb,
 } from '../database/__tests__/test-db';
 import { invitation, member, organization, user } from '../database/tables';
-import { hasAccess, isSignIn } from '../access';
+import { hasAccess, isSignIn, pendingInvitationFor } from '../access';
 
 let testDb: TestDb;
 
@@ -139,5 +139,55 @@ describe('hasAccess', () => {
 
   it('should block an unknown account', async () => {
     expect(await hasAccess(testDb.db, 'user-unknown')).toBe(false);
+  });
+});
+
+describe('pendingInvitationFor', () => {
+  beforeAll(async () => {
+    await testDb.db.insert(invitation).values({
+      id: 'invite-pending',
+      organizationId: 'biz-a',
+      email: 'invited@example.com',
+      role: 'user',
+      status: 'pending',
+      expiresAt: inAWeek(),
+      inviterId: 'user-a',
+    });
+  });
+
+  it('should return the Business name for a pending, unexpired invitation', async () => {
+    expect(
+      await pendingInvitationFor(testDb.db, 'invited@example.com', new Date()),
+    ).toEqual({ businessName: 'Business A' });
+  });
+
+  it('should match a mixed-case email to the lowercase email stored', async () => {
+    expect(
+      await pendingInvitationFor(testDb.db, 'Invited@Example.com', new Date()),
+    ).toEqual({ businessName: 'Business A' });
+  });
+
+  it('should return nothing for an expired invitation', async () => {
+    expect(
+      await pendingInvitationFor(testDb.db, 'expired@example.com', new Date()),
+    ).toBeNull();
+  });
+
+  it('should return nothing for a canceled invitation', async () => {
+    expect(
+      await pendingInvitationFor(testDb.db, 'canceled@example.com', new Date()),
+    ).toBeNull();
+  });
+
+  it('should return nothing for an accepted invitation', async () => {
+    expect(
+      await pendingInvitationFor(testDb.db, 'accepted@example.com', new Date()),
+    ).toBeNull();
+  });
+
+  it('should return nothing for an email with no invitation', async () => {
+    expect(
+      await pendingInvitationFor(testDb.db, 'nobody@example.com', new Date()),
+    ).toBeNull();
   });
 });

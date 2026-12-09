@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { Button, Input, Select, Text } from '@/components/commons';
 import { ORDER_STATUSES, type ManualEntryRecordType } from '@/constants';
+import { formatVndInput } from '@/utils';
 import {
   AD_SPEND,
   ORDER_HEADER,
@@ -48,6 +49,10 @@ const useHint = () => {
       .filter(Boolean)
       .join(' · ');
 };
+
+// A money field (an amount or a signed amount) is shown grouped by thousands as it is typed.
+const isMoneySpec = (spec: FieldSpec) =>
+  spec.hint === 'amount' || spec.hint === 'signedAmount';
 
 // One field of the order header: a text box, or the status select.
 const HeaderField = ({
@@ -102,7 +107,13 @@ const HeaderField = ({
           value={value}
           aria-invalid={invalid}
           aria-describedby={describedBy}
-          onChange={event => onChange(event.target.value)}
+          onChange={event =>
+            onChange(
+              isMoneySpec(spec)
+                ? formatVndInput(event.target.value)
+                : event.target.value,
+            )
+          }
           onBlur={() => onBlur(spec.name)}
         />
       )}
@@ -124,6 +135,7 @@ const HeaderField = ({
 const CellInput = ({
   label,
   fieldKey,
+  isMoney,
   value,
   error,
   onChange,
@@ -131,6 +143,7 @@ const CellInput = ({
 }: {
   label: string;
   fieldKey: string;
+  isMoney: boolean;
   value: string;
   error: string | undefined;
   onChange: (value: string) => void;
@@ -145,7 +158,11 @@ const CellInput = ({
         value={value}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        onChange={event => onChange(event.target.value)}
+        onChange={event =>
+          onChange(
+            isMoney ? formatVndInput(event.target.value) : event.target.value,
+          )
+        }
         onBlur={() => onBlur(fieldKey)}
       />
       {error && (
@@ -221,6 +238,7 @@ const RowTable = ({
                       <CellInput
                         label={t(spec.label)}
                         fieldKey={key}
+                        isMoney={isMoneySpec(spec)}
                         value={row[spec.name] ?? ''}
                         error={errors[key]}
                         onChange={value =>

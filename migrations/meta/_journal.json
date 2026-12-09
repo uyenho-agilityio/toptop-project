@@ -152,8 +152,15 @@
     {
       "idx": 21,
       "version": "7",
+      "when": 1796781906993,
+      "tag": "0021_module_menu_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
       "when": 1796724486370,
-      "tag": "0021_inventory_items",
+      "tag": "0022_inventory_items",
       "breakpoints": true
     }
   ]

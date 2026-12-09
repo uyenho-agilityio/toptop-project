@@ -38,9 +38,9 @@ describe('Sidebar', () => {
     expect(menuLinks()).toEqual([
       'Overview',
       'Sales',
-      'Marketing',
       'Inventory',
       'Supplier',
+      'Marketing',
       'Finance',
       'Tax',
       'Reports',
@@ -208,9 +208,9 @@ describe('Sidebar', () => {
     expect(menuLinks()).toEqual([
       'Tổng quan',
       'Bán hàng',
-      'Marketing',
       'Kho hàng',
       'Nhà cung cấp',
+      'Marketing',
       'Tài chính',
       'Thuế',
       'Báo cáo',

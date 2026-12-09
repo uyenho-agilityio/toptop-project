@@ -38,6 +38,30 @@ export const isSignIn = async (
   return membership.length > 0;
 };
 
+// The Business of a pending, unexpired invitation for an email, or `null`. It
+// tells a signed-in person with no Business yet that an Admin has invited them,
+// so the no-access page can say to accept the invitation. Only the Business
+// name leaves this function, never the invitation row.
+export const pendingInvitationFor = async (
+  db: TenantDatabase,
+  email: string,
+  now: Date,
+): Promise<{ businessName: string } | null> => {
+  const [row] = await db
+    .select({ businessName: organization.name })
+    .from(invitation)
+    .innerJoin(organization, eq(invitation.organizationId, organization.id))
+    .where(
+      and(
+        eq(invitation.email, email.toLowerCase()),
+        eq(invitation.status, 'pending'),
+        gt(invitation.expiresAt, now),
+      ),
+    )
+    .limit(1);
+  return row ? { businessName: row.businessName } : null;
+};
+
 // Whether an account is active (T-125). The System Admin has no membership, so
 // the guard checks their account status with this instead of `hasAccess`.
 export const isAccountActive = async (

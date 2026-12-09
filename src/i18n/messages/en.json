@@ -97,6 +97,10 @@
     "title": "No access yet",
     "body": "Your account is signed in but has no access to TopTop yet. Contact your shop's Admin to get access."
   },
+  "PendingInvite": {
+    "title": "Invitation waiting",
+    "body": "You have been invited to {business}. Open the invitation link your Admin sent you to accept it."
+  },
   "Profile": {
     "name": "Name",
     "email": "Email",
