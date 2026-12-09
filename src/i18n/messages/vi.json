@@ -641,5 +641,99 @@
       "cancel": "Hủy",
       "close": "Đóng"
     }
+  },
+  "ImportTemplates": {
+    "title": "File mẫu",
+    "description": "File trống cho dữ liệu mà các sàn không xuất ra. Hãy điền vào một bản sao và giữ nguyên dòng tiêu đề. Dòng tiêu đề dùng ngôn ngữ bạn đang dùng.",
+    "csv": "Tải CSV",
+    "excel": "Tải Excel",
+    "kinds": {
+      "inventory_items": {
+        "title": "Sản phẩm và mặt hàng tồn kho",
+        "description": "Mỗi mặt hàng một dòng, kèm mã SKU nếu bạn có."
+      },
+      "opening_stock": {
+        "title": "Tồn đầu kỳ",
+        "description": "Số lượng bạn đếm cho từng mặt hàng khi bắt đầu."
+      },
+      "purchase_records": {
+        "title": "Phiếu nhập hàng",
+        "description": "Mỗi dòng là một dòng hàng. Các dòng cùng mã phiếu tạo thành một phiếu nhập."
+      }
+    },
+    "columns": {
+      "name": {
+        "header": "Tên",
+        "meaning": "Tên sản phẩm bạn đang bán."
+      },
+      "unit": {
+        "header": "Đơn vị tính",
+        "meaning": "Cách bạn đếm mặt hàng, ví dụ: cái, bộ, hộp."
+      },
+      "category": {
+        "header": "Danh mục",
+        "meaning": "Để trống thì mặt hàng hiện là Chưa phân loại."
+      },
+      "code": {
+        "header": "Mã SKU",
+        "meaning": "Để trống thì app tự tạo mã. Mỗi mã chỉ dùng một lần trong doanh nghiệp."
+      },
+      "sellingPrice": {
+        "header": "Giá bán",
+        "meaning": "Giá bán theo VND nguyên. Để trống nếu chưa có."
+      },
+      "itemCode": {
+        "header": "Mã SKU",
+        "meaning": "Mã SKU của một mặt hàng tồn kho đã có."
+      },
+      "quantity": {
+        "header": "Số lượng",
+        "meaning": "Số đơn vị, theo đơn vị tính của mặt hàng."
+      },
+      "unitCost": {
+        "header": "Giá vốn mỗi đơn vị",
+        "meaning": "Không bắt buộc. Giá vốn mỗi đơn vị theo VND nguyên. Nếu để trống thì hiện là chưa nhập."
+      },
+      "recordRef": {
+        "header": "Mã phiếu nhập",
+        "meaning": "Các dòng cùng mã tạo thành một phiếu nhập."
+      },
+      "supplier": {
+        "header": "Nhà cung cấp",
+        "meaning": "Tên nhà cung cấp. Tên app chưa có sẽ được thêm làm nhà cung cấp."
+      },
+      "purchaseDate": {
+        "header": "Ngày mua",
+        "meaning": "Ngày mua hàng."
+      },
+      "dueDate": {
+        "header": "Hạn thanh toán",
+        "meaning": "Không bắt buộc. Ngày cần thanh toán."
+      },
+      "purchaseUnit": {
+        "header": "Đơn vị mua",
+        "meaning": "Không bắt buộc. Đơn vị bạn mua, khi khác đơn vị tính của mặt hàng."
+      },
+      "unitPrice": {
+        "header": "Đơn giá",
+        "meaning": "Giá mỗi đơn vị theo VND nguyên, như đã trả cho nhà cung cấp."
+      }
+    },
+    "formats": {
+      "text": "Chữ, tối đa {max} ký tự",
+      "code": "Chữ, số, dấu chấm, gạch ngang hoặc gạch dưới, tối đa {max} ký tự",
+      "wholeNumber": "Số nguyên, từ 0 trở lên",
+      "positiveWholeNumber": "Số nguyên lớn hơn 0",
+      "vnd": "Số tiền VND nguyên, từ 0 trở lên, ví dụ 150000",
+      "day": "Ngày dạng d/m/yyyy hoặc yyyy-mm-dd, ví dụ 2/12/2026"
+    },
+    "guide": {
+      "column": "Cột",
+      "required": "Bắt buộc",
+      "format": "Định dạng",
+      "meaning": "Ý nghĩa"
+    },
+    "yes": "Có",
+    "no": "Không"
   }
 }

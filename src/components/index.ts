@@ -30,6 +30,7 @@ export * from './ManualEntryForm';
 export * from './ShopFilter';
 export * from './ImportFile';
 export * from './ImportHistory';
+export * from './ImportTemplates';
 export * from './InventoryList';
 export * from './InventoryItemDialog';
 export * from './SupplierList';
