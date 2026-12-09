@@ -12,11 +12,19 @@ export const createInventoryItem = (
   input: z.input<typeof createInventoryItemInputSchema>,
 ) => httpClient.post<InventoryItemView>('/api/inventory-items', input);
 
+// `confirmLinkedDeactivation` is the Admin's confirmation of a deactivation that a platform
+// link uses (T-65, Q9); it is sent only when given.
 export const updateInventoryItem = (
   itemId: string,
   input: z.input<typeof updateInventoryItemInputSchema>,
+  options: { confirmLinkedDeactivation?: boolean } = {},
 ) =>
   httpClient.patch<InventoryItemView>(
     `/api/inventory-items/${encodeURIComponent(itemId)}`,
-    input,
+    {
+      ...input,
+      ...(options.confirmLinkedDeactivation && {
+        confirmLinkedDeactivation: true,
+      }),
+    },
   );

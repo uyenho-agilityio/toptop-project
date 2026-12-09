@@ -617,7 +617,9 @@
       "configure": "Configuration",
       "configSummary": "{mode} · {variants} variant names",
       "done": "Done",
-      "optionNames": "The product has other items, so its variant names cannot change in number."
+      "optionNames": "The product has other items, so its variant names cannot change in number.",
+      "linkedWarning": "This item is in a platform link. Deactivating it changes the link for new orders.",
+      "deactivateAnyway": "Deactivate anyway"
     }
   },
   "Suppliers": {
