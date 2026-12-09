@@ -4,3 +4,6 @@ export const LISTING_DRAFT_UNIT = '-';
 
 export const LISTING_STATUS_PENDING = 'pending';
 export const LISTING_STATUS_LINKED = 'linked';
+
+// The longest product name the app keeps (the product name check in tables.ts).
+export const LISTING_NAME_MAX_LENGTH = 120;

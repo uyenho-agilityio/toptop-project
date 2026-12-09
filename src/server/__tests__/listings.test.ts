@@ -73,4 +73,121 @@ describe('recordPlatformListings', () => {
     );
     expect(drafts).toHaveLength(1);
   });
+
+  it('should link a platform product to the one item whose code matches its seller SKU', async () => {
+    const itemId = await withBusiness(
+      testDb.db,
+      adminA,
+      async ({ tx, businessId }) => {
+        const [created] = await tx
+          .insert(product)
+          .values({ businessId, name: 'Ao so mi' })
+          .returning({ id: product.id });
+        const [item] = await tx
+          .insert(sku)
+          .values({
+            businessId,
+            productId: created.id,
+            code: 'AO-01',
+            unit: 'cai',
+            status: 'active',
+          })
+          .returning({ id: sku.id });
+        return item.id;
+      },
+    );
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-2',
+          sellerSku: 'AO-01',
+          name: 'Ao so mi',
+          variation: 'Do',
+        },
+      ]),
+    );
+
+    const linked = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          status: listing.status,
+          skuId: listingComponent.skuId,
+          quantity: listingComponent.quantity,
+        })
+        .from(listing)
+        .innerJoin(
+          listingComponent,
+          eq(listingComponent.listingId, listing.id),
+        ),
+    );
+    expect(linked).toEqual([{ status: 'linked', skuId: itemId, quantity: 1 }]);
+  });
+
+  it('should record a platform product once when the same file is imported again', async () => {
+    const line = {
+      platformSkuId: 'PLATFORM-3',
+      sellerSku: 'NEW-03',
+      name: 'Quan jean',
+      variation: null,
+    };
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [line]),
+    );
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [line]),
+    );
+
+    const listings = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(listing).where(eq(listing.platformSkuId, 'PLATFORM-3')),
+    );
+    expect(listings).toHaveLength(1);
+  });
+
+  it('should leave both platform products pending when two of them share a seller SKU', async () => {
+    await withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: 'Vay' })
+        .returning({ id: product.id });
+      await tx.insert(sku).values({
+        businessId,
+        productId: created.id,
+        code: 'DUP-01',
+        unit: 'cai',
+        status: 'active',
+      });
+    });
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-4',
+          sellerSku: 'DUP-01',
+          name: 'Vay',
+          variation: null,
+        },
+        {
+          platformSkuId: 'PLATFORM-5',
+          sellerSku: 'DUP-01',
+          name: 'Vay',
+          variation: null,
+        },
+      ]),
+    );
+
+    const statuses = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          platformSkuId: listing.platformSkuId,
+          status: listing.status,
+        })
+        .from(listing),
+    );
+    expect(statuses).toEqual([
+      { platformSkuId: 'PLATFORM-4', status: 'pending' },
+      { platformSkuId: 'PLATFORM-5', status: 'pending' },
+    ]);
+  });
 });

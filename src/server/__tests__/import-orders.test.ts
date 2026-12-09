@@ -11,6 +11,7 @@ import { withBusiness } from '../database/scope';
 import {
   dataChangeLog,
   importBatch,
+  listing,
   member,
   orderLine,
   salesOrder,
@@ -236,6 +237,17 @@ describe('importTiktokOrders: writing a file', () => {
     const [line] = await rowsOf(tx => tx.select().from(orderLine));
     expect(line.raw).not.toHaveProperty('Recipient');
     expect(line.raw).toMatchObject({ 'Order ID': 'FAKE-2001' });
+  });
+});
+
+describe('importTiktokOrders: platform products', () => {
+  it('should record each new platform product as a pending listing', async () => {
+    await importText(adminA, shopA, csvOf([baseRow]));
+
+    const listings = await rowsOf(tx => tx.select().from(listing));
+    expect(
+      listings.map(row => [row.platformSkuId, row.name, row.status]),
+    ).toEqual([['9000000101', 'Fake B', 'pending']]);
   });
 });
 
