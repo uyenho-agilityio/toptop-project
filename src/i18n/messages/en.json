@@ -420,7 +420,7 @@
       },
       "row": "Row {number}: {message}"
     },
-    "openFromSettings": "Import Data Manually",
+    "openFromSettings": "Import data manually",
     "settingsDescription": "Enter an order, an ad spend line or a settlement line."
   },
   "Import": {
