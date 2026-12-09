@@ -18,6 +18,13 @@ describe('createInventoryItemInputSchema', () => {
       category: '',
       code: '',
       sellingPrice: null,
+      trackingMode: 'quantity',
+      optionNames: [],
+      optionValues: [],
+      purchaseUnit: null,
+      leadTimeDays: null,
+      safetyStock: 0,
+      reorderLevel: null,
     });
   });
 

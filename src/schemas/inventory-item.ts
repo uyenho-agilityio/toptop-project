@@ -8,6 +8,10 @@ import {
   INVENTORY_PRICE_MAX,
   INVENTORY_UNIT_MAX_LENGTH,
 } from '@/constants';
+import {
+  inventoryAttributesShape,
+  inventoryAttributesUpdateShape,
+} from './product-attributes';
 
 // Validation of an inventory item (T-64, spec m3-catalog). The same rules run in the
 // form and on the server. The form requires only the name and the unit (Q-CAT-7);
@@ -64,6 +68,7 @@ export const createInventoryItemInputSchema = z.strictObject({
   category: inventoryCategorySchema.default(''),
   code: inventoryCreateCodeSchema.default(''),
   sellingPrice: inventoryPriceSchema.default(null),
+  ...inventoryAttributesShape,
 });
 
 // Editing an item: any of the fields, at least one of them. The `draft` status is
@@ -76,8 +81,9 @@ export const updateInventoryItemInputSchema = z
     code: inventoryUpdateCodeSchema.optional(),
     sellingPrice: inventoryPriceSchema.optional(),
     status: inventoryEditStatusSchema.optional(),
+    ...inventoryAttributesUpdateShape,
   })
-  .refine(input => Object.keys(input).length > 0, {
+  .refine(input => Object.values(input).some(value => value !== undefined), {
     message: 'Nothing to change',
   });
 

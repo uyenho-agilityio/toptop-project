@@ -32,7 +32,10 @@ export const InventoryItemDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={t('dialog.close')}>
+      <DialogContent
+        closeLabel={t('dialog.close')}
+        className="max-h-dvh overflow-y-auto"
+      >
         {isOpen && (
           <InventoryItemForm
             item={item}

@@ -587,7 +587,37 @@
       "addSubmit": "Add item",
       "saving": "Saving…",
       "cancel": "Cancel",
-      "close": "Close"
+      "close": "Close",
+      "configTitle": "Configuration",
+      "configIntro": "Set how this item is counted, bought and reordered. Fields are optional unless marked.",
+      "trackingMode": "Tracking mode",
+      "trackingModeHint": "Quantity only by default. Lot and serial tracking are set up for stock in later steps.",
+      "tracking": {
+        "quantity": "Quantity only",
+        "lot": "Lot and expiry",
+        "serial": "Serial number"
+      },
+      "variantName": "Variant name {index}",
+      "variantNameHint": "Name a dimension such as size or colour. Up to 3.",
+      "variantValue": "Variant value {index}",
+      "variantValueHint": "The value of this item on that dimension, for example M or red.",
+      "purchaseUnit": "Purchase unit",
+      "purchaseUnitHint": "Optional. The unit you buy in, for example box.",
+      "conversionFactor": "Conversion factor",
+      "conversionFactorHint": "How many units are in one purchase unit, for example 12.",
+      "leadTime": "Lead time (days)",
+      "leadTimeHint": "Leave empty to use the main supplier's lead time.",
+      "safetyStock": "Safety stock",
+      "safetyStockHint": "Units kept in case of delay. 0 by default.",
+      "reorderLevel": "Manual reorder level",
+      "reorderLevelHint": "Optional. When set, it replaces the calculated reorder point.",
+      "factor": "Enter the conversion factor as a whole number, or leave the purchase unit empty.",
+      "variant": "Enter a value for each variant name, and no more values than names.",
+      "attribute": "Check the configuration: lead time, safety stock and reorder level are whole numbers.",
+      "configure": "Configuration",
+      "configSummary": "{mode} · {variants} variant names",
+      "done": "Done",
+      "optionNames": "The product has other items, so its variant names cannot change in number."
     }
   },
   "Suppliers": {

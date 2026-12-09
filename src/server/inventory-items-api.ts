@@ -27,10 +27,9 @@ const answer = async (run: () => Promise<Response>): Promise<Response> => {
   try {
     return await run();
   } catch (error) {
-    if (
-      error instanceof InventoryItemError ||
-      error instanceof ModuleAccessError
-    )
+    if (error instanceof InventoryItemError)
+      return json({ error: error.message, reason: error.reason }, error.status);
+    if (error instanceof ModuleAccessError)
       return json({ error: error.message }, error.status);
     throw error;
   }

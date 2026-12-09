@@ -32,6 +32,12 @@ const savedItem: InventoryItemView = {
   reorderLevel: null,
   status: 'active',
   openingStockEntered: false,
+  trackingMode: 'quantity',
+  optionNames: [],
+  optionValues: [],
+  purchaseUnit: null,
+  leadTimeDays: null,
+  safetyStock: 0,
 };
 
 type DialogProps = ComponentProps<typeof InventoryItemDialog>;
@@ -101,6 +107,13 @@ describe('InventoryItemDialog', () => {
       category: '',
       code: '',
       sellingPrice: null,
+      trackingMode: 'quantity',
+      optionNames: [],
+      optionValues: [],
+      purchaseUnit: null,
+      leadTimeDays: null,
+      safetyStock: 0,
+      reorderLevel: null,
     });
   });
 
@@ -140,5 +153,128 @@ describe('InventoryItemDialog', () => {
     renderDialog({ item: savedItem });
 
     expect(screen.getByLabelText('Status')).toBeInTheDocument();
+  });
+
+  it('should keep the purchase unit in the main form and the configuration in its own dialog', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    expect(screen.getByLabelText('Purchase unit')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Tracking mode')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    expect(await screen.findByLabelText('Tracking mode')).toBeInTheDocument();
+    expect(screen.getByLabelText('Variant name 1')).toBeInTheDocument();
+  });
+
+  it('should default the tracking mode to quantity only and offer lot and serial', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    const trigger = screen.getByLabelText('Tracking mode');
+    expect(trigger).toHaveTextContent('Quantity only');
+
+    await user.click(trigger);
+    expect(
+      await screen.findByRole('option', { name: 'Lot and expiry' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('option', { name: 'Serial number' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should send the tracking mode, variant names and purchase unit when adding an item', async () => {
+    const fetchMock = mockFetch(Response.json(savedItem, { status: 201 }));
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.type(screen.getByLabelText('Purchase unit'), 'Box');
+    await user.type(screen.getByLabelText('Conversion factor'), '12');
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+    await user.type(screen.getByLabelText('Variant name 1'), 'Size');
+    await user.type(screen.getByLabelText('Variant value 1'), 'M');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body));
+    expect(body).toMatchObject({
+      trackingMode: 'quantity',
+      optionNames: ['Size'],
+      optionValues: ['M'],
+      purchaseUnit: { name: 'Box', factor: 12 },
+      safetyStock: 0,
+    });
+  });
+
+  it('should refuse a purchase unit that has a name but no whole conversion factor', async () => {
+    const fetchMock = mockFetch(Response.json(savedItem, { status: 201 }));
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.type(screen.getByLabelText('Purchase unit'), 'Box');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Enter the conversion factor as a whole number, or leave the purchase unit empty.',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('should mark the name and the unit as required on add and on edit', () => {
+    renderDialog();
+    expect(screen.getByLabelText('Name')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByLabelText('Unit')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    cleanup();
+
+    renderDialog({ item: savedItem });
+    expect(screen.getByLabelText('Name')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByLabelText('Unit')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+  });
+
+  it('should show a red asterisk after the required labels', () => {
+    renderDialog();
+
+    expect(screen.getByText('Name').parentElement).toHaveTextContent('Name*');
+    expect(screen.getByText('Unit').parentElement).toHaveTextContent('Unit*');
+  });
+
+  it('should say why the variant names cannot change when the server refuses it (409)', async () => {
+    mockFetch(
+      Response.json(
+        { error: 'The product has other items', reason: 'option_names_in_use' },
+        { status: 409 },
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog({ item: savedItem });
+
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+    await user.type(screen.getByLabelText('Variant name 1'), 'Size');
+    await user.type(screen.getByLabelText('Variant value 1'), 'M');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The product has other items, so its variant names cannot change in number.',
+    );
   });
 });

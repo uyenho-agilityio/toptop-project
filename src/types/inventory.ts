@@ -1,4 +1,4 @@
-import type { InventoryItemStatus } from '@/constants';
+import type { InventoryItemStatus, TrackingMode } from '@/constants';
 
 // One row of the Inventory list (T-64). Purchase money never appears here (Q-PERM-1).
 // `stock`, `mainSupplierName` and `openingStockEntered` are filled once the stock
@@ -23,6 +23,17 @@ export type InventoryItemView = {
   reorderLevel: number | null;
   status: InventoryItemStatus;
   openingStockEntered: boolean;
+  // Configuration attributes (T-66).
+  trackingMode: TrackingMode;
+  /** The product's variant dimension names, in order (up to 3). */
+  optionNames: string[];
+  /** This item's variant values, in the order of optionNames. */
+  optionValues: string[];
+  /** The purchase unit and its factor to the stock unit; null when none is set. */
+  purchaseUnit: { name: string; factor: number } | null;
+  /** Own lead time in days; null means the main supplier's applies. */
+  leadTimeDays: number | null;
+  safetyStock: number;
 };
 
 export type InventoryCategoryOption = { id: string; name: string };

@@ -30,6 +30,12 @@ const shirt: InventoryItemView = {
   reorderLevel: null,
   status: 'active',
   openingStockEntered: false,
+  trackingMode: 'quantity',
+  optionNames: [],
+  optionValues: [],
+  purchaseUnit: null,
+  leadTimeDays: null,
+  safetyStock: 0,
 };
 
 const jeans: InventoryItemView = {
