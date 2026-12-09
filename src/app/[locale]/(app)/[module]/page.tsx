@@ -8,7 +8,12 @@ import {
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
-import { ComingSoon, InventoryList, MetricCard } from '@/components';
+import {
+  ComingSoon,
+  InventoryList,
+  MetricCard,
+  SupplierList,
+} from '@/components';
 import {
   APP_MODULES,
   CUSTOM_PERIOD,
@@ -21,6 +26,7 @@ import {
   loadFilterShopsForUser,
   loadInventoryPage,
   loadOverviewForUser,
+  loadSupplierPage,
   permittedModulesFor,
   requireAccess,
 } from '@/server';
@@ -193,6 +199,18 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
       <InventoryList
         page={page}
         filter={filter}
+        canEdit={await hasPermission(access, 'admin')}
+      />
+    );
+  }
+
+  if (module === 'supplier') {
+    // The Suppliers tab: a User sees it only with the Suppliers permission (the module
+    // check above); only the Admin edits.
+    const page = await loadSupplierPage(access.session.user.id);
+    return (
+      <SupplierList
+        page={page}
         canEdit={await hasPermission(access, 'admin')}
       />
     );
