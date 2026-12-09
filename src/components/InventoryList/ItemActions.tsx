@@ -19,7 +19,7 @@ export const ItemActions = ({ item, onEdit, onToggle }: ItemActionsProps) => {
   const handleToggle = useCallback(() => onToggle(item), [item, onToggle]);
 
   return (
-    <div className="flex flex-wrap gap-sm">
+    <div className="flex flex-nowrap items-center gap-sm whitespace-nowrap">
       <Button variant="secondary" fill="outline" size="sm" onClick={handleEdit}>
         {t('edit')}
       </Button>

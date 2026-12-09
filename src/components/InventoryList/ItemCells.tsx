@@ -49,7 +49,7 @@ export const ItemPrice = ({ item }: ItemValueProps) => {
       {t('notEntered')}
     </Text>
   ) : (
-    <Text as="span" size="sm" className="tabular-nums">
+    <Text as="span" size="sm" className="tabular-nums whitespace-nowrap">
       {formatMoney(item.sellingPrice)}
     </Text>
   );
