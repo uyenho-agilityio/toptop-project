@@ -71,9 +71,9 @@ describe('lookup lists filled by the migrations', () => {
     expect(rows.map(row => row.code)).toEqual([
       'overview',
       'sales',
-      'marketing',
       'inventory',
       'supplier',
+      'marketing',
       'finance',
       'tax',
       'reports',

@@ -9,7 +9,7 @@ import {
 } from '@/constants';
 import type { AccessStatus, ModuleCode, Permission } from '@/types';
 import { accessRedirect, signInPath } from '@/utils';
-import { hasAccess, isAccountActive } from './access';
+import { hasAccess, isAccountActive, pendingInvitationFor } from './access';
 import { createAuth } from './auth';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
@@ -114,6 +114,22 @@ const requestGuard = () => {
 export const getAccess = async () => {
   const requestHeaders = await headers();
   return requestGuard().check(requestHeaders);
+};
+
+// The Business of a pending invitation for a blocked person, or `null`. A
+// person who was invited but has not accepted yet has no active Business, so
+// the no-access page says to accept the invitation instead of only saying
+// "no access" (T-12). Any other access status gets `null`.
+export const getPendingInvitation = async (
+  access: AccessResult,
+): Promise<{ businessName: string } | null> => {
+  if (access.status !== 'blocked') return null;
+  const env = getServerEnv();
+  return pendingInvitationFor(
+    createDb(env.DATABASE_URL),
+    access.session.user.email,
+    new Date(),
+  );
 };
 
 // Whether an allowed person holds a permission, for a page (T-14).
