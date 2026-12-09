@@ -60,7 +60,7 @@ describe('SupplierDialog', () => {
       'aria-required',
     );
     const marker = screen.getByText('*');
-    expect(marker).toHaveClass('text-error-text');
+    expect(marker).toHaveClass('text-error');
     expect(marker).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getAllByText('*')).toHaveLength(1);
   });

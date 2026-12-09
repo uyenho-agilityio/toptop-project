@@ -161,10 +161,7 @@ export const SupplierForm = ({
             <label htmlFor={nameId} className="text-md font-medium">
               {t('dialog.name')}
             </label>
-            <span
-              aria-hidden="true"
-              className="text-md font-medium text-error-text"
-            >
+            <span aria-hidden="true" className="text-md font-medium text-error">
               *
             </span>
           </div>
