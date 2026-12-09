@@ -613,7 +613,10 @@
       "reorderLevelHint": "Optional. When set, it replaces the calculated reorder point.",
       "factor": "Enter the conversion factor as a whole number, or leave the purchase unit empty.",
       "variant": "Enter a value for each variant name, and no more values than names.",
-      "attribute": "Check the configuration: lead time, safety stock and reorder level are whole numbers."
+      "attribute": "Check the configuration: lead time, safety stock and reorder level are whole numbers.",
+      "configure": "Configuration",
+      "configSummary": "{mode} · {variants} variant names",
+      "done": "Done"
     }
   },
   "Suppliers": {

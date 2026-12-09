@@ -613,7 +613,10 @@
       "reorderLevelHint": "Không bắt buộc. Khi đặt, nó thay cho mức đặt lại hàng tính tự động.",
       "factor": "Nhập hệ số quy đổi là số nguyên, hoặc để trống đơn vị mua.",
       "variant": "Nhập giá trị cho mỗi tên biến thể, và không nhiều giá trị hơn số tên.",
-      "attribute": "Kiểm tra cấu hình: thời gian giao hàng, tồn an toàn và mức đặt lại hàng phải là số nguyên."
+      "attribute": "Kiểm tra cấu hình: thời gian giao hàng, tồn an toàn và mức đặt lại hàng phải là số nguyên.",
+      "configure": "Cấu hình",
+      "configSummary": "{mode} · {variants} tên biến thể",
+      "done": "Xong"
     }
   },
   "Suppliers": {

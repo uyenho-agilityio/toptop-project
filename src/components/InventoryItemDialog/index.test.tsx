@@ -155,9 +155,23 @@ describe('InventoryItemDialog', () => {
     expect(screen.getByLabelText('Status')).toBeInTheDocument();
   });
 
+  it('should keep the purchase unit in the main form and the configuration in its own dialog', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    expect(screen.getByLabelText('Purchase unit')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Tracking mode')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    expect(await screen.findByLabelText('Tracking mode')).toBeInTheDocument();
+    expect(screen.getByLabelText('Variant name 1')).toBeInTheDocument();
+  });
+
   it('should default the tracking mode to quantity only and offer lot and serial', async () => {
     const user = userEvent.setup();
     renderDialog();
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
 
     const trigger = screen.getByLabelText('Tracking mode');
     expect(trigger).toHaveTextContent('Quantity only');
@@ -178,10 +192,12 @@ describe('InventoryItemDialog', () => {
 
     await user.type(screen.getByLabelText('Name'), 'Ao so mi');
     await user.type(screen.getByLabelText('Unit'), 'cai');
-    await user.type(screen.getByLabelText('Variant name 1'), 'Size');
-    await user.type(screen.getByLabelText('Variant value 1'), 'M');
     await user.type(screen.getByLabelText('Purchase unit'), 'Box');
     await user.type(screen.getByLabelText('Conversion factor'), '12');
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+    await user.type(screen.getByLabelText('Variant name 1'), 'Size');
+    await user.type(screen.getByLabelText('Variant value 1'), 'M');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     await user.click(screen.getByRole('button', { name: 'Add item' }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
@@ -209,5 +225,35 @@ describe('InventoryItemDialog', () => {
       'Enter the conversion factor as a whole number, or leave the purchase unit empty.',
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('should mark the name and the unit as required on add and on edit', () => {
+    renderDialog();
+    expect(screen.getByLabelText('Name')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByLabelText('Unit')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    cleanup();
+
+    renderDialog({ item: savedItem });
+    expect(screen.getByLabelText('Name')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByLabelText('Unit')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+  });
+
+  it('should show a red asterisk after the required labels', () => {
+    renderDialog();
+
+    expect(screen.getByText('Name').parentElement).toHaveTextContent('Name*');
+    expect(screen.getByText('Unit').parentElement).toHaveTextContent('Unit*');
   });
 });

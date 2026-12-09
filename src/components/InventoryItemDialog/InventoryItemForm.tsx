@@ -7,9 +7,7 @@ import { DialogDescription, DialogTitle } from '@/components/ui';
 import {
   INVENTORY_EDIT_STATUSES,
   MAX_OPTION_COUNT,
-  TRACKING_MODES,
   type InventoryItemStatus,
-  type TrackingMode,
 } from '@/constants';
 import {
   createInventoryItemInputSchema,
@@ -22,6 +20,7 @@ import {
 } from '@/services';
 import type { InventoryCategoryOption, InventoryItemView } from '@/types';
 import { formatVndInput, parseVnd } from '@/utils';
+import { AttributesDialog, type AttributeText } from './AttributesDialog';
 
 type InventoryItemFormProps = {
   item: InventoryItemView | null;
@@ -40,18 +39,6 @@ type FormFailure =
   | 'variant'
   | 'attribute'
   | 'failed';
-
-// The configuration typed in the form (T-66), before it is checked and sent.
-type AttributeText = {
-  trackingMode: TrackingMode;
-  names: string[];
-  values: string[];
-  purchaseName: string;
-  purchaseFactor: string;
-  leadTime: string;
-  safetyStock: string;
-  reorderLevel: string;
-};
 
 // A whole number typed in a field: null for empty, the number, or 'invalid'.
 const readWhole = (text: string): number | null | 'invalid' => {
@@ -179,14 +166,8 @@ export const InventoryItemForm = ({
   const codeId = useId();
   const priceId = useId();
   const statusId = useId();
-  const trackingId = useId();
-  const variantNameId = useId();
-  const variantValueId = useId();
   const purchaseNameId = useId();
   const factorId = useId();
-  const leadTimeId = useId();
-  const safetyId = useId();
-  const reorderId = useId();
   const [name, setName] = useState(item?.name ?? '');
   const [unit, setUnit] = useState(item?.unit ?? '');
   const [category, setCategory] = useState(item?.categoryName ?? '');
@@ -198,6 +179,7 @@ export const InventoryItemForm = ({
   const [attributes, setAttributes] = useState<AttributeText>(() =>
     attributeTextOf(item),
   );
+  const [isConfigOpen, setIsConfigOpen] = useState(false);
   const updateAttributes = (change: Partial<AttributeText>) =>
     setAttributes(current => ({ ...current, ...change }));
   const [failure, setFailure] = useState<FormFailure | null>(null);
@@ -206,10 +188,6 @@ export const InventoryItemForm = ({
   const statusOptions = INVENTORY_EDIT_STATUSES.map(value => ({
     value,
     label: t(`status.${value}`),
-  }));
-  const trackingOptions = TRACKING_MODES.map(value => ({
-    value,
-    label: t(`dialog.tracking.${value}`),
   }));
 
   // A new item: the form's text goes through the create schema (an empty code and
@@ -306,7 +284,6 @@ export const InventoryItemForm = ({
     attribute: t('dialog.attribute'),
     failed: t('dialog.failed'),
   };
-  const slots = Array.from({ length: MAX_OPTION_COUNT }, (_, index) => index);
 
   const categoryOptions = categories.map(option => (
     <option key={option.id} value={option.name} />
@@ -322,11 +299,17 @@ export const InventoryItemForm = ({
       </div>
 
       <div className="flex flex-col gap-sm">
-        <label htmlFor={nameId} className="text-md font-medium">
-          {t('dialog.name')}
-        </label>
+        <div className="flex items-center gap-xs">
+          <label htmlFor={nameId} className="text-md font-medium">
+            {t('dialog.name')}
+          </label>
+          <span aria-hidden="true" className="text-md font-medium text-error">
+            *
+          </span>
+        </div>
         <Input
           id={nameId}
+          aria-required
           value={name}
           autoFocus
           onChange={event => setName(event.target.value)}
@@ -337,11 +320,17 @@ export const InventoryItemForm = ({
       </div>
 
       <div className="flex flex-col gap-sm">
-        <label htmlFor={unitId} className="text-md font-medium">
-          {t('dialog.unit')}
-        </label>
+        <div className="flex items-center gap-xs">
+          <label htmlFor={unitId} className="text-md font-medium">
+            {t('dialog.unit')}
+          </label>
+          <span aria-hidden="true" className="text-md font-medium text-error">
+            *
+          </span>
+        </div>
         <Input
           id={unitId}
+          aria-required
           value={unit}
           onChange={event => setUnit(event.target.value)}
         />
@@ -395,98 +384,6 @@ export const InventoryItemForm = ({
         </Text>
       </div>
 
-      {item && item.status !== 'draft' && (
-        <div className="flex flex-col gap-sm">
-          <label htmlFor={statusId} className="text-md font-medium">
-            {t('dialog.status')}
-          </label>
-          <Select
-            id={statusId}
-            aria-label={t('dialog.status')}
-            value={status}
-            onChange={value => setStatus(value as InventoryItemStatus)}
-            options={statusOptions}
-            className="w-full"
-          />
-        </div>
-      )}
-
-      <div className="flex flex-col gap-sm">
-        <Text as="span" size="md" className="font-bold">
-          {t('dialog.configTitle')}
-        </Text>
-        <Text as="span" size="xs" variant="muted">
-          {t('dialog.configIntro')}
-        </Text>
-      </div>
-
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={trackingId} className="text-md font-medium">
-          {t('dialog.trackingMode')}
-        </label>
-        <Select
-          id={trackingId}
-          aria-label={t('dialog.trackingMode')}
-          value={attributes.trackingMode}
-          onChange={value =>
-            updateAttributes({ trackingMode: value as TrackingMode })
-          }
-          options={trackingOptions}
-          className="w-full"
-        />
-        <Text as="span" size="xs" variant="muted">
-          {t('dialog.trackingModeHint')}
-        </Text>
-      </div>
-
-      {slots.map(index => (
-        <div
-          key={index}
-          className="grid gap-sm md:grid-cols-2 md:grid-rows-[auto_auto_auto]"
-        >
-          <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
-            <label
-              htmlFor={`${variantNameId}-${index}`}
-              className="text-md font-medium"
-            >
-              {t('dialog.variantName', { index: index + 1 })}
-            </label>
-            <Input
-              id={`${variantNameId}-${index}`}
-              value={attributes.names[index]}
-              onChange={event => {
-                const names = [...attributes.names];
-                names[index] = event.target.value;
-                updateAttributes({ names });
-              }}
-            />
-            <Text as="span" size="xs" variant="muted">
-              {t('dialog.variantNameHint')}
-            </Text>
-          </div>
-          <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
-            <label
-              htmlFor={`${variantValueId}-${index}`}
-              className="text-md font-medium"
-            >
-              {t('dialog.variantValue', { index: index + 1 })}
-            </label>
-            <Input
-              id={`${variantValueId}-${index}`}
-              value={attributes.values[index]}
-              onChange={event => {
-                const values = [...attributes.values];
-                values[index] = event.target.value;
-                updateAttributes({ values });
-              }}
-            />
-            <Text as="span" size="xs" variant="muted">
-              {t('dialog.variantValueHint')}
-            </Text>
-          </div>
-        </div>
-      ))}
-
       <div className="grid gap-sm md:grid-cols-2 md:grid-rows-[auto_auto_auto]">
         <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
           <label htmlFor={purchaseNameId} className="text-md font-medium">
@@ -521,56 +418,45 @@ export const InventoryItemForm = ({
         </div>
       </div>
 
-      <div className="grid gap-sm md:grid-cols-3 md:grid-rows-[auto_auto_auto]">
-        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
-          <label htmlFor={leadTimeId} className="text-md font-medium">
-            {t('dialog.leadTime')}
-          </label>
-          <Input
-            id={leadTimeId}
-            inputMode="numeric"
-            value={attributes.leadTime}
-            onChange={event =>
-              updateAttributes({ leadTime: event.target.value })
-            }
-          />
-          <Text as="span" size="xs" variant="muted">
-            {t('dialog.leadTimeHint')}
-          </Text>
-        </div>
-        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
-          <label htmlFor={safetyId} className="text-md font-medium">
-            {t('dialog.safetyStock')}
-          </label>
-          <Input
-            id={safetyId}
-            inputMode="numeric"
-            value={attributes.safetyStock}
-            onChange={event =>
-              updateAttributes({ safetyStock: event.target.value })
-            }
-          />
-          <Text as="span" size="xs" variant="muted">
-            {t('dialog.safetyStockHint')}
-          </Text>
-        </div>
-        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
-          <label htmlFor={reorderId} className="text-md font-medium">
-            {t('dialog.reorderLevel')}
-          </label>
-          <Input
-            id={reorderId}
-            inputMode="numeric"
-            value={attributes.reorderLevel}
-            onChange={event =>
-              updateAttributes({ reorderLevel: event.target.value })
-            }
-          />
-          <Text as="span" size="xs" variant="muted">
-            {t('dialog.reorderLevelHint')}
-          </Text>
-        </div>
+      <div className="flex flex-col gap-sm">
+        <Button
+          variant="secondary"
+          fill="outline"
+          onClick={() => setIsConfigOpen(true)}
+        >
+          {t('dialog.configure')}
+        </Button>
+        <Text as="span" size="xs" variant="muted">
+          {t('dialog.configSummary', {
+            mode: t(`dialog.tracking.${attributes.trackingMode}`),
+            variants: attributes.names.filter(name => name.trim() !== '')
+              .length,
+          })}
+        </Text>
       </div>
+
+      <AttributesDialog
+        isOpen={isConfigOpen}
+        attributes={attributes}
+        onChange={updateAttributes}
+        onOpenChange={setIsConfigOpen}
+      />
+
+      {item && item.status !== 'draft' && (
+        <div className="flex flex-col gap-sm">
+          <label htmlFor={statusId} className="text-md font-medium">
+            {t('dialog.status')}
+          </label>
+          <Select
+            id={statusId}
+            aria-label={t('dialog.status')}
+            value={status}
+            onChange={value => setStatus(value as InventoryItemStatus)}
+            options={statusOptions}
+            className="w-full"
+          />
+        </div>
+      )}
 
       {failure && (
         <Text variant="error" size="sm" role="alert">
