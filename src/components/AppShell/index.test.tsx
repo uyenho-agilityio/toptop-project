@@ -61,6 +61,19 @@ describe('AppShell', () => {
     ).toBeInTheDocument();
   });
 
+  it('should use Settings as the title on the Members page', () => {
+    segment.current = 'members';
+    renderWithIntl(
+      <AppShell viewer={adminViewer} signOutAction={noop}>
+        <p>page content</p>
+      </AppShell>,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Settings' }),
+    ).toBeInTheDocument();
+  });
+
   it('should show Ask AI to an Admin only', () => {
     renderWithIntl(
       <AppShell viewer={userViewer(['sales'])} signOutAction={noop}>
