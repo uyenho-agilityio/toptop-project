@@ -12,8 +12,6 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/server', async () => {
-  const guard =
-    await vi.importActual<typeof import('@/server/guard')>('@/server/guard');
   const check = async (headers: Headers) => {
     const role = headers.get('x-role');
     if (!role) return { status: 'signed_out' as const, session: null };
