@@ -15,6 +15,7 @@ import {
   INVENTORY_GENERATED_CODE_ATTEMPTS,
   INVENTORY_ITEM_RECORD_TYPE,
   type InventoryItemStatus,
+  type TrackingMode,
 } from '@/constants';
 import type {
   CreateInventoryItemInput,
@@ -34,7 +35,12 @@ import {
   type BusinessContext,
   type TenantDatabase,
 } from './database';
-import { product, productCategory, sku } from './database/tables';
+import {
+  product,
+  productCategory,
+  sku,
+  skuPurchaseUnit,
+} from './database/tables';
 import { assertAdmin, canOpenModule } from './module-access';
 
 // Inventory items (T-64, spec m3-catalog, Q-CAT-1 to Q-CAT-6, Q-PERM-1). Every function
@@ -53,6 +59,10 @@ export class InventoryItemError extends Error {
 
 const NOT_FOUND = 'Item not found';
 const CODE_TAKEN = 'An item with this code already exists in this Business';
+const OPTION_VALUES_TOO_MANY =
+  'An item has more variant values than the product has variant names';
+const OPTION_NAMES_IN_USE =
+  'The product has other items, so its variant names cannot change in number';
 const NO_ACCESS = 'No access to the inventory';
 
 type Context = BusinessContext;
@@ -72,6 +82,12 @@ const selectItems = (context: Context, conditions: (SQL | undefined)[]) =>
       status: sku.status,
       categoryId: product.categoryId,
       categoryName: productCategory.name,
+      trackingMode: product.trackingMode,
+      optionNames: product.optionNames,
+      safetyStock: sku.safetyStock,
+      leadTimeDays: sku.leadTimeDays,
+      purchaseUnitName: skuPurchaseUnit.name,
+      purchaseUnitFactor: skuPurchaseUnit.factor,
     })
     .from(sku)
     .innerJoin(
@@ -86,6 +102,13 @@ const selectItems = (context: Context, conditions: (SQL | undefined)[]) =>
       and(
         eq(productCategory.businessId, product.businessId),
         eq(productCategory.id, product.categoryId),
+      ),
+    )
+    .leftJoin(
+      skuPurchaseUnit,
+      and(
+        eq(skuPurchaseUnit.businessId, sku.businessId),
+        eq(skuPurchaseUnit.skuId, sku.id),
       ),
     )
     .where(and(eq(sku.businessId, context.businessId), ...conditions))
@@ -111,7 +134,60 @@ const toView = (row: ItemRow): InventoryItemView => ({
   reorderLevel: row.manualReorderLevel ?? null,
   status: row.status as InventoryItemStatus,
   openingStockEntered: false,
+  trackingMode: row.trackingMode as TrackingMode,
+  optionNames: [...row.optionNames],
+  optionValues: [...row.optionValues],
+  purchaseUnit:
+    row.purchaseUnitName && row.purchaseUnitFactor
+      ? { name: row.purchaseUnitName, factor: row.purchaseUnitFactor }
+      : null,
+  leadTimeDays: row.leadTimeDays ?? null,
+  safetyStock: row.safetyStock,
 });
+
+// Keeps the variant values within the product's variant names (Q-CAT-3).
+const assertValuesFit = (
+  optionValues: readonly string[],
+  optionNames: readonly string[],
+) => {
+  if (optionValues.length > optionNames.length)
+    throw new InventoryItemError(400, OPTION_VALUES_TOO_MANY);
+};
+
+// Sets the item's purchase unit, or clears it when the Admin leaves it empty (Q-CAT-8).
+const writePurchaseUnit = async (
+  { tx, businessId }: Context,
+  skuId: string,
+  purchaseUnit: { name: string; factor: number } | null,
+) => {
+  if (purchaseUnit === null) {
+    await tx
+      .delete(skuPurchaseUnit)
+      .where(
+        and(
+          eq(skuPurchaseUnit.businessId, businessId),
+          eq(skuPurchaseUnit.skuId, skuId),
+        ),
+      );
+    return;
+  }
+  await tx
+    .insert(skuPurchaseUnit)
+    .values({
+      businessId,
+      skuId,
+      name: purchaseUnit.name,
+      factor: purchaseUnit.factor,
+    })
+    .onConflictDoUpdate({
+      target: [skuPurchaseUnit.businessId, skuPurchaseUnit.skuId],
+      set: {
+        name: purchaseUnit.name,
+        factor: purchaseUnit.factor,
+        updatedAt: sql`now()`,
+      },
+    });
+};
 
 // One item of the caller's Business by id. Another Business's item is not found.
 const findItem = async (context: Context, skuId: string) => {
@@ -191,9 +267,17 @@ const createItemIn = async (
     input.code !== '' ? input.code : await freeGeneratedCode(context);
   const categoryId = await resolveCategoryId(context, input.category);
 
+  assertValuesFit(input.optionValues, input.optionNames);
+
   const [productRow] = await context.tx
     .insert(product)
-    .values({ businessId: context.businessId, name: input.name, categoryId })
+    .values({
+      businessId: context.businessId,
+      name: input.name,
+      categoryId,
+      optionNames: input.optionNames,
+      trackingMode: input.trackingMode,
+    })
     .returning({ id: product.id });
   const [skuRow] = await context.tx
     .insert(sku)
@@ -203,9 +287,15 @@ const createItemIn = async (
       code,
       unit: input.unit,
       salePrice: input.sellingPrice,
+      optionValues: input.optionValues,
+      manualReorderLevel: input.reorderLevel,
+      leadTimeDays: input.leadTimeDays,
+      safetyStock: input.safetyStock,
       status: 'active',
     })
     .returning({ id: sku.id });
+  if (input.purchaseUnit)
+    await writePurchaseUnit(context, skuRow.id, input.purchaseUnit);
 
   await recordChange(context, {
     action: 'inventory_item.created',
@@ -218,6 +308,13 @@ const createItemIn = async (
       category: input.category || null,
       sellingPrice: input.sellingPrice,
       status: 'active',
+      trackingMode: input.trackingMode,
+      optionNames: input.optionNames,
+      optionValues: input.optionValues,
+      purchaseUnit: input.purchaseUnit,
+      leadTimeDays: input.leadTimeDays,
+      safetyStock: input.safetyStock,
+      reorderLevel: input.reorderLevel,
     },
   });
   return findItem(context, skuRow.id);
@@ -232,6 +329,13 @@ const loggedFields = (view: InventoryItemView) => ({
   category: view.categoryName,
   sellingPrice: view.sellingPrice,
   status: view.status,
+  trackingMode: view.trackingMode,
+  optionNames: view.optionNames,
+  optionValues: view.optionValues,
+  purchaseUnit: view.purchaseUnit,
+  leadTimeDays: view.leadTimeDays,
+  safetyStock: view.safetyStock,
+  reorderLevel: view.reorderLevel,
 });
 
 type Fields = ReturnType<typeof loggedFields>;
@@ -242,7 +346,9 @@ const changedOf = (
   after: Fields,
   keys: readonly (keyof Fields)[],
 ) => {
-  const changed = keys.filter(key => before[key] !== after[key]);
+  const changed = keys.filter(
+    key => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+  );
   const pick = (source: Fields) =>
     Object.fromEntries(changed.map(key => [key, source[key]]));
   return { changed, before: pick(before), after: pick(after) };
@@ -254,6 +360,13 @@ const OTHER_FIELDS = [
   'code',
   'category',
   'sellingPrice',
+  'trackingMode',
+  'optionNames',
+  'optionValues',
+  'purchaseUnit',
+  'leadTimeDays',
+  'safetyStock',
+  'reorderLevel',
 ] as const satisfies readonly (keyof Fields)[];
 
 const updateItemIn = async (
@@ -269,8 +382,42 @@ const updateItemIn = async (
   )
     throw new InventoryItemError(409, CODE_TAKEN);
 
-  const productChanges: { name?: string; categoryId?: string | null } = {};
+  // The variant names belong to the product. Their number may change only when this is
+  // the product's only item, because the other items' values would no longer fit.
+  const namesChange =
+    input.optionNames !== undefined &&
+    input.optionNames.length !== before.optionNames.length;
+  if (namesChange) {
+    const [other] = await context.tx
+      .select({ id: sku.id })
+      .from(sku)
+      .where(
+        and(
+          eq(sku.businessId, context.businessId),
+          eq(sku.productId, before.productId),
+          ne(sku.id, skuId),
+        ),
+      )
+      .limit(1);
+    if (other) throw new InventoryItemError(409, OPTION_NAMES_IN_USE);
+  }
+  const optionNames = input.optionNames ?? before.optionNames;
+  // A change in the number of names clears this item's values unless new ones are sent.
+  const optionValues =
+    input.optionValues ?? (namesChange ? [] : before.optionValues);
+  assertValuesFit(optionValues, optionNames);
+
+  const productChanges: {
+    name?: string;
+    categoryId?: string | null;
+    optionNames?: string[];
+    trackingMode?: TrackingMode;
+  } = {};
   if (input.name !== undefined) productChanges.name = input.name;
+  if (input.optionNames !== undefined)
+    productChanges.optionNames = input.optionNames;
+  if (input.trackingMode !== undefined)
+    productChanges.trackingMode = input.trackingMode;
   if (input.category !== undefined)
     productChanges.categoryId = await resolveCategoryId(
       context,
@@ -293,11 +440,22 @@ const updateItemIn = async (
   if (input.sellingPrice !== undefined)
     skuChanges.salePrice = input.sellingPrice;
   if (input.status !== undefined) skuChanges.status = input.status;
+  if (input.reorderLevel !== undefined)
+    skuChanges.manualReorderLevel = input.reorderLevel;
+  if (input.leadTimeDays !== undefined)
+    skuChanges.leadTimeDays = input.leadTimeDays;
+  if (input.safetyStock !== undefined)
+    skuChanges.safetyStock = input.safetyStock;
+  if (input.optionValues !== undefined || namesChange)
+    skuChanges.optionValues = optionValues;
   if (Object.keys(skuChanges).length > 0)
     await context.tx
       .update(sku)
       .set(skuChanges)
       .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)));
+
+  if (input.purchaseUnit !== undefined)
+    await writePurchaseUnit(context, skuId, input.purchaseUnit);
 
   const after = await findItem(context, skuId);
   const oldFields = loggedFields(before);

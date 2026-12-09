@@ -587,7 +587,33 @@
       "addSubmit": "Thêm mặt hàng",
       "saving": "Đang lưu…",
       "cancel": "Hủy",
-      "close": "Đóng"
+      "close": "Đóng",
+      "configTitle": "Cấu hình",
+      "configIntro": "Đặt cách đếm, cách mua và cách đặt lại hàng cho mặt hàng này. Các trường không bắt buộc, trừ khi có ghi chú.",
+      "trackingMode": "Cách theo dõi",
+      "trackingModeHint": "Mặc định là chỉ theo số lượng. Theo lô và theo số serial được thiết lập ở các bước sau.",
+      "tracking": {
+        "quantity": "Chỉ theo số lượng",
+        "lot": "Theo lô và hạn dùng",
+        "serial": "Theo số serial"
+      },
+      "variantName": "Tên biến thể {index}",
+      "variantNameHint": "Đặt tên một chiều như kích cỡ hoặc màu sắc. Tối đa 3.",
+      "variantValue": "Giá trị biến thể {index}",
+      "variantValueHint": "Giá trị của mặt hàng này trên chiều đó, ví dụ M hoặc đỏ.",
+      "purchaseUnit": "Đơn vị mua",
+      "purchaseUnitHint": "Không bắt buộc. Đơn vị bạn mua vào, ví dụ thùng.",
+      "conversionFactor": "Hệ số quy đổi",
+      "conversionFactorHint": "Một đơn vị mua bằng bao nhiêu đơn vị tồn kho, ví dụ 12.",
+      "leadTime": "Thời gian giao hàng (ngày)",
+      "leadTimeHint": "Để trống để dùng thời gian giao hàng của nhà cung cấp chính.",
+      "safetyStock": "Tồn an toàn",
+      "safetyStockHint": "Số lượng giữ lại để phòng khi giao chậm. Mặc định là 0.",
+      "reorderLevel": "Mức đặt lại hàng thủ công",
+      "reorderLevelHint": "Không bắt buộc. Khi đặt, nó thay cho mức đặt lại hàng tính tự động.",
+      "factor": "Nhập hệ số quy đổi là số nguyên, hoặc để trống đơn vị mua.",
+      "variant": "Nhập giá trị cho mỗi tên biến thể, và không nhiều giá trị hơn số tên.",
+      "attribute": "Kiểm tra cấu hình: thời gian giao hàng, tồn an toàn và mức đặt lại hàng phải là số nguyên."
     }
   },
   "Suppliers": {
