@@ -15,7 +15,7 @@ import {
   updateInventoryItem,
 } from '@/services';
 import type { InventoryCategoryOption, InventoryItemView } from '@/types';
-import { parseVnd } from '@/utils';
+import { formatVndInput, parseVnd } from '@/utils';
 
 type InventoryItemFormProps = {
   item: InventoryItemView | null;
@@ -30,7 +30,9 @@ type FormFailure = 'missing' | 'price' | 'code' | 'taken' | 'failed';
 // The text of the form, in the state the Admin typed. A price is typed as VND text
 // (for example 150.000) and read back with `parseVnd`.
 const priceText = (item: InventoryItemView | null) =>
-  item?.sellingPrice === null || item === null ? '' : String(item.sellingPrice);
+  item?.sellingPrice === null || item === null
+    ? ''
+    : formatVndInput(String(item.sellingPrice));
 
 // The price the Admin typed: null for an empty field, the amount, or 'invalid' when the
 // text is not a whole-VND amount (never silently saved as "no price").
@@ -235,7 +237,7 @@ export const InventoryItemForm = ({
           id={priceId}
           inputMode="numeric"
           value={price}
-          onChange={event => setPrice(event.target.value)}
+          onChange={event => setPrice(formatVndInput(event.target.value))}
         />
         <Text as="span" size="xs" variant="muted">
           {t('dialog.sellingPriceHint')}
