@@ -201,7 +201,8 @@
       "manual_entry": "Manual entry",
       "member": "Member",
       "invitation": "Invitation",
-      "inventory_item": "Inventory item"
+      "inventory_item": "Inventory item",
+      "supplier": "Supplier"
     },
     "actions": {
       "member_access_changed": "Access changed",
@@ -212,7 +213,11 @@
       "inventory_item_created": "Item added",
       "inventory_item_updated": "Item changed",
       "inventory_item_deactivated": "Item deactivated",
-      "inventory_item_reactivated": "Item reactivated"
+      "inventory_item_reactivated": "Item reactivated",
+      "supplier_created": "Supplier added",
+      "supplier_updated": "Supplier changed",
+      "supplier_deactivated": "Supplier deactivated",
+      "supplier_reactivated": "Supplier reactivated"
     },
     "fields": {
       "email": "Email",
@@ -580,6 +585,58 @@
       "failed": "The item could not be saved. Try again.",
       "save": "Save",
       "addSubmit": "Add item",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "close": "Close"
+    }
+  },
+  "Suppliers": {
+    "title": "Suppliers",
+    "description": "Your suppliers with their contact details and lead times, so you reorder from the right place.",
+    "add": "Add supplier",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "toggleFailed": "The change could not be saved. Try again.",
+    "columns": {
+      "name": "Name",
+      "contactPerson": "Contact person",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "leadTime": "Lead time",
+      "creditDays": "Credit days",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "days": "{days} days",
+    "notEntered": "Not entered",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "empty": "No suppliers yet. Add one to start your purchase records.",
+    "dialog": {
+      "addTitle": "Add a supplier",
+      "editTitle": "Edit a supplier",
+      "intro": "Only the name is required. The rest can stay empty.",
+      "name": "Name",
+      "nameHint": "The name you order under.",
+      "contactPerson": "Contact person",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "notes": "Notes",
+      "leadTime": "Lead time (days)",
+      "leadTimeHint": "Days from the order to the delivery.",
+      "creditDays": "Credit days",
+      "creditDaysHint": "Days you can pay after delivery. The due date is filled in from it.",
+      "missing": "Enter a name.",
+      "invalid": "Check the phone, email and days. Days are whole numbers from 0 to 365.",
+      "taken": "A supplier with this name already exists.",
+      "failed": "The supplier could not be saved. Try again.",
+      "save": "Save",
+      "addSubmit": "Add supplier",
       "saving": "Saving…",
       "cancel": "Cancel",
       "close": "Close"

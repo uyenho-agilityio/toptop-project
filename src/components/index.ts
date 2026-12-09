@@ -32,3 +32,5 @@ export * from './ImportFile';
 export * from './ImportHistory';
 export * from './InventoryList';
 export * from './InventoryItemDialog';
+export * from './SupplierList';
+export * from './SupplierDialog';

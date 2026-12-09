@@ -68,3 +68,4 @@ export * from './filter';
 export * from './import';
 export * from './import-history';
 export * from './inventory';
+export * from './supplier';
