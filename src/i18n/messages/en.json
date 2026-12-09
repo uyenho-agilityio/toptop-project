@@ -198,14 +198,19 @@
       "import": "Import",
       "manual_entry": "Manual entry",
       "member": "Member",
-      "invitation": "Invitation"
+      "invitation": "Invitation",
+      "inventory_item": "Inventory item"
     },
     "actions": {
       "member_access_changed": "Access changed",
       "member_removed": "Member removed",
       "invitation_created": "Invitation created",
       "invitation_revoked": "Invitation revoked",
-      "manual_entry_created": "Manual entry added"
+      "manual_entry_created": "Manual entry added",
+      "inventory_item_created": "Item added",
+      "inventory_item_updated": "Item changed",
+      "inventory_item_deactivated": "Item deactivated",
+      "inventory_item_reactivated": "Item reactivated"
     },
     "fields": {
       "email": "Email",
@@ -213,7 +218,12 @@
       "module": "Module",
       "level": "Access",
       "status": "Status",
-      "expiresAt": "Expires"
+      "expiresAt": "Expires",
+      "name": "Name",
+      "unit": "Unit",
+      "code": "SKU code",
+      "category": "Category",
+      "sellingPrice": "Selling price"
     },
     "notes": "Notes",
     "levels": {
@@ -505,5 +515,72 @@
     "previous": "Previous",
     "next": "Next",
     "pageLabel": "Page {page}"
+  },
+  "Inventory": {
+    "title": "Inventory items",
+    "description": "Products and their inventory items, one row per item. Stock is shown once it is counted.",
+    "add": "Add item",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "toggleFailed": "The change could not be saved. Try again.",
+    "columns": {
+      "name": "Name",
+      "variant": "Variant",
+      "code": "SKU code",
+      "category": "Category",
+      "sellingPrice": "Selling price",
+      "mainSupplier": "Main supplier",
+      "stock": "Stock",
+      "reorderLevel": "Reorder level",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "uncategorised": "Uncategorised",
+    "notAvailable": "Not available yet",
+    "notEntered": "Not entered",
+    "status": {
+      "draft": "Pending confirmation",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "search": "Search by name or code",
+    "searchPlaceholder": "Name or SKU code",
+    "categoryFilter": "Category",
+    "allCategories": "All categories",
+    "uncategorisedFilter": "Uncategorised",
+    "statusFilter": "Status",
+    "allStatuses": "All statuses",
+    "pendingFilter": "Pending confirmation",
+    "noStockFilter": "Opening stock not entered",
+    "apply": "Apply",
+    "reset": "Reset",
+    "empty": "No items found. Add one, or change the search or the filters.",
+    "dialog": {
+      "addTitle": "Add an inventory item",
+      "editTitle": "Edit an inventory item",
+      "intro": "Only the product name and the unit are required. The rest can stay empty.",
+      "name": "Name",
+      "nameHint": "The product name you sell under.",
+      "unit": "Unit",
+      "unitHint": "How you count it, for example pcs, set or box.",
+      "category": "Category",
+      "categoryHint": "Leave empty to show it as Uncategorised. Pick a category or type a new one.",
+      "code": "SKU code",
+      "codeHint": "Leave empty and the app generates one.",
+      "sellingPrice": "Selling price (VND)",
+      "sellingPriceHint": "Optional. Whole VND, for example 150000.",
+      "status": "Status",
+      "missing": "Enter a name and a unit.",
+      "price": "Enter the selling price as whole VND, or leave it empty.",
+      "codeInvalid": "A SKU code uses letters, digits, dots, dashes or underscores.",
+      "taken": "This SKU code is already used in this Business.",
+      "failed": "The item could not be saved. Try again.",
+      "save": "Save",
+      "addSubmit": "Add item",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "close": "Close"
+    }
   }
 }

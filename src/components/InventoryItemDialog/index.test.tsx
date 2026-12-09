@@ -1,0 +1,144 @@
+import { cleanup, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { InventoryItemView } from '@/types';
+import { renderWithIntl } from '../__tests__/intl';
+import { InventoryItemDialog } from '.';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const mockFetch = (response: Response) => {
+  const fetchMock = vi.fn().mockResolvedValue(response);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
+const savedItem: InventoryItemView = {
+  id: 'sku-1',
+  productId: 'product-1',
+  name: 'Ao so mi',
+  variant: null,
+  code: 'AO-01',
+  categoryId: null,
+  categoryName: null,
+  unit: 'cai',
+  sellingPrice: 150000,
+  mainSupplierName: null,
+  stock: null,
+  reorderLevel: null,
+  status: 'active',
+  openingStockEntered: false,
+};
+
+type DialogProps = ComponentProps<typeof InventoryItemDialog>;
+
+const renderDialog = (overrides: Partial<DialogProps> = {}) => {
+  const onSaved = vi.fn();
+  const onOpenChange = vi.fn();
+  renderWithIntl(
+    <InventoryItemDialog
+      isOpen
+      item={null}
+      categories={[{ id: 'category-1', name: 'Ao' }]}
+      onSaved={onSaved}
+      onOpenChange={onOpenChange}
+      {...overrides}
+    />,
+  );
+  return { onSaved, onOpenChange };
+};
+
+describe('InventoryItemDialog', () => {
+  it('should ask for a name and a unit, and send nothing when they are blank', async () => {
+    const fetchMock = mockFetch(Response.json(savedItem, { status: 201 }));
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Enter a name and a unit.',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('should refuse a selling price that is not an amount', async () => {
+    const fetchMock = mockFetch(Response.json(savedItem, { status: 201 }));
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.type(screen.getByLabelText('Selling price (VND)'), 'abc');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Enter the selling price as whole VND, or leave it empty.',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('should post a new item with the code and the category left empty for the server', async () => {
+    const fetchMock = mockFetch(Response.json(savedItem, { status: 201 }));
+    const user = userEvent.setup();
+    const { onSaved } = renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/inventory-items');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({
+      name: 'Ao so mi',
+      unit: 'cai',
+      category: '',
+      code: '',
+      sellingPrice: null,
+    });
+  });
+
+  it('should show the code already used when the server refuses it (409)', async () => {
+    mockFetch(new Response('{}', { status: 409 }));
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.type(screen.getByLabelText('SKU code'), 'AO-01');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This SKU code is already used in this Business.',
+    );
+  });
+
+  it('should send only the fields the Admin changed when an item is edited', async () => {
+    const fetchMock = mockFetch(Response.json(savedItem));
+    const user = userEvent.setup();
+    const { onSaved } = renderDialog({ item: savedItem });
+
+    expect(screen.getByLabelText('Name')).toHaveValue('Ao so mi');
+    await user.clear(screen.getByLabelText('Unit'));
+    await user.type(screen.getByLabelText('Unit'), 'bo');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/inventory-items/sku-1');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body)).toEqual({ unit: 'bo' });
+  });
+
+  it('should offer the status choice when an existing item is edited', () => {
+    renderDialog({ item: savedItem });
+
+    expect(screen.getByLabelText('Status')).toBeInTheDocument();
+  });
+});

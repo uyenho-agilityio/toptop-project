@@ -198,14 +198,19 @@
       "import": "Nhập dữ liệu",
       "manual_entry": "Nhập tay",
       "member": "Thành viên",
-      "invitation": "Lời mời"
+      "invitation": "Lời mời",
+      "inventory_item": "Mặt hàng tồn kho"
     },
     "actions": {
       "member_access_changed": "Đổi quyền truy cập",
       "member_removed": "Xoá thành viên",
       "invitation_created": "Tạo lời mời",
       "invitation_revoked": "Thu hồi lời mời",
-      "manual_entry_created": "Thêm bản ghi thủ công"
+      "manual_entry_created": "Thêm bản ghi thủ công",
+      "inventory_item_created": "Thêm mặt hàng",
+      "inventory_item_updated": "Sửa mặt hàng",
+      "inventory_item_deactivated": "Ngừng dùng mặt hàng",
+      "inventory_item_reactivated": "Dùng lại mặt hàng"
     },
     "fields": {
       "email": "Email",
@@ -213,7 +218,12 @@
       "module": "Module",
       "level": "Quyền",
       "status": "Trạng thái",
-      "expiresAt": "Hết hạn"
+      "expiresAt": "Hết hạn",
+      "name": "Tên",
+      "unit": "Đơn vị tính",
+      "code": "Mã SKU",
+      "category": "Danh mục",
+      "sellingPrice": "Giá bán"
     },
     "notes": "Ghi chú",
     "levels": {
@@ -505,5 +515,72 @@
     "previous": "Trước",
     "next": "Sau",
     "pageLabel": "Trang {page}"
+  },
+  "Inventory": {
+    "title": "Mặt hàng tồn kho",
+    "description": "Sản phẩm và mặt hàng tồn kho, mỗi mặt hàng một dòng. Tồn kho hiện khi đã được kiểm đếm.",
+    "add": "Thêm mặt hàng",
+    "edit": "Sửa",
+    "deactivate": "Ngừng dùng",
+    "reactivate": "Dùng lại",
+    "toggleFailed": "Chưa lưu được thay đổi. Hãy thử lại.",
+    "columns": {
+      "name": "Tên",
+      "variant": "Biến thể",
+      "code": "Mã SKU",
+      "category": "Danh mục",
+      "sellingPrice": "Giá bán",
+      "mainSupplier": "Nhà cung cấp chính",
+      "stock": "Tồn kho",
+      "reorderLevel": "Mức đặt lại",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "uncategorised": "Chưa phân loại",
+    "notAvailable": "Chưa có",
+    "notEntered": "Chưa nhập",
+    "status": {
+      "draft": "Chờ xác nhận",
+      "active": "Đang hoạt động",
+      "inactive": "Ngừng hoạt động"
+    },
+    "search": "Tìm theo tên hoặc mã SKU",
+    "searchPlaceholder": "Tên hoặc mã SKU",
+    "categoryFilter": "Danh mục",
+    "allCategories": "Tất cả danh mục",
+    "uncategorisedFilter": "Chưa phân loại",
+    "statusFilter": "Trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "pendingFilter": "Chờ xác nhận",
+    "noStockFilter": "Chưa nhập tồn đầu kỳ",
+    "apply": "Áp dụng",
+    "reset": "Bỏ lọc",
+    "empty": "Không tìm thấy mặt hàng nào. Hãy thêm mặt hàng, hoặc đổi tìm kiếm và bộ lọc.",
+    "dialog": {
+      "addTitle": "Thêm mặt hàng tồn kho",
+      "editTitle": "Sửa mặt hàng tồn kho",
+      "intro": "Chỉ cần tên sản phẩm và đơn vị tính. Các mục khác có thể để trống.",
+      "name": "Tên sản phẩm",
+      "nameHint": "Tên sản phẩm bạn đang bán.",
+      "unit": "Đơn vị tính",
+      "unitHint": "Cách bạn đếm, ví dụ: cái, bộ, hộp.",
+      "category": "Danh mục",
+      "categoryHint": "Để trống thì hiện là Chưa phân loại. Chọn danh mục có sẵn hoặc nhập tên mới.",
+      "code": "Mã SKU",
+      "codeHint": "Để trống thì app tự tạo mã.",
+      "sellingPrice": "Giá bán (VND)",
+      "sellingPriceHint": "Không bắt buộc. Nhập số nguyên, ví dụ 150000.",
+      "status": "Trạng thái",
+      "missing": "Nhập tên và đơn vị tính.",
+      "price": "Giá bán phải là số tiền nguyên VND, hoặc để trống.",
+      "codeInvalid": "Mã SKU chỉ gồm chữ, số, dấu chấm, gạch ngang hoặc gạch dưới.",
+      "taken": "Mã SKU này đã được dùng trong doanh nghiệp.",
+      "failed": "Chưa lưu được mặt hàng. Hãy thử lại.",
+      "save": "Lưu",
+      "addSubmit": "Thêm mặt hàng",
+      "saving": "Đang lưu…",
+      "cancel": "Hủy",
+      "close": "Đóng"
+    }
   }
 }

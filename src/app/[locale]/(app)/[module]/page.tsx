@@ -8,15 +8,18 @@ import {
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
-import { ComingSoon, MetricCard } from '@/components';
+import { ComingSoon, InventoryList, MetricCard } from '@/components';
 import {
   APP_MODULES,
   CUSTOM_PERIOD,
   DEFAULT_LOCALE,
   LOCALES,
 } from '@/constants';
+import { inventoryListSearchSchema } from '@/schemas';
 import {
+  hasPermission,
   loadFilterShopsForUser,
+  loadInventoryPage,
   loadOverviewForUser,
   permittedModulesFor,
   requireAccess,
@@ -177,6 +180,20 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         userId={access.session.user.id}
         modules={modules}
         query={query}
+      />
+    );
+  }
+
+  if (module === 'inventory') {
+    // The filters come from the URL; a bad value is ignored (the list shows every item).
+    const parsed = inventoryListSearchSchema.safeParse(query);
+    const filter = parsed.success ? parsed.data : {};
+    const page = await loadInventoryPage(access.session.user.id, filter);
+    return (
+      <InventoryList
+        page={page}
+        filter={filter}
+        canEdit={await hasPermission(access, 'admin')}
       />
     );
   }

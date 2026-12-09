@@ -7,3 +7,4 @@ export * from './shops';
 export * from './connections';
 export * from './manual-entry';
 export * from './import';
+export * from './inventory-items';

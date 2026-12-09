@@ -1,0 +1,47 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useCallback } from 'react';
+import { Dialog, DialogContent } from '@/components/ui';
+import type { InventoryCategoryOption, InventoryItemView } from '@/types';
+import { InventoryItemForm } from './InventoryItemForm';
+
+type InventoryItemDialogProps = {
+  isOpen: boolean;
+  /** The item to edit; null when adding one. */
+  item: InventoryItemView | null;
+  /** The existing categories, offered as suggestions for the category field. */
+  categories: readonly InventoryCategoryOption[];
+  onOpenChange: (isOpen: boolean) => void;
+  /** Called after a save, so the list can reload from the server. */
+  onSaved: () => void;
+};
+
+// Adds an inventory item or edits one (T-64). The form lives in its own component and
+// is mounted only while the dialog is open, so each opening starts from the item it
+// shows and no old text is kept.
+export const InventoryItemDialog = ({
+  isOpen,
+  item,
+  categories,
+  onOpenChange,
+  onSaved,
+}: InventoryItemDialogProps) => {
+  const t = useTranslations('Inventory');
+  const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent closeLabel={t('dialog.close')}>
+        {isOpen && (
+          <InventoryItemForm
+            item={item}
+            categories={categories}
+            onCancel={handleCancel}
+            onSaved={onSaved}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

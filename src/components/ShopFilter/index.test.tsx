@@ -72,14 +72,14 @@ describe('ShopFilter', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Shop' })).toBeDisabled();
   });
-  it('should give the selects a fixed width, so the page does not jump when the text changes', () => {
+  it('should fill the row below xl and take a fixed width from xl up, so the page does not jump when the text changes', () => {
     renderWithIntl(<ShopFilter shops={mixed} />);
 
-    // Each select carries its width, not the width of its longest option.
+    // Each select carries its width, not the width of its longest option. Below xl the row is narrow, so each select fills it.
     const platform = screen.getByRole('combobox', { name: 'Platform' });
     const shop = screen.getByRole('combobox', { name: 'Shop' });
-    expect(platform).toHaveClass('w-40');
-    expect(shop).toHaveClass('w-56');
+    expect(platform).toHaveClass('w-full', 'xl:w-40');
+    expect(shop).toHaveClass('w-full', 'xl:w-56');
   });
 
   it('should list All platforms and each platform with an active shop', async () => {

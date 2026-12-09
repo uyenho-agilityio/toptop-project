@@ -32,7 +32,7 @@ export const PeriodFilter = ({ className }: PeriodFilterProps) => {
           type="button"
           aria-pressed={period === item}
           onClick={() => setPeriod(item)}
-          className="min-h-control-sm cursor-pointer rounded-full px-md text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs"
+          className="min-h-control-sm flex-1 cursor-pointer rounded-full px-md text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:shadow-xs"
         >
           {t(item)}
         </button>

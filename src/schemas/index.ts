@@ -11,3 +11,4 @@ export * from './connection';
 export * from './manual-entry';
 export * from './import';
 export * from './import-history';
+export * from './inventory-item';

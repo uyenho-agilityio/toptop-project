@@ -127,7 +127,7 @@ export const AppShell = ({
             ),
             context: (
               <Suspense>
-                <PeriodCompare className="hidden sm:block" />
+                <PeriodCompare className="hidden xl:block" />
               </Suspense>
             ),
           })}
@@ -142,10 +142,10 @@ export const AppShell = ({
               {/* Phones only: the header has no room for the filter and the
                   compared period, so they sit above the page, the period whole. */}
               {hasPeriodFilter && (
-                <div className="mb-lg flex flex-col gap-sm sm:hidden">
+                <div className="mb-lg flex flex-col gap-sm xl:hidden">
                   <Suspense>
-                    <PeriodFilter />
-                    <PeriodCompare className="whitespace-normal" />
+                    <PeriodFilter className="w-full" />
+                    <PeriodCompare className="text-center whitespace-normal" />
                   </Suspense>
                   {hasShopFilter && (
                     <Suspense>

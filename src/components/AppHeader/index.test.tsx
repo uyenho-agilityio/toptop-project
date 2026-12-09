@@ -78,14 +78,14 @@ describe('AppHeader', () => {
     expect(screen.getByRole('banner')).toHaveClass('h-header', 'flex-nowrap');
   });
 
-  it('should show the filter in the header from the sm breakpoint up only', () => {
+  it('should show the filter in the header from the xl breakpoint up only', () => {
     renderWithIntl(
       <AppHeader title="Sales" filter={<span>period filter</span>} />,
     );
 
     expect(screen.getByText('period filter').parentElement).toHaveClass(
       'hidden',
-      'sm:block',
+      'xl:block',
     );
   });
 

@@ -1,0 +1,188 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
+import { Button, Card, Heading, Text } from '@/components/commons';
+import { InventoryItemDialog } from '@/components/InventoryItemDialog';
+import { updateInventoryItem } from '@/services';
+import type {
+  InventoryItemView,
+  InventoryListFilter,
+  InventoryListPage,
+} from '@/types';
+import { cn } from '@/utils';
+import { InventoryCard } from './InventoryCard';
+import { InventoryFilters } from './InventoryFilters';
+import { InventoryRow } from './InventoryRow';
+
+type InventoryListProps = {
+  /** The items and categories, loaded on the server for the filter in the URL. */
+  page: InventoryListPage;
+  filter: InventoryListFilter;
+  /** True for the Admin, who adds, edits and deactivates; a User only views. */
+  canEdit: boolean;
+  className?: string;
+};
+
+type DialogState = { isOpen: boolean; item: InventoryItemView | null };
+
+// The Inventory tab (T-64): one row per product item, with search and filters. A table
+// from md up; one card per item below it. Saves reload the page from the server, so
+// the list never shows a value the server did not confirm.
+export const InventoryList = ({
+  page,
+  filter,
+  canEdit,
+  className,
+}: InventoryListProps) => {
+  const t = useTranslations('Inventory');
+  const router = useRouter();
+  const [dialog, setDialog] = useState<DialogState>({
+    isOpen: false,
+    item: null,
+  });
+  const [isToggleFailed, setIsToggleFailed] = useState(false);
+
+  const handleAddClick = useCallback(
+    () => setDialog({ isOpen: true, item: null }),
+    [],
+  );
+  const handleEditItem = useCallback(
+    (item: InventoryItemView) => setDialog({ isOpen: true, item }),
+    [],
+  );
+  const handleDialogOpenChange = useCallback(
+    (isOpen: boolean) => setDialog(current => ({ ...current, isOpen })),
+    [],
+  );
+  const handleSaved = useCallback(() => {
+    setDialog({ isOpen: false, item: null });
+    router.refresh();
+  }, [router]);
+  const handleToggleItem = useCallback(
+    async (item: InventoryItemView) => {
+      setIsToggleFailed(false);
+      try {
+        await updateInventoryItem(item.id, {
+          status: item.status === 'inactive' ? 'active' : 'inactive',
+        });
+        router.refresh();
+      } catch {
+        setIsToggleFailed(true);
+      }
+    },
+    [router],
+  );
+  const handleToggle = useCallback(
+    (item: InventoryItemView) => {
+      void handleToggleItem(item);
+    },
+    [handleToggleItem],
+  );
+
+  return (
+    <div className={cn('flex flex-col gap-xl', className)}>
+      <header className="flex flex-wrap items-start justify-between gap-md">
+        <div className="flex flex-col gap-xs">
+          <Heading level={1}>{t('title')}</Heading>
+          <Text size="sm" variant="muted">
+            {t('description')}
+          </Text>
+        </div>
+        {canEdit && <Button onClick={handleAddClick}>{t('add')}</Button>}
+      </header>
+
+      <InventoryFilters categories={page.categories} filter={filter} />
+
+      {isToggleFailed && (
+        <Text variant="error" size="sm" role="alert">
+          {t('toggleFailed')}
+        </Text>
+      )}
+
+      {page.items.length === 0 ? (
+        <Card className="flex flex-col items-center p-2xl text-center">
+          <Text variant="muted">{t('empty')}</Text>
+        </Card>
+      ) : (
+        <>
+          <Card className="hidden overflow-hidden p-0 md:block">
+            <table className="w-full text-sm">
+              <thead className="bg-background text-muted-foreground text-left text-xs">
+                <tr className="border-border border-b">
+                  <th scope="col" className="px-lg py-md font-medium">
+                    {t('columns.name')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.variant')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.code')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.category')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.sellingPrice')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.mainSupplier')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.stock')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.reorderLevel')}
+                  </th>
+                  <th scope="col" className="px-md py-md font-medium">
+                    {t('columns.status')}
+                  </th>
+                  {canEdit && (
+                    <th scope="col" className="px-lg py-md font-medium">
+                      {t('columns.actions')}
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {page.items.map(item => (
+                  <InventoryRow
+                    key={item.id}
+                    item={item}
+                    canEdit={canEdit}
+                    onEdit={handleEditItem}
+                    onToggle={handleToggle}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </Card>
+
+          <ul className="flex flex-col gap-md md:hidden">
+            {page.items.map(item => (
+              <li key={item.id}>
+                <InventoryCard
+                  item={item}
+                  canEdit={canEdit}
+                  onEdit={handleEditItem}
+                  onToggle={handleToggle}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {canEdit && (
+        <InventoryItemDialog
+          isOpen={dialog.isOpen}
+          item={dialog.item}
+          categories={page.categories}
+          onOpenChange={handleDialogOpenChange}
+          onSaved={handleSaved}
+        />
+      )}
+    </div>
+  );
+};

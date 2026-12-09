@@ -57,7 +57,7 @@ export const AppHeader = ({
       </div>
 
       {/* On phones the filter sits in the page content instead (AppShell). */}
-      <div className="hidden shrink-0 sm:block">{filter}</div>
+      <div className="hidden shrink-0 xl:block">{filter}</div>
 
       <div className="flex items-center gap-sm">
         {actions}
