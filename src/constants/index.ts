@@ -24,3 +24,4 @@ export * from './import-format';
 export * from './inventory';
 export * from './members';
 export * from './supplier';
+export * from './template';

@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { ENTRY_ERRORS } from '@/constants';
-import { parseDayText, parseVnd } from '@/utils';
+// Imported from their files, not from '@/utils': utils/metrics imports the schemas, and
+// going through the folder index would make this module load before it is ready.
+import { parseDayText } from '../utils/entry-date';
+import { parseVnd } from '../utils/vnd';
 
 // The field rules shared by the manual entry form (T-40), the file import (T-37) and
 // the template files (T-39). Input is the text a form or a file sends ("1.234.567",
