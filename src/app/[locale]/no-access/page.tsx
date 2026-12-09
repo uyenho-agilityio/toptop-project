@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { LanguageSwitch, NoAccessNotice, ThemeToggle } from '@/components';
-import { getAccess, signOut } from '@/server';
+import { getAccess, getPendingInvitation, signOut } from '@/server';
 import { accessRedirect } from '@/utils';
 
 type NoAccessPageProps = {
@@ -9,14 +9,20 @@ type NoAccessPageProps = {
 };
 
 // Outside the app shell: a signed-in person without access sees only this
-// notice (T-10, Q-SYS-2). Signed out -> sign-in, allowed -> home.
+// notice (T-10, Q-SYS-2). Signed out -> sign-in, allowed -> home. A person
+// with a pending invitation sees the invitation notice instead (T-12).
 const NoAccessPage = async ({ params }: NoAccessPageProps) => {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { status } = await getAccess();
-  const target = accessRedirect({ status, isNoAccessPage: true });
+  const access = await getAccess();
+  const target = accessRedirect({
+    status: access.status,
+    isNoAccessPage: true,
+  });
   if (target) redirect(target);
+  const pending = await getPendingInvitation(access);
   const t = await getTranslations('NoAccess');
+  const tPending = await getTranslations('PendingInvite');
   const tSignOut = await getTranslations('SignOut');
 
   return (
@@ -26,8 +32,12 @@ const NoAccessPage = async ({ params }: NoAccessPageProps) => {
         <LanguageSwitch />
       </div>
       <NoAccessNotice
-        title={t('title')}
-        body={t('body')}
+        title={pending ? tPending('title') : t('title')}
+        body={
+          pending
+            ? tPending('body', { business: pending.businessName })
+            : t('body')
+        }
         signOutLabel={tSignOut('button')}
         signOutAction={signOut}
       />
