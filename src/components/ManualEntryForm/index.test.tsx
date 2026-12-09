@@ -46,6 +46,18 @@ const fillAdSpendRow = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.type(screen.getByLabelText('Spend (VND)'), '1.200.000');
 };
 
+describe('ManualEntryForm: money inputs', () => {
+  it('should show an amount grouped by thousands as it is typed', async () => {
+    const user = userEvent.setup();
+    renderForm();
+    await user.click(screen.getByRole('button', { name: 'Ad spend' }));
+
+    await user.type(screen.getByLabelText('Spend (VND)'), '1200000');
+
+    expect(screen.getByLabelText('Spend (VND)')).toHaveValue('1.200.000');
+  });
+});
+
 const confirmDialog = async () => within(await screen.findByRole('dialog'));
 
 describe('ManualEntryForm: choosing the record and the shop', () => {
