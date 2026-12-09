@@ -20,5 +20,8 @@ export const INVITATION_STORED_STATUS = {
 // The role an invited person gets (Q-AUTH-2): a User with no modules.
 export const INVITATION_ROLE = 'user';
 
+// The module an accepted User gets as View, so the first page is not blank (Admin choice).
+export const INVITATION_DEFAULT_MODULE = 'overview';
+
 // Accept attempts per client IP: 10 per minute (T-12). Counted for every attempt.
 export const INVITATION_ACCEPT_RATE_LIMIT = { window: 60, max: 10 } as const;

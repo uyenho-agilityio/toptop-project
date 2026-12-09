@@ -9,6 +9,7 @@ import {
 import {
   invitation,
   member,
+  memberPermission,
   organization,
   rateLimit,
   user,
@@ -114,11 +115,24 @@ describe('acceptInvitation', () => {
     expect(inv.status).toBe('accepted');
   });
 
-  it('should let the new member into the app, with no module granted yet', async () => {
+  it('should let the new member into the app, with Overview granted as View', async () => {
     await addInvitation();
     await accept();
 
     expect(await hasAccess(testDb.db, 'user-new')).toBe(true);
+
+    await testDb.client.exec('reset role;');
+    const [row] = await testDb.db
+      .select({
+        moduleCode: memberPermission.moduleCode,
+        levelCode: memberPermission.levelCode,
+      })
+      .from(memberPermission)
+      .innerJoin(member, eq(memberPermission.memberId, member.id))
+      .where(eq(member.userId, 'user-new'));
+    await testDb.actAsApp();
+
+    expect(row).toEqual({ moduleCode: 'overview', levelCode: 'view' });
   });
 
   it('should refuse a Google account whose email is not the invited email, with 403, and change nothing', async () => {
