@@ -1,0 +1,42 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useCallback } from 'react';
+import { Dialog, DialogContent } from '@/components/ui';
+import type { SupplierView } from '@/types';
+import { SupplierForm } from './SupplierForm';
+
+type SupplierDialogProps = {
+  isOpen: boolean;
+  /** The supplier to edit; null when adding one. */
+  supplier: SupplierView | null;
+  onOpenChange: (isOpen: boolean) => void;
+  /** Called after a save, so the list can reload from the server. */
+  onSaved: () => void;
+};
+
+// Adds a supplier or edits one (T-76). The form is mounted only while the dialog is open,
+// so each opening starts from the supplier it shows and no old text is kept.
+export const SupplierDialog = ({
+  isOpen,
+  supplier,
+  onOpenChange,
+  onSaved,
+}: SupplierDialogProps) => {
+  const t = useTranslations('Suppliers');
+  const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent closeLabel={t('dialog.close')}>
+        {isOpen && (
+          <SupplierForm
+            supplier={supplier}
+            onCancel={handleCancel}
+            onSaved={onSaved}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

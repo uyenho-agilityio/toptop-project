@@ -199,7 +199,8 @@
       "manual_entry": "Nhập tay",
       "member": "Thành viên",
       "invitation": "Lời mời",
-      "inventory_item": "Mặt hàng tồn kho"
+      "inventory_item": "Mặt hàng tồn kho",
+      "supplier": "Nhà cung cấp"
     },
     "actions": {
       "member_access_changed": "Đổi quyền truy cập",
@@ -210,7 +211,11 @@
       "inventory_item_created": "Thêm mặt hàng",
       "inventory_item_updated": "Sửa mặt hàng",
       "inventory_item_deactivated": "Ngừng dùng mặt hàng",
-      "inventory_item_reactivated": "Dùng lại mặt hàng"
+      "inventory_item_reactivated": "Dùng lại mặt hàng",
+      "supplier_created": "Đã thêm nhà cung cấp",
+      "supplier_updated": "Đã sửa nhà cung cấp",
+      "supplier_deactivated": "Đã ngừng nhà cung cấp",
+      "supplier_reactivated": "Đã dùng lại nhà cung cấp"
     },
     "fields": {
       "email": "Email",
@@ -578,6 +583,58 @@
       "failed": "Chưa lưu được mặt hàng. Hãy thử lại.",
       "save": "Lưu",
       "addSubmit": "Thêm mặt hàng",
+      "saving": "Đang lưu…",
+      "cancel": "Hủy",
+      "close": "Đóng"
+    }
+  },
+  "Suppliers": {
+    "title": "Nhà cung cấp",
+    "description": "Nhà cung cấp của bạn cùng thông tin liên hệ và thời gian giao hàng, để đặt hàng đúng nơi.",
+    "add": "Thêm nhà cung cấp",
+    "edit": "Sửa",
+    "deactivate": "Ngừng dùng",
+    "reactivate": "Dùng lại",
+    "toggleFailed": "Không lưu được thay đổi. Thử lại.",
+    "columns": {
+      "name": "Tên",
+      "contactPerson": "Người liên hệ",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "address": "Địa chỉ",
+      "leadTime": "Thời gian giao",
+      "creditDays": "Số ngày công nợ",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "days": "{days} ngày",
+    "notEntered": "Chưa nhập",
+    "status": {
+      "active": "Đang dùng",
+      "inactive": "Ngừng dùng"
+    },
+    "empty": "Chưa có nhà cung cấp. Thêm một nhà cung cấp để bắt đầu ghi nhận nhập hàng.",
+    "dialog": {
+      "addTitle": "Thêm nhà cung cấp",
+      "editTitle": "Sửa nhà cung cấp",
+      "intro": "Chỉ cần nhập tên. Các mục khác có thể để trống.",
+      "name": "Tên",
+      "nameHint": "Tên bạn dùng để đặt hàng với nhà cung cấp này.",
+      "contactPerson": "Người liên hệ",
+      "phone": "Điện thoại",
+      "email": "Email",
+      "address": "Địa chỉ",
+      "notes": "Ghi chú",
+      "leadTime": "Thời gian giao hàng (ngày)",
+      "leadTimeHint": "Số ngày từ lúc đặt hàng đến lúc giao.",
+      "creditDays": "Số ngày công nợ",
+      "creditDaysHint": "Số ngày được trả sau khi nhận hàng. Hạn thanh toán được tính từ đây.",
+      "missing": "Nhập tên.",
+      "invalid": "Kiểm tra điện thoại, email và số ngày. Số ngày là số nguyên từ 0 đến 365.",
+      "taken": "Đã có nhà cung cấp cùng tên.",
+      "failed": "Không lưu được nhà cung cấp. Thử lại.",
+      "save": "Lưu",
+      "addSubmit": "Thêm nhà cung cấp",
       "saving": "Đang lưu…",
       "cancel": "Hủy",
       "close": "Đóng"
