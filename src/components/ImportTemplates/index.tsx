@@ -89,7 +89,7 @@ export const ImportTemplates = () => {
   );
 
   return (
-    <section className="flex w-full max-w-2xl flex-col gap-md">
+    <section className="flex w-full flex-col gap-md">
       <header className="flex flex-col gap-xs">
         <Heading level={2}>{t('title')}</Heading>
         <Text size="sm" variant="muted">

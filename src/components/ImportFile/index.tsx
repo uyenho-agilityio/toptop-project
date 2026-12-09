@@ -237,7 +237,7 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
   };
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-xl">
+    <div className="flex w-full flex-col gap-xl">
       <div className="flex flex-col gap-xs">
         <Heading level={1} size="lg">
           {t('title')}
