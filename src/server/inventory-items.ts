@@ -221,7 +221,7 @@ const isCodeTaken = async (
 };
 
 // A code the Business does not use yet, for an item saved with no code (Q-CAT-4).
-const freeGeneratedCode = async (context: Context): Promise<string> => {
+export const freeGeneratedCode = async (context: Context): Promise<string> => {
   for (
     let attempt = 0;
     attempt < INVENTORY_GENERATED_CODE_ATTEMPTS;

@@ -26,3 +26,4 @@ export * from './members';
 export * from './supplier';
 export * from './template';
 export * from './product-attributes';
+export * from './listing';

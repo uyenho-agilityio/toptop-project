@@ -1,0 +1,6 @@
+// Platform links (T-65, spec m3-catalog). A draft item has no unit until the Admin enters
+// one on the confirmation screen (D1); this placeholder keeps the row valid until then.
+export const LISTING_DRAFT_UNIT = '-';
+
+export const LISTING_STATUS_PENDING = 'pending';
+export const LISTING_STATUS_LINKED = 'linked';
