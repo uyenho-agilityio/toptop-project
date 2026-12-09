@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, isNotNull, ne } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, ne } from 'drizzle-orm';
 import { confirmListingsInputSchema, listingComponentSchema } from '@/schemas';
 import { z } from 'zod';
 import type { BusinessScope } from '@/types';
@@ -264,4 +264,56 @@ export const changeListingLink = (
         quantity: component.quantity,
       })),
     );
+  });
+
+export type PlatformListingRow = {
+  id: string;
+  platformSkuId: string;
+  name: string;
+  variation: string | null;
+  status: string;
+  items: { code: string; quantity: number }[];
+};
+
+// The platform products of one status with the items they use (Q7). A pending product shows
+// its draft item until the Admin confirms it.
+export const listPlatformListings = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  status: 'pending' | 'linked',
+): Promise<PlatformListingRow[]> =>
+  withBusiness(db, scope, async ({ tx, businessId }) => {
+    const rows = await tx
+      .select({
+        id: listing.id,
+        platformSkuId: listing.platformSkuId,
+        name: listing.name,
+        variation: listing.variation,
+        status: listing.status,
+      })
+      .from(listing)
+      .where(
+        and(eq(listing.businessId, businessId), eq(listing.status, status)),
+      )
+      .orderBy(asc(listing.platformSkuId));
+    const lines = await tx
+      .select({
+        listingId: listingComponent.listingId,
+        code: sku.code,
+        quantity: listingComponent.quantity,
+      })
+      .from(listingComponent)
+      .innerJoin(sku, eq(sku.id, listingComponent.skuId))
+      .where(eq(listingComponent.businessId, businessId));
+
+    return rows.map(row => ({
+      id: row.id,
+      platformSkuId: row.platformSkuId,
+      name: row.name,
+      variation: row.variation,
+      status: row.status,
+      items: lines
+        .filter(line => line.listingId === row.id)
+        .map(line => ({ code: line.code, quantity: line.quantity })),
+    }));
   });

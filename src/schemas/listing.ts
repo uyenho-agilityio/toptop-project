@@ -49,3 +49,6 @@ export const confirmListingsInputSchema = z
         path: ['components'],
       });
   });
+
+export type ConfirmListingsInput = z.input<typeof confirmListingsInputSchema>;
+export type ListingComponentInput = z.input<typeof listingComponentSchema>;
