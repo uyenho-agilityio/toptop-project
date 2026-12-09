@@ -1,6 +1,8 @@
 import 'server-only';
 
 import { and, eq, isNotNull, ne } from 'drizzle-orm';
+import { confirmListingsInputSchema } from '@/schemas';
+import type { BusinessScope } from '@/types';
 import {
   LISTING_DRAFT_UNIT,
   LISTING_NAME_MAX_LENGTH,
@@ -8,7 +10,12 @@ import {
   LISTING_STATUS_PENDING,
 } from '@/constants';
 import { findAutoLinkItemId } from '@/utils';
-import type { BusinessContext } from './database';
+import {
+  withBusiness,
+  type BusinessContext,
+  type TenantDatabase,
+} from './database';
+import { assertAdmin } from './module-access';
 import { listing, listingComponent, product, sku } from './database/tables';
 import { freeGeneratedCode } from './inventory-items';
 
@@ -105,21 +112,111 @@ export const recordPlatformListings = async (
       .insert(product)
       .values({ businessId, name: nameOf(line) })
       .returning({ id: product.id });
-    await tx.insert(sku).values({
+    const [draft] = await tx
+      .insert(sku)
+      .values({
+        businessId,
+        productId: created.id,
+        code,
+        unit: LISTING_DRAFT_UNIT,
+        status: 'draft',
+      })
+      .returning({ id: sku.id });
+    const [pending] = await tx
+      .insert(listing)
+      .values({
+        businessId,
+        shopId,
+        platformSkuId: line.platformSkuId,
+        sellerSku: line.sellerSku,
+        name: nameOf(line),
+        variation: line.variation,
+        status: LISTING_STATUS_PENDING,
+      })
+      .returning({ id: listing.id });
+    // The draft item is the pending listing's one line, so confirming knows which item to keep or replace.
+    await tx.insert(listingComponent).values({
       businessId,
-      productId: created.id,
-      code,
-      unit: LISTING_DRAFT_UNIT,
-      status: 'draft',
-    });
-    await tx.insert(listing).values({
-      businessId,
-      shopId,
-      platformSkuId: line.platformSkuId,
-      sellerSku: line.sellerSku,
-      name: nameOf(line),
-      variation: line.variation,
-      status: LISTING_STATUS_PENDING,
+      listingId: pending.id,
+      skuId: draft.id,
+      quantity: 1,
     });
   }
 };
+
+export class ListingError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+// Confirms pending platform products (Q-MAP-4, Q6). "Single item" keeps the draft item with
+// the Admin's unit. "Combo" and "Link to an existing item" replace the draft item with the
+// chosen item lines and remove the draft item, which has no history (Q-CAT-6). The new lines
+// affect new orders only; the stock of waiting orders is deducted by T-73 (Q1).
+export const confirmListings = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  rawInput: unknown,
+) =>
+  withBusiness(db, scope, async context => {
+    await assertAdmin(context);
+    const input = confirmListingsInputSchema.parse(rawInput);
+    const { tx, businessId } = context;
+
+    for (const listingId of input.listingIds) {
+      const [pending] = await tx
+        .select({ status: listing.status })
+        .from(listing)
+        .where(
+          and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
+        );
+      if (pending === undefined)
+        throw new ListingError(404, 'Platform product not found');
+      if (pending.status !== LISTING_STATUS_PENDING)
+        throw new ListingError(409, 'Platform product is already linked');
+
+      const draftLines = await tx
+        .select({ id: listingComponent.id, skuId: listingComponent.skuId })
+        .from(listingComponent)
+        .where(eq(listingComponent.listingId, listingId));
+
+      if (input.action === 'single') {
+        const [draftLine] = draftLines;
+        if (draftLine === undefined)
+          throw new ListingError(409, 'Platform product has no draft item');
+        await tx
+          .update(sku)
+          .set({ unit: input.unit, status: 'active' })
+          .where(
+            and(eq(sku.businessId, businessId), eq(sku.id, draftLine.skuId)),
+          );
+      } else {
+        await tx
+          .delete(listingComponent)
+          .where(eq(listingComponent.listingId, listingId));
+        for (const line of draftLines)
+          await tx
+            .delete(sku)
+            .where(and(eq(sku.businessId, businessId), eq(sku.id, line.skuId)));
+        await tx.insert(listingComponent).values(
+          input.components.map(component => ({
+            businessId,
+            listingId,
+            skuId: component.skuId,
+            quantity: component.quantity,
+          })),
+        );
+      }
+
+      await tx
+        .update(listing)
+        .set({ status: LISTING_STATUS_LINKED })
+        .where(
+          and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
+        );
+    }
+  });
