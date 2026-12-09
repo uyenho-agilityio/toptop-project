@@ -87,7 +87,7 @@ export const InventoryFilters = ({
             value={status}
             onChange={setStatus}
             options={statusOptions}
-            className="w-40"
+            className="w-48"
           />
           <input type="hidden" name="status" value={status} />
         </div>
