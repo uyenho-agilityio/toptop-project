@@ -440,8 +440,11 @@ export const InventoryItemForm = ({
       </div>
 
       {slots.map(index => (
-        <div key={index} className="grid gap-sm md:grid-cols-2">
-          <div className="flex flex-col gap-sm">
+        <div
+          key={index}
+          className="grid gap-sm md:grid-cols-2 md:grid-rows-[auto_auto_auto]"
+        >
+          <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
             <label
               htmlFor={`${variantNameId}-${index}`}
               className="text-md font-medium"
@@ -461,7 +464,7 @@ export const InventoryItemForm = ({
               {t('dialog.variantNameHint')}
             </Text>
           </div>
-          <div className="flex flex-col gap-sm">
+          <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
             <label
               htmlFor={`${variantValueId}-${index}`}
               className="text-md font-medium"
@@ -484,8 +487,8 @@ export const InventoryItemForm = ({
         </div>
       ))}
 
-      <div className="grid gap-sm md:grid-cols-2">
-        <div className="flex flex-col gap-sm">
+      <div className="grid gap-sm md:grid-cols-2 md:grid-rows-[auto_auto_auto]">
+        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
           <label htmlFor={purchaseNameId} className="text-md font-medium">
             {t('dialog.purchaseUnit')}
           </label>
@@ -500,7 +503,7 @@ export const InventoryItemForm = ({
             {t('dialog.purchaseUnitHint')}
           </Text>
         </div>
-        <div className="flex flex-col gap-sm">
+        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
           <label htmlFor={factorId} className="text-md font-medium">
             {t('dialog.conversionFactor')}
           </label>
@@ -518,8 +521,8 @@ export const InventoryItemForm = ({
         </div>
       </div>
 
-      <div className="grid gap-sm md:grid-cols-3">
-        <div className="flex flex-col gap-sm">
+      <div className="grid gap-sm md:grid-cols-3 md:grid-rows-[auto_auto_auto]">
+        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
           <label htmlFor={leadTimeId} className="text-md font-medium">
             {t('dialog.leadTime')}
           </label>
@@ -535,7 +538,7 @@ export const InventoryItemForm = ({
             {t('dialog.leadTimeHint')}
           </Text>
         </div>
-        <div className="flex flex-col gap-sm">
+        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
           <label htmlFor={safetyId} className="text-md font-medium">
             {t('dialog.safetyStock')}
           </label>
@@ -551,7 +554,7 @@ export const InventoryItemForm = ({
             {t('dialog.safetyStockHint')}
           </Text>
         </div>
-        <div className="flex flex-col gap-sm">
+        <div className="flex flex-col gap-sm md:row-span-3 md:grid md:grid-rows-subgrid">
           <label htmlFor={reorderId} className="text-md font-medium">
             {t('dialog.reorderLevel')}
           </label>
