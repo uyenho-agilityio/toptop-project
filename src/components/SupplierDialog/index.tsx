@@ -28,10 +28,10 @@ export const SupplierDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      {/* The form is taller than a laptop screen: the dialog scrolls inside the viewport. */}
+      {/* The form can be taller than the screen: the dialog fills the viewport and scrolls. */}
       <DialogContent
         closeLabel={t('dialog.close')}
-        className="max-h-[90vh] overflow-y-auto md:max-w-2xl"
+        className="top-md bottom-md translate-y-0 overflow-y-auto md:max-w-2xl"
       >
         {isOpen && (
           <SupplierForm
