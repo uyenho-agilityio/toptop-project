@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createTestDb,
@@ -79,7 +80,8 @@ beforeEach(async () => {
       businessId: 'biz-b',
       productId: productB.id,
       code: 'AO-B-01',
-      unit: 'cai',
+      unit: 'unit',
+      status: 'draft',
     })
     .returning({ id: sku.id });
   skuB = skuRow.id;
@@ -117,5 +119,34 @@ describe('listing_component row-level security', () => {
         }),
       ),
     ).rejects.toThrow();
+  });
+});
+
+describe('sku draft removal', () => {
+  it('should delete a draft item of its own Business that nothing refers to', async () => {
+    await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.delete(sku).where(eq(sku.id, skuB)),
+    );
+
+    const rows = await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.select().from(sku),
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it('should keep an active item when a delete is attempted', async () => {
+    await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.update(sku).set({ status: 'active' }).where(eq(sku.id, skuB)),
+    );
+
+    // Row-level security hides the row from the delete, so nothing is removed.
+    await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.delete(sku).where(eq(sku.id, skuB)),
+    );
+
+    const rows = await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.select().from(sku),
+    );
+    expect(rows.map(row => row.id)).toEqual([skuB]);
   });
 });

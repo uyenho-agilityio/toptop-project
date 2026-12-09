@@ -183,6 +183,13 @@
       "when": 1796812773233,
       "tag": "0025_warm_bloodstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796813004591,
+      "tag": "0026_sku_draft_delete",
+      "breakpoints": true
     }
   ]
 }
