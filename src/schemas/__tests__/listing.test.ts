@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { confirmListingsInputSchema } from '../listing';
+
+const LISTING_ID = '11111111-1111-4111-8111-111111111111';
+const SKU_ID = '22222222-2222-4222-8222-222222222222';
+
+describe('confirmListingsInputSchema', () => {
+  it('should accept a single-item confirmation with no components', () => {
+    const parsed = confirmListingsInputSchema.parse({
+      action: 'single',
+      listingIds: [LISTING_ID],
+      components: [],
+    });
+
+    expect(parsed).toEqual({
+      action: 'single',
+      listingIds: [LISTING_ID],
+      components: [],
+    });
+  });
+});
+
+describe('confirmListingsInputSchema components', () => {
+  it('should reject a component whose quantity is not a whole number above zero', () => {
+    expect(() =>
+      confirmListingsInputSchema.parse({
+        action: 'combo',
+        listingIds: [LISTING_ID],
+        components: [{ skuId: SKU_ID, quantity: 0 }],
+      }),
+    ).toThrow();
+  });
+});
