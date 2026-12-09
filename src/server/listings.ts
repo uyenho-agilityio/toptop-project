@@ -3,7 +3,7 @@ import 'server-only';
 import { and, asc, eq, isNotNull, ne } from 'drizzle-orm';
 import { confirmListingsInputSchema, listingComponentSchema } from '@/schemas';
 import { z } from 'zod';
-import type { BusinessScope } from '@/types';
+import type { BusinessScope, PlatformListingRow } from '@/types';
 import {
   LISTING_DRAFT_UNIT,
   LISTING_NAME_MAX_LENGTH,
@@ -265,15 +265,6 @@ export const changeListingLink = (
       })),
     );
   });
-
-export type PlatformListingRow = {
-  id: string;
-  platformSkuId: string;
-  name: string;
-  variation: string | null;
-  status: string;
-  items: { code: string; quantity: number }[];
-};
 
 // The platform products of one status with the items they use (Q7). A pending product shows
 // its draft item until the Admin confirms it.

@@ -1,0 +1,209 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useCallback, useState, type FormEvent } from 'react';
+import { Button, Input, Select, Text } from '@/components/commons';
+import { Dialog, DialogContent } from '@/components/ui';
+import { changeListingLink, confirmListings } from '@/services';
+import type { PlatformListingRow } from '@/types';
+
+type ItemOption = { id: string; code: string; name: string };
+
+type ConfirmProps = {
+  isOpen: boolean;
+  /** The platform product to confirm (pending) or to change (linked); null when closed. */
+  row: PlatformListingRow | null;
+  items: readonly ItemOption[];
+  onOpenChange: (isOpen: boolean) => void;
+  /** Called after a save, so the list can reload from the server. */
+  onSaved: () => void;
+};
+
+type Action = 'single' | 'combo' | 'link';
+type Line = { skuId: string; quantity: string };
+
+const EMPTY_LINE: Line = { skuId: '', quantity: '1' };
+
+// Confirms a pending platform product (T-65, Q6): "Single item" with the unit of measure,
+// "Combo" with one or more items, or "Link to an existing item" with one item. A linked
+// product shows the same item lines to change its link (P-CAT-2).
+export const PlatformProductConfirm = ({
+  isOpen,
+  row,
+  items,
+  onOpenChange,
+  onSaved,
+}: ConfirmProps) => {
+  const t = useTranslations('PlatformProductConfirm');
+  const [action, setAction] = useState<Action>('single');
+  const [unit, setUnit] = useState('');
+  const [lines, setLines] = useState<Line[]>([EMPTY_LINE]);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isChange = row?.status === 'linked';
+  const effectiveAction: Action = isChange ? 'combo' : action;
+
+  const actionOptions = [
+    { value: 'single', label: t('single') },
+    { value: 'combo', label: t('combo') },
+    { value: 'link', label: t('link') },
+  ];
+  const itemOptions = items.map(item => ({
+    value: item.id,
+    label: item.code,
+  }));
+
+  const updateLine = useCallback(
+    (index: number, patch: Partial<Line>) =>
+      setLines(current =>
+        current.map((line, position) =>
+          position === index ? { ...line, ...patch } : line,
+        ),
+      ),
+    [],
+  );
+
+  const addLine = useCallback(
+    () => setLines(current => [...current, EMPTY_LINE]),
+    [],
+  );
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!row) return;
+    setFailure(null);
+
+    if (effectiveAction === 'single' && unit.trim() === '') {
+      setFailure(t('needUnit'));
+      return;
+    }
+    const components =
+      effectiveAction === 'single'
+        ? []
+        : lines.map(line => ({
+            skuId: line.skuId,
+            quantity: Number(line.quantity),
+          }));
+    if (
+      effectiveAction !== 'single' &&
+      components.some(
+        component =>
+          component.skuId === '' ||
+          !Number.isInteger(component.quantity) ||
+          component.quantity < 1,
+      )
+    ) {
+      setFailure(t('needItem'));
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      if (isChange) await changeListingLink(row.id, components);
+      else
+        await confirmListings(
+          effectiveAction === 'single'
+            ? {
+                action: 'single',
+                listingIds: [row.id],
+                components: [],
+                unit: unit.trim(),
+              }
+            : { action: effectiveAction, listingIds: [row.id], components },
+        );
+      onSaved();
+    } catch {
+      setFailure(t('failed'));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent
+        closeLabel={t('close')}
+        className="max-h-dvh overflow-y-auto"
+      >
+        {isOpen && row && (
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="flex flex-col gap-lg"
+          >
+            <Text className="font-semibold">
+              {isChange ? t('changeTitle') : t('title')}
+            </Text>
+            <Text size="sm">{row.name}</Text>
+
+            {!isChange && (
+              <Select
+                aria-label={t('action')}
+                value={action}
+                onChange={value => setAction(value as Action)}
+                options={actionOptions}
+              />
+            )}
+
+            {effectiveAction === 'single' && (
+              <Input
+                aria-label={t('unit')}
+                value={unit}
+                onChange={event => setUnit(event.target.value)}
+              />
+            )}
+
+            {effectiveAction !== 'single' &&
+              lines.map((line, index) => (
+                <div key={index} className="flex gap-sm">
+                  <Select
+                    aria-label={t('item', { n: index + 1 })}
+                    value={line.skuId}
+                    onChange={value => updateLine(index, { skuId: value })}
+                    options={itemOptions}
+                    className="flex-1"
+                  />
+                  <Input
+                    type="number"
+                    min={1}
+                    aria-label={t('quantity', { n: index + 1 })}
+                    value={line.quantity}
+                    onChange={event =>
+                      updateLine(index, { quantity: event.target.value })
+                    }
+                    className="w-24"
+                  />
+                </div>
+              ))}
+
+            {effectiveAction === 'combo' && (
+              <Button variant="secondary" fill="ghost" onClick={addLine}>
+                {t('addItem')}
+              </Button>
+            )}
+
+            {failure && (
+              <Text variant="error" size="sm" role="alert">
+                {failure}
+              </Text>
+            )}
+
+            <div className="flex justify-end gap-sm">
+              <Button
+                variant="secondary"
+                fill="ghost"
+                onClick={() => onOpenChange(false)}
+              >
+                {t('cancel')}
+              </Button>
+              <Button type="submit" disabled={isSaving}>
+                {isChange ? t('save') : t('confirm')}
+              </Button>
+            </div>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};

@@ -620,7 +620,8 @@
       "optionNames": "Sản phẩm còn mặt hàng khác, nên không đổi được số lượng tên biến thể.",
       "linkedWarning": "Mục này đang nằm trong liên kết sản phẩm sàn. Tắt mục sẽ đổi liên kết cho đơn mới.",
       "deactivateAnyway": "Vẫn tắt"
-    }
+    },
+    "platformLink": "Sản phẩm sàn"
   },
   "Suppliers": {
     "title": "Nhà cung cấp",
@@ -767,5 +768,34 @@
     },
     "yes": "Có",
     "no": "Không"
+  },
+  "PlatformProducts": {
+    "title": "Sản phẩm sàn",
+    "description": "Sản phẩm từ đơn hàng sàn và các mục hàng tồn kho của chúng. Đơn mới trừ kho qua các liên kết này.",
+    "tabPending": "Chờ xác nhận",
+    "tabLinked": "Đã liên kết",
+    "empty": "Chưa có sản phẩm sàn nào.",
+    "confirm": "Xác nhận",
+    "changeLink": "Đổi liên kết",
+    "sku": "SKU sàn"
+  },
+  "PlatformProductConfirm": {
+    "title": "Xác nhận sản phẩm sàn",
+    "changeTitle": "Đổi liên kết",
+    "action": "Cách xử lý",
+    "single": "Mục đơn",
+    "combo": "Combo",
+    "link": "Liên kết với mục có sẵn",
+    "unit": "Đơn vị tính",
+    "item": "Mục {n}",
+    "quantity": "Số lượng {n}",
+    "addItem": "Thêm mục",
+    "confirm": "Xác nhận",
+    "save": "Lưu liên kết",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "needUnit": "Nhập đơn vị tính.",
+    "needItem": "Chọn mục và số lượng tối thiểu 1 cho mỗi dòng.",
+    "failed": "Không lưu được. Kiểm tra các dòng và thử lại."
   }
 }

@@ -9,9 +9,9 @@ import {
   confirmListings,
   listPlatformListings,
   ListingError,
-  type PlatformListingRow,
 } from './listings';
 import { ModuleAccessError } from './module-access';
+import type { PlatformListingRow } from '@/types';
 
 // The platform link API (T-65). Each function runs for an account that has passed its
 // route's permission check; it resolves the caller's Business, runs the service and turns

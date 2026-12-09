@@ -7,11 +7,13 @@ import {
 } from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import {
   ComingSoon,
   InventoryList,
   MetricCard,
+  PlatformProducts,
   SupplierList,
 } from '@/components';
 import {
@@ -25,6 +27,7 @@ import {
   hasPermission,
   loadFilterShopsForUser,
   loadInventoryPage,
+  loadPlatformListings,
   loadOverviewForUser,
   loadSupplierPage,
   permittedModulesFor,
@@ -49,6 +52,8 @@ type OverviewQuery = {
   to?: string;
   platform?: string;
   shop?: string;
+  view?: string;
+  status?: string;
 };
 
 type ModulePageProps = {
@@ -195,12 +200,32 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const parsed = inventoryListSearchSchema.safeParse(query);
     const filter = parsed.success ? parsed.data : {};
     const page = await loadInventoryPage(access.session.user.id, filter);
+    const canEdit = await hasPermission(access, 'admin');
+    // The Platform products view (T-65): the links of platform products to items.
+    if (query.view === 'platform') {
+      const status = query.status === 'linked' ? 'linked' : 'pending';
+      const rows = await loadPlatformListings(access.session.user.id, status);
+      const items = page.items.filter(item => item.status === 'active');
+      return (
+        <PlatformProducts
+          rows={rows}
+          status={status}
+          items={items}
+          canEdit={canEdit}
+        />
+      );
+    }
+    const t = await getTranslations('Inventory');
     return (
-      <InventoryList
-        page={page}
-        filter={filter}
-        canEdit={await hasPermission(access, 'admin')}
-      />
+      <>
+        <Link
+          href="?view=platform&status=pending"
+          className="text-md font-medium underline"
+        >
+          {t('platformLink')}
+        </Link>
+        <InventoryList page={page} filter={filter} canEdit={canEdit} />
+      </>
     );
   }
 
