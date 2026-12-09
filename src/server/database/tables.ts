@@ -888,6 +888,13 @@ export const product = pgTable(
       .references(() => organization.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     categoryId: uuid(),
+    // Up to 3 variant dimension names, chosen by the Admin (Q-CAT-3).
+    optionNames: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
+    // Tracking mode (Q-TRK-1): quantity only, lot and expiry, or serial number.
+    trackingMode: text().notNull().default('quantity'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -901,6 +908,14 @@ export const product = pgTable(
     check(
       'product_name_check',
       sql`char_length(${table.name}) between 1 and 120`,
+    ),
+    check(
+      'product_option_names_check',
+      sql`cardinality(${table.optionNames}) <= 3`,
+    ),
+    check(
+      'product_tracking_mode_check',
+      sql`${table.trackingMode} in ('quantity', 'lot', 'serial')`,
     ),
     businessIsolation('product_business_isolation'),
   ],
@@ -927,6 +942,10 @@ export const sku = pgTable(
     // Selling price in whole VND (Q-ENG-7); null until the Admin enters one.
     salePrice: bigint({ mode: 'number' }),
     manualReorderLevel: integer(),
+    // Own lead time in days (Q-ROP-1); null means the main supplier's lead time applies.
+    leadTimeDays: integer(),
+    // Safety stock in whole units; 0 by default (Q-ROP-1).
+    safetyStock: integer().notNull().default(0),
     status: text().notNull().default('active'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -960,9 +979,50 @@ export const sku = pgTable(
       sql`${table.manualReorderLevel} is null or ${table.manualReorderLevel} >= 0`,
     ),
     check(
+      'sku_lead_time_days_check',
+      sql`${table.leadTimeDays} is null or ${table.leadTimeDays} >= 0`,
+    ),
+    check('sku_safety_stock_check', sql`${table.safetyStock} >= 0`),
+    check(
       'sku_status_check',
       sql`${table.status} in ('draft', 'active', 'inactive')`,
     ),
     businessIsolation('sku_business_isolation'),
+  ],
+);
+
+// The purchase unit of an item and its conversion factor to the stock unit (Q-CAT-8).
+// One per item. Tenant table: RLS by Business.
+export const skuPurchaseUnit = pgTable(
+  'sku_purchase_unit',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    skuId: uuid().notNull(),
+    name: text().notNull(),
+    factor: integer().notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    unique('sku_purchase_unit_business_id_sku_id_key').on(
+      table.businessId,
+      table.skuId,
+    ),
+    check(
+      'sku_purchase_unit_name_check',
+      sql`char_length(${table.name}) between 1 and 20`,
+    ),
+    check(
+      'sku_purchase_unit_factor_check',
+      sql`${table.factor} between 1 and 1000000`,
+    ),
+    businessIsolation('sku_purchase_unit_business_isolation'),
   ],
 );
