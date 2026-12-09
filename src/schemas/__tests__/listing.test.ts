@@ -5,18 +5,30 @@ const LISTING_ID = '11111111-1111-4111-8111-111111111111';
 const SKU_ID = '22222222-2222-4222-8222-222222222222';
 
 describe('confirmListingsInputSchema', () => {
-  it('should accept a single-item confirmation with no components', () => {
+  it('should accept a single-item confirmation with its unit and no components', () => {
     const parsed = confirmListingsInputSchema.parse({
       action: 'single',
       listingIds: [LISTING_ID],
       components: [],
+      unit: 'cai',
     });
 
     expect(parsed).toEqual({
       action: 'single',
       listingIds: [LISTING_ID],
       components: [],
+      unit: 'cai',
     });
+  });
+
+  it('should reject a single-item confirmation without a unit', () => {
+    expect(() =>
+      confirmListingsInputSchema.parse({
+        action: 'single',
+        listingIds: [LISTING_ID],
+        components: [],
+      }),
+    ).toThrow();
   });
 });
 
