@@ -48,6 +48,23 @@ const renderDialog = (overrides: Partial<DialogProps> = {}) => {
 };
 
 describe('SupplierDialog', () => {
+  it('should mark only the name as required with a red asterisk', () => {
+    renderDialog();
+
+    expect(screen.getByLabelText('Name')).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByLabelText('Phone')).not.toHaveAttribute('aria-required');
+    expect(screen.getByLabelText('Contact person')).not.toHaveAttribute(
+      'aria-required',
+    );
+    const marker = screen.getByText('*');
+    expect(marker).toHaveClass('text-error-text');
+    expect(marker).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByText('*')).toHaveLength(1);
+  });
+
   it('should ask for a name, and send nothing when it is blank', async () => {
     const fetchMock = mockFetch(Response.json(savedSupplier, { status: 201 }));
     const user = userEvent.setup();

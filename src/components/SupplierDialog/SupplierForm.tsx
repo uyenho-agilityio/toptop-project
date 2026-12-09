@@ -157,12 +157,21 @@ export const SupplierForm = ({
 
       <div className="grid grid-cols-1 gap-xl md:grid-cols-2">
         <div className="flex flex-col gap-sm md:col-span-2">
-          <label htmlFor={nameId} className="text-md font-medium">
-            {t('dialog.name')}
-          </label>
+          <div className="flex items-center gap-xs">
+            <label htmlFor={nameId} className="text-md font-medium">
+              {t('dialog.name')}
+            </label>
+            <span
+              aria-hidden="true"
+              className="text-md font-medium text-error-text"
+            >
+              *
+            </span>
+          </div>
           <Input
             id={nameId}
             value={name}
+            aria-required="true"
             autoFocus
             onChange={event => setName(event.target.value)}
           />
