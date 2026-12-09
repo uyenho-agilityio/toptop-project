@@ -1,7 +1,8 @@
 import 'server-only';
 
 import { and, eq, isNotNull, ne } from 'drizzle-orm';
-import { confirmListingsInputSchema } from '@/schemas';
+import { confirmListingsInputSchema, listingComponentSchema } from '@/schemas';
+import { z } from 'zod';
 import type { BusinessScope } from '@/types';
 import {
   LISTING_DRAFT_UNIT,
@@ -219,4 +220,48 @@ export const confirmListings = (
           and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
         );
     }
+  });
+
+// Changes the items of a linked platform product (P-CAT-2). The new lines apply to new orders
+// only: no order and no old figure is changed here, and the Admin recounts stock for old
+// figures (P-CAT-2).
+export const changeListingLink = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  listingId: string,
+  rawComponents: unknown,
+) =>
+  withBusiness(db, scope, async context => {
+    await assertAdmin(context);
+    const components = z
+      .array(listingComponentSchema)
+      .min(1)
+      .parse(rawComponents);
+    const { tx, businessId } = context;
+
+    const [row] = await tx
+      .select({ status: listing.status })
+      .from(listing)
+      .where(
+        and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
+      );
+    if (row === undefined)
+      throw new ListingError(404, 'Platform product not found');
+    if (row.status !== LISTING_STATUS_LINKED)
+      throw new ListingError(
+        409,
+        'Confirm the platform product before changing its link',
+      );
+
+    await tx
+      .delete(listingComponent)
+      .where(eq(listingComponent.listingId, listingId));
+    await tx.insert(listingComponent).values(
+      components.map(component => ({
+        businessId,
+        listingId,
+        skuId: component.skuId,
+        quantity: component.quantity,
+      })),
+    );
   });
