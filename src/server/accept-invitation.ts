@@ -1,13 +1,21 @@
 import 'server-only';
 
-import { and, eq, gt } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import {
   INVITATION_ACCEPT_RATE_LIMIT,
+  INVITATION_DEFAULT_MODULE,
   INVITATION_ROLE,
   INVITATION_STORED_STATUS,
+  MODULE_ACCESS_LEVEL,
 } from '@/constants';
 import type { TenantDatabase } from './database';
-import { invitation, member, organization, user } from './database/tables';
+import {
+  invitation,
+  member,
+  memberPermission,
+  organization,
+  user,
+} from './database/tables';
 import { bumpCounter, hashToken, InvitationError } from './invitations';
 
 export type AcceptInput = {
@@ -125,14 +133,28 @@ export const acceptInvitation = async (
         'This invitation link is not valid. Ask an Admin for a new one.',
       );
 
-    // A User with no modules: access is granted only later, by an Admin (Q-AUTH-2).
+    // A new User gets Overview as View; an Admin grants the other modules later (Q-AUTH-2).
     // The invitation's role: a User (T-12), or the Admin of a new Business
     // (T-124). Only the single Admin role is allowed per Business (Q-AUTH-10).
+    const memberId = crypto.randomUUID();
     await tx.insert(member).values({
-      id: crypto.randomUUID(),
+      id: memberId,
       organizationId: found.businessId,
       userId,
       role: found.role ?? INVITATION_ROLE,
+    });
+
+    // The default module is granted as View, so the new member lands on a page
+    // instead of an empty shell. Row security on member_permission needs the
+    // Business set for this transaction first.
+    await tx.execute(
+      sql`select set_config('app.business_id', ${found.businessId}, true)`,
+    );
+    await tx.insert(memberPermission).values({
+      businessId: found.businessId,
+      memberId,
+      moduleCode: INVITATION_DEFAULT_MODULE,
+      levelCode: MODULE_ACCESS_LEVEL.view,
     });
     return { businessId: found.businessId };
   });

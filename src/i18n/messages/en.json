@@ -168,7 +168,9 @@
     "confirmRemove": "Confirm remove",
     "cancel": "Cancel",
     "accessFailed": "The access could not be changed. Try again.",
-    "removeFailed": "The member could not be removed. Try again."
+    "removeFailed": "The member could not be removed. Try again.",
+    "openFromSettings": "Members",
+    "settingsDescription": "Invite Users by email and choose which modules each one can open."
   },
   "ChangeLog": {
     "title": "Change log",

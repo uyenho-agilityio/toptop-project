@@ -22,4 +22,5 @@ export * from './manual-entry';
 export * from './import';
 export * from './import-format';
 export * from './inventory';
+export * from './members';
 export * from './supplier';

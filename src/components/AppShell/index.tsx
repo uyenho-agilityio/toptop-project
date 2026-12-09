@@ -52,7 +52,8 @@ export const AppShell = ({
     switch (true) {
       case !!activeModule:
         return t(`modules.${activeModule}`);
-      case active === 'settings' && menu.showSettings:
+      // Members is a card of Settings, so its page shows the Settings title.
+      case (active === 'settings' || active === 'members') && menu.showSettings:
         return t('settings');
       case active === 'profile':
         return t('profile');
