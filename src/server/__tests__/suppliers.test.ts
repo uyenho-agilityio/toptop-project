@@ -341,3 +341,16 @@ describe('listSuppliers', () => {
     expect(rows).toEqual([]);
   });
 });
+
+describe('tenant isolation', () => {
+  it('should refuse a person who is not a member of the Business they ask for', async () => {
+    const outsider = { businessId: 'biz-b', userId: 'user-c' };
+
+    await expect(
+      createSupplier(testDb.db, outsider, newSupplier()),
+    ).rejects.toThrow('not a member of this Business');
+    await expect(listSuppliers(testDb.db, outsider)).rejects.toThrow(
+      'not a member of this Business',
+    );
+  });
+});
