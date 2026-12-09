@@ -320,7 +320,7 @@ export const dataChangeLog = pgTable(
     ),
     check(
       'data_change_log_record_type_check',
-      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item')`,
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier')`,
     ),
     businessRead('data_change_log_business_read'),
     businessInsert('data_change_log_business_insert'),
@@ -465,6 +465,56 @@ export const platformAuthState = pgTable(
     unique('platform_auth_state_state_hash_key').on(table.stateHash),
     index('platform_auth_state_business_id_idx').on(table.businessId),
     businessIsolation('platform_auth_state_business_isolation'),
+  ],
+);
+
+// A supplier of the Business (T-76, spec m3-suppliers, Q-SUP-1). Deactivated, never
+// deleted. Lead time and credit days are whole days. Tenant table: RLS by Business.
+export const supplier = pgTable(
+  'supplier',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    name: text().notNull(),
+    contactPerson: text(),
+    phone: text(),
+    email: text(),
+    address: text(),
+    notes: text(),
+    leadTimeDays: integer(),
+    creditDays: integer(),
+    status: text().notNull().default('active'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    // Target of the composite foreign keys from purchase records (M3).
+    unique('supplier_business_id_id_key').on(table.businessId, table.id),
+    // Names are unique per Business without regard to case or surrounding spaces; the
+    // service checks it too, this index is the last guard.
+    uniqueIndex('supplier_business_id_normalized_name_key').on(
+      table.businessId,
+      sql`lower(btrim(${table.name}))`,
+    ),
+    check(
+      'supplier_name_check',
+      sql`char_length(${table.name}) between 1 and 120`,
+    ),
+    check(
+      'supplier_lead_time_days_check',
+      sql`${table.leadTimeDays} is null or ${table.leadTimeDays} between 0 and 365`,
+    ),
+    check(
+      'supplier_credit_days_check',
+      sql`${table.creditDays} is null or ${table.creditDays} between 0 and 365`,
+    ),
+    check(
+      'supplier_status_check',
+      sql`${table.status} in ('active', 'inactive')`,
+    ),
+    businessIsolation('supplier_business_isolation'),
   ],
 );
 

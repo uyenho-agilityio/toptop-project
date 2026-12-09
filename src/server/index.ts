@@ -25,3 +25,4 @@ export * from './orders-api';
 export * from './import-api';
 export * from './import-history-api';
 export * from './inventory-items-api';
+export * from './suppliers-api';
