@@ -2,9 +2,9 @@
 export const APP_MODULES = [
   'overview',
   'sales',
-  'marketing',
   'inventory',
   'supplier',
+  'marketing',
   'finance',
   'tax',
   'reports',

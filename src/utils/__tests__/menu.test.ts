@@ -5,9 +5,9 @@ import { getMenu } from '../menu';
 const ALL: ModuleCode[] = [
   'overview',
   'sales',
-  'marketing',
   'inventory',
   'supplier',
+  'marketing',
   'finance',
   'tax',
   'reports',
@@ -36,9 +36,9 @@ describe('getMenu', () => {
     expect(getMenu({ role: 'user', modules: ALL }).modules).toEqual([
       'overview',
       'sales',
-      'marketing',
       'inventory',
       'supplier',
+      'marketing',
       'finance',
       'reports',
     ]);
