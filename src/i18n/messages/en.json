@@ -641,5 +641,99 @@
       "cancel": "Cancel",
       "close": "Close"
     }
+  },
+  "ImportTemplates": {
+    "title": "Template files",
+    "description": "Empty files for the data the platforms do not export. Fill in a copy and keep the header row. The header row is in the language you are using.",
+    "csv": "Download CSV",
+    "excel": "Download Excel",
+    "kinds": {
+      "inventory_items": {
+        "title": "Products and inventory items",
+        "description": "One row per inventory item, with the SKU code if you have one."
+      },
+      "opening_stock": {
+        "title": "Opening stock",
+        "description": "The stock you count for each item when you start."
+      },
+      "purchase_records": {
+        "title": "Purchase records",
+        "description": "One row per item line. Rows with the same record reference make one purchase."
+      }
+    },
+    "columns": {
+      "name": {
+        "header": "Name",
+        "meaning": "The product name you sell under."
+      },
+      "unit": {
+        "header": "Unit",
+        "meaning": "How you count the item, for example pcs, set or box."
+      },
+      "category": {
+        "header": "Category",
+        "meaning": "Leave empty to show the item as Uncategorised."
+      },
+      "code": {
+        "header": "SKU code",
+        "meaning": "Leave empty and the app generates one. Each code is used once in the Business."
+      },
+      "sellingPrice": {
+        "header": "Selling price",
+        "meaning": "The selling price in whole VND. Leave empty if none."
+      },
+      "itemCode": {
+        "header": "SKU code",
+        "meaning": "The SKU code of an inventory item that already exists."
+      },
+      "quantity": {
+        "header": "Quantity",
+        "meaning": "The number of units, in the unit of the item."
+      },
+      "unitCost": {
+        "header": "Unit cost",
+        "meaning": "Optional. The cost per unit in whole VND. Without it the cost shows as not entered."
+      },
+      "recordRef": {
+        "header": "Record reference",
+        "meaning": "Rows with the same reference make one purchase record."
+      },
+      "supplier": {
+        "header": "Supplier",
+        "meaning": "The supplier's name. A name the app does not know yet adds a supplier."
+      },
+      "purchaseDate": {
+        "header": "Purchase date",
+        "meaning": "The day of the purchase."
+      },
+      "dueDate": {
+        "header": "Due date",
+        "meaning": "Optional. The day the payment is due."
+      },
+      "purchaseUnit": {
+        "header": "Purchase unit",
+        "meaning": "Optional. The unit you buy in, when it differs from the unit of the item."
+      },
+      "unitPrice": {
+        "header": "Unit price",
+        "meaning": "The price per unit in whole VND, as paid to the supplier."
+      }
+    },
+    "formats": {
+      "text": "Text, up to {max} characters",
+      "code": "Letters, digits, dots, dashes or underscores, up to {max} characters",
+      "wholeNumber": "Whole number, 0 or more",
+      "positiveWholeNumber": "Whole number above 0",
+      "vnd": "Whole VND, 0 or more, for example 150000",
+      "day": "Day as d/m/yyyy or yyyy-mm-dd, for example 2/12/2026"
+    },
+    "guide": {
+      "column": "Column",
+      "required": "Required",
+      "format": "Format",
+      "meaning": "Meaning"
+    },
+    "yes": "Yes",
+    "no": "No"
   }
 }
