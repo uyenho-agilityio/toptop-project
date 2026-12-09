@@ -155,106 +155,108 @@ export const SupplierForm = ({
         <DialogDescription>{t('dialog.intro')}</DialogDescription>
       </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={nameId} className="text-md font-medium">
-          {t('dialog.name')}
-        </label>
-        <Input
-          id={nameId}
-          value={name}
-          autoFocus
-          onChange={event => setName(event.target.value)}
-        />
-        <Text as="span" size="xs" variant="muted">
-          {t('dialog.nameHint')}
-        </Text>
-      </div>
+      <div className="grid grid-cols-1 gap-xl md:grid-cols-2">
+        <div className="flex flex-col gap-sm md:col-span-2">
+          <label htmlFor={nameId} className="text-md font-medium">
+            {t('dialog.name')}
+          </label>
+          <Input
+            id={nameId}
+            value={name}
+            autoFocus
+            onChange={event => setName(event.target.value)}
+          />
+          <Text as="span" size="xs" variant="muted">
+            {t('dialog.nameHint')}
+          </Text>
+        </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={contactId} className="text-md font-medium">
-          {t('dialog.contactPerson')}
-        </label>
-        <Input
-          id={contactId}
-          value={contactPerson}
-          onChange={event => setContactPerson(event.target.value)}
-        />
-      </div>
+        <div className="flex flex-col gap-sm">
+          <label htmlFor={contactId} className="text-md font-medium">
+            {t('dialog.contactPerson')}
+          </label>
+          <Input
+            id={contactId}
+            value={contactPerson}
+            onChange={event => setContactPerson(event.target.value)}
+          />
+        </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={phoneId} className="text-md font-medium">
-          {t('dialog.phone')}
-        </label>
-        <Input
-          id={phoneId}
-          inputMode="tel"
-          value={phone}
-          onChange={event => setPhone(event.target.value)}
-        />
-      </div>
+        <div className="flex flex-col gap-sm">
+          <label htmlFor={phoneId} className="text-md font-medium">
+            {t('dialog.phone')}
+          </label>
+          <Input
+            id={phoneId}
+            inputMode="tel"
+            value={phone}
+            onChange={event => setPhone(event.target.value)}
+          />
+        </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={emailId} className="text-md font-medium">
-          {t('dialog.email')}
-        </label>
-        <Input
-          id={emailId}
-          type="email"
-          value={email}
-          onChange={event => setEmail(event.target.value)}
-        />
-      </div>
+        <div className="flex flex-col gap-sm">
+          <label htmlFor={emailId} className="text-md font-medium">
+            {t('dialog.email')}
+          </label>
+          <Input
+            id={emailId}
+            type="email"
+            value={email}
+            onChange={event => setEmail(event.target.value)}
+          />
+        </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={addressId} className="text-md font-medium">
-          {t('dialog.address')}
-        </label>
-        <Input
-          id={addressId}
-          value={address}
-          onChange={event => setAddress(event.target.value)}
-        />
-      </div>
+        <div className="flex flex-col gap-sm md:col-span-2">
+          <label htmlFor={addressId} className="text-md font-medium">
+            {t('dialog.address')}
+          </label>
+          <Input
+            id={addressId}
+            value={address}
+            onChange={event => setAddress(event.target.value)}
+          />
+        </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={notesId} className="text-md font-medium">
-          {t('dialog.notes')}
-        </label>
-        <Input
-          id={notesId}
-          value={notes}
-          onChange={event => setNotes(event.target.value)}
-        />
-      </div>
+        <div className="flex flex-col gap-sm md:col-span-2">
+          <label htmlFor={notesId} className="text-md font-medium">
+            {t('dialog.notes')}
+          </label>
+          <Input
+            id={notesId}
+            value={notes}
+            onChange={event => setNotes(event.target.value)}
+          />
+        </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={leadTimeId} className="text-md font-medium">
-          {t('dialog.leadTime')}
-        </label>
-        <Input
-          id={leadTimeId}
-          inputMode="numeric"
-          value={leadTime}
-          onChange={event => setLeadTime(event.target.value)}
-        />
-        <Text as="span" size="xs" variant="muted">
-          {t('dialog.leadTimeHint')}
-        </Text>
-      </div>
+        <div className="flex flex-col gap-sm">
+          <label htmlFor={leadTimeId} className="text-md font-medium">
+            {t('dialog.leadTime')}
+          </label>
+          <Input
+            id={leadTimeId}
+            inputMode="numeric"
+            value={leadTime}
+            onChange={event => setLeadTime(event.target.value)}
+          />
+          <Text as="span" size="xs" variant="muted">
+            {t('dialog.leadTimeHint')}
+          </Text>
+        </div>
 
-      <div className="flex flex-col gap-sm">
-        <label htmlFor={creditDaysId} className="text-md font-medium">
-          {t('dialog.creditDays')}
-        </label>
-        <Input
-          id={creditDaysId}
-          inputMode="numeric"
-          value={creditDays}
-          onChange={event => setCreditDays(event.target.value)}
-        />
-        <Text as="span" size="xs" variant="muted">
-          {t('dialog.creditDaysHint')}
-        </Text>
+        <div className="flex flex-col gap-sm">
+          <label htmlFor={creditDaysId} className="text-md font-medium">
+            {t('dialog.creditDays')}
+          </label>
+          <Input
+            id={creditDaysId}
+            inputMode="numeric"
+            value={creditDays}
+            onChange={event => setCreditDays(event.target.value)}
+          />
+          <Text as="span" size="xs" variant="muted">
+            {t('dialog.creditDaysHint')}
+          </Text>
+        </div>
       </div>
 
       {failure && (

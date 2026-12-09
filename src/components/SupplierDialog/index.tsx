@@ -31,7 +31,7 @@ export const SupplierDialog = ({
       {/* The form is taller than a laptop screen: the dialog scrolls inside the viewport. */}
       <DialogContent
         closeLabel={t('dialog.close')}
-        className="max-h-[90vh] overflow-y-auto"
+        className="max-h-[90vh] overflow-y-auto md:max-w-2xl"
       >
         {isOpen && (
           <SupplierForm
