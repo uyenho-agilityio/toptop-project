@@ -162,6 +162,13 @@
       "when": 1796724486370,
       "tag": "0022_inventory_items",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796788642104,
+      "tag": "0023_supplier_list",
+      "breakpoints": true
     }
   ]
 }
