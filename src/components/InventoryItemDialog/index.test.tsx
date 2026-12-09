@@ -256,4 +256,25 @@ describe('InventoryItemDialog', () => {
     expect(screen.getByText('Name').parentElement).toHaveTextContent('Name*');
     expect(screen.getByText('Unit').parentElement).toHaveTextContent('Unit*');
   });
+
+  it('should say why the variant names cannot change when the server refuses it (409)', async () => {
+    mockFetch(
+      Response.json(
+        { error: 'The product has other items', reason: 'option_names_in_use' },
+        { status: 409 },
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog({ item: savedItem });
+
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+    await user.type(screen.getByLabelText('Variant name 1'), 'Size');
+    await user.type(screen.getByLabelText('Variant value 1'), 'M');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The product has other items, so its variant names cannot change in number.',
+    );
+  });
 });

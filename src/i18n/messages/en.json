@@ -616,7 +616,8 @@
       "attribute": "Check the configuration: lead time, safety stock and reorder level are whole numbers.",
       "configure": "Configuration",
       "configSummary": "{mode} · {variants} variant names",
-      "done": "Done"
+      "done": "Done",
+      "optionNames": "The product has other items, so its variant names cannot change in number."
     }
   },
   "Suppliers": {

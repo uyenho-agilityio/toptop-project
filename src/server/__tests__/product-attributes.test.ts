@@ -13,7 +13,6 @@ import { withBusiness } from '../database/scope';
 import { member, memberPermission, user } from '../database/tables';
 import {
   createInventoryItem,
-  InventoryItemError,
   listInventoryItems,
   updateInventoryItem,
 } from '../inventory-items';
@@ -173,7 +172,10 @@ describe('updateInventoryItem with attributes', () => {
       updateInventoryItem(testDb.db, adminA, first.id, {
         optionNames: ['Size', 'Colour'],
       }),
-    ).rejects.toBeInstanceOf(InventoryItemError);
+    ).rejects.toMatchObject({
+      status: 409,
+      reason: 'option_names_in_use',
+    });
   });
 
   it('should allow renaming a variant name, the same count, while the product has other items', async () => {

@@ -20,3 +20,6 @@ export const PURCHASE_UNIT_FACTOR_MAX = 1_000_000;
 // Lead time in days, safety stock and the manual reorder level, in whole numbers.
 export const LEAD_TIME_DAYS_MAX = 365;
 export const STOCK_QUANTITY_MAX = 1_000_000;
+
+// The reason the server gives when a variant-name count cannot change (409).
+export const OPTION_NAMES_IN_USE_REASON = 'option_names_in_use';

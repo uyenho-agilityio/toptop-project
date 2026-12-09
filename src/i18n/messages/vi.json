@@ -616,7 +616,8 @@
       "attribute": "Kiểm tra cấu hình: thời gian giao hàng, tồn an toàn và mức đặt lại hàng phải là số nguyên.",
       "configure": "Cấu hình",
       "configSummary": "{mode} · {variants} tên biến thể",
-      "done": "Xong"
+      "done": "Xong",
+      "optionNames": "Sản phẩm còn mặt hàng khác, nên không đổi được số lượng tên biến thể."
     }
   },
   "Suppliers": {

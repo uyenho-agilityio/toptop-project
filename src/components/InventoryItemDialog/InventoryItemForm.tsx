@@ -7,6 +7,7 @@ import { DialogDescription, DialogTitle } from '@/components/ui';
 import {
   INVENTORY_EDIT_STATUSES,
   MAX_OPTION_COUNT,
+  OPTION_NAMES_IN_USE_REASON,
   type InventoryItemStatus,
 } from '@/constants';
 import {
@@ -37,6 +38,7 @@ type FormFailure =
   | 'taken'
   | 'factor'
   | 'variant'
+  | 'optionNames'
   | 'attribute'
   | 'failed';
 
@@ -120,6 +122,15 @@ const readPrice = (text: string): number | null | 'invalid' => {
   if (text.trim() === '') return null;
   const amount = parseVnd(text);
   return amount === null ? 'invalid' : amount;
+};
+
+// The failure to show for a save that the server refused. A 409 is a taken SKU code,
+// unless the server names the variant-name conflict as the reason.
+const failureOfError = (error: unknown): FormFailure => {
+  if (!(error instanceof HttpError)) return 'failed';
+  if (error.status !== 409) return 'failed';
+  const reason = (error.body as { reason?: string } | undefined)?.reason;
+  return reason === OPTION_NAMES_IN_USE_REASON ? 'optionNames' : 'taken';
 };
 
 const failureOf = (path: string): FormFailure => {
@@ -266,9 +277,7 @@ export const InventoryItemForm = ({
       const isSaved = item ? await saveChanges() : await saveNew();
       if (isSaved) onSaved();
     } catch (error) {
-      setFailure(
-        error instanceof HttpError && error.status === 409 ? 'taken' : 'failed',
-      );
+      setFailure(failureOfError(error));
     } finally {
       setIsSaving(false);
     }
@@ -281,6 +290,7 @@ export const InventoryItemForm = ({
     taken: t('dialog.taken'),
     factor: t('dialog.factor'),
     variant: t('dialog.variant'),
+    optionNames: t('dialog.optionNames'),
     attribute: t('dialog.attribute'),
     failed: t('dialog.failed'),
   };

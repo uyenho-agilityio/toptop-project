@@ -14,6 +14,7 @@ import {
 import {
   INVENTORY_GENERATED_CODE_ATTEMPTS,
   INVENTORY_ITEM_RECORD_TYPE,
+  OPTION_NAMES_IN_USE_REASON,
   type InventoryItemStatus,
   type TrackingMode,
 } from '@/constants';
@@ -52,6 +53,8 @@ export class InventoryItemError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    // A machine-readable reason, so the screen can say what to change (optional).
+    public readonly reason?: string,
   ) {
     super(message);
   }
@@ -399,7 +402,12 @@ const updateItemIn = async (
         ),
       )
       .limit(1);
-    if (other) throw new InventoryItemError(409, OPTION_NAMES_IN_USE);
+    if (other)
+      throw new InventoryItemError(
+        409,
+        OPTION_NAMES_IN_USE,
+        OPTION_NAMES_IN_USE_REASON,
+      );
   }
   const optionNames = input.optionNames ?? before.optionNames;
   // A change in the number of names clears this item's values unless new ones are sent.
