@@ -51,7 +51,7 @@ export const ShopFilter = ({ shops, className }: ShopFilterProps) => {
           value={filter.platform ?? ALL_FILTER_VALUE}
           onChange={handlePlatformChange}
           options={platformOptions}
-          className="w-40"
+          className="w-full xl:w-40"
         />
       )}
       {filter.isShopShown && (
@@ -61,7 +61,7 @@ export const ShopFilter = ({ shops, className }: ShopFilterProps) => {
           onChange={handleShopChange}
           options={shopOptions}
           disabled={filter.isShopDisabled}
-          className="w-56"
+          className="w-full xl:w-56"
         />
       )}
     </div>

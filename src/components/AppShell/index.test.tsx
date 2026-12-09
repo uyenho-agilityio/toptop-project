@@ -177,20 +177,20 @@ describe('AppShell', () => {
         </AppShell>,
       );
 
-      // One filter for each layout: the header from sm up, the page below sm.
+      // One filter for each layout: the header from xl up, the page below xl.
       const [inHeader, inPage] = screen.getAllByRole('group', {
         name: 'Period',
       });
       expect(screen.getAllByRole('group', { name: 'Period' })).toHaveLength(2);
-      // The header copy sits under the sm:block header slot, the page copy under sm:hidden.
-      expect(inHeader.closest('[class*="sm:block"]')).not.toBeNull();
-      expect(inPage.closest('[class*="sm:hidden"]')).not.toBeNull();
-      // The compared period follows the filter: in the header from sm up, and
-      // whole in the page below sm, where the header has no room for it.
+      // The header copy sits under the xl:block header slot, the page copy under xl:hidden.
+      expect(inHeader.closest('[class*="xl:block"]')).not.toBeNull();
+      expect(inPage.closest('[class*="xl:hidden"]')).not.toBeNull();
+      // The compared period follows the filter: in the header from xl up, and
+      // whole in the page below xl, where the header has no room for it.
       const [compareInHeader, compareInPage] =
         screen.getAllByText(WEEK_VS_WEEK);
       expect(screen.getAllByText(WEEK_VS_WEEK)).toHaveLength(2);
-      expect(compareInHeader).toHaveClass('hidden', 'sm:block');
+      expect(compareInHeader).toHaveClass('hidden', 'xl:block');
       expect(compareInPage).not.toHaveClass('hidden');
       expect(inPage.parentElement).toContainElement(compareInPage);
     },
