@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
+import { ReorderPoint } from '@/components/ReorderPoint';
 import { Dialog, DialogContent } from '@/components/ui';
 import type { InventoryCategoryOption, InventoryItemView } from '@/types';
 import { InventoryItemForm } from './InventoryItemForm';
@@ -15,6 +16,8 @@ type InventoryItemDialogProps = {
   onOpenChange: (isOpen: boolean) => void;
   /** Called after a save, so the list can reload from the server. */
   onSaved: () => void;
+  /** Whether the Admin may change the reorder window (T-69). */
+  canChangeWindow: boolean;
 };
 
 // Adds an inventory item or edits one (T-64). The form lives in its own component and
@@ -26,6 +29,7 @@ export const InventoryItemDialog = ({
   categories,
   onOpenChange,
   onSaved,
+  canChangeWindow,
 }: InventoryItemDialogProps) => {
   const t = useTranslations('Inventory');
   const handleCancel = useCallback(() => onOpenChange(false), [onOpenChange]);
@@ -43,6 +47,9 @@ export const InventoryItemDialog = ({
             onCancel={handleCancel}
             onSaved={onSaved}
           />
+        )}
+        {isOpen && item && (
+          <ReorderPoint itemId={item.id} canChangeWindow={canChangeWindow} />
         )}
       </DialogContent>
     </Dialog>

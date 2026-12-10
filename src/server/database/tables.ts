@@ -1097,3 +1097,24 @@ export const listingComponent = pgTable(
     businessIsolation('listing_component_business_isolation'),
   ],
 );
+
+// The reorder point window the Admin picks for the whole Business (T-69, spec
+// m3-inventory Q-ROP-1). One row per Business; the app reads the default 30 when it has none.
+export const reorderSetting = pgTable(
+  'reorder_setting',
+  {
+    businessId: text()
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    windowDays: integer().notNull().default(30),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    check(
+      'reorder_setting_window_days_check',
+      sql`${table.windowDays} in (7, 14, 30, 60, 90)`,
+    ),
+    businessIsolation('reorder_setting_business_isolation'),
+  ],
+);

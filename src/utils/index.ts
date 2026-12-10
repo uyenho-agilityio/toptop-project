@@ -40,3 +40,4 @@ export * from './import-preview-changes';
 export * from './inventory';
 export * from './template-files';
 export * from './listing-match';
+export * from './reorder-point';
