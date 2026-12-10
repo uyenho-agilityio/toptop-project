@@ -453,9 +453,9 @@ creatorlist:['Performance table per creator','Creator, platform, shop, rate, att
 affattrib:['Attribute orders to creators and campaigns','Each order is tagged: ads, affiliate or organic|Use the actual commission from the platform when available; the rate is only the fallback'],
 poas:['Marketing insights and POAS','Highlight campaigns with low ROAS, rising cost, budget spent without enough revenue, creators whose commission eats the profit|Show POAS when cost of goods exists|ROAS is never called profit'],
 product:['Product and SKU list','Name, SKU, category, price, cost, supplier, stock, minimum threshold|Admin adds, edits, deactivates|Search, filter'],
-skumap:['Map platform SKUs to internal SKUs','Platform orders match products by SKU automatically|A screen to resolve unmatched SKUs|Required for cost of goods and stock'],
+skumap:['Link platform products to inventory items','A platform product links to one or more lines of "inventory item × quantity", including combos|Automatic link only when the seller code matches exactly one item and appears on one platform product|Unmatched products go to "Pending confirmation" with the actions "Single item", "Combo", "Link to an existing item"|Several rows can be confirmed at once; confirming deducts stock for the orders that were waiting|Changing a link affects new orders only'],
 attrs:['Product attributes as configuration','Unit of measure, variants, supplier lead time, safety stock|No fixed columns for one industry'],
-lottoggle:['Switch lot and expiry tracking per product','When off, lot and expiry fields never show|When on, a lot is required when receiving stock'],
+lottoggle:['Choose the tracking mode per product','Dropdown with three choices: quantity only (default), lot and expiry, serial number|Lot mode: expiry date required when receiving; lot code generated if empty; manufacturing date optional|Turning on lot tracking when stock exists requires splitting the stock into lots first|Changing the mode when stock exists requires entering lots or serials for the stock on hand'],
 lotfefo:['Stock by lot and expiry alerts','Show stock per lot with expiry|Pick first-expired-first-out|Alert on lots close to expiry by the number of days the Admin sets'],
 stockcalc:['Reorder point','Reorder point = units sold per day × supplier lead time + safety stock|Units per day computed from recent orders'],
 reorderover:['Admin minimum threshold replaces the calculated point','When a manual threshold exists, use it|Show clearly which products use a manual threshold'],
@@ -584,9 +584,9 @@ const FEATS = [
 const FID = {}, FOF = {};
 FEATS.forEach((f,i)=>{ f.id = 'F-' + String(i+1).padStart(2,'0'); f[3].forEach(k=>{ FOF[k] = f; }); });
 
-// Ticket numbers stay fixed after a removal: numbers in GAPS are skipped (T-123 was removed on 2026-11-26).
-const GAPS = [123];
-const idOf = {}; (() => { let n = 0; T.forEach(t => { n++; while (GAPS.includes(n)) n++; idOf[t[0]] = 'T-' + String(n).padStart(2,'0'); }); })();
+// Ticket IDs are the repo ticket numbers (docs/tickets). A key with no ticket in the repo yet shows a dash.
+const REPO_ID = {model:'T-01',tenant:'T-02',source:'T-03',empty:'T-04',fmt:'T-05',shell:'T-06',kpi:'T-07',audit:'T-08',login:'T-09',pending:'T-10',invite:'T-11',accept:'T-12',perm:'T-13',enforce:'T-14',viewonly:'T-15',taxhide:'T-16',sysnofin:'T-17',members:'T-18',profile:'T-19',period:'T-21',custom:'T-22',platshop:'T-23',persist:'T-24',engine:'T-25',delta:'T-29',shopmanage:'T-30',tiktok:'T-31A',shopee:'T-32A',syncstatus:'T-36',import:'T-37',importdedupe:'T-38',importtpl:'T-39',manual:'T-40',export:'T-41',i18n:'T-129',theme:'T-130',seed:'T-134',sysguard:'T-122',sysbiz:'T-124',sysstatus:'T-125',product:'T-64',skumap:'T-65',attrs:'T-66',lottoggle:'T-67',lotfefo:'T-68',stockcalc:'T-69',reorderover:'T-70',reordermsg:'T-71',stockmoves:'T-72',stockauto:'T-73',invov:'T-74',invanalytics:'T-75',supcrud:'T-76',purchase:'T-77',purchasepay:'T-78',purchasestock:'T-79',payables:'T-80',supanalytics:'T-81',prodimport:'T-135',serial:'T-136'};
+const idOf = {}; T.forEach(t => { idOf[t[0]] = REPO_ID[t[0]] || '—'; });
 // Milestones: [id, nameVI, nameEN, goalVI, goalEN, doneVI, doneEN]
 const MS = [
 ['M1','Nền móng và truy cập','Foundation and access','Dựng khung app, mô hình dữ liệu, đăng nhập, phân quyền, bộ lọc kỳ và bộ máy tính chỉ số.','Set up the app shell, data model, sign-in, permissions, period filter and the metrics engine.','Admin đăng nhập và mời được User; User vào đúng module và chỉ xem; Tab Thuế ẩn với User; System Admin tạo Business và mời Admin; người chưa được mời bị chặn; test chặn quyền chạy xanh.','An Admin can sign in and invite a User; the User sees only granted modules, view-only; the Tax tab is hidden from Users; a System Admin creates a Business and invites its Admin; a person without an invitation is blocked; the permission tests pass.'],
@@ -670,7 +670,7 @@ function visible(t){
   return true;
 }
 // Every M1 ticket is done, and so is each ticket already merged to main; a saved choice in this browser overrides it.
-const DONE_KEYS = ['shell','kpi','audit','login','pending','profile','period','platshop','delta','shopmanage','tiktok','shopee','syncstatus','import','importdedupe','importtpl','manual','product','attrs','supcrud','i18n','theme'];
+const DONE_KEYS = ['shell','kpi','audit','login','pending','profile','period','platshop','delta','shopmanage','tiktok','shopee','syncstatus','import','importdedupe','importtpl','manual','product','attrs','skumap','stockcalc','stockmoves','stockauto','supcrud','i18n','theme'];
 function stOf(k){ const v = (k in DONE) ? DONE[k] : (MOF[k] === 'M1' || MOF[k] === 'M2' || DONE_KEYS.includes(k)) ? 'done' : MOF[k] === 'M3' ? 'ticketed' : 'todo'; return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
 function doneCount(m){ const ks = ORDER[m[0]]; return [ks.filter(k => stOf(k) === 'done').length, ks.length]; }
 function render(){
