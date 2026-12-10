@@ -869,8 +869,13 @@
       "reasonCode": "Choose a reason.",
       "note": "Add a note for \"Other\".",
       "effectiveDate": "The date cannot be in the future.",
-      "save": "Could not save. Try again."
-    }
+      "save": "Could not save. Try again.",
+      "lot": "Enter the lot and its expiry date.",
+      "lotManufacturedOn": "Manufacturing date must not be after the expiry date."
+    },
+    "lotCode": "Lot code",
+    "expiresOn": "Expiry date",
+    "manufacturedOn": "Manufacturing date"
   },
   "StockHistory": {
     "stock": "Stock: {value}",

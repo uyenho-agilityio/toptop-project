@@ -202,6 +202,7 @@ export const InventoryList = ({
         <StockEntryDialog
           isOpen
           skuId={stockItem.id}
+          isLotTracked={stockItem.trackingMode === 'lot'}
           onOpenChange={handleStockDialogOpenChange}
           onSaved={handleStockSaved}
         />

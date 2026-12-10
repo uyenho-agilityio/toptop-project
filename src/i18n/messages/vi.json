@@ -869,8 +869,13 @@
       "reasonCode": "Chọn một lý do.",
       "note": "Nhập ghi chú cho \"Khác\".",
       "effectiveDate": "Ngày không được ở tương lai.",
-      "save": "Chưa lưu được. Thử lại."
-    }
+      "save": "Chưa lưu được. Thử lại.",
+      "lot": "Nhập lô và hạn sử dụng.",
+      "lotManufacturedOn": "Ngày sản xuất không được sau hạn sử dụng."
+    },
+    "lotCode": "Mã lô",
+    "expiresOn": "Hạn sử dụng",
+    "manufacturedOn": "Ngày sản xuất"
   },
   "StockHistory": {
     "stock": "Tồn: {value}",
