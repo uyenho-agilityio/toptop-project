@@ -920,5 +920,24 @@
     "confirm": "Xác nhận",
     "cancel": "Hủy",
     "loadError": "Không cập nhật được. Thử lại."
+  },
+  "LotSplit": {
+    "title": "Tách tồn kho thành lô",
+    "description": "Chia tồn kho hiện có thành các lô. Tổng số lượng các lô phải bằng tồn kho hiện có.",
+    "stockOnHand": "Tồn kho hiện có: {count}",
+    "total": "Tổng các lô {total} trên {stockOnHand}",
+    "lotCode": "Mã lô",
+    "expiresOn": "Hạn sử dụng",
+    "manufacturedOn": "Ngày sản xuất",
+    "quantity": "Số lượng",
+    "addLot": "Thêm lô",
+    "removeLot": "Xóa lô",
+    "save": "Lưu",
+    "saving": "Đang lưu",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "errors": {
+      "save": "Không lưu được các lô. Thử lại."
+    }
   }
 }
