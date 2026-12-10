@@ -42,3 +42,4 @@ export * from './template-files';
 export * from './listing-match';
 export * from './reorder-point';
 export * from './stock';
+export * from './order-stock-plan';
