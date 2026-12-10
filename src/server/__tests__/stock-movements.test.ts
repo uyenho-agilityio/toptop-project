@@ -152,6 +152,29 @@ describe('reverseMovement', () => {
     const history = await listMovements(testDb.db, adminA, SKU_ID);
     expect(history).toHaveLength(2);
   });
+
+  it('should refuse a reversal from a User, and leave the stock unchanged', async () => {
+    const original = await postManualMovement(testDb.db, adminA, receipt(5));
+
+    const attempt = reverseMovement(testDb.db, userC, original.id, {
+      reasonCode: 'lost',
+    });
+
+    await expect(attempt).rejects.toMatchObject({ status: 403 });
+    expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(5);
+  });
+
+  it('should refuse "Other" without a note when reversing a line', async () => {
+    const original = await postManualMovement(testDb.db, adminA, receipt(5));
+
+    const attempt = reverseMovement(testDb.db, adminA, original.id, {
+      reasonCode: 'other',
+      note: '   ',
+    });
+
+    await expect(attempt).rejects.toMatchObject({ status: 400 });
+    expect(await listMovements(testDb.db, adminA, SKU_ID)).toHaveLength(1);
+  });
 });
 
 describe('listMovements', () => {
