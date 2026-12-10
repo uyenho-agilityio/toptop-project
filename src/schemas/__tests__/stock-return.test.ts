@@ -5,7 +5,9 @@ import { resolveReturnInputSchema } from '../stock-return';
 // list; a note is needed only for the reason "other".
 describe('resolveReturnInputSchema', () => {
   it('should accept Sellable with no reason or note', () => {
-    expect(resolveReturnInputSchema.safeParse({ choice: 'sellable' }).success).toBe(true);
+    expect(
+      resolveReturnInputSchema.safeParse({ choice: 'sellable' }).success,
+    ).toBe(true);
   });
 
   it('should refuse Damaged without a reason', () => {

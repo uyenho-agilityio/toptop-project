@@ -14,6 +14,7 @@ import {
   InventoryTabs,
   MetricCard,
   PlatformProducts,
+  StockReturns,
   SupplierList,
 } from '@/components';
 import {
@@ -28,6 +29,7 @@ import {
   loadFilterShopsForUser,
   loadInventoryPage,
   loadPlatformListings,
+  loadWaitingReturns,
   loadOverviewForUser,
   loadSupplierPage,
   permittedModulesFor,
@@ -201,6 +203,16 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const filter = parsed.success ? parsed.data : {};
     const page = await loadInventoryPage(access.session.user.id, filter);
     const canEdit = await hasPermission(access, 'admin');
+    // Returns awaiting receipt (T-73): the Admin chooses; a User reads the list.
+    if (query.view === 'returns') {
+      const returns = await loadWaitingReturns(access.session.user.id);
+      return (
+        <>
+          <InventoryTabs active="returns" />
+          <StockReturns rows={returns} canEdit={canEdit} />
+        </>
+      );
+    }
     // The Platform products view (T-65): the links of platform products to items.
     if (query.view === 'platform') {
       const status = query.status === 'linked' ? 'linked' : 'pending';

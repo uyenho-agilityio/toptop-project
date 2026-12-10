@@ -30,4 +30,15 @@ describe('InventoryTabs', () => {
       'aria-current',
     );
   });
+
+  it('should link to the returns awaiting receipt', () => {
+    renderWithIntl(<InventoryTabs active="returns" />);
+
+    expect(
+      screen.getByRole('link', { name: 'Returns awaiting receipt' }),
+    ).toHaveAttribute('href', '/inventory?view=returns');
+    expect(
+      screen.getByRole('link', { name: 'Returns awaiting receipt' }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
 });
