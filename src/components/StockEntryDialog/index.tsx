@@ -1,0 +1,301 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useId, useState, type FormEvent } from 'react';
+import {
+  Button,
+  Input,
+  Select,
+  Text,
+  type SelectOption,
+} from '@/components/commons';
+import {
+  DialogDescription,
+  DialogTitle,
+  Dialog,
+  DialogContent,
+} from '@/components/ui';
+import {
+  MANUAL_MOVEMENT_TYPES,
+  STOCK_MOVEMENT_REASONS,
+  type ManualMovementType,
+  type StockMovementReason,
+} from '@/constants';
+import { manualMovementInputSchema } from '@/schemas';
+import { HttpError, postStockMovement } from '@/services';
+
+type StockEntryDialogProps = {
+  isOpen: boolean;
+  skuId: string;
+  onOpenChange: (isOpen: boolean) => void;
+  /** Called after a save, so the list and the history reload from the server. */
+  onSaved: () => void;
+};
+
+type Direction = 'increase' | 'decrease';
+type FieldErrors = Partial<
+  Record<'quantity' | 'reasonCode' | 'note' | 'effectiveDate', string>
+>;
+
+// The day a movement takes effect by default: today, in local time (design Q11).
+const localToday = () => {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+
+// The sign of a movement: a receipt adds, damage and other issue take away, and an
+// adjustment follows the direction the Admin picks. A count sends the counted figure.
+const signedQuantity = (
+  movementType: ManualMovementType,
+  quantity: number,
+  direction: Direction,
+) => {
+  if (movementType === 'receipt') return quantity;
+  if (movementType === 'adjustment')
+    return direction === 'increase' ? quantity : -quantity;
+  if (movementType === 'count') return quantity;
+  return -quantity;
+};
+
+// Enter stock for one item (T-72, spec m3-inventory Q-STK-7, design Q2, Q6). The form is
+// mounted only while the dialog is open, so each opening starts empty.
+export const StockEntryDialog = ({
+  isOpen,
+  skuId,
+  onOpenChange,
+  onSaved,
+}: StockEntryDialogProps) => {
+  const t = useTranslations('StockEntry');
+  const ids = useId();
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent closeLabel={t('close')}>
+        {isOpen && (
+          <StockEntryForm
+            ids={ids}
+            skuId={skuId}
+            onCancel={() => onOpenChange(false)}
+            onSaved={() => {
+              onSaved();
+              onOpenChange(false);
+            }}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+type StockEntryFormProps = {
+  ids: string;
+  skuId: string;
+  onCancel: () => void;
+  onSaved: () => void;
+};
+
+const StockEntryForm = ({
+  ids,
+  skuId,
+  onCancel,
+  onSaved,
+}: StockEntryFormProps) => {
+  const t = useTranslations('StockEntry');
+  const [movementType, setMovementType] =
+    useState<ManualMovementType>('receipt');
+  const [quantityText, setQuantityText] = useState('');
+  const [direction, setDirection] = useState<Direction>('increase');
+  const [reasonCode, setReasonCode] = useState<StockMovementReason | ''>('');
+  const [note, setNote] = useState('');
+  const [effectiveDate, setEffectiveDate] = useState(localToday());
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const isCount = movementType === 'count';
+  const typeOptions: SelectOption[] = MANUAL_MOVEMENT_TYPES.map(type => ({
+    value: type,
+    label: t(`types.${type}`),
+  }));
+  const reasonOptions: SelectOption[] = STOCK_MOVEMENT_REASONS.map(reason => ({
+    value: reason,
+    label: t(`reasons.${reason}`),
+  }));
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaveError(null);
+    const quantity = Number(quantityText);
+    const parsed = manualMovementInputSchema.safeParse({
+      skuId,
+      movementType,
+      quantity:
+        quantityText.trim() === ''
+          ? Number.NaN
+          : signedQuantity(movementType, quantity, direction),
+      reasonCode: reasonCode || undefined,
+      note: note.trim() || undefined,
+      effectiveDate,
+    });
+    if (!parsed.success) {
+      const next: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const field = String(issue.path[0]) as keyof FieldErrors;
+        next[field] = t(`errors.${field}`);
+      }
+      setErrors(next);
+      return;
+    }
+    setErrors({});
+    setIsSaving(true);
+    try {
+      await postStockMovement(parsed.data);
+      onSaved();
+    } catch (error) {
+      const message =
+        error instanceof HttpError &&
+        typeof (error.body as { error?: unknown })?.error === 'string'
+          ? String((error.body as { error: string }).error)
+          : t('errors.save');
+      setSaveError(message);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <form className="flex flex-col gap-md" onSubmit={handleSubmit} noValidate>
+      <DialogTitle className="text-lg">{t('title')}</DialogTitle>
+      <DialogDescription asChild>
+        <Text variant="muted" size="sm">
+          {t('description')}
+        </Text>
+      </DialogDescription>
+
+      <div className="flex flex-col gap-xs">
+        <label htmlFor={`${ids}-type`} className="text-sm font-medium">
+          {t('movement')}
+        </label>
+        <Select
+          id={`${ids}-type`}
+          aria-label={t('movement')}
+          value={movementType}
+          options={typeOptions}
+          onChange={value => setMovementType(value as ManualMovementType)}
+        />
+      </div>
+
+      <div className="flex flex-col gap-xs">
+        <label htmlFor={`${ids}-quantity`} className="text-sm font-medium">
+          {isCount ? t('countedQuantity') : t('quantity')}
+        </label>
+        <Input
+          id={`${ids}-quantity`}
+          type="number"
+          inputMode="numeric"
+          min={isCount ? 0 : 1}
+          step={1}
+          value={quantityText}
+          onChange={event => setQuantityText(event.target.value)}
+          aria-invalid={Boolean(errors.quantity)}
+        />
+        {errors.quantity && (
+          <Text variant="error" size="sm">
+            {errors.quantity}
+          </Text>
+        )}
+      </div>
+
+      {movementType === 'adjustment' && (
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={`${ids}-direction`} className="text-sm font-medium">
+            {t('direction')}
+          </label>
+          <Select
+            id={`${ids}-direction`}
+            aria-label={t('direction')}
+            value={direction}
+            options={[
+              { value: 'increase', label: t('increase') },
+              { value: 'decrease', label: t('decrease') },
+            ]}
+            onChange={value => setDirection(value as Direction)}
+          />
+        </div>
+      )}
+
+      {!isCount && (
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={`${ids}-reason`} className="text-sm font-medium">
+            {t('reason')}
+          </label>
+          <Select
+            id={`${ids}-reason`}
+            aria-label={t('reason')}
+            value={reasonCode}
+            options={reasonOptions}
+            onChange={value => setReasonCode(value as StockMovementReason)}
+          />
+          {errors.reasonCode && (
+            <Text variant="error" size="sm">
+              {errors.reasonCode}
+            </Text>
+          )}
+        </div>
+      )}
+
+      {!isCount && reasonCode === 'other' && (
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={`${ids}-note`} className="text-sm font-medium">
+            {t('note')}
+          </label>
+          <Input
+            id={`${ids}-note`}
+            value={note}
+            onChange={event => setNote(event.target.value)}
+            aria-invalid={Boolean(errors.note)}
+          />
+          {errors.note && (
+            <Text variant="error" size="sm">
+              {errors.note}
+            </Text>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-xs">
+        <label htmlFor={`${ids}-date`} className="text-sm font-medium">
+          {t('date')}
+        </label>
+        <Input
+          id={`${ids}-date`}
+          type="date"
+          value={effectiveDate}
+          onChange={event => setEffectiveDate(event.target.value)}
+          aria-invalid={Boolean(errors.effectiveDate)}
+        />
+        {errors.effectiveDate && (
+          <Text variant="error" size="sm">
+            {errors.effectiveDate}
+          </Text>
+        )}
+      </div>
+
+      {saveError && (
+        <Text variant="error" size="sm" role="alert">
+          {saveError}
+        </Text>
+      )}
+
+      <div className="flex justify-end gap-sm">
+        <Button variant="secondary" fill="outline" onClick={onCancel}>
+          {t('cancel')}
+        </Button>
+        <Button type="submit" isLoading={isSaving} loadingLabel={t('saving')}>
+          {t('save')}
+        </Button>
+      </div>
+    </form>
+  );
+};

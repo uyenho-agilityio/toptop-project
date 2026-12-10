@@ -1,0 +1,97 @@
+import { cleanup, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '../__tests__/intl';
+import { StockEntryDialog } from '.';
+
+// "Enter stock" (T-72, spec m3-inventory Q-STK-7, design Q2, Q6): the Admin posts a movement
+// by hand. The reason list is fixed, "Other" needs a note, and the sign of a damage is set
+// by the movement type, not typed by the Admin.
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const postedBody = (fetchMock: ReturnType<typeof vi.fn>) =>
+  JSON.parse(String(fetchMock.mock.calls[0][1].body));
+
+const mockPost = (response: Response) => {
+  const fetchMock = vi.fn(async () => response);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
+const renderDialog = (onSaved = vi.fn()) =>
+  renderWithIntl(
+    <StockEntryDialog
+      isOpen
+      skuId="sku-1"
+      onOpenChange={vi.fn()}
+      onSaved={onSaved}
+    />,
+  );
+
+describe('StockEntryDialog', () => {
+  it('should ask for a note only when the reason is "Other"', async () => {
+    const user = userEvent.setup();
+    renderDialog();
+
+    expect(screen.queryByRole('textbox', { name: 'Note' })).toBeNull();
+
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(screen.getByRole('option', { name: 'Other' }));
+
+    expect(screen.getByRole('textbox', { name: 'Note' })).toBeInTheDocument();
+  });
+
+  it('should post damage as a negative quantity with its reason', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockPost(
+      Response.json({ id: 'move-1' }, { status: 201 }),
+    );
+    const onSaved = vi.fn();
+    renderDialog(onSaved);
+
+    await user.click(screen.getByRole('combobox', { name: 'Movement' }));
+    await user.click(screen.getByRole('option', { name: 'Damage' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '2');
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Damaged in transit' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(postedBody(fetchMock)).toMatchObject({
+      skuId: 'sku-1',
+      movementType: 'damage',
+      quantity: -2,
+      reasonCode: 'damaged_in_transit',
+    });
+  });
+
+  it('should show the server message when the save is refused', async () => {
+    const user = userEvent.setup();
+    mockPost(
+      Response.json(
+        { error: 'Only an Admin can change stock' },
+        { status: 403 },
+      ),
+    );
+    renderDialog();
+
+    await user.click(screen.getByRole('combobox', { name: 'Movement' }));
+    await user.click(screen.getByRole('option', { name: 'Receipt' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '5');
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Supplier short delivery' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(
+      await screen.findByText('Only an Admin can change stock'),
+    ).toBeInTheDocument();
+  });
+});
