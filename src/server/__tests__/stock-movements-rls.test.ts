@@ -114,4 +114,52 @@ describe('stock_movement: row-level security', () => {
       }),
     });
   });
+
+  it('should refuse a line written under another Business id', async () => {
+    // Business B tries to post a line that names Business A: the row-level policy's check
+    // refuses it, whatever the other columns say.
+    const attempt = withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.insert(stockMovement).values({
+        businessId: 'biz-a',
+        skuId: SKU_A,
+        locationId: '00000000-0000-4000-8000-0000000000d1',
+        movementType: 'receipt',
+        quantity: 9,
+        effectiveDate: '2026-12-01',
+        createdBy: 'user-b',
+      }),
+    );
+
+    await expect(attempt).rejects.toMatchObject({
+      cause: expect.objectContaining({
+        message: expect.stringMatching(/row-level security/),
+      }),
+    });
+  });
+
+  it('should enable and force row-level security on both stock tables', async () => {
+    await testDb.client.exec('reset role;');
+    const { rows } = await testDb.client.query<{
+      relname: string;
+      relrowsecurity: boolean;
+      relforcerowsecurity: boolean;
+    }>(
+      `select relname, relrowsecurity, relforcerowsecurity from pg_class
+       where relname in ('stock_location', 'stock_movement') order by relname`,
+    );
+    await testDb.actAsApp();
+
+    expect(rows).toEqual([
+      {
+        relname: 'stock_location',
+        relrowsecurity: true,
+        relforcerowsecurity: true,
+      },
+      {
+        relname: 'stock_movement',
+        relrowsecurity: true,
+        relforcerowsecurity: true,
+      },
+    ]);
+  });
 });
