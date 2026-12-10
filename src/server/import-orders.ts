@@ -36,6 +36,11 @@ import {
 } from './database';
 import { recordChange } from './change-log';
 import { recordPlatformListings, type PlatformLine } from './listings';
+import {
+  applyOrderStock,
+  returnedOf,
+  type OrderStockOrder,
+} from './order-stock';
 import { importBatch, orderLine, salesOrder } from './database/tables';
 import { otherShopNameOf, requireShopConfirmed } from './import-shop-owner';
 import { assertAdmin } from './module-access';
@@ -172,8 +177,13 @@ const writePlan = async (
   totalRows: number,
   incoming: IncomingOrder[],
   plan: ImportPlan,
+  stored: StoredOrder[],
 ): Promise<ImportResult> => {
   const { tx, businessId, userId } = context;
+  const previousStatus = new Map(
+    stored.map(order => [order.platformOrderId, order.header.status]),
+  );
+  const stockOrders: OrderStockOrder[] = [];
   const [batch] = await tx
     .insert(importBatch)
     .values({
@@ -197,6 +207,7 @@ const writePlan = async (
     const order = incoming[index];
     const linesByRow = new Map(order.lines.map(line => [line.row, line]));
 
+    const stockLines: OrderStockOrder['lines'] = [];
     let orderId = planned.storedId;
     if (orderId === null) {
       const [created] = await tx
@@ -234,21 +245,26 @@ const writePlan = async (
       if (!incomingLine) continue;
       const { fields } = incomingLine;
 
+      let lineId = line.storedId;
       if (line.change === 'new') {
-        await tx.insert(orderLine).values({
-          businessId,
-          salesOrderId: orderId,
-          lineNo: line.lineNo,
-          sku: incomingLine.sku,
-          productName: fields.productName,
-          variation: incomingLine.variation,
-          quantity: fields.quantity,
-          unitPrice: fields.unitPrice,
-          discount: fields.discount,
-          sourceCode: IMPORT_SOURCE_CODE,
-          importId: batch.id,
-          raw: incomingLine.raw,
-        });
+        const [createdLine] = await tx
+          .insert(orderLine)
+          .values({
+            businessId,
+            salesOrderId: orderId,
+            lineNo: line.lineNo,
+            sku: incomingLine.sku,
+            productName: fields.productName,
+            variation: incomingLine.variation,
+            quantity: fields.quantity,
+            unitPrice: fields.unitPrice,
+            discount: fields.discount,
+            sourceCode: IMPORT_SOURCE_CODE,
+            importId: batch.id,
+            raw: incomingLine.raw,
+          })
+          .returning({ id: orderLine.id });
+        lineId = createdLine.id;
         newPlatformLines.push({
           platformSkuId: incomingLine.sku,
           sellerSku: incomingLine.raw['Seller SKU'] || null,
@@ -274,9 +290,24 @@ const writePlan = async (
             ),
           );
       }
+      if (lineId !== null)
+        stockLines.push({
+          orderLineId: lineId,
+          platformSkuId: incomingLine.sku,
+          quantity: fields.quantity,
+          returnedQuantity: returnedOf(incomingLine.raw),
+        });
     }
+    stockOrders.push({
+      salesOrderId: orderId,
+      orderTime: new Date(order.header.orderTime),
+      previousStatus: previousStatus.get(order.platformOrderId) ?? null,
+      status: order.header.status,
+      lines: stockLines.splice(0),
+    });
   }
 
+  await applyOrderStock(context, input.shopId, stockOrders);
   await recordPlatformListings(context, input.shopId, newPlatformLines);
 
   await recordChange(context, {
@@ -303,6 +334,7 @@ type Planned = {
   rows: OrderFileRow[];
   incoming: IncomingOrder[];
   plan: ImportPlan;
+  stored: StoredOrder[];
 };
 
 // The checks and the plan of a file, without a write: the preview and the import share it.
@@ -341,7 +373,7 @@ const planFor = async (
     input.shopId,
     incoming.map(order => order.platformOrderId),
   );
-  return { rows, incoming, plan: planOrderImport(incoming, stored) };
+  return { rows, incoming, plan: planOrderImport(incoming, stored), stored };
 };
 
 // What the import would do, read-only (spec Q-IMP-3): the counts of every row, and the
@@ -392,12 +424,12 @@ export const importTiktokOrders = (
   input: ImportOrdersInput,
 ): Promise<ImportResult> =>
   withBusiness(db, scope, async context => {
-    const { rows, incoming, plan } = await planFor(context, input);
+    const { rows, incoming, plan, stored } = await planFor(context, input);
     const problem = await requireShopConfirmed(
       context,
       input.shopId,
       input.confirmShop === true,
     );
     if (problem) throw new ImportError(422, problem);
-    return writePlan(context, input, rows.length, incoming, plan);
+    return writePlan(context, input, rows.length, incoming, plan, stored);
   });

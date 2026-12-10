@@ -13,7 +13,13 @@ import {
   type BusinessContext,
   type TenantDatabase,
 } from './database';
-import { sku, stockLocation, stockMovement } from './database/tables';
+import {
+  orderLine,
+  salesOrder,
+  sku,
+  stockLocation,
+  stockMovement,
+} from './database/tables';
 import { isAdmin } from './module-access';
 
 // Stock movements (T-72, spec m3-inventory Q-STK-1, Q-STK-2, Q-STK-4). Every function runs
@@ -97,6 +103,39 @@ const stockIn = async (context: BusinessContext, skuId: string) => {
   return Number(row?.total ?? 0);
 };
 
+// Units of open orders (not yet shipped) still to be deducted from the shelf count
+// (spec m3-inventory Q-STK-4): their sale lines, of orders in the `to_ship` status.
+const openOrderUnits = async (context: BusinessContext, skuId: string) => {
+  const [row] = await context.tx
+    .select({
+      total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+    })
+    .from(stockMovement)
+    .innerJoin(
+      orderLine,
+      and(
+        eq(orderLine.businessId, stockMovement.businessId),
+        eq(orderLine.id, stockMovement.orderLineId),
+      ),
+    )
+    .innerJoin(
+      salesOrder,
+      and(
+        eq(salesOrder.businessId, orderLine.businessId),
+        eq(salesOrder.id, orderLine.salesOrderId),
+      ),
+    )
+    .where(
+      and(
+        eq(stockMovement.businessId, context.businessId),
+        eq(stockMovement.skuId, skuId),
+        eq(stockMovement.movementType, 'sale'),
+        eq(salesOrder.status, 'to_ship'),
+      ),
+    );
+  return -Number(row?.total ?? 0);
+};
+
 const requireSku = async (context: BusinessContext, skuId: string) => {
   const [found] = await context.tx
     .select({ id: sku.id })
@@ -145,7 +184,9 @@ export const postManualMovement = (
 
     const quantity =
       parsed.movementType === 'count'
-        ? parsed.quantity - (await stockIn(context, parsed.skuId))
+        ? parsed.quantity -
+          (await openOrderUnits(context, parsed.skuId)) -
+          (await stockIn(context, parsed.skuId))
         : parsed.quantity;
 
     return insertLine(context, {

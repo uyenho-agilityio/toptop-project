@@ -623,7 +623,8 @@
     },
     "tabs": {
       "items": "Hàng hóa",
-      "platform": "Sản phẩm sàn"
+      "platform": "Sản phẩm sàn",
+      "returns": "Hàng hoàn chờ nhận"
     },
     "stockNotEntered": "Chưa nhập tồn đầu",
     "enterStock": "Nhập tồn",
@@ -897,5 +898,27 @@
       "other_issue": "Xuất khác",
       "adjustment": "Điều chỉnh"
     }
+  },
+  "StockReturns": {
+    "title": "Hàng hoàn chờ nhận",
+    "empty": "Không có đơn hoàn nào đang chờ nhận.",
+    "item": "Sản phẩm",
+    "order": "Đơn hàng",
+    "units": "Số lượng",
+    "waiting": "Chờ từ",
+    "longWait": "Chờ hơn 7 ngày",
+    "sellable": "Còn bán được",
+    "damaged": "Hỏng",
+    "notReceived": "Chưa nhận được",
+    "reason": "Lý do",
+    "reasons": {
+      "damaged_in_transit": "Hư hỏng khi vận chuyển",
+      "expired": "Hết hạn hoặc không bán được",
+      "other": "Khác"
+    },
+    "note": "Ghi chú",
+    "confirm": "Xác nhận",
+    "cancel": "Hủy",
+    "loadError": "Không cập nhật được. Thử lại."
   }
 }

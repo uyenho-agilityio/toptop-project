@@ -623,7 +623,8 @@
     },
     "tabs": {
       "items": "Items",
-      "platform": "Platform products"
+      "platform": "Platform products",
+      "returns": "Returns awaiting receipt"
     },
     "stockNotEntered": "Opening stock not entered",
     "enterStock": "Enter stock",
@@ -897,5 +898,27 @@
       "other_issue": "Other issue",
       "adjustment": "Adjustment"
     }
+  },
+  "StockReturns": {
+    "title": "Returns awaiting receipt",
+    "empty": "No returns are waiting for receipt.",
+    "item": "Item",
+    "order": "Order",
+    "units": "Units",
+    "waiting": "Waiting since",
+    "longWait": "Waiting more than 7 days",
+    "sellable": "Sellable",
+    "damaged": "Damaged",
+    "notReceived": "Not received",
+    "reason": "Reason",
+    "reasons": {
+      "damaged_in_transit": "Damaged in transit",
+      "expired": "Expired or unsellable",
+      "other": "Other"
+    },
+    "note": "Note",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "loadError": "Could not update the return. Try again."
   }
 }

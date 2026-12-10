@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 type InventoryTabsProps = {
   /** The tab that is open: the items list or the platform products. */
-  active: 'items' | 'platform';
+  active: 'items' | 'platform' | 'returns';
 };
 
 // The two tabs of the Inventory module (T-65): the items and the platform products that
@@ -32,6 +32,13 @@ export const InventoryTabs = ({ active }: InventoryTabsProps) => {
         className={tabClass(active === 'platform')}
       >
         {t('platform')}
+      </Link>
+      <Link
+        href="/inventory?view=returns"
+        aria-current={active === 'returns' ? 'page' : undefined}
+        className={tabClass(active === 'returns')}
+      >
+        {t('returns')}
       </Link>
     </nav>
   );
