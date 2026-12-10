@@ -29,4 +29,5 @@ export * from './suppliers-api';
 export * from './listings-api';
 export * from './reorder-point-api';
 export * from './stock-movements-api';
+export * from './lots-api';
 export * from './stock-returns-api';
