@@ -72,3 +72,4 @@ export * from './supplier';
 export * from './listing';
 export * from './reorder';
 export * from './stock-movement';
+export * from './stock-return';

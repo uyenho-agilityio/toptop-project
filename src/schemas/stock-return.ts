@@ -27,3 +27,5 @@ export const resolveReturnInputSchema = z
         message: 'Add a note for "Other".',
       });
   });
+
+export type ResolveReturnInput = z.input<typeof resolveReturnInputSchema>;
