@@ -867,5 +867,32 @@
       "effectiveDate": "Ngày không được ở tương lai.",
       "save": "Chưa lưu được. Thử lại."
     }
+  },
+  "StockHistory": {
+    "stock": "Tồn: {value}",
+    "beyond": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê",
+    "type": "Loại",
+    "allTypes": "Tất cả loại",
+    "from": "Từ ngày",
+    "date": "Ngày",
+    "quantity": "Số lượng",
+    "reason": "Lý do",
+    "actions": "Thao tác",
+    "empty": "Chưa có phiếu nào.",
+    "reverse": "Đảo",
+    "confirmReversal": "Xác nhận đảo",
+    "reversed": "Phiếu đảo",
+    "loadError": "Chưa tải được lịch sử.",
+    "reverseError": "Chưa đảo được phiếu này. Thử lại.",
+    "types": {
+      "count": "Tồn đầu hoặc kiểm kê",
+      "receipt": "Nhập hàng",
+      "sale": "Bán hàng",
+      "cancel_restock": "Hủy đơn, cộng lại",
+      "return_restock": "Trả hàng, cộng lại",
+      "damage": "Hư hỏng",
+      "other_issue": "Xuất khác",
+      "adjustment": "Điều chỉnh"
+    }
   }
 }

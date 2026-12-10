@@ -867,5 +867,32 @@
       "effectiveDate": "The date cannot be in the future.",
       "save": "Could not save. Try again."
     }
+  },
+  "StockHistory": {
+    "stock": "Stock: {value}",
+    "beyond": "Sold {count} beyond stock, check the count",
+    "type": "Type",
+    "allTypes": "All types",
+    "from": "From",
+    "date": "Date",
+    "quantity": "Quantity",
+    "reason": "Reason",
+    "actions": "Actions",
+    "empty": "No movements yet.",
+    "reverse": "Reverse",
+    "confirmReversal": "Confirm reversal",
+    "reversed": "Reversal",
+    "loadError": "Could not load the history.",
+    "reverseError": "Could not reverse this line. Try again.",
+    "types": {
+      "count": "Opening stock or count",
+      "receipt": "Receipt",
+      "sale": "Sale",
+      "cancel_restock": "Cancelled, added back",
+      "return_restock": "Return, added back",
+      "damage": "Damage",
+      "other_issue": "Other issue",
+      "adjustment": "Adjustment"
+    }
   }
 }
