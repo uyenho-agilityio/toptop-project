@@ -1,7 +1,11 @@
 import 'server-only';
 
 import { and, eq, isNotNull, sql } from 'drizzle-orm';
-import type { TrackingMode } from '@/constants';
+import {
+  SERIAL_STOCK_BLOCKED_REASON,
+  SPLIT_STOCK_FIRST_REASON,
+  type TrackingMode,
+} from '@/constants';
 import { lotInputSchema, type LotInput } from '@/schemas';
 import { generateLotCode } from '@/utils';
 import type { BusinessScope } from '@/types';
@@ -24,6 +28,7 @@ export class LotError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly reason?: string,
   ) {
     super(message);
     this.name = 'LotError';
@@ -200,6 +205,7 @@ export const assertModeChangeIn = async (
       throw new LotError(
         409,
         'Serial entry is needed for the stock on hand (T-136)',
+        SERIAL_STOCK_BLOCKED_REASON,
       );
     if (mode === 'lot') {
       const [lotted] = await context.tx
@@ -215,7 +221,11 @@ export const assertModeChangeIn = async (
           ),
         );
       if (Number(lotted?.total ?? 0) !== onHand)
-        throw new LotError(409, 'Split the stock on hand into lots first');
+        throw new LotError(
+          409,
+          'Split the stock on hand into lots first',
+          SPLIT_STOCK_FIRST_REASON,
+        );
     }
   }
 };

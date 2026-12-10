@@ -164,6 +164,47 @@ describe('InventoryItemDialog', () => {
     );
   });
 
+  it('should say to split the stock first when the server refuses a lot change (409)', async () => {
+    mockFetch(
+      Response.json(
+        {
+          error: 'Split the stock on hand into lots first',
+          reason: 'split_stock_first',
+        },
+        { status: 409 },
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Split the stock on hand into lots first, then change the tracking mode.',
+    );
+  });
+
+  it('should say serial entry is needed when the server refuses a serial change (409)', async () => {
+    mockFetch(
+      Response.json(
+        { error: 'Serial entry is needed', reason: 'serial_stock_blocked' },
+        { status: 409 },
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Serial entry is needed for the stock on hand (T-136)',
+    );
+  });
+
   it('should send only the fields the Admin changed when an item is edited', async () => {
     const fetchMock = mockFetch(Response.json(savedItem));
     const user = userEvent.setup();

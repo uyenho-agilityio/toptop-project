@@ -33,7 +33,7 @@ const answer = async (run: () => Promise<Response>): Promise<Response> => {
     if (error instanceof ModuleAccessError)
       return json({ error: error.message }, error.status);
     if (error instanceof LotError)
-      return json({ error: error.message }, error.status);
+      return json({ error: error.message, reason: error.reason }, error.status);
     throw error;
   }
 };

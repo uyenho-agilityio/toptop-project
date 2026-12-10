@@ -621,6 +621,7 @@
       "linkedWarning": "Mục này đang nằm trong liên kết sản phẩm sàn. Tắt mục sẽ đổi liên kết cho đơn mới.",
       "deactivateAnyway": "Vẫn tắt",
       "serialBlocked": "Cần nhập serial cho tồn kho hiện có (T-136)",
+      "splitFirst": "Hãy tách tồn kho hiện có thành lô trước, rồi mới đổi cách theo dõi.",
       "splitStock": "Tách tồn kho thành lô"
     },
     "tabs": {

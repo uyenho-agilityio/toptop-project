@@ -92,6 +92,18 @@ describe('updateInventoryItemRoute tracking mode with stock (T-67)', () => {
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({
       error: 'Split the stock on hand into lots first',
+      reason: 'split_stock_first',
+    });
+  });
+
+  it('should answer 409 with the reason when serial tracking is refused for stock on hand', async () => {
+    const item = await stockedItem();
+
+    const response = await patch(item.id, { trackingMode: 'serial' });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({
+      reason: 'serial_stock_blocked',
     });
   });
 });

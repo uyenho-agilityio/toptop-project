@@ -8,6 +8,8 @@ import {
   INVENTORY_EDIT_STATUSES,
   MAX_OPTION_COUNT,
   OPTION_NAMES_IN_USE_REASON,
+  SERIAL_STOCK_BLOCKED_REASON,
+  SPLIT_STOCK_FIRST_REASON,
   type InventoryItemStatus,
 } from '@/constants';
 import {
@@ -41,6 +43,8 @@ type FormFailure =
   | 'variant'
   | 'optionNames'
   | 'attribute'
+  | 'splitFirst'
+  | 'serialBlocked'
   | 'failed';
 
 // A whole number typed in a field: null for empty, the number, or 'invalid'.
@@ -135,6 +139,8 @@ const failureOfError = (error: unknown): FormFailure => {
   if (error.status !== 409) return 'failed';
   const reason = (error.body as { reason?: string } | undefined)?.reason;
   if (reason === ITEM_IN_LINK_REASON) return 'linked';
+  if (reason === SPLIT_STOCK_FIRST_REASON) return 'splitFirst';
+  if (reason === SERIAL_STOCK_BLOCKED_REASON) return 'serialBlocked';
   return reason === OPTION_NAMES_IN_USE_REASON ? 'optionNames' : 'taken';
 };
 
@@ -306,6 +312,8 @@ export const InventoryItemForm = ({
     variant: t('dialog.variant'),
     optionNames: t('dialog.optionNames'),
     attribute: t('dialog.attribute'),
+    splitFirst: t('dialog.splitFirst'),
+    serialBlocked: t('dialog.serialBlocked'),
     failed: t('dialog.failed'),
     linked: t('dialog.linkedWarning'),
   };

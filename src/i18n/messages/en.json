@@ -621,6 +621,7 @@
       "linkedWarning": "This item is in a platform link. Deactivating it changes the link for new orders.",
       "deactivateAnyway": "Deactivate anyway",
       "serialBlocked": "Serial entry is needed for the stock on hand (T-136)",
+      "splitFirst": "Split the stock on hand into lots first, then change the tracking mode.",
       "splitStock": "Split stock into lots"
     },
     "tabs": {
