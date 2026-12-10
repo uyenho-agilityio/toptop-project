@@ -223,7 +223,7 @@ const T = [
 ['persist','E03','Giữ bộ lọc khi chuyển module','Bộ lọc nằm trong URL, chia sẻ được|Chuyển module không mất bộ lọc','All','P1','S','period',''],
 // E04
 ['engine','E04','Công cụ tính chỉ số dùng chung','Một nơi tính doanh thu thuần và số đơn hàng: số đơn gồm cả đơn huỷ và hoàn, doanh thu thuần chỉ tính đơn không huỷ và không hoàn (chi phí và lợi nhuận làm ở M4)|Mọi module đọc từ đây, không tự tính lại|Có test với bộ dữ liệu mẫu','Hệ thống','P0','L','model',''],
-['costs','E04','Tính phí sàn, phí giao dịch, vận chuyển, đóng gói theo đơn','Dùng số thực từ API khi có|Khi không có, dùng tỷ lệ Admin cấu hình|Ghi rõ số nào là thực tế, số nào là ước tính','Hệ thống','P0','L','engine',''],
+['costs','E04','Tính phí sàn, phí giao dịch, vận chuyển, đóng gói theo đơn','Dùng số thực từ API khi có|Khi không có, dùng tỷ lệ Admin cấu hình|Ghi rõ số nào là thực tế, số nào là ước tính|Hoa hồng affiliate và thuế sàn khấu trừ là các dòng phí riêng, lấy từ file quyết toán khi có','Hệ thống','P0','L','engine',''],
 ['cogs','E04','Giá vốn theo sản phẩm','Lấy giá vốn từ sản phẩm|Sản phẩm chưa có giá vốn thì báo “chưa có” và không tính lợi nhuận sai','Hệ thống','P0','M','engine,product',''],
 ['alloc','E04','Phân bổ chi phí cố định theo kỳ và theo bộ lọc','Chi phí tháng chia theo số ngày của kỳ|Khi lọc theo shop hoặc sàn, phân bổ theo tỷ trọng doanh thu','Hệ thống','P0','M','engine,expense',''],
 ['delta','E04','Quy tắc thay đổi của lợi nhuận là số tiền','Thay đổi lợi nhuận luôn hiện bằng số tiền, không bao giờ bằng phần trăm|Các chỉ số khác hiện phần trăm hoặc số tiền theo từng thẻ|Ở M1 chỉ có quy tắc và test; M4 áp dụng cho lợi nhuận','Hệ thống','P0','S','engine',''],
@@ -243,14 +243,14 @@ const T = [
 // E06
 ['ovcards','E06','Sáu thẻ chỉ số','Doanh thu thuần, Đơn hàng (kèm tỷ lệ hủy, hoàn), Lợi nhuận trước thuế (kèm biên), Tiền khả dụng, Chi quảng cáo (kèm ROAS), Hàng cần nhập|Mỗi thẻ có câu giải thích và so với kỳ trước','All','P0','L','kpi,engine,period',''],
 ['ovperm','E06','Thẻ ẩn theo quyền, bấm để mở module','Thẻ ẩn khi User không mở được module tương ứng|Bấm thẻ mở module','User','P0','S','ovcards,enforce',''],
-['ovtrend','E06','Biểu đồ xu hướng','Doanh thu, lợi nhuận, đơn hàng: kỳ này so với kỳ trước','All','P0','M','ovcards',''],
+['ovtrend','E06','Biểu đồ xu hướng','Doanh thu, lợi nhuận, đơn hàng: kỳ này so với kỳ trước|Lưu chỉ số hằng ngày vào bảng snapshot, giữ đủ 30 ngày (cần cho AI Health Report ở M7)','All','P0','M','ovcards',''],
 ['ovsplit','E06','Biểu đồ theo sàn, shop, sản phẩm, chi phí','Doanh thu theo sàn và shop (chỉ khi có nhiều hơn một)|Sản phẩm bán chạy|Cơ cấu chi phí','All','P0','M','ovcards',''],
 ['ovattn','E06','Danh sách việc cần chú ý','Tạo theo quy tắc, không dùng AI|Mỗi mục có mô tả, chỉ số, mức độ, liên kết module|Chỉ hiện mục thuộc module được phép','All','P0','M','ovcards,alertengine',''],
 ['ovfold','E06','Mục “Xem thêm” mặc định đóng','Bảng sản phẩm, kiểm tra nhanh, báo cáo mới nhất nằm trong mục đóng','All','P1','S','ovcards',''],
 // E07
 ['salesov','E07','Tổng quan bán hàng','Doanh thu gộp và thuần, tổng đơn, đơn hoàn tất, hủy, hoàn|Giá trị đơn trung bình, tỷ lệ hoàn tất, hủy, hoàn','All','P0','M','kpi,engine,period',''],
 ['salestrend','E07','Xu hướng doanh thu và đơn hàng','Biểu đồ theo ngày, tuần hoặc tháng, kèm kỳ trước','All','P0','M','salesov',''],
-['salesdim','E07','Doanh thu theo sàn, shop, sản phẩm','Bảng và biểu đồ, bấm để lọc','All','P0','M','salesov',''],
+['salesdim','E07','Doanh thu theo sàn, shop, sản phẩm','Bảng và biểu đồ, bấm để lọc|Bảng theo SKU có cột lãi ròng và biên: doanh thu, phí sàn, giá vốn, chi phí ads quy gán (ads theo SKU khi file ads có sản phẩm đẩy; chưa có thì hiện “chưa có”)','All','P0','M','salesov',''],
 ['salestop','E07','Sản phẩm bán chạy và shop hiệu quả nhất','Top N theo doanh thu và số lượng','All','P0','S','salesdim',''],
 ['salesslow','E07','Sản phẩm bán chậm','Bán chậm = dưới 3 đơn trong 30 ngày, hoặc giảm từ 30% so với 30 ngày trước, hoặc tồn đủ bán trên 90 ngày (Admin chỉnh được)|Hiện lý do (ít đơn, giảm so với kỳ trước, tồn lâu)','All','P0','M','salesdim',''],
 ['salesprob','E07','Sản phẩm có vấn đề','Gắn cờ: tỷ lệ hủy hoặc hoàn cao, doanh số giảm mạnh, đang bán khi hết hoặc gần hết hàng|Hiện lý do bên cạnh mỗi sản phẩm','All','P0','M','salesdim,stockcalc',''],
@@ -259,7 +259,7 @@ const T = [
 ['saleslink','E07','Chi tiết bán hàng của một sản phẩm','Bấm sản phẩm xem xu hướng, tỷ lệ hủy hoàn, tồn kho','All','P2','M','salesdim',''],
 // E08
 ['mktov','E08','Tổng quan marketing','Tổng chi quảng cáo, doanh thu quy gán, ROAS, chi phí mỗi đơn, doanh thu affiliate, hoa hồng, tổng chi phí marketing trên doanh thu, số campaign đang chạy','All','P0','M','kpi,engine',''],
-['adslist','E08','Danh sách campaign quảng cáo','Tên, sàn, shop, ngân sách, chi thực tế, doanh thu quy gán, số đơn, sản phẩm đẩy, ngày, trạng thái','All','P0','M','import',''],
+['adslist','E08','Danh sách campaign quảng cáo','Tên, sàn, shop, ngân sách, chi thực tế, doanh thu quy gán, số đơn, sản phẩm đẩy, ngày, trạng thái|Sản phẩm đẩy dùng để quy chi phí ads về từng SKU','All','P0','M','import','Cần file mẫu chi quảng cáo của TikTok Ads và Shopee Ads; chưa có thì bỏ qua và quay lại sau'],
 ['adsanalytics','E08','Phân tích quảng cáo','So sánh campaign, xu hướng chi, xu hướng doanh thu quy gán, so sánh ROAS, chi phí mỗi đơn','All','P0','M','adslist',''],
 ['creatorcrud','E08','Admin quản lý creator và tỷ lệ hưởng doanh thu','Thêm, sửa, ngừng creator|Admin tự nhập tỷ lệ (ví dụ 3%, 5%, 8%, 10% hoặc số tùy chọn)|Tỷ lệ thuộc creator, không thuộc sản phẩm|User xem được, không sửa được','Admin','P0','M','manual',''],
 ['creatorlist','E08','Bảng hiệu quả từng creator','Creator, sàn, shop, tỷ lệ, doanh thu quy gán, đơn, hoa hồng, lợi nhuận còn lại sau hoa hồng','All','P0','M','creatorcrud,affattrib',''],
@@ -348,6 +348,7 @@ const T = [
 ['seed','E17','Dữ liệu mẫu và tài khoản thử','Bộ dữ liệu mẫu khớp prototype: tài khoản mẫu System Admin, Admin và User|Màn chọn tài khoản chỉ dùng khi dev và test, tắt trên production|Dùng cho demo và test','Hệ thống','P1','S','model',''],
 ['a11y','E17','Truy cập được bằng bàn phím và đọc màn hình','Tiêu điểm thấy được, nhãn cho nút và biểu đồ, tương phản đạt','All','P2','M','shell',''],
 ['e2e','E17','Kiểm thử đầu cuối và ma trận quyền','Playwright chạy 4 luồng: nhận lời mời và đăng nhập, User không thấy Thuế và Ask AI, nhập CSV, Admin Business A không thấy Business B|Test ma trận quyền ở tầng API (Vitest) cho 5 kịch bản: Admin, User kho, User bán hàng có Tài chính, User chỉ bán hàng và báo cáo, System Admin|Mỗi vai trò thấy đúng, không thấy sai','Hệ thống','P0','M','enforce',''],
+['ovhealth','E06','Tóm tắt sức khỏe shop','Khối đầu trang Tổng quan: 3 đến 5 điểm chính để chủ shop đọc là hiểu shop đang khỏe hay không|Mỗi điểm có một câu, chỉ số, mức độ (tốt, cần chú ý, nguy cấp) và liên kết module|Tạo theo quy tắc từ bộ máy tính chỉ số, không dùng AI|Chỉ gồm điểm thuộc module được phép; User xem được phần được cấp|Dữ liệu chưa có thì nói “chưa có” thay vì đoán','All','P0','M','ovcards,pnl',''],
 ];
 
 const EPICS_EN = {
@@ -383,7 +384,8 @@ const OPEN_EN = {
 'Trường riêng theo ngành hàng còn chờ chốt':'Industry-specific fields still undecided',
 'Cần chốt thời điểm trừ tồn':'Needs a decision on when stock is deducted',
 'Cần chốt thông tin cơ bản của hồ sơ':'Needs the basic fields of the profile decided',
-'Chưa chốt User có cần tính năng này không':'Undecided whether Users need this'
+'Chưa chốt User có cần tính năng này không':'Undecided whether Users need this',
+'Cần file mẫu chi quảng cáo của TikTok Ads và Shopee Ads; chưa có thì bỏ qua và quay lại sau':'Needs sample ad-spend files from TikTok Ads and Shopee Ads; skip until available and come back later'
 };
 const ROLE_EN = {'Admin':'Admin','User':'User','System Admin':'System Admin','Hệ thống':'System','All':'All'};
 const TEN = {
@@ -412,7 +414,7 @@ custom:['Custom date range with a calendar popup','Pick start and end dates in a
 platshop:['Platform and shop filters','Filter by TikTok Shop, Shopee and each active shop; the filters live in the URL and are kept across modules|Hide the shop filter when there is one shop, and the platform filter when every shop is on one platform|The Overview Orders and Revenue cards read imported orders through the engine and follow the filters'],
 persist:['Keep filters across modules','Filters live in the URL and can be shared|Switching modules keeps them'],
 engine:['Shared metrics engine','One place computes net revenue and order count: order count includes cancelled and returned orders, net revenue counts only orders that are neither cancelled nor returned (costs and profit are built in M4)|Every module reads from it and does not recalculate|Tested against a sample dataset'],
-costs:['Calculate platform fees, transaction fees, shipping and packaging per order','Use real numbers from the API when available|Otherwise use rates the Admin configures|Make clear which numbers are actual and which are estimates'],
+costs:['Calculate platform fees, transaction fees, shipping and packaging per order','Use real numbers from the API when available|Otherwise use rates the Admin configures|Make clear which numbers are actual and which are estimates|Affiliate commission and platform-withheld tax are separate fee lines, taken from the settlement file when available'],
 cogs:['Cost of goods per product','Take cost from the product|A product without cost shows “not available yet” and never produces a wrong profit'],
 alloc:['Allocate fixed expenses by period and filter','Monthly expenses are spread by the days of the period|When filtering by shop or platform, allocate by revenue share'],
 delta:['Rule: profit change is an amount of money','Profit change is always an amount, never a percentage|Other metrics show a percentage or an amount per card|In M1 this is a rule with tests; M4 applies it to profit'],
@@ -430,13 +432,13 @@ manual:['Standard manual entry form','Form with validation, using the same schem
 export:['Export CSV','Export each module’s data as CSV, built with the module screens (Sales and Finance in M4)|Only data of granted modules, checked by the API|Respects the selected period, platform and shop'],
 ovcards:['Six metric cards','Net revenue, Orders (with cancel and return rate), Profit before tax (with margin), Cash available, Ad spend (with ROAS), Products to reorder|Each card has an explanation and compares with the previous period'],
 ovperm:['Cards hidden by permission, click to open the module','A card is hidden when the User cannot open its module|Click a card to open the module'],
-ovtrend:['Trend charts','Revenue, profit, orders: current versus previous period'],
+ovtrend:['Trend charts','Revenue, profit, orders: current versus previous period|Store daily metrics in a snapshot table, keeping at least 30 days (needed by the AI Health Report in M7)'],
 ovsplit:['Charts by platform, shop, product and cost','Revenue by platform and shop (only when more than one)|Top-selling products|Expense breakdown'],
 ovattn:['Needs-attention list','Rule-based, not AI|Each item has a description, metric, severity and module link|Shows only items from permitted modules'],
 ovfold:['“Show details” fold, closed by default','Products table, quick checks and latest report sit in a closed fold'],
 salesov:['Sales overview','Gross sales and net revenue, total, completed, cancelled and returned orders|Average order value, completion, cancellation and return rates'],
 salestrend:['Revenue and order trends','Chart by day, week or month, with the previous period'],
-salesdim:['Revenue by platform, shop and product','Table and chart, click to filter'],
+salesdim:['Revenue by platform, shop and product','Table and chart, click to filter|The SKU table has net profit and margin columns: revenue, platform fees, cost of goods, attributed ad spend (per SKU when the ads file lists the promoted product; otherwise “not available yet”)'],
 salestop:['Top-selling products and best shops','Top N by revenue and by quantity'],
 salesslow:['Slow-selling products','Slow-selling = under 3 orders in 30 days, or down 30% or more vs the prior 30 days, or stock covering over 90 days (Admin can change)|Show the reason (few orders, down vs previous period, long-held stock)'],
 salesprob:['Products with problems','Flag high cancel or return rate, sharp sales drop, selling while out or nearly out of stock|Show the reason next to each product'],
@@ -444,7 +446,7 @@ orderlist:['Order list','Columns: order ID, platform and shop, date, product and
 orderdetail:['Order detail','Side panel with full order info, cancel or return reason, source (ads, affiliate, organic)'],
 saleslink:['Sales detail for one product','Click a product to see trend, cancel and return rate, stock'],
 mktov:['Marketing overview','Total ad spend, attributed revenue, ROAS, cost per order, affiliate revenue, commission, total marketing cost over revenue, active campaigns'],
-adslist:['Ad campaign list','Name, platform, shop, budget, actual spend, attributed revenue, orders, promoted products, dates, status'],
+adslist:['Ad campaign list','Name, platform, shop, budget, actual spend, attributed revenue, orders, promoted products, dates, status|Promoted products are used to attribute ad spend to each SKU'],
 adsanalytics:['Ads analytics','Campaign comparison, spend trend, attributed revenue trend, ROAS comparison, cost per order'],
 creatorcrud:['Admin manages creators and revenue share rates','Add, edit, deactivate a creator|Admin types each rate (for example 3%, 5%, 8%, 10% or a custom value)|The rate belongs to the creator, not the product|Users can view but not edit'],
 creatorlist:['Performance table per creator','Creator, platform, shop, rate, attributed revenue, orders, commission, profit left after commission'],
@@ -462,6 +464,8 @@ stockmoves:['Record stock in, out, adjustment, returns and damage','Admin record
 stockauto:['Auto-deduct stock from platform orders','Deduct stock as soon as the order arrives|Cancelled before shipping: stock is added back automatically|Returned after delivery: stock is added back when the Admin confirms receipt (usable or damaged)|Can be turned off'],
 invov:['Inventory overview','Total products, SKUs, quantity, inventory value, low stock, out of stock, slow-moving'],
 invanalytics:['Inventory analytics','Low-stock and out-of-stock reports, slow-moving, inventory aging, movement history'],
+prodimport:['Import platform product files','Uses the M2 import flow: pick the shop, upload, preview, confirm; one bad row refuses the whole file|Each row is classified new, updated or unchanged; re-importing the same file adds nothing|New platform products go to "Pending confirmation"|Stock and price in the file are kept for reference, never used as stock or cost|Only platforms with a template file are supported in M3'],
+serial:['Track stock by serial number or IMEI','Serial mode chosen per product|Receiving: scan, paste a list, or enter a range; the count must equal the quantity and no serial can repeat|An order deducts stock at once; its serials are "Not assigned"|Assigning serials at packing is optional; the app reminds the Admin about unassigned orders|A return picks the exact serials; each is then Sellable or Damaged|Looking up one serial shows where it came from, when, and which order sold it'],
 supcrud:['Supplier list','Name, contact, phone, email, address, notes, lead time|Admin adds, edits, deactivates'],
 purchase:['Create a purchase record','Supplier, purchase date, products and SKUs, quantity, unit price, total, due date|Saved only after the Admin confirms'],
 purchasepay:['Pay a purchase record','Statuses Unpaid, Partially paid, Paid|Record each payment with date and funding source|Admin confirms each payment'],
@@ -521,7 +525,8 @@ perf:['Performance with large data','Pagination and indexes for orders|Main page
 sec:['Secure tokens and sensitive data','Encrypt platform tokens, no sensitive data in logs|Access review'],
 seed:['Sample data and test accounts','Sample dataset matching the prototype: sample accounts for System Admin, Admin and User|A dev-only account picker for tests and demos, off in production|For demos and tests'],
 a11y:['Keyboard and screen-reader access','Visible focus, labels on buttons and charts, sufficient contrast'],
-e2e:['End-to-end tests and permission matrix','Playwright runs 4 flows: accepting an invite and signing in, User cannot see Tax or Ask AI, CSV import, Business A Admin cannot see Business B|API-level permission-matrix tests (Vitest) for 5 scenarios: Admin, warehouse User, sales and marketing User with Finance, sales and reports User, System Admin|Each role sees exactly what it should and nothing more']
+e2e:['End-to-end tests and permission matrix','Playwright runs 4 flows: accepting an invite and signing in, User cannot see Tax or Ask AI, CSV import, Business A Admin cannot see Business B|API-level permission-matrix tests (Vitest) for 5 scenarios: Admin, warehouse User, sales and marketing User with Finance, sales and reports User, System Admin|Each role sees exactly what it should and nothing more'],
+ovhealth:['Shop health summary','Block at the top of Overview: 3 to 5 key points so the owner can read at a glance whether the shop is healthy|Each point has one sentence, a metric, a level (good, needs attention, critical) and a module link|Built by rules from the metrics engine, not AI|Only points from granted modules; a User sees the part they are granted|Missing data says “not available yet” instead of guessing']
 };
 
 // [epic, VI name, EN name, ticket keys]
@@ -542,7 +547,7 @@ const FEATS = [
 ['E05','Nhập file CSV hoặc Excel','CSV and Excel import',['import','importdedupe','importtpl']],
 ['E05','Nhập tay','Manual entry',['manual']],
 ['E05','Xuất CSV','CSV export',['export']],
-['E06','Sáu thẻ chỉ số Tổng quan','Overview: six metric cards',['ovcards','ovperm']],
+['E06','Sáu thẻ chỉ số Tổng quan','Overview: six metric cards',['ovcards','ovperm','ovhealth']],
 ['E06','Biểu đồ Tổng quan','Overview charts',['ovtrend','ovsplit','ovfold']],
 ['E06','Việc cần chú ý','Needs-attention list',['ovattn']],
 ['E07','Tổng quan và phân tích bán hàng','Sales overview and analytics',['salesov','salestrend','salesdim','salestop','saleslink']],
@@ -551,8 +556,8 @@ const FEATS = [
 ['E08','Quảng cáo (Ads)','Ads',['mktov','adslist','adsanalytics']],
 ['E08','Affiliate theo creator','Affiliate per creator',['creatorcrud','creatorlist','affattrib']],
 ['E08','Nhận định marketing và POAS','Marketing insights and POAS',['poas']],
-['E09','Danh mục sản phẩm và SKU','Product and SKU catalog',['product','skumap','attrs']],
-['E09','Lô và hạn dùng','Lots and expiry',['lottoggle','lotfefo']],
+['E09','Danh mục sản phẩm và SKU','Product and SKU catalog',['product','skumap','attrs','prodimport']],
+['E09','Lô và hạn dùng','Lots and expiry',['lottoggle','lotfefo','serial']],
 ['E09','Điểm đặt hàng lại','Reorder point',['stockcalc','reorderover','reordermsg']],
 ['E09','Biến động tồn kho','Stock movements',['stockmoves','stockauto']],
 ['E09','Tổng quan và phân tích tồn kho','Inventory overview and analytics',['invov','invanalytics']],
@@ -587,9 +592,9 @@ const MS = [
 ['M1','Nền móng và truy cập','Foundation and access','Dựng khung app, mô hình dữ liệu, đăng nhập, phân quyền, bộ lọc kỳ và bộ máy tính chỉ số.','Set up the app shell, data model, sign-in, permissions, period filter and the metrics engine.','Admin đăng nhập và mời được User; User vào đúng module và chỉ xem; Tab Thuế ẩn với User; System Admin tạo Business và mời Admin; người chưa được mời bị chặn; test chặn quyền chạy xanh.','An Admin can sign in and invite a User; the User sees only granted modules, view-only; the Tax tab is hidden from Users; a System Admin creates a Business and invites its Admin; a person without an invitation is blocked; the permission tests pass.'],
 ['M2','Kết nối sàn và nhập dữ liệu','Platform connection and data import','Kết nối tài khoản sàn (cấp quyền OAuth, lưu token) và đưa dữ liệu vào app bằng cách nhập nguyên file báo cáo mà sàn cho tải về, hoặc nhập tay. App định nghĩa format từng loại file để đọc hiểu và lưu đủ mọi cột; mỗi module lấy phần dữ liệu mình cần khi làm module đó. Chưa kéo dữ liệu tự động; phần đó nằm ở M9. File mẫu (T-39) chuyển sang M3, xuất CSV (T-41) chuyển sang M4.','Connect platform accounts (OAuth, token storage) and bring data in by importing the report files the platforms let sellers download, unchanged, or by manual entry. The app defines a format per file kind so it can read the file, and stores every column; each module takes the data it needs when it is built. No automatic data pull yet; that is M9. Templates (T-39) move to M3 and CSV export (T-41) to M4.','Admin thêm shop, kết nối TikTok Shop và Shopee (hoặc chỉ nhập file); đơn hàng, chi quảng cáo và quyết toán vào app từ file của sàn, có nhãn nguồn; file có một dòng sai hoặc thuộc shop khác bị chặn cả file; nhập lại file không bị nhân đôi; thấy trạng thái kết nối; số ở Tổng quan đổi theo bộ lọc sàn và shop; mọi thao tác của Admin có trong nhật ký. Luồng kết nối coi là xong khi chạy đúng với dữ liệu giả hoặc môi trường thử của sàn; kiểm tra với shop thật nằm ở M9.','An Admin adds a shop and connects TikTok Shop and Shopee (or only imports files); orders, ad spend and settlements arrive from the platforms’ own export files with a source label; a file with one bad row, or from another shop, is refused whole; re-importing a file does not duplicate rows; connection status is visible; the Overview numbers follow the platform and shop filters; every Admin change is in the change log. The connection flow counts as done when it works against mock data or the platform test environment; checking with a real shop belongs to M9.'],
 ['M3','Sản phẩm, tồn kho, nhà cung cấp','Products, inventory, suppliers','Danh mục sản phẩm và SKU, tồn kho tự tính, điểm đặt hàng lại, lô hạn dùng, nhập hàng và công nợ.','Product and SKU catalog, computed stock, reorder points, lots and expiry, purchasing and payables.','Admin tạo sản phẩm và SKU, ghép SKU sàn; tồn kho đổi theo đơn và phiếu nhập; có điểm đặt hàng lại và lô hạn dùng; công nợ nhà cung cấp đúng.','An Admin creates products and SKUs and maps platform SKUs; stock moves with orders and purchases; reorder points and lot expiry work; supplier payables are correct.'],
-['M4','Xem số: Tổng quan, Bán hàng, Tài chính','Reading the numbers: Overview, Sales, Finance','Ba module người bán mở mỗi ngày, cùng dùng một bộ máy tính nên số khớp nhau.','The three modules sellers open every day, all on one metrics engine so the numbers agree.','Tổng quan, Bán hàng và Tài chính hiện số khớp nhau; chuỗi lãi lỗ đến lợi nhuận trước thuế đúng với bộ dữ liệu mẫu; User chỉ thấy module được cấp.','Overview, Sales and Finance show matching numbers; the profit-and-loss chain down to profit before tax is correct on the sample data; Users see only granted modules.'],
-['M5','Marketing, dòng tiền và Thuế','Marketing, cash flow and Tax','Ads và Affiliate theo creator, POAS, dòng tiền, và hồ sơ cùng theo dõi thuế (app không tính thuế).','Ads and per-creator Affiliate, POAS, cash flow, and the tax profile and tracking (the app does not calculate tax).','Có số liệu Ads và Affiliate theo creator, POAS; dòng tiền theo đối soát sàn; Admin theo dõi doanh thu thuế, thuế sàn khấu trừ, lịch sử nộp và nhắc việc.','Ads and per-creator Affiliate numbers, POAS and cash flow from platform settlements are available; an Admin tracks tax revenue, platform-withheld tax, payment history and reminders.'],
-['M6','Cảnh báo và Thông báo','Alerts & Notifications','Bộ máy cảnh báo, 13 loại cảnh báo, ngưỡng do Admin cấu hình và gửi thông báo.','The alert engine, the 13 alert types, Admin-configured thresholds and notification delivery.','Admin chỉnh ngưỡng cảnh báo và cách nhận thông báo; 13 loại cảnh báo bắn đúng điều kiện; Tổng quan hiện danh sách việc cần chú ý.','An Admin tunes alert thresholds and how notifications are received; all 13 alert types fire on the right conditions; Overview shows the needs-attention list.'],
+['M4','Lãi ròng, Tổng quan, Bán hàng, Tài chính','Net profit, Overview, Sales, Finance','Từ đơn hàng, phí sàn, giá vốn và chi phí cố định ra lãi ròng theo SKU; Tổng quan, Bán hàng và Tài chính cùng đọc một bộ máy tính nên số khớp nhau. Tổng quan có phần tóm tắt sức khỏe shop cho chủ shop.','From orders, platform fees, cost of goods and fixed expenses to net profit per SKU; Overview, Sales and Finance all read one metrics engine so the numbers agree. Overview has a shop health summary for the owner.','Mỗi SKU có lãi ròng đúng với bộ dữ liệu mẫu; Tổng quan, Bán hàng và Tài chính hiện số khớp nhau; chuỗi lãi lỗ đến lợi nhuận trước thuế đúng; Tổng quan hiện 3 đến 5 điểm chính về sức khỏe shop, tạo theo quy tắc; User chỉ thấy module được cấp; bảng chỉ số hằng ngày đã chạy để M7 có đủ 30 ngày.','Each SKU shows the correct net profit on the sample data; Overview, Sales and Finance show matching numbers; the profit-and-loss chain down to profit before tax is correct; Overview shows 3 to 5 rule-based key points on shop health; Users see only granted modules; the daily metrics table is running so M7 has 30 days of history.'],
+['M5','Marketing và cảnh báo','Marketing and alerts','Ads và Affiliate theo creator, ROAS, POAS; bộ máy cảnh báo, ngưỡng do Admin cấu hình và gửi thông báo trong app và qua Telegram.','Ads and per-creator Affiliate, ROAS, POAS; the alert engine, Admin-configured thresholds, and notifications in the app and through Telegram.','Có số liệu Ads và Affiliate theo creator, ROAS, POAS; hoa hồng affiliate là dòng phí trong lãi ròng; Admin chỉnh ngưỡng và cách nhận thông báo; các cảnh báo marketing, bán hàng, tồn kho bắn đúng điều kiện; Tổng quan hiện danh sách việc cần chú ý. Mục nào chưa có file mẫu thì bỏ qua và quay lại sau.','Ads and per-creator Affiliate numbers, ROAS and POAS are available; affiliate commission is a fee line in net profit; an Admin tunes thresholds and how notifications are received; marketing, sales and inventory alerts fire on the right conditions; Overview shows the needs-attention list. Items without a sample file are skipped and revisited later.'],
+['M6','Dòng tiền và Thuế','Cash flow and Tax','Dòng tiền theo đối soát sàn, số tháng tiền mặt, hồ sơ và theo dõi thuế (app không tính thuế), cùng các cảnh báo tài chính và lỗi kết nối.','Cash flow from platform settlements, cash runway, the tax profile and tracking (the app does not calculate tax), and the finance and connection-error alerts.','Dòng tiền theo đối soát sàn đúng với dữ liệu mẫu; Admin theo dõi doanh thu thuế, thuế sàn khấu trừ, lịch sử nộp và nhắc việc; cảnh báo tài chính, lỗi kết nối và nhắc việc thuế bắn đúng điều kiện.','Cash flow from platform settlements is correct on the sample data; an Admin tracks tax revenue, platform-withheld tax, payment history and reminders; finance, connection-error and tax-reminder alerts fire on the right conditions.'],
 ['M7','Báo cáo, Trợ lý AI và giám sát','Reports, AI Assistant and monitoring','Báo cáo ngày, tuần, tháng theo lịch, Trợ lý AI trên dữ liệu có quyền, và màn giám sát cho System Admin.','Scheduled daily, weekly and monthly reports, the AI Assistant on permitted data, and the System Admin monitoring screens.','Báo cáo gửi đúng lịch và đúng quyền; Trợ lý AI (chỉ Admin dùng) trả lời trong giới hạn đã đặt; System Admin thấy sức khỏe vận hành.','Reports go out on schedule and respect permissions; the AI Assistant (Admin only) answers within its limits; the System Admin sees operational health.'],
 ['M8','Hoàn thiện và phát hành','Polish and release','Responsive, trợ năng, hiệu năng, bảo mật và kiểm thử đầu cuối theo vai trò. Responsive nên được làm dần từ M1, M8 là bước kiểm lại.','Responsive layout, accessibility, performance, security and end-to-end tests per role. Build responsive gradually from M1; M8 is the final check.','Dùng tốt trên điện thoại; qua kiểm thử bảo mật; bộ test đầu cuối theo vai trò Admin, User, System Admin chạy xanh.','Works well on phones; passes the security review; the end-to-end tests for Admin, User and System Admin pass.'],
 ['M9','Đồng bộ tự động từ sàn (cần user thật)','Automatic platform sync (needs a real user)','Chỉ làm khi có ít nhất một user thật đồng ý kết nối API của sàn; chưa có thì chờ, app vẫn dùng đủ bằng nhập file và nhập tay. Kéo đơn hàng, chi quảng cáo, quyết toán và phí về, ghi vào cùng các bảng với nhãn nguồn là API.','Only build this once at least one real user agrees to connect a platform API; until then wait, the app is fully usable with file import and manual entry. Pull orders, ad spend, settlements and fees into the same tables with the source label API.','Một shop thật kết nối và cấp quyền (đây là lần đầu kiểm tra luồng kết nối của M2 với shop thật); đơn hàng, chi quảng cáo và quyết toán về tự động theo lịch; chạy lại không nhân đôi; số khớp với dữ liệu nhập tay; lỗi hiện ở trạng thái kết nối.','One real shop connected and authorized (the first test of the M2 connection flow with a real shop); orders, ad spend and settlements arrive on a schedule; re-running does not duplicate; numbers match manually imported data; errors show in connection status.'],
@@ -598,9 +603,9 @@ const MSK = {
 M1:'model tenant source empty fmt kpi shell seed i18n theme persist profile period custom engine delta login pending invite accept perm enforce viewonly taxhide sysnofin members sysguard sysbiz sysstatus',
 M2:'audit shopmanage platshop tiktok shopee syncstatus import importdedupe manual',
 M3:'product attrs prodimport skumap stockmoves stockcalc reorderover reordermsg lottoggle lotfefo serial stockauto invov invanalytics supcrud purchase purchasepay purchasestock payables supanalytics importtpl',
-M4:'costs cogs expense alloc other pnl finperm ovcards ovperm ovtrend ovsplit ovfold salesov salestrend salesdim salestop salesslow salesprob orderlist orderdetail export',
-M5:'mktov adslist adsanalytics creatorcrud affattrib creatorlist poas cashflow runway taxprofile taxnote taxrev taxwith taxpays taxrem saleslink',
-M6:'setbiz setthr setdata tgconn tgsend tgrecip alertengine alertcfg alertdelivery alertinv alertsales alertmkt alertfin alertsys ovattn',
+M4:'costs cogs expense alloc other pnl finperm ovcards ovhealth ovperm ovtrend ovsplit ovfold salesov salestrend salesdim salestop salesslow salesprob orderlist orderdetail export',
+M5:'mktov adslist adsanalytics creatorcrud affattrib creatorlist poas saleslink setbiz setthr setdata tgconn tgsend tgrecip alertengine alertcfg alertdelivery alertinv alertsales alertmkt ovattn',
+M6:'cashflow runway taxprofile taxnote taxrev taxwith taxpays taxrem alertfin alertsys',
 M7:'repbuild repdaily repweekly repmonthly repperm rephist repsched repai aipanel aisugg aiquota aictx aiqa aiguard sysmon syslog sysov',
 M8:'resp a11y perf sec e2e bizswitch',
 M9:'syncorders syncads syncsettle'
@@ -653,7 +658,7 @@ MS.forEach(m => {
   const add = k => { if (seen[k] || MOF[k] !== m[0]) return; seen[k] = 1; (tix[k][7] ? tix[k][7].split(',') : []).forEach(add); out.push(k); };
   keys.forEach(add); ORDER[m[0]] = out;
 });
-const UPDATED = '2026-12-03';
+const UPDATED = '2026-12-10';
 let DONE = {};
 try { DONE = JSON.parse(store.get('tt-plan-done') || '{}') || {}; } catch (e) { DONE = {}; }
 
@@ -664,8 +669,9 @@ function visible(t){
   if (S.q){ const q = S.q.toLowerCase(); const fe = FOF[t[0]]; if (!(id.toLowerCase().includes(q) || fe.id.toLowerCase().includes(q) || fName(fe).toLowerCase().includes(q) || tTitle(t).toLowerCase().includes(q) || tAc(t).join(' ').toLowerCase().includes(q))) return false; }
   return true;
 }
-// Every M1 ticket is done; a saved choice in this browser overrides it.
-function stOf(k){ const v = (k in DONE) ? DONE[k] : (MOF[k] === 'M1' ? 'done' : (MOF[k] === 'M2' || MOF[k] === 'M3') ? 'ticketed' : 'todo'); return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
+// Every M1 ticket is done, and so is each ticket already merged to main; a saved choice in this browser overrides it.
+const DONE_KEYS = ['shell','kpi','audit','login','pending','profile','period','platshop','delta','shopmanage','tiktok','shopee','syncstatus','import','importdedupe','importtpl','manual','product','attrs','supcrud','i18n','theme'];
+function stOf(k){ const v = (k in DONE) ? DONE[k] : (MOF[k] === 'M1' || MOF[k] === 'M2' || DONE_KEYS.includes(k)) ? 'done' : MOF[k] === 'M3' ? 'ticketed' : 'todo'; return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
 function doneCount(m){ const ks = ORDER[m[0]]; return [ks.filter(k => stOf(k) === 'done').length, ks.length]; }
 function render(){
   const u = U(); let html = '';
