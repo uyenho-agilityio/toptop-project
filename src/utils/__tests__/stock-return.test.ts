@@ -7,7 +7,9 @@ const created = new Date('2026-12-01T00:00:00.000Z');
 
 describe('isWaitingTooLong', () => {
   it('should not highlight a return waiting exactly 7 days', () => {
-    expect(isWaitingTooLong(created, new Date(created.getTime() + 7 * DAY_MS))).toBe(false);
+    expect(
+      isWaitingTooLong(created, new Date(created.getTime() + 7 * DAY_MS)),
+    ).toBe(false);
   });
 
   it('should highlight a return waiting 7 days and 1 millisecond', () => {
