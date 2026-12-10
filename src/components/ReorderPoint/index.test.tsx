@@ -93,6 +93,40 @@ describe('ReorderPoint', () => {
     ).toBeInTheDocument();
   });
 
+  it('should explain the lead time in plain words when the Admin asks', async () => {
+    const user = userEvent.setup();
+    mockApi(view());
+    renderWithIntl(<ReorderPoint itemId="sku-1" canChangeWindow={false} />);
+    await screen.findByText('Reorder at 19 units');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Explain Lead time (days)' }),
+    );
+
+    expect(
+      screen.getByText(
+        'How many days the supplier takes to deliver after you order. It comes from the item, or from its main supplier.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('should explain the safety stock in plain words when the Admin asks', async () => {
+    const user = userEvent.setup();
+    mockApi(view());
+    renderWithIntl(<ReorderPoint itemId="sku-1" canChangeWindow={false} />);
+    await screen.findByText('Reorder at 19 units');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Explain Safety stock' }),
+    );
+
+    expect(
+      screen.getByText(
+        'Extra units kept on hand in case sales run above the average. It is 0 unless set.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('should let an Admin change the window and save it for the Business', async () => {
     const user = userEvent.setup();
     const fetchMock = mockApi(view());
