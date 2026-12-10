@@ -83,6 +83,27 @@ const patch = (itemId: string, body: unknown) =>
     }),
   );
 
+describe('updateInventoryItemRoute for an account without a Business', () => {
+  it('should answer 403 as JSON when the account has no Business', async () => {
+    const item = await stockedItem();
+
+    const response = await updateInventoryItemRoute(
+      'user-without-business',
+      item.id,
+      new Request('http://localhost/api/inventory-items/x', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ trackingMode: 'lot' }),
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({
+      error: 'No Business for this account',
+    });
+  });
+});
+
 describe('updateInventoryItemRoute tracking mode with stock (T-67)', () => {
   it('should answer 409 with the reason when lot tracking is refused for stock on hand', async () => {
     const item = await stockedItem();

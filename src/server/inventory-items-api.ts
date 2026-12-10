@@ -8,7 +8,7 @@ import {
 import type { InventoryListFilter } from '@/types';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
-import { invitationScopeFor } from './invitations';
+import { InvitationError, invitationScopeFor } from './invitations';
 import {
   createInventoryItem,
   InventoryItemError,
@@ -34,6 +34,8 @@ const answer = async (run: () => Promise<Response>): Promise<Response> => {
       return json({ error: error.message }, error.status);
     if (error instanceof LotError)
       return json({ error: error.message, reason: error.reason }, error.status);
+    if (error instanceof InvitationError)
+      return json({ error: error.message }, error.status);
     throw error;
   }
 };

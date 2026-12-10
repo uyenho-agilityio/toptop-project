@@ -28,6 +28,7 @@ let testDb: TestDb;
 
 const adminA = { businessId: 'biz-a', userId: 'user-a' };
 const userC = { businessId: 'biz-a', userId: 'user-c' };
+const adminB = { businessId: 'biz-b', userId: 'user-b' };
 
 const PRODUCT_ID = '00000000-0000-4000-8000-0000000000a1';
 const SKU_ID = '00000000-0000-4000-8000-0000000000b1';
@@ -127,6 +128,17 @@ describe('splitStockIntoLots', () => {
     expect(lot.lotCode).toMatch(/^LOT-\d{6}-[A-Z2-9]{4}$/);
   });
 
+  it('should refuse a split of another Business item with not found', async () => {
+    await postManualMovement(testDb.db, adminA, receipt(10));
+
+    await expect(
+      splitStockIntoLots(testDb.db, adminB, SKU_ID, [
+        { lotCode: 'LOT-A', expiresOn: '2027-06-30', quantity: 10 },
+      ]),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(await listLots(testDb.db, adminA, SKU_ID)).toEqual([]);
+  });
+
   it('should refuse a split by a User who cannot change stock', async () => {
     await postManualMovement(testDb.db, adminA, receipt(10));
 
@@ -145,6 +157,14 @@ describe('assertTrackingModeChange', () => {
     await expect(
       assertTrackingModeChange(testDb.db, adminA, PRODUCT_ID, 'lot'),
     ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('should refuse a tracking mode change of another Business product with not found', async () => {
+    await postManualMovement(testDb.db, adminA, receipt(10));
+
+    await expect(
+      assertTrackingModeChange(testDb.db, adminB, PRODUCT_ID, 'lot'),
+    ).rejects.toMatchObject({ status: 404 });
   });
 
   it('should allow lot tracking once the stock on hand is split into lots', async () => {

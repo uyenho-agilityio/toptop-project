@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { lotInputSchema } from '@/schemas';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
-import { invitationScopeFor } from './invitations';
+import { InvitationError, invitationScopeFor } from './invitations';
 import { ModuleAccessError } from './module-access';
 import { LotError, splitStockIntoLots } from './lots';
 
@@ -18,7 +18,11 @@ const answer = async (run: () => Promise<Response>): Promise<Response> => {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof LotError || error instanceof ModuleAccessError)
+    if (
+      error instanceof LotError ||
+      error instanceof ModuleAccessError ||
+      error instanceof InvitationError
+    )
       return json({ error: error.message }, error.status);
     throw error;
   }
