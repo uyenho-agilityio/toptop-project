@@ -1,13 +1,15 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { InventoryItemView, InventoryListPage } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
 import { InventoryList } from '.';
 
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
-  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ refresh, push: vi.fn() }),
 }));
 
 afterEach(() => {
@@ -114,6 +116,30 @@ describe('InventoryList', () => {
     expect(
       screen.getAllByRole('button', { name: 'Enter stock' }).length,
     ).toBeGreaterThan(0);
+  });
+
+  it('should reload the list from the server after a stock entry is saved', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        init?.method === 'POST'
+          ? Response.json({ id: 'move-1' }, { status: 201 })
+          : Response.json({}),
+      ),
+    );
+    refresh.mockClear();
+    renderList({ canEdit: true });
+
+    await user.click(screen.getAllByRole('button', { name: 'Enter stock' })[0]);
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '5');
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Supplier short delivery' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
   it('should show no "Enter stock" button to a User', () => {
