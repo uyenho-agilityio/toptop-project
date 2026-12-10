@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { and, eq, ne, sql } from 'drizzle-orm';
-import { APP_TIME_ZONE } from '@/constants';
+import { APP_TIME_ZONE, REORDER_WINDOW_DEFAULT } from '@/constants';
 import type { BusinessScope, ReorderPointView } from '@/types';
 import { computeReorderPoint } from '@/utils';
 import { withBusiness, type TenantDatabase } from './database';
@@ -9,11 +9,12 @@ import {
   listing,
   listingComponent,
   orderLine,
+  reorderSetting,
   salesOrder,
   sku,
 } from './database/tables';
 import { InventoryItemError } from './inventory-items';
-import { canOpenModule } from './module-access';
+import { assertAdmin, canOpenModule } from './module-access';
 
 // The reorder point of one item (T-69, spec m3-inventory Q-ROP-1 to Q-ROP-4). Units sold
 // are counted from order lines of linked platform products, multiplied by the item's
@@ -116,4 +117,36 @@ export const getReorderPoint = (
       value: manual ? item.manualReorderLevel : result.value,
       missing: result.missing,
     };
+  });
+
+// The window the Business uses (T-69, Q-ROP-1). Reading it is open to the Business; it is
+// the default 30 days until the Admin sets one.
+export const getReorderWindow = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+): Promise<number> =>
+  withBusiness(db, scope, async context => {
+    const [row] = await context.tx
+      .select({ windowDays: reorderSetting.windowDays })
+      .from(reorderSetting)
+      .where(eq(reorderSetting.businessId, context.businessId));
+    return row?.windowDays ?? REORDER_WINDOW_DEFAULT;
+  });
+
+// Saves the window for the whole Business (Admin only, checked here).
+export const setReorderWindow = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  windowDays: number,
+): Promise<number> =>
+  withBusiness(db, scope, async context => {
+    await assertAdmin(context);
+    await context.tx
+      .insert(reorderSetting)
+      .values({ businessId: context.businessId, windowDays })
+      .onConflictDoUpdate({
+        target: reorderSetting.businessId,
+        set: { windowDays },
+      });
+    return windowDays;
   });
