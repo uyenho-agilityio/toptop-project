@@ -38,3 +38,4 @@ export * from './SupplierDialog';
 export * from './PlatformProducts';
 export * from './PlatformProductConfirm';
 export * from './InventoryTabs';
+export * from './ReorderPoint';

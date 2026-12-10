@@ -11,11 +11,42 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// The reorder section of an item loads its own figure and window (T-69). Those calls get
+// their own answers; every other call gets `response`.
+const reorderFigure = {
+  skuId: 'sku-1',
+  windowDays: 30,
+  unitsSold: 0,
+  averagePerDay: 0,
+  leadTimeDays: null,
+  safetyStock: 0,
+  calculated: null,
+  manual: false,
+  value: null,
+  missing: ['leadTime'],
+};
+
 const mockFetch = (response: Response) => {
-  const fetchMock = vi.fn().mockResolvedValue(response);
+  const fetchMock = vi.fn(async (url: string) => {
+    if (url.endsWith('/window')) return Response.json({ windowDays: 30 });
+    if (url.startsWith('/api/reorder-point/'))
+      return Response.json(reorderFigure);
+    return response;
+  });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 };
+
+type FetchInit = { method?: string; body?: string };
+type FetchCall = [string, FetchInit];
+
+// The calls that change the item, in order (the reorder section's calls are not counted).
+const itemCalls = (fetchMock: ReturnType<typeof mockFetch>) =>
+  (fetchMock.mock.calls as unknown as FetchCall[]).filter(([url]) =>
+    url.startsWith('/api/inventory-items'),
+  );
+const itemCall = (fetchMock: ReturnType<typeof mockFetch>) =>
+  itemCalls(fetchMock)[0];
 
 const savedItem: InventoryItemView = {
   id: 'sku-1',
@@ -52,6 +83,7 @@ const renderDialog = (overrides: Partial<DialogProps> = {}) => {
       categories={[{ id: 'category-1', name: 'Ao' }]}
       onSaved={onSaved}
       onOpenChange={onOpenChange}
+      canChangeWindow={false}
       {...overrides}
     />,
   );
@@ -98,10 +130,10 @@ describe('InventoryItemDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Add item' }));
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    const [url, init] = fetchMock.mock.calls[0];
+    const [url, init] = itemCall(fetchMock);
     expect(url).toBe('/api/inventory-items');
     expect(init.method).toBe('POST');
-    expect(JSON.parse(init.body)).toEqual({
+    expect(JSON.parse(init.body ?? '')).toEqual({
       name: 'Ao so mi',
       unit: 'cai',
       category: '',
@@ -143,10 +175,10 @@ describe('InventoryItemDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    const [url, init] = fetchMock.mock.calls[0];
+    const [url, init] = itemCall(fetchMock);
     expect(url).toBe('/api/inventory-items/sku-1');
     expect(init.method).toBe('PATCH');
-    expect(JSON.parse(init.body)).toEqual({ unit: 'bo' });
+    expect(JSON.parse(init.body ?? '')).toEqual({ unit: 'bo' });
   });
 
   it('should offer the status choice when an existing item is edited', () => {
@@ -201,7 +233,7 @@ describe('InventoryItemDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Add item' }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
-    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body));
+    const body = JSON.parse(String(itemCall(fetchMock)[1].body));
     expect(body).toMatchObject({
       trackingMode: 'quantity',
       optionNames: ['Size'],
@@ -279,17 +311,20 @@ describe('InventoryItemDialog', () => {
   });
 
   it('should warn before deactivating an item a platform link uses, and deactivate it once the Admin confirms', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(
-        Response.json(
-          { error: 'This item is in a platform link', reason: 'item-in-link' },
-          { status: 409 },
-        ),
-      )
-      .mockResolvedValueOnce(
-        Response.json({ ...savedItem, status: 'inactive' }),
-      );
+    // The item calls answer in order: the link warning first, then the saved item.
+    const itemAnswers = [
+      Response.json(
+        { error: 'This item is in a platform link', reason: 'item-in-link' },
+        { status: 409 },
+      ),
+      Response.json({ ...savedItem, status: 'inactive' }),
+    ];
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith('/window')) return Response.json({ windowDays: 30 });
+      if (url.startsWith('/api/reorder-point/'))
+        return Response.json(reorderFigure);
+      return itemAnswers.shift()!;
+    });
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     const { onSaved } = renderDialog({ item: savedItem });
@@ -304,8 +339,8 @@ describe('InventoryItemDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Deactivate anyway' }));
 
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    const [, init] = fetchMock.mock.calls[1];
-    expect(JSON.parse(init.body)).toEqual({
+    const [, init] = itemCalls(fetchMock)[1];
+    expect(JSON.parse(init.body ?? '')).toEqual({
       status: 'inactive',
       confirmLinkedDeactivation: true,
     });

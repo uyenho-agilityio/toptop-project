@@ -181,6 +181,7 @@ export const InventoryList = ({
           categories={page.categories}
           onOpenChange={handleDialogOpenChange}
           onSaved={handleSaved}
+          canChangeWindow={canEdit}
         />
       )}
     </div>

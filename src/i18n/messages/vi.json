@@ -803,5 +803,30 @@
     "needItem": "Chọn mục và số lượng tối thiểu 1 cho mỗi dòng.",
     "failed": "Không lưu được. Kiểm tra các dòng và thử lại.",
     "bulkTitle": "Xác nhận {n} sản phẩm là hàng đơn lẻ"
+  },
+  "ReorderPoint": {
+    "title": "Điểm đặt hàng lại",
+    "figure": "Đặt hàng lại khi còn {value} sản phẩm",
+    "noFigure": "Chưa có điểm đặt hàng lại",
+    "manual": "Đặt thủ công",
+    "missing": "Thiếu: {inputs}",
+    "missingNames": {
+      "leadTime": "thời gian giao hàng"
+    },
+    "averagePerDay": "Trung bình bán mỗi ngày",
+    "leadTime": "Thời gian giao hàng (ngày)",
+    "safetyStock": "Tồn an toàn",
+    "notSet": "Chưa đặt",
+    "explainLabel": "Giải thích {name}",
+    "explain": {
+      "averagePerDay": "Số đã bán trong {days} ngày gần nhất, chia cho {days}. Đơn đã hủy không được tính.",
+      "leadTime": "Nhà cung cấp mất bao nhiêu ngày để giao sau khi đặt. Lấy từ sản phẩm, hoặc từ nhà cung cấp chính.",
+      "safetyStock": "Số lượng dự phòng giữ thêm khi bán vượt mức trung bình. Mặc định là 0 nếu chưa đặt."
+    },
+    "windowLabel": "Số ngày để tính trung bình",
+    "window": "Trung bình trong {days} ngày gần nhất.",
+    "windowReadOnly": "Chỉ quản trị viên được đổi khoảng thời gian này.",
+    "saveFailed": "Không lưu được khoảng thời gian. Thử lại.",
+    "loadFailed": "Không tải được điểm đặt hàng lại. Thử lại."
   }
 }

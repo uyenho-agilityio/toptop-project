@@ -803,5 +803,30 @@
     "needItem": "Choose an item and a quantity of at least 1 for every line.",
     "failed": "Could not save. Check the lines and try again.",
     "bulkTitle": "Confirm {n} products as single items"
+  },
+  "ReorderPoint": {
+    "title": "Reorder point",
+    "figure": "Reorder at {value} units",
+    "noFigure": "No reorder point yet",
+    "manual": "Set manually",
+    "missing": "Missing: {inputs}",
+    "missingNames": {
+      "leadTime": "lead time"
+    },
+    "averagePerDay": "Average sold per day",
+    "leadTime": "Lead time (days)",
+    "safetyStock": "Safety stock",
+    "notSet": "Not set",
+    "explainLabel": "Explain {name}",
+    "explain": {
+      "averagePerDay": "Units sold in the last {days} days, divided by {days}. Cancelled orders are not counted.",
+      "leadTime": "How many days the supplier takes to deliver after you order. It comes from the item, or from its main supplier.",
+      "safetyStock": "Extra units kept on hand in case sales run above the average. It is 0 unless set."
+    },
+    "windowLabel": "Days to average over",
+    "window": "Average over the last {days} days.",
+    "windowReadOnly": "Only an Admin can change the window.",
+    "saveFailed": "The window could not be saved. Try again.",
+    "loadFailed": "The reorder point could not be loaded. Try again."
   }
 }
