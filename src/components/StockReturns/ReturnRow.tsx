@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Button, Select, Text } from '@/components/commons';
+import { Button, Select, Text, Textarea } from '@/components/commons';
 import { RETURN_DAMAGE_REASONS } from '@/constants';
 import type { ResolveReturnInput } from '@/schemas';
 import { resolveStockReturn } from '@/services';
@@ -135,11 +135,7 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
           {needsNote && (
             <label className="flex w-full flex-col gap-md text-md sm:w-72">
               {t('note')}
-              <textarea
-                value={note}
-                onChange={handleNoteChange}
-                className="w-full rounded-md border border-border bg-background px-sm py-xs"
-              />
+              <Textarea value={note} onChange={handleNoteChange} />
             </label>
           )}
           <div className="flex gap-sm">
