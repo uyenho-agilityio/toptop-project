@@ -79,9 +79,11 @@ export const updateInventoryItemRoute = (
   answer(async () => {
     if (!z.uuid().safeParse(itemId).success)
       return json({ error: 'Item not found' }, 404);
-    const parsed = updateInventoryItemInputSchema.safeParse(
-      await request.json().catch(() => null),
-    );
+    // The Admin's confirmation of a deactivation that a platform link uses (Q9) is not an item
+    // field: it is taken out of the body before the item schema checks the rest.
+    const { confirmLinkedDeactivation, ...body } =
+      (await request.json().catch(() => null)) ?? {};
+    const parsed = updateInventoryItemInputSchema.safeParse(body);
     if (!parsed.success)
       return json({ error: 'Check the item: a value is not valid' }, 400);
 
@@ -91,6 +93,7 @@ export const updateInventoryItemRoute = (
         await invitationScopeFor(db, userId),
         itemId,
         parsed.data,
+        { confirmLinkedDeactivation: confirmLinkedDeactivation === true },
       ),
     );
     return json(item);

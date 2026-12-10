@@ -32,6 +32,7 @@ type InventoryItemFormProps = {
 
 // Why a save did not happen; each one has its own sentence on screen.
 type FormFailure =
+  | 'linked'
   | 'missing'
   | 'price'
   | 'code'
@@ -124,12 +125,16 @@ const readPrice = (text: string): number | null | 'invalid' => {
   return amount === null ? 'invalid' : amount;
 };
 
+// The reason the server gives when a platform link uses the item being deactivated (Q9).
+const ITEM_IN_LINK_REASON = 'item-in-link';
+
 // The failure to show for a save that the server refused. A 409 is a taken SKU code,
 // unless the server names the variant-name conflict as the reason.
 const failureOfError = (error: unknown): FormFailure => {
   if (!(error instanceof HttpError)) return 'failed';
   if (error.status !== 409) return 'failed';
   const reason = (error.body as { reason?: string } | undefined)?.reason;
+  if (reason === ITEM_IN_LINK_REASON) return 'linked';
   return reason === OPTION_NAMES_IN_USE_REASON ? 'optionNames' : 'taken';
 };
 
@@ -233,7 +238,7 @@ export const InventoryItemForm = ({
 
   // An existing item: only the fields that changed are sent, so the change log records
   // just those. Returns false when nothing changed (the dialog then just closes).
-  const saveChanges = async (): Promise<boolean> => {
+  const saveChanges = async (confirmLinked: boolean): Promise<boolean> => {
     if (!item) return false;
     const sellingPrice = readPrice(price);
     if (sellingPrice === 'invalid') {
@@ -265,16 +270,18 @@ export const InventoryItemForm = ({
       setFailure(failureOf(String(parsed.error.issues[0].path[0])));
       return false;
     }
-    await updateInventoryItem(item.id, parsed.data);
+    await updateInventoryItem(item.id, parsed.data, {
+      confirmLinkedDeactivation: confirmLinked,
+    });
     return true;
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  // One save, with or without the Admin's confirmation of a deactivation a link uses (Q9).
+  const runSave = async (confirmLinked: boolean) => {
     setFailure(null);
     setIsSaving(true);
     try {
-      const isSaved = item ? await saveChanges() : await saveNew();
+      const isSaved = item ? await saveChanges(confirmLinked) : await saveNew();
       if (isSaved) onSaved();
     } catch (error) {
       setFailure(failureOfError(error));
@@ -282,6 +289,13 @@ export const InventoryItemForm = ({
       setIsSaving(false);
     }
   };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    return runSave(false);
+  };
+
+  const handleConfirmLinked = () => runSave(true);
 
   const failureMessage: Record<FormFailure, string> = {
     missing: t('dialog.missing'),
@@ -293,6 +307,7 @@ export const InventoryItemForm = ({
     optionNames: t('dialog.optionNames'),
     attribute: t('dialog.attribute'),
     failed: t('dialog.failed'),
+    linked: t('dialog.linkedWarning'),
   };
 
   const categoryOptions = categories.map(option => (
@@ -472,6 +487,12 @@ export const InventoryItemForm = ({
         <Text variant="error" size="sm" role="alert">
           {failureMessage[failure]}
         </Text>
+      )}
+
+      {failure === 'linked' && (
+        <Button variant="secondary" onClick={handleConfirmLinked}>
+          {t('dialog.deactivateAnyway')}
+        </Button>
       )}
 
       <div className="flex justify-end gap-sm">

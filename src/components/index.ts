@@ -35,3 +35,6 @@ export * from './InventoryList';
 export * from './InventoryItemDialog';
 export * from './SupplierList';
 export * from './SupplierDialog';
+export * from './PlatformProducts';
+export * from './PlatformProductConfirm';
+export * from './InventoryTabs';

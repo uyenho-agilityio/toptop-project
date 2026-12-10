@@ -617,7 +617,13 @@
       "configure": "Configuration",
       "configSummary": "{mode} · {variants} variant names",
       "done": "Done",
-      "optionNames": "The product has other items, so its variant names cannot change in number."
+      "optionNames": "The product has other items, so its variant names cannot change in number.",
+      "linkedWarning": "This item is in a platform link. Deactivating it changes the link for new orders.",
+      "deactivateAnyway": "Deactivate anyway"
+    },
+    "tabs": {
+      "items": "Items",
+      "platform": "Platform products"
     }
   },
   "Suppliers": {
@@ -765,5 +771,37 @@
     },
     "yes": "Yes",
     "no": "No"
+  },
+  "PlatformProducts": {
+    "title": "Platform products",
+    "description": "Products from your platform orders and the inventory items they use. New orders deduct stock through these links.",
+    "tabPending": "Pending confirmation",
+    "tabLinked": "Linked",
+    "empty": "No platform products here yet.",
+    "confirm": "Confirm",
+    "changeLink": "Change link",
+    "sku": "Platform SKU",
+    "select": "Select {name}",
+    "confirmSelected": "Confirm selected ({n})"
+  },
+  "PlatformProductConfirm": {
+    "title": "Confirm platform product",
+    "changeTitle": "Change link",
+    "action": "Action",
+    "single": "Single item",
+    "combo": "Combo",
+    "link": "Link to an existing item",
+    "unit": "Unit",
+    "item": "Item {n}",
+    "quantity": "Quantity {n}",
+    "addItem": "Add item",
+    "confirm": "Confirm",
+    "save": "Save link",
+    "cancel": "Cancel",
+    "close": "Close",
+    "needUnit": "Enter the unit of measure.",
+    "needItem": "Choose an item and a quantity of at least 1 for every line.",
+    "failed": "Could not save. Check the lines and try again.",
+    "bulkTitle": "Confirm {n} products as single items"
   }
 }

@@ -35,6 +35,7 @@ import {
   type TenantDatabase,
 } from './database';
 import { recordChange } from './change-log';
+import { recordPlatformListings, type PlatformLine } from './listings';
 import { importBatch, orderLine, salesOrder } from './database/tables';
 import { otherShopNameOf, requireShopConfirmed } from './import-shop-owner';
 import { assertAdmin } from './module-access';
@@ -191,6 +192,7 @@ const writePlan = async (
     })
     .returning({ id: importBatch.id });
 
+  const newPlatformLines: PlatformLine[] = [];
   for (const [index, planned] of plan.orders.entries()) {
     const order = incoming[index];
     const linesByRow = new Map(order.lines.map(line => [line.row, line]));
@@ -247,6 +249,12 @@ const writePlan = async (
           importId: batch.id,
           raw: incomingLine.raw,
         });
+        newPlatformLines.push({
+          platformSkuId: incomingLine.sku,
+          sellerSku: incomingLine.raw['Seller SKU'] || null,
+          name: fields.productName ?? incomingLine.sku,
+          variation: incomingLine.variation,
+        });
       } else if (line.change === 'updated' && line.storedId !== null) {
         await tx
           .update(orderLine)
@@ -268,6 +276,8 @@ const writePlan = async (
       }
     }
   }
+
+  await recordPlatformListings(context, input.shopId, newPlatformLines);
 
   await recordChange(context, {
     action: IMPORT_ACTION,

@@ -277,4 +277,37 @@ describe('InventoryItemDialog', () => {
       'The product has other items, so its variant names cannot change in number.',
     );
   });
+
+  it('should warn before deactivating an item a platform link uses, and deactivate it once the Admin confirms', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json(
+          { error: 'This item is in a platform link', reason: 'item-in-link' },
+          { status: 409 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ ...savedItem, status: 'inactive' }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    const { onSaved } = renderDialog({ item: savedItem });
+
+    await user.click(screen.getByRole('combobox', { name: 'Status' }));
+    await user.click(screen.getByRole('option', { name: 'Inactive' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This item is in a platform link. Deactivating it changes the link for new orders.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Deactivate anyway' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    const [, init] = fetchMock.mock.calls[1];
+    expect(JSON.parse(init.body)).toEqual({
+      status: 'inactive',
+      confirmLinkedDeactivation: true,
+    });
+  });
 });

@@ -1,0 +1,10 @@
+// A platform product of the Business with the items it uses (T-65, Q7). Pending products
+// show their draft item until the Admin confirms them.
+export type PlatformListingRow = {
+  id: string;
+  platformSkuId: string;
+  name: string;
+  variation: string | null;
+  status: string;
+  items: { code: string; quantity: number }[];
+};

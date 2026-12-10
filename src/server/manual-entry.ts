@@ -20,6 +20,7 @@ import {
   type TenantDatabase,
 } from './database';
 import { recordChange } from './change-log';
+import { recordTypedLines } from './listings';
 import {
   adSpend,
   orderLine,
@@ -112,6 +113,17 @@ const saveOrder = async (
       unitPrice: line.unitPrice,
       discount: line.discount,
       sourceCode: MANUAL_ENTRY_SOURCE_CODE,
+    })),
+  );
+
+  // The typed code is the platform SKU ID here (T-65, O1): link or keep it pending.
+  await recordTypedLines(
+    context,
+    shopId,
+    entry.lines.map(line => ({
+      code: line.sku,
+      name: line.productName || line.sku,
+      quantity: line.quantity,
     })),
   );
 

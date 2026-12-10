@@ -37,6 +37,7 @@ import {
   type TenantDatabase,
 } from './database';
 import {
+  listingComponent,
   product,
   productCategory,
   sku,
@@ -221,7 +222,7 @@ const isCodeTaken = async (
 };
 
 // A code the Business does not use yet, for an item saved with no code (Q-CAT-4).
-const freeGeneratedCode = async (context: Context): Promise<string> => {
+export const freeGeneratedCode = async (context: Context): Promise<string> => {
   for (
     let attempt = 0;
     attempt < INVENTORY_GENERATED_CODE_ATTEMPTS;
@@ -372,13 +373,43 @@ const OTHER_FIELDS = [
   'reorderLevel',
 ] as const satisfies readonly (keyof Fields)[];
 
+// Whether a platform link uses the item (T-65, Q9).
+const isInLink = async ({ tx, businessId }: Context, skuId: string) => {
+  const [row] = await tx
+    .select({ id: listingComponent.id })
+    .from(listingComponent)
+    .where(
+      and(
+        eq(listingComponent.businessId, businessId),
+        eq(listingComponent.skuId, skuId),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+};
+
+export type UpdateItemOptions = { confirmLinkedDeactivation?: boolean };
+
 const updateItemIn = async (
   context: Context,
   skuId: string,
   input: UpdateInventoryItemInput,
+  options: UpdateItemOptions = {},
 ): Promise<InventoryItemView> => {
   await assertAdmin(context);
   const before = await findItem(context, skuId);
+  // Deactivating an item that a platform link uses needs the Admin's confirmation (Q9).
+  if (
+    input.status === 'inactive' &&
+    before.status !== 'inactive' &&
+    !options.confirmLinkedDeactivation &&
+    (await isInLink(context, skuId))
+  )
+    throw new InventoryItemError(
+      409,
+      'This item is in a platform link',
+      'item-in-link',
+    );
   if (
     input.code !== undefined &&
     (await isCodeTaken(context, input.code, skuId))
@@ -521,10 +552,11 @@ export const updateInventoryItem = (
   scope: BusinessScope,
   skuId: string,
   input: UpdateInventoryItemInput,
+  options: UpdateItemOptions = {},
 ): Promise<InventoryItemView> =>
-  withBusiness(db, scope, context => updateItemIn(context, skuId, input)).catch(
-    refuseTakenCode,
-  );
+  withBusiness(db, scope, context =>
+    updateItemIn(context, skuId, input, options),
+  ).catch(refuseTakenCode);
 
 // The Inventory list (T-64): the items of the caller's Business, with the search and
 // the filters, and the categories for the filter. Needs the `inventory` permission.

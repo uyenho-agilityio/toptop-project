@@ -176,6 +176,34 @@
       "when": 1796804464205,
       "tag": "0024_product_attributes",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796812773233,
+      "tag": "0025_warm_bloodstrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796813004591,
+      "tag": "0026_sku_draft_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796815418170,
+      "tag": "0027_listing_force_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796815827072,
+      "tag": "0028_sku_product_draft_delete",
+      "breakpoints": true
     }
   ]
 }

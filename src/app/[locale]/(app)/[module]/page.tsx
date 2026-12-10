@@ -11,7 +11,9 @@ import { notFound, redirect } from 'next/navigation';
 import {
   ComingSoon,
   InventoryList,
+  InventoryTabs,
   MetricCard,
+  PlatformProducts,
   SupplierList,
 } from '@/components';
 import {
@@ -25,6 +27,7 @@ import {
   hasPermission,
   loadFilterShopsForUser,
   loadInventoryPage,
+  loadPlatformListings,
   loadOverviewForUser,
   loadSupplierPage,
   permittedModulesFor,
@@ -49,6 +52,8 @@ type OverviewQuery = {
   to?: string;
   platform?: string;
   shop?: string;
+  view?: string;
+  status?: string;
 };
 
 type ModulePageProps = {
@@ -195,12 +200,29 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const parsed = inventoryListSearchSchema.safeParse(query);
     const filter = parsed.success ? parsed.data : {};
     const page = await loadInventoryPage(access.session.user.id, filter);
+    const canEdit = await hasPermission(access, 'admin');
+    // The Platform products view (T-65): the links of platform products to items.
+    if (query.view === 'platform') {
+      const status = query.status === 'linked' ? 'linked' : 'pending';
+      const rows = await loadPlatformListings(access.session.user.id, status);
+      const items = page.items.filter(item => item.status === 'active');
+      return (
+        <>
+          <InventoryTabs active="platform" />
+          <PlatformProducts
+            rows={rows}
+            status={status}
+            items={items}
+            canEdit={canEdit}
+          />
+        </>
+      );
+    }
     return (
-      <InventoryList
-        page={page}
-        filter={filter}
-        canEdit={await hasPermission(access, 'admin')}
-      />
+      <>
+        <InventoryTabs active="items" />
+        <InventoryList page={page} filter={filter} canEdit={canEdit} />
+      </>
     );
   }
 

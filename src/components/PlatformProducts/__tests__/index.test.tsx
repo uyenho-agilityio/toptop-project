@@ -1,0 +1,125 @@
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { PlatformListingRow } from '@/types';
+import { renderWithIntl } from '../../__tests__/intl';
+import { PlatformProducts } from '..';
+
+vi.mock('next/navigation', async importOriginal => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const pending: PlatformListingRow = {
+  id: 'listing-1',
+  platformSkuId: 'PLATFORM-41',
+  name: 'Vay hoa',
+  variation: 'Do',
+  status: 'pending',
+  items: [{ code: 'DRAFT-41', quantity: 1 }],
+};
+
+const linked: PlatformListingRow = {
+  id: 'listing-2',
+  platformSkuId: 'PLATFORM-40',
+  name: 'Ao so mi',
+  variation: null,
+  status: 'linked',
+  items: [{ code: 'AO-01', quantity: 2 }],
+};
+
+const second: PlatformListingRow = {
+  ...pending,
+  id: 'listing-3',
+  platformSkuId: 'PLATFORM-42',
+  name: 'Vay do',
+  variation: null,
+};
+
+const items = [{ id: 'sku-1', code: 'AO-01', name: 'Ao so mi' }];
+
+describe('PlatformProducts', () => {
+  it('should list the pending products with a confirm action for the Admin', () => {
+    renderWithIntl(
+      <PlatformProducts
+        rows={[pending]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('Vay hoa')).toBeInTheDocument();
+    expect(screen.getByText(/PLATFORM-41/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeInTheDocument();
+  });
+
+  it('should show the items and quantities of a linked product with a change action', () => {
+    renderWithIntl(
+      <PlatformProducts
+        rows={[linked]}
+        status="linked"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('AO-01 × 2')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Change link' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should show no action to a User, who only reads the list', () => {
+    renderWithIntl(
+      <PlatformProducts
+        rows={[pending]}
+        status="pending"
+        items={items}
+        canEdit={false}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Confirm' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should confirm several pending products as single items in one request', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderWithIntl(
+      <PlatformProducts
+        rows={[pending, second]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Vay hoa' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Select Vay do' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Confirm selected (2)' }),
+    );
+
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Unit'), 'cai');
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body).toEqual({
+      action: 'single',
+      listingIds: ['listing-1', 'listing-3'],
+      components: [],
+      unit: 'cai',
+    });
+  });
+});

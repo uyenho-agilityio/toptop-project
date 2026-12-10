@@ -1026,3 +1026,74 @@ export const skuPurchaseUnit = pgTable(
     businessIsolation('sku_purchase_unit_business_isolation'),
   ],
 );
+
+// A platform product of one shop, keyed by the platform's SKU ID (Q-MAP-1). `pending` is
+// "Pending confirmation" (Q-MAP-4); `linked` has its recipe in `listing_component`.
+export const listing = pgTable(
+  'listing',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    shopId: uuid().notNull(),
+    platformSkuId: text().notNull(),
+    // The seller's own SKU code from the file; empty means none (never a key, Q-MAP-1).
+    sellerSku: text(),
+    name: text().notNull(),
+    variation: text(),
+    status: text().notNull().default('pending'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.shopId],
+      foreignColumns: [shop.businessId, shop.id],
+    }).onDelete('restrict'),
+    // Target of the composite foreign key from listing_component.
+    unique('listing_business_id_id_key').on(table.businessId, table.id),
+    uniqueIndex('listing_business_shop_platform_sku_key').on(
+      table.businessId,
+      table.shopId,
+      table.platformSkuId,
+    ),
+    check(
+      'listing_status_check',
+      sql`${table.status} in ('pending', 'linked')`,
+    ),
+    businessIsolation('listing_business_isolation'),
+  ],
+);
+
+// One line of a platform link: an inventory item × a whole number of units (Q-MAP-2).
+export const listingComponent = pgTable(
+  'listing_component',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    listingId: uuid().notNull(),
+    skuId: uuid().notNull(),
+    quantity: integer().notNull(),
+    createdAt: createdAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.listingId],
+      foreignColumns: [listing.businessId, listing.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    unique('listing_component_listing_sku_key').on(
+      table.businessId,
+      table.listingId,
+      table.skuId,
+    ),
+    check('listing_component_quantity_check', sql`${table.quantity} > 0`),
+    businessIsolation('listing_component_business_isolation'),
+  ],
+);

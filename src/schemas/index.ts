@@ -16,3 +16,4 @@ export * from './import-history';
 export * from './inventory-item';
 export * from './supplier';
 export * from './product-attributes';
+export * from './listing';
