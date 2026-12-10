@@ -1,11 +1,17 @@
 import { cleanup, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resolveStockReturn } from '@/services';
 import type { WaitingReturn } from '@/types';
 import { renderWithIntl } from '../../__tests__/intl';
 import { StockReturns } from '..';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn() }),
+}));
+
+vi.mock('@/services', () => ({
+  resolveStockReturn: vi.fn(() => Promise.resolve()),
 }));
 
 afterEach(() => {
@@ -58,6 +64,28 @@ describe('StockReturns', () => {
     expect(
       screen.queryByRole('button', { name: 'Sellable' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('should pick the damage reason from the app dropdown, not a native select', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithIntl(
+      <StockReturns rows={[row({})]} canEdit />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Damaged' }));
+    expect(container.querySelector('select')).toBeNull();
+
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Expired or unsellable' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(resolveStockReturn).toHaveBeenCalledWith('return-1', {
+      choice: 'damaged',
+      reasonCode: 'expired',
+      note: undefined,
+    });
   });
 
   it('should show the empty message when nothing waits for receipt', () => {

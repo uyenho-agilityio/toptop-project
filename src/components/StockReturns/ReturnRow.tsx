@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Button, Text } from '@/components/commons';
+import { Button, Select, Text } from '@/components/commons';
 import { RETURN_DAMAGE_REASONS } from '@/constants';
 import type { ResolveReturnInput } from '@/schemas';
 import { resolveStockReturn } from '@/services';
@@ -57,10 +57,13 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
   const handleOpenDamaged = useCallback(() => setIsDamagedOpen(true), []);
   const handleCloseDamaged = useCallback(() => setIsDamagedOpen(false), []);
   const handleReasonChange = useCallback(
-    (event: React.ChangeEvent<HTMLSelectElement>) =>
-      setReasonCode(event.target.value as DamageReason),
+    (value: string) => setReasonCode(value as DamageReason),
     [],
   );
+  const reasonOptions = RETURN_DAMAGE_REASONS.map(code => ({
+    value: code,
+    label: t(`reasons.${code}`),
+  }));
   const handleNoteChange = useCallback(
     (event: React.ChangeEvent<HTMLTextAreaElement>) =>
       setNote(event.target.value),
@@ -119,27 +122,23 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
 
       {canEdit && isDamagedOpen && (
         <div className="flex flex-col gap-sm">
-          <label className="flex flex-col gap-xs text-md">
-            {t('reason')}
-            <select
+          <div className="flex flex-col gap-md">
+            <Text>{t('reason')}</Text>
+            <Select
+              aria-label={t('reason')}
               value={reasonCode}
               onChange={handleReasonChange}
-              className="rounded-md border border-border bg-background px-sm py-xs"
-            >
-              {RETURN_DAMAGE_REASONS.map(code => (
-                <option key={code} value={code}>
-                  {t(`reasons.${code}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={reasonOptions}
+              className="w-full sm:w-72"
+            />
+          </div>
           {needsNote && (
-            <label className="flex flex-col gap-xs text-md">
+            <label className="flex w-full flex-col gap-md text-md sm:w-72">
               {t('note')}
               <textarea
                 value={note}
                 onChange={handleNoteChange}
-                className="rounded-md border border-border bg-background px-sm py-xs"
+                className="w-full rounded-md border border-border bg-background px-sm py-xs"
               />
             </label>
           )}
