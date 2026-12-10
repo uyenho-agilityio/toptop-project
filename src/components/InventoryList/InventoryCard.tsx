@@ -9,6 +9,7 @@ import {
   ItemPrice,
   ItemReorderLevel,
   ItemStatus,
+  ItemStock,
   ItemVariant,
   NotAvailable,
 } from './ItemCells';
@@ -18,6 +19,7 @@ type InventoryCardProps = {
   canEdit: boolean;
   onEdit: (item: InventoryItemView) => void;
   onToggle: (item: InventoryItemView) => void;
+  onEnterStock: (item: InventoryItemView) => void;
 };
 
 // One item on a phone (below md): the same values as the table row, stacked with their
@@ -27,6 +29,7 @@ export const InventoryCard = ({
   canEdit,
   onEdit,
   onToggle,
+  onEnterStock,
 }: InventoryCardProps) => {
   const t = useTranslations('Inventory.columns');
   return (
@@ -58,7 +61,7 @@ export const InventoryCard = ({
         </dd>
         <dt className="text-muted-foreground">{t('stock')}</dt>
         <dd>
-          <NotAvailable />
+          <ItemStock item={item} canEnter={canEdit} onEnter={onEnterStock} />
         </dd>
         <dt className="text-muted-foreground">{t('reorderLevel')}</dt>
         <dd>

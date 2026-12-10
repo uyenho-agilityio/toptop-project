@@ -96,13 +96,51 @@ describe('InventoryList', () => {
     expect(screen.getAllByText('Ao').length).toBeGreaterThan(0);
   });
 
-  it('should show "Not available yet" for stock and the main supplier, never 0', () => {
+  it('should show "Not available yet" for the main supplier, which the ledger does not hold', () => {
     renderList();
 
     expect(
       screen.getAllByText('Not available yet').length,
     ).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText('0')).toBeNull();
+  });
+
+  it('should show "Opening stock not entered" with an "Enter stock" button for an Admin', () => {
+    renderList({ canEdit: true });
+
+    expect(
+      screen.getAllByText('Opening stock not entered').length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole('button', { name: 'Enter stock' }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('should show no "Enter stock" button to a User', () => {
+    renderList({ canEdit: false });
+
+    expect(screen.queryByRole('button', { name: 'Enter stock' })).toBeNull();
+  });
+
+  it('should show the stock of an item whose opening stock is entered', () => {
+    renderList({
+      page: pageOf([{ ...shirt, openingStockEntered: true, stock: 12 }]),
+    });
+
+    expect(screen.getAllByText('12').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Enter stock' })).toBeNull();
+  });
+
+  it('should warn of the amount sold beyond stock instead of a negative figure', () => {
+    renderList({
+      page: pageOf([
+        { ...shirt, openingStockEntered: true, stock: 0, beyondStock: 3 },
+      ]),
+    });
+
+    expect(
+      screen.getAllByText('Sold 3 beyond stock, check the count').length,
+    ).toBeGreaterThan(0);
   });
 
   it('should show the selling price in VND and "Not entered" when there is none', () => {

@@ -12,6 +12,7 @@ import type {
   InventoryListPage,
 } from '@/types';
 import { cn } from '@/utils';
+import { StockEntryDialog } from '@/components/StockEntryDialog';
 import { InventoryCard } from './InventoryCard';
 import { InventoryFilters } from './InventoryFilters';
 import { InventoryRow } from './InventoryRow';
@@ -43,6 +44,8 @@ export const InventoryList = ({
     item: null,
   });
   const [isToggleFailed, setIsToggleFailed] = useState(false);
+  // The item whose opening stock or count the Admin is entering (T-72); null when closed.
+  const [stockItem, setStockItem] = useState<InventoryItemView | null>(null);
 
   const handleAddClick = useCallback(
     () => setDialog({ isOpen: true, item: null }),
@@ -60,6 +63,14 @@ export const InventoryList = ({
     setDialog({ isOpen: false, item: null });
     router.refresh();
   }, [router]);
+  const handleEnterStock = useCallback(
+    (item: InventoryItemView) => setStockItem(item),
+    [],
+  );
+  const handleStockDialogOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) setStockItem(null);
+  }, []);
+  const handleStockSaved = useCallback(() => router.refresh(), [router]);
   const handleToggleItem = useCallback(
     async (item: InventoryItemView) => {
       setIsToggleFailed(false);
@@ -153,6 +164,7 @@ export const InventoryList = ({
                     canEdit={canEdit}
                     onEdit={handleEditItem}
                     onToggle={handleToggle}
+                    onEnterStock={handleEnterStock}
                   />
                 ))}
               </tbody>
@@ -167,6 +179,7 @@ export const InventoryList = ({
                   canEdit={canEdit}
                   onEdit={handleEditItem}
                   onToggle={handleToggle}
+                  onEnterStock={handleEnterStock}
                 />
               </li>
             ))}
@@ -182,6 +195,15 @@ export const InventoryList = ({
           onOpenChange={handleDialogOpenChange}
           onSaved={handleSaved}
           canChangeWindow={canEdit}
+        />
+      )}
+
+      {canEdit && stockItem && (
+        <StockEntryDialog
+          isOpen
+          skuId={stockItem.id}
+          onOpenChange={handleStockDialogOpenChange}
+          onSaved={handleStockSaved}
         />
       )}
     </div>

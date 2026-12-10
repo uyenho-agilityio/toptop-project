@@ -8,6 +8,7 @@ import {
   ItemPrice,
   ItemReorderLevel,
   ItemStatus,
+  ItemStock,
   ItemVariant,
   NotAvailable,
 } from './ItemCells';
@@ -17,6 +18,7 @@ type InventoryRowProps = {
   canEdit: boolean;
   onEdit: (item: InventoryItemView) => void;
   onToggle: (item: InventoryItemView) => void;
+  onEnterStock: (item: InventoryItemView) => void;
 };
 
 // One item in the table (md and wider): the nine columns of T-64, then the Admin's
@@ -26,6 +28,7 @@ export const InventoryRow = ({
   canEdit,
   onEdit,
   onToggle,
+  onEnterStock,
 }: InventoryRowProps) => (
   <tr className="border-border align-top border-b last:border-b-0">
     <td className="px-lg py-md font-medium">{item.name}</td>
@@ -47,7 +50,7 @@ export const InventoryRow = ({
       <NotAvailable />
     </td>
     <td className="px-md py-md">
-      <NotAvailable />
+      <ItemStock item={item} canEnter={canEdit} onEnter={onEnterStock} />
     </td>
     <td className="px-md py-md">
       <ItemReorderLevel item={item} />

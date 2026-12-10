@@ -624,7 +624,10 @@
     "tabs": {
       "items": "Items",
       "platform": "Platform products"
-    }
+    },
+    "stockNotEntered": "Opening stock not entered",
+    "enterStock": "Enter stock",
+    "beyondStock": "Sold {count} beyond stock, check the count"
   },
   "Suppliers": {
     "title": "Suppliers",

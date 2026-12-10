@@ -5,6 +5,7 @@ import {
   asc,
   eq,
   ilike,
+  inArray,
   isNull,
   ne,
   or,
@@ -28,7 +29,12 @@ import type {
   InventoryListFilter,
   InventoryListPage,
 } from '@/types';
-import { escapeLikePattern, generateSkuCode, itemVariantText } from '@/utils';
+import {
+  displayStock,
+  escapeLikePattern,
+  generateSkuCode,
+  itemVariantText,
+} from '@/utils';
 import { recordChange } from './change-log';
 import {
   isUniqueViolation,
@@ -42,6 +48,7 @@ import {
   productCategory,
   sku,
   skuPurchaseUnit,
+  stockMovement,
 } from './database/tables';
 import { assertAdmin, canOpenModule } from './module-access';
 
@@ -120,34 +127,72 @@ const selectItems = (context: Context, conditions: (SQL | undefined)[]) =>
 
 type ItemRow = Awaited<ReturnType<typeof selectItems>>[number];
 
-// The view the list and the API send. Stock and the main supplier are not known yet
-// (T-72, T-76), so they are null, and the item has no opening stock until the ledger
-// exists. No purchase money is ever part of it (Q-PERM-1).
-const toView = (row: ItemRow): InventoryItemView => ({
-  id: row.id,
-  productId: row.productId,
-  name: row.productName,
-  variant: itemVariantText(row.optionValues),
-  code: row.code,
-  categoryId: row.categoryId ?? null,
-  categoryName: row.categoryName ?? null,
-  unit: row.unit,
-  sellingPrice: row.salePrice ?? null,
-  mainSupplierName: null,
-  stock: null,
-  reorderLevel: row.manualReorderLevel ?? null,
-  status: row.status as InventoryItemStatus,
-  openingStockEntered: false,
-  trackingMode: row.trackingMode as TrackingMode,
-  optionNames: [...row.optionNames],
-  optionValues: [...row.optionValues],
-  purchaseUnit:
-    row.purchaseUnitName && row.purchaseUnitFactor
-      ? { name: row.purchaseUnitName, factor: row.purchaseUnitFactor }
-      : null,
-  leadTimeDays: row.leadTimeDays ?? null,
-  safetyStock: row.safetyStock,
-});
+// The ledger of one item: its sum, and whether a stock count (its opening stock) was posted
+// (T-72, Q-STK-2, Q-STK-7).
+type LedgerFigure = { total: number; counted: boolean };
+
+// The view the list and the API send. The main supplier is not known yet (T-76), so it is
+// null. Stock comes from the ledger: null until the opening stock is entered, and never
+// negative (P-STK-1). No purchase money is ever part of it (Q-PERM-1).
+const toView = (row: ItemRow, ledger?: LedgerFigure): InventoryItemView => {
+  const counted = ledger?.counted ?? false;
+  const displayed = displayStock(ledger?.total ?? 0);
+  return {
+    id: row.id,
+    productId: row.productId,
+    name: row.productName,
+    variant: itemVariantText(row.optionValues),
+    code: row.code,
+    categoryId: row.categoryId ?? null,
+    categoryName: row.categoryName ?? null,
+    unit: row.unit,
+    sellingPrice: row.salePrice ?? null,
+    mainSupplierName: null,
+    stock: counted ? displayed.shown : null,
+    beyondStock: counted ? displayed.beyondStock : 0,
+    reorderLevel: row.manualReorderLevel ?? null,
+    status: row.status as InventoryItemStatus,
+    openingStockEntered: counted,
+    trackingMode: row.trackingMode as TrackingMode,
+    optionNames: [...row.optionNames],
+    optionValues: [...row.optionValues],
+    purchaseUnit:
+      row.purchaseUnitName && row.purchaseUnitFactor
+        ? { name: row.purchaseUnitName, factor: row.purchaseUnitFactor }
+        : null,
+    leadTimeDays: row.leadTimeDays ?? null,
+    safetyStock: row.safetyStock,
+  };
+};
+
+// The ledger figures of the given items, read in one query (T-72). An item with no line has
+// no entry in the map.
+const ledgerOf = async (
+  context: BusinessContext,
+  skuIds: string[],
+): Promise<Map<string, LedgerFigure>> => {
+  if (skuIds.length === 0) return new Map();
+  const rows = await context.tx
+    .select({
+      skuId: stockMovement.skuId,
+      total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+      counted: sql<boolean>`bool_or(${stockMovement.movementType} = 'count')`,
+    })
+    .from(stockMovement)
+    .where(
+      and(
+        eq(stockMovement.businessId, context.businessId),
+        inArray(stockMovement.skuId, skuIds),
+      ),
+    )
+    .groupBy(stockMovement.skuId);
+  return new Map(
+    rows.map(row => [
+      row.skuId,
+      { total: Number(row.total), counted: Boolean(row.counted) },
+    ]),
+  );
+};
 
 // Keeps the variant values within the product's variant names (Q-CAT-3).
 const assertValuesFit = (
@@ -583,10 +628,12 @@ export const listInventoryItems = (
     if (filter.pending) conditions.push(eq(sku.status, 'draft'));
 
     const rows = await selectItems(context, conditions);
-    // "Opening stock not entered" needs the stock ledger (T-72); until then no item
-    // has an opening stock, so the filter keeps them all.
+    const ledger = await ledgerOf(
+      context,
+      rows.map(row => row.id),
+    );
     const items = rows
-      .map(toView)
+      .map(row => toView(row, ledger.get(row.id)))
       .filter(item => !filter.noStock || !item.openingStockEntered);
 
     const categories = await context.tx

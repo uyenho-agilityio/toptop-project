@@ -624,7 +624,10 @@
     "tabs": {
       "items": "Hàng hóa",
       "platform": "Sản phẩm sàn"
-    }
+    },
+    "stockNotEntered": "Chưa nhập tồn đầu",
+    "enterStock": "Nhập tồn",
+    "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê"
   },
   "Suppliers": {
     "title": "Nhà cung cấp",

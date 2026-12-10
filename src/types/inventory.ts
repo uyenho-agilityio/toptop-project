@@ -18,7 +18,10 @@ export type InventoryItemView = {
   /** Selling price in whole VND; null when the Admin has not entered one. */
   sellingPrice: number | null;
   mainSupplierName: string | null;
+  /** Shown stock (never negative); null until the Admin enters the opening stock (T-72). */
   stock: number | null;
+  /** Amount sold beyond stock, shown as a warning (P-STK-1); absent means none. */
+  beyondStock?: number;
   /** The manual reorder level; null when none is set. */
   reorderLevel: number | null;
   status: InventoryItemStatus;
