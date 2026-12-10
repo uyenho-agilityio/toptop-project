@@ -18,3 +18,5 @@ export const lotInputSchema = z
         message: 'Manufacturing date must not be after the expiry date',
       });
   });
+
+export type LotInput = z.input<typeof lotInputSchema>;

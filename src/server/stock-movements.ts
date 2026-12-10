@@ -63,7 +63,7 @@ const requireAdmin = async (context: BusinessContext) => {
 };
 
 // The Business's default location, created when it is missing (Q-STK-1).
-const defaultLocationId = async (context: BusinessContext) => {
+export const defaultLocationId = async (context: BusinessContext) => {
   const [existing] = await context.tx
     .select({ id: stockLocation.id })
     .from(stockLocation)
@@ -88,7 +88,7 @@ const defaultLocationId = async (context: BusinessContext) => {
 };
 
 // The sum of the ledger lines of one item: the stock figure (Q-STK-2).
-const stockIn = async (context: BusinessContext, skuId: string) => {
+export const stockIn = async (context: BusinessContext, skuId: string) => {
   const [row] = await context.tx
     .select({
       total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,

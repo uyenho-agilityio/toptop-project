@@ -1144,6 +1144,41 @@ export const stockLocation = pgTable(
   ],
 );
 
+// A lot of a lot-tracked item (T-67, spec m3-inventory Q-TRK-2). The lot's quantity is the
+// sum of the ledger lines that point at it (`lot_id`); the lot row only holds its details.
+export const stockLot = pgTable(
+  'stock_lot',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    skuId: uuid().notNull(),
+    lotCode: text().notNull(),
+    expiresOn: date({ mode: 'string' }).notNull(),
+    manufacturedOn: date({ mode: 'string' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    unique('stock_lot_business_id_id_key').on(table.businessId, table.id),
+    uniqueIndex('stock_lot_business_sku_code_key').on(
+      table.businessId,
+      table.skuId,
+      sql`lower(${table.lotCode})`,
+    ),
+    check(
+      'stock_lot_code_check',
+      sql`char_length(${table.lotCode}) between 1 and 40`,
+    ),
+    businessIsolation('stock_lot_business_isolation'),
+  ],
+);
+
 // The stock ledger (T-72, spec m3-inventory Q-STK-2, Q-STK-4). An append-only list of
 // signed lines: the stock figure is their sum. The app role may only read and insert
 // (no update, no delete), so a posted line is never changed; a mistake is fixed by an
@@ -1167,6 +1202,8 @@ export const stockMovement = pgTable(
     // The day the movement takes effect (Q-STK-4 compares orders with it); defaults to today.
     effectiveDate: date({ mode: 'string' }).notNull(),
     reversesMovementId: uuid(),
+    // The lot a receipt or a split line belongs to (T-67); null for quantity-only stock.
+    lotId: uuid(),
     createdBy: text().notNull(),
     createdAt: createdAt(),
   },
@@ -1174,6 +1211,10 @@ export const stockMovement = pgTable(
     foreignKey({
       columns: [table.businessId, table.skuId],
       foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.lotId],
+      foreignColumns: [stockLot.businessId, stockLot.id],
     }).onDelete('restrict'),
     foreignKey({
       columns: [table.businessId, table.locationId],
@@ -1190,7 +1231,7 @@ export const stockMovement = pgTable(
     unique('stock_movement_business_id_id_key').on(table.businessId, table.id),
     check(
       'stock_movement_type_check',
-      sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment')`,
+      sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment', 'lot_split')`,
     ),
     businessIsolation('stock_movement_business_isolation'),
   ],
