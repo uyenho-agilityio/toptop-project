@@ -39,7 +39,4 @@ ALTER TABLE "stock_location" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "stock_movement" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 -- The ledger is append-only: the app role reads and inserts only (T-72, Q-STK-2).
 GRANT SELECT, INSERT ON "stock_movement" TO toptop_app;--> statement-breakpoint
-GRANT SELECT, INSERT, UPDATE ON "stock_location" TO toptop_app;--> statement-breakpoint
--- One hidden default location for every Business that exists today (Q-STK-1).
-INSERT INTO "stock_location" ("business_id", "name", "is_default")
-SELECT "id", 'Default', true FROM "organization";
+GRANT SELECT, INSERT, UPDATE ON "stock_location" TO toptop_app;
