@@ -1,3 +1,5 @@
+import { ORDER_STOCK_FLAGS, type OrderStockFlags } from '@/constants';
+
 // The stock an imported order line moves (spec m3-inventory Q-STK-3, Q-STK-5; design Q4).
 // Pure: the import writes what this returns, in the same transaction.
 //
@@ -34,16 +36,22 @@ export type OrderStockMovement = {
   waiting: number;
 };
 
-const SHIPPED_STATUSES = ['shipping', 'completed'];
+const NO_FLAGS: OrderStockFlags = {
+  cancelled: false,
+  shipped: false,
+  lost: false,
+};
+const flagsOf = (status: string | null): OrderStockFlags =>
+  (status !== null && ORDER_STOCK_FLAGS[status]) || NO_FLAGS;
 
-export const planOrderStock = (input: OrderStockInput): OrderStockMovement[] => {
-  const isCancelled = input.status === 'cancelled';
-  const wasShipped =
-    input.previousStatus !== null &&
-    SHIPPED_STATUSES.includes(input.previousStatus);
-  const isCancelledBeforeShipment = isCancelled && !wasShipped;
+export const planOrderStock = (
+  input: OrderStockInput,
+): OrderStockMovement[] => {
+  const current = flagsOf(input.status);
+  const previous = flagsOf(input.previousStatus);
+  const isCancelledBeforeShipment = current.cancelled && !previous.shipped;
   const isAfterShipmentLoss =
-    input.status === 'returned' || (isCancelled && wasShipped);
+    current.lost || (current.cancelled && previous.shipped);
 
   return input.components.map(component => {
     const target = isCancelledBeforeShipment
@@ -53,10 +61,9 @@ export const planOrderStock = (input: OrderStockInput): OrderStockMovement[] => 
 
     // A returned quantity that is given counts; when it is empty, the whole line counts
     // for a return or a cancellation after shipment.
-    const waiting =
-      isCancelledBeforeShipment
-        ? 0
-        : input.returnedQuantity > 0
+    const waiting = isCancelledBeforeShipment
+      ? 0
+      : input.returnedQuantity > 0
         ? input.returnedQuantity * component.quantity
         : isAfterShipmentLoss
           ? input.quantity * component.quantity

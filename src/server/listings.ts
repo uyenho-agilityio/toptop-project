@@ -18,6 +18,7 @@ import {
 } from './database';
 import { assertAdmin } from './module-access';
 import { listing, listingComponent, product, sku } from './database/tables';
+import { applyPendingForListing } from './order-stock';
 import { freeGeneratedCode } from './inventory-items';
 
 // Platform products from imported orders (T-65, spec m3-catalog, Q-MAP-3, Q-MAP-4,
@@ -181,7 +182,12 @@ export const confirmListings = (
 
     for (const listingId of input.listingIds) {
       const [pending] = await tx
-        .select({ status: listing.status, name: listing.name })
+        .select({
+          status: listing.status,
+          name: listing.name,
+          shopId: listing.shopId,
+          platformSkuId: listing.platformSkuId,
+        })
         .from(listing)
         .where(
           and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
@@ -277,6 +283,12 @@ export const confirmListings = (
         .where(
           and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
         );
+      // The orders already imported for this product deduct now (T-73, Q-STK-3).
+      await applyPendingForListing(
+        context,
+        pending.shopId,
+        pending.platformSkuId,
+      );
     }
   });
 

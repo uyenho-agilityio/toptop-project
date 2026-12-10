@@ -650,6 +650,8 @@ export const orderLine = pgTable(
       table.salesOrderId,
       table.lineNo,
     ),
+    // Target of the composite foreign keys from stock_movement and stock_return (T-73).
+    unique('order_line_business_id_id_key').on(table.businessId, table.id),
     check('order_line_quantity_check', sql`${table.quantity} > 0`),
     check(
       'order_line_amounts_check',
@@ -1155,6 +1157,8 @@ export const stockMovement = pgTable(
       .references(() => organization.id, { onDelete: 'restrict' }),
     skuId: uuid().notNull(),
     locationId: uuid().notNull(),
+    // The platform order line a sale, cancellation or return came from (T-73); null for a hand-entered line.
+    orderLineId: uuid(),
     movementType: text().notNull(),
     // Signed, in stock units. A count line holds the difference to the counted figure.
     quantity: integer().notNull(),
@@ -1179,11 +1183,58 @@ export const stockMovement = pgTable(
       columns: [table.businessId, table.reversesMovementId],
       foreignColumns: [table.businessId, table.id],
     }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.orderLineId],
+      foreignColumns: [orderLine.businessId, orderLine.id],
+    }).onDelete('restrict'),
     unique('stock_movement_business_id_id_key').on(table.businessId, table.id),
     check(
       'stock_movement_type_check',
       sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment')`,
     ),
     businessIsolation('stock_movement_business_isolation'),
+  ],
+);
+
+// A return waiting for receipt (T-73, spec m3-inventory Q-STK-5, P-STK-2). The deduction
+// stays until the Admin chooses Sellable, which posts a return line. One open row per order
+// line and SKU; the state moves once, from awaiting to a choice.
+export const stockReturn = pgTable(
+  'stock_return',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    orderLineId: uuid().notNull(),
+    skuId: uuid().notNull(),
+    quantity: integer().notNull(),
+    state: text().notNull().default('awaiting'),
+    reasonCode: text(),
+    note: text(),
+    resolvedBy: text(),
+    resolvedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.orderLineId],
+      foreignColumns: [orderLine.businessId, orderLine.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    unique('stock_return_business_id_id_key').on(table.businessId, table.id),
+    uniqueIndex('stock_return_open_key')
+      .on(table.businessId, table.orderLineId, table.skuId)
+      .where(sql`${table.state} = 'awaiting'`),
+    check(
+      'stock_return_state_check',
+      sql`${table.state} in ('awaiting', 'sellable', 'damaged', 'not_received')`,
+    ),
+    check('stock_return_quantity_check', sql`${table.quantity} > 0`),
+    businessIsolation('stock_return_business_isolation'),
   ],
 );

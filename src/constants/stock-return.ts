@@ -21,3 +21,18 @@ export const RETURN_DAMAGE_REASONS = [
   'expired',
   'other',
 ] as const;
+
+// How each order status moves stock (T-73, spec m3-inventory Q-STK-5). Read by the stock
+// rule only; the valid-order rule for metrics stays in the metrics engine.
+export type OrderStockFlags = {
+  cancelled: boolean;
+  shipped: boolean;
+  lost: boolean;
+};
+export const ORDER_STOCK_FLAGS: Record<string, OrderStockFlags> = {
+  to_ship: { cancelled: false, shipped: false, lost: false },
+  shipping: { cancelled: false, shipped: true, lost: false },
+  completed: { cancelled: false, shipped: true, lost: false },
+  cancelled: { cancelled: true, shipped: false, lost: false },
+  returned: { cancelled: false, shipped: true, lost: true },
+};
