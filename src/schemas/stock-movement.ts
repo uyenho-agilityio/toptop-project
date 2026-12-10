@@ -4,6 +4,7 @@ import {
   OTHER_REASON,
   STOCK_MOVEMENT_REASONS,
 } from '@/constants';
+import { lotDetailsSchema } from './lot';
 
 // A movement the Admin enters by hand (T-72, spec m3-inventory). A count's quantity is the
 // counted figure (zero or more); every other type's quantity is a non-zero whole number,
@@ -21,6 +22,8 @@ export const manualMovementInputSchema = z
     quantity: z.number().int(),
     reasonCode: z.enum(STOCK_MOVEMENT_REASONS).optional(),
     note: z.string().trim().optional(),
+    // The lot a receipt goes into, for a product tracked by lot (T-67).
+    lot: lotDetailsSchema.optional(),
     effectiveDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -38,6 +41,12 @@ export const manualMovementInputSchema = z
         });
       return;
     }
+    if (input.lot && input.movementType !== 'receipt')
+      context.addIssue({
+        code: 'custom',
+        path: ['lot'],
+        message: 'Only a receipt goes into a lot.',
+      });
     if (input.quantity === 0)
       context.addIssue({
         code: 'custom',

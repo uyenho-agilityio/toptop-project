@@ -6,8 +6,13 @@ import {
   type StockMovementReason,
   type StockMovementType,
 } from '@/constants';
-import { manualMovementInputSchema, type ManualMovementInput } from '@/schemas';
+import {
+  manualMovementInputSchema,
+  type LotDetails,
+  type ManualMovementInput,
+} from '@/schemas';
 import type { BusinessScope, StockMovementView } from '@/types';
+import { generateLotCode } from '@/utils';
 import {
   withBusiness,
   type BusinessContext,
@@ -15,9 +20,11 @@ import {
 } from './database';
 import {
   orderLine,
+  product,
   salesOrder,
   sku,
   stockLocation,
+  stockLot,
   stockMovement,
 } from './database/tables';
 import { isAdmin } from './module-access';
@@ -155,6 +162,7 @@ const insertLine = async (
     note: string | null;
     effectiveDate: string;
     reversesMovementId: string | null;
+    lotId?: string | null;
   },
 ) => {
   const locationId = await defaultLocationId(context);
@@ -164,10 +172,66 @@ const insertLine = async (
       businessId: context.businessId,
       locationId,
       createdBy: context.userId,
+      lotId: null,
       ...line,
     })
     .returning();
   return toView(row);
+};
+
+// Whether the product of an item is tracked by lot (T-67, Q-TRK-1).
+const isLotTracked = async (context: BusinessContext, skuId: string) => {
+  const [row] = await context.tx
+    .select({ trackingMode: product.trackingMode })
+    .from(sku)
+    .innerJoin(
+      product,
+      and(
+        eq(product.businessId, sku.businessId),
+        eq(product.id, sku.productId),
+      ),
+    )
+    .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)))
+    .limit(1);
+  return row?.trackingMode === 'lot';
+};
+
+// The lot a receipt goes into (T-67, Q-TRK-2). A lot code is matched ignoring case; a new
+// code creates the lot, and a blank one is generated from the receiving day.
+const receiveIntoLot = async (
+  context: BusinessContext,
+  skuId: string,
+  lot: LotDetails,
+  receivedOn: string,
+): Promise<string> => {
+  const lotCode = lot.lotCode || generateLotCode(receivedOn);
+  const [existing] = await context.tx
+    .select({ id: stockLot.id, expiresOn: stockLot.expiresOn })
+    .from(stockLot)
+    .where(
+      and(
+        eq(stockLot.businessId, context.businessId),
+        eq(stockLot.skuId, skuId),
+        sql`lower(${stockLot.lotCode}) = lower(${lotCode})`,
+      ),
+    )
+    .limit(1);
+  if (existing) {
+    if (existing.expiresOn !== lot.expiresOn)
+      throw new StockMovementError(400, 'This lot has another expiry date');
+    return existing.id;
+  }
+  const [created] = await context.tx
+    .insert(stockLot)
+    .values({
+      businessId: context.businessId,
+      skuId,
+      lotCode,
+      expiresOn: lot.expiresOn,
+      manufacturedOn: lot.manufacturedOn ?? null,
+    })
+    .returning({ id: stockLot.id });
+  return created.id;
 };
 
 // The Admin posts a movement entered by hand. A count is stored as the difference to the
@@ -181,6 +245,11 @@ export const postManualMovement = (
     await requireAdmin(context);
     const parsed = manualMovementInputSchema.parse(input);
     await requireSku(context, parsed.skuId);
+    const lotTracked = await isLotTracked(context, parsed.skuId);
+    if (parsed.lot && !lotTracked)
+      throw new StockMovementError(400, 'This product is not tracked by lot');
+    if (lotTracked && parsed.movementType === 'receipt' && !parsed.lot)
+      throw new StockMovementError(400, 'Enter the lot and its expiry date');
 
     const quantity =
       parsed.movementType === 'count'
@@ -188,6 +257,14 @@ export const postManualMovement = (
           (await openOrderUnits(context, parsed.skuId)) -
           (await stockIn(context, parsed.skuId))
         : parsed.quantity;
+    const lotId = parsed.lot
+      ? await receiveIntoLot(
+          context,
+          parsed.skuId,
+          parsed.lot,
+          parsed.effectiveDate,
+        )
+      : null;
 
     return insertLine(context, {
       skuId: parsed.skuId,
@@ -197,6 +274,7 @@ export const postManualMovement = (
       note: parsed.note ?? null,
       effectiveDate: parsed.effectiveDate,
       reversesMovementId: null,
+      lotId,
     });
   });
 
