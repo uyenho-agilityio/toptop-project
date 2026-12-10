@@ -7,11 +7,11 @@ import {
 } from 'lucide-react';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import {
   ComingSoon,
   InventoryList,
+  InventoryTabs,
   MetricCard,
   PlatformProducts,
   SupplierList,
@@ -207,23 +207,20 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
       const rows = await loadPlatformListings(access.session.user.id, status);
       const items = page.items.filter(item => item.status === 'active');
       return (
-        <PlatformProducts
-          rows={rows}
-          status={status}
-          items={items}
-          canEdit={canEdit}
-        />
+        <>
+          <InventoryTabs active="platform" />
+          <PlatformProducts
+            rows={rows}
+            status={status}
+            items={items}
+            canEdit={canEdit}
+          />
+        </>
       );
     }
-    const t = await getTranslations('Inventory');
     return (
       <>
-        <Link
-          href="?view=platform&status=pending"
-          className="text-md font-medium underline"
-        >
-          {t('platformLink')}
-        </Link>
+        <InventoryTabs active="items" />
         <InventoryList page={page} filter={filter} canEdit={canEdit} />
       </>
     );

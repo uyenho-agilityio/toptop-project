@@ -1,4 +1,5 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformListingRow } from '@/types';
 import { renderWithIntl } from '../../__tests__/intl';
@@ -11,6 +12,7 @@ vi.mock('next/navigation', async importOriginal => ({
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 const pending: PlatformListingRow = {
@@ -29,6 +31,14 @@ const linked: PlatformListingRow = {
   variation: null,
   status: 'linked',
   items: [{ code: 'AO-01', quantity: 2 }],
+};
+
+const second: PlatformListingRow = {
+  ...pending,
+  id: 'listing-3',
+  platformSkuId: 'PLATFORM-42',
+  name: 'Vay do',
+  variation: null,
 };
 
 const items = [{ id: 'sku-1', code: 'AO-01', name: 'Ao so mi' }];
@@ -78,5 +88,38 @@ describe('PlatformProducts', () => {
     expect(
       screen.queryByRole('button', { name: 'Confirm' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('should confirm several pending products as single items in one request', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderWithIntl(
+      <PlatformProducts
+        rows={[pending, second]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Vay hoa' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Select Vay do' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Confirm selected (2)' }),
+    );
+
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Unit'), 'cai');
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body).toEqual({
+      action: 'single',
+      listingIds: ['listing-1', 'listing-3'],
+      components: [],
+      unit: 'cai',
+    });
   });
 });

@@ -13,6 +13,8 @@ type ConfirmProps = {
   isOpen: boolean;
   /** The platform product to confirm (pending) or to change (linked); null when closed. */
   row: PlatformListingRow | null;
+  /** Several pending products confirmed together as single items (Q6); empty for one product. */
+  bulkRows?: PlatformListingRow[];
   items: readonly ItemOption[];
   onOpenChange: (isOpen: boolean) => void;
   /** Called after a save, so the list can reload from the server. */
@@ -24,12 +26,14 @@ type Line = { skuId: string; quantity: string };
 
 const EMPTY_LINE: Line = { skuId: '', quantity: '1' };
 
-// Confirms a pending platform product (T-65, Q6): "Single item" with the unit of measure,
-// "Combo" with one or more items, or "Link to an existing item" with one item. A linked
-// product shows the same item lines to change its link (P-CAT-2).
+// Confirms pending platform products (T-65, Q6): "Single item" with the unit of measure,
+// "Combo" with one or more items, or "Link to an existing item" with one item. Several
+// pending products are confirmed together only as single items. A linked product shows the
+// same item lines to change its link (P-CAT-2).
 export const PlatformProductConfirm = ({
   isOpen,
   row,
+  bulkRows = [],
   items,
   onOpenChange,
   onSaved,
@@ -41,8 +45,14 @@ export const PlatformProductConfirm = ({
   const [failure, setFailure] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const isChange = row?.status === 'linked';
-  const effectiveAction: Action = isChange ? 'combo' : action;
+  const isBulk = bulkRows.length > 0;
+  const targets = isBulk ? bulkRows : row ? [row] : [];
+  const isChange = !isBulk && row?.status === 'linked';
+  const effectiveAction: Action = isBulk
+    ? 'single'
+    : isChange
+      ? 'combo'
+      : action;
 
   const actionOptions = [
     { value: 'single', label: t('single') },
@@ -71,7 +81,7 @@ export const PlatformProductConfirm = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!row) return;
+    if (targets.length === 0) return;
     setFailure(null);
 
     if (effectiveAction === 'single' && unit.trim() === '') {
@@ -100,17 +110,21 @@ export const PlatformProductConfirm = ({
 
     setIsSaving(true);
     try {
-      if (isChange) await changeListingLink(row.id, components);
+      if (isChange && row) await changeListingLink(row.id, components);
       else
         await confirmListings(
           effectiveAction === 'single'
             ? {
                 action: 'single',
-                listingIds: [row.id],
+                listingIds: targets.map(target => target.id),
                 components: [],
                 unit: unit.trim(),
               }
-            : { action: effectiveAction, listingIds: [row.id], components },
+            : {
+                action: effectiveAction,
+                listingIds: targets.map(target => target.id),
+                components,
+              },
         );
       onSaved();
     } catch {
@@ -126,18 +140,24 @@ export const PlatformProductConfirm = ({
         closeLabel={t('close')}
         className="max-h-dvh overflow-y-auto"
       >
-        {isOpen && row && (
+        {isOpen && targets.length > 0 && (
           <form
             onSubmit={handleSubmit}
             noValidate
             className="flex flex-col gap-lg"
           >
             <Text className="font-semibold">
-              {isChange ? t('changeTitle') : t('title')}
+              {isBulk
+                ? t('bulkTitle', { n: targets.length })
+                : isChange
+                  ? t('changeTitle')
+                  : t('title')}
             </Text>
-            <Text size="sm">{row.name}</Text>
+            <Text size="sm">
+              {targets.map(target => target.name).join(', ')}
+            </Text>
 
-            {!isChange && (
+            {!isChange && !isBulk && (
               <Select
                 aria-label={t('action')}
                 value={action}

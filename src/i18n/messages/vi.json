@@ -621,7 +621,10 @@
       "linkedWarning": "Mục này đang nằm trong liên kết sản phẩm sàn. Tắt mục sẽ đổi liên kết cho đơn mới.",
       "deactivateAnyway": "Vẫn tắt"
     },
-    "platformLink": "Sản phẩm sàn"
+    "tabs": {
+      "items": "Hàng hóa",
+      "platform": "Sản phẩm sàn"
+    }
   },
   "Suppliers": {
     "title": "Nhà cung cấp",
@@ -777,7 +780,9 @@
     "empty": "Chưa có sản phẩm sàn nào.",
     "confirm": "Xác nhận",
     "changeLink": "Đổi liên kết",
-    "sku": "SKU sàn"
+    "sku": "SKU sàn",
+    "select": "Chọn {name}",
+    "confirmSelected": "Xác nhận đã chọn ({n})"
   },
   "PlatformProductConfirm": {
     "title": "Xác nhận sản phẩm sàn",
@@ -796,6 +801,7 @@
     "close": "Đóng",
     "needUnit": "Nhập đơn vị tính.",
     "needItem": "Chọn mục và số lượng tối thiểu 1 cho mỗi dòng.",
-    "failed": "Không lưu được. Kiểm tra các dòng và thử lại."
+    "failed": "Không lưu được. Kiểm tra các dòng và thử lại.",
+    "bulkTitle": "Xác nhận {n} sản phẩm là hàng đơn lẻ"
   }
 }

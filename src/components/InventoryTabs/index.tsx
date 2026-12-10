@@ -1,0 +1,38 @@
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
+type InventoryTabsProps = {
+  /** The tab that is open: the items list or the platform products. */
+  active: 'items' | 'platform';
+};
+
+// The two tabs of the Inventory module (T-65): the items and the platform products that
+// link to them. Each tab is a link, so the page keeps its URL.
+export const InventoryTabs = ({ active }: InventoryTabsProps) => {
+  const t = useTranslations('Inventory.tabs');
+  const tabClass = (isActive: boolean) =>
+    `border-b-2 px-xs pb-xs text-md ${
+      isActive
+        ? 'border-primary font-semibold text-foreground'
+        : 'border-transparent text-muted-foreground'
+    }`;
+
+  return (
+    <nav className="mb-lg flex gap-lg border-b border-border">
+      <Link
+        href="/inventory"
+        aria-current={active === 'items' ? 'page' : undefined}
+        className={tabClass(active === 'items')}
+      >
+        {t('items')}
+      </Link>
+      <Link
+        href="/inventory?view=platform&status=pending"
+        aria-current={active === 'platform' ? 'page' : undefined}
+        className={tabClass(active === 'platform')}
+      >
+        {t('platform')}
+      </Link>
+    </nav>
+  );
+};

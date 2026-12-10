@@ -10,7 +10,9 @@ import { withBusiness } from '../database/scope';
 import {
   listing,
   listingComponent,
+  orderLine,
   product,
+  salesOrder,
   shop,
   sku,
 } from '../database/tables';
@@ -110,5 +112,71 @@ describe('changeListingLink', () => {
     expect(await linesOf('PLATFORM-20')).toEqual([
       { skuId: second, quantity: 2 },
     ]);
+  });
+
+  it('should leave an existing order line unchanged when the link changes', async () => {
+    const first = await seedItem('AO-03');
+    const second = await seedItem('AO-04');
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-21',
+          sellerSku: 'AO-03',
+          name: 'Ao',
+          variation: null,
+        },
+      ]),
+    );
+    const [linked] = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ id: listing.id })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'PLATFORM-21')),
+    );
+    const [order] = await withBusiness(
+      testDb.db,
+      adminA,
+      ({ tx, businessId }) =>
+        tx
+          .insert(salesOrder)
+          .values({
+            businessId,
+            shopId: shopA,
+            platformOrderId: 'ORDER-21',
+            orderTime: new Date('2026-12-01T02:00:00Z'),
+            status: 'completed',
+            sourceCode: 'import_file',
+          })
+          .returning({ id: salesOrder.id }),
+    );
+    await withBusiness(testDb.db, adminA, ({ tx, businessId }) =>
+      tx.insert(orderLine).values({
+        businessId,
+        salesOrderId: order.id,
+        lineNo: 1,
+        sku: 'PLATFORM-21',
+        quantity: 3,
+        unitPrice: 100000,
+        sourceCode: 'import_file',
+      }),
+    );
+
+    await changeListingLink(testDb.db, adminA, linked.id, [
+      { skuId: second, quantity: 2 },
+    ]);
+
+    const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          sku: orderLine.sku,
+          quantity: orderLine.quantity,
+          unitPrice: orderLine.unitPrice,
+        })
+        .from(orderLine),
+    );
+    expect(lines).toEqual([
+      { sku: 'PLATFORM-21', quantity: 3, unitPrice: 100000 },
+    ]);
+    expect(first).not.toBe(second);
   });
 });

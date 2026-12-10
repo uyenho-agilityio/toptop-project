@@ -621,7 +621,10 @@
       "linkedWarning": "This item is in a platform link. Deactivating it changes the link for new orders.",
       "deactivateAnyway": "Deactivate anyway"
     },
-    "platformLink": "Platform products"
+    "tabs": {
+      "items": "Items",
+      "platform": "Platform products"
+    }
   },
   "Suppliers": {
     "title": "Suppliers",
@@ -777,7 +780,9 @@
     "empty": "No platform products here yet.",
     "confirm": "Confirm",
     "changeLink": "Change link",
-    "sku": "Platform SKU"
+    "sku": "Platform SKU",
+    "select": "Select {name}",
+    "confirmSelected": "Confirm selected ({n})"
   },
   "PlatformProductConfirm": {
     "title": "Confirm platform product",
@@ -796,6 +801,7 @@
     "close": "Close",
     "needUnit": "Enter the unit of measure.",
     "needItem": "Choose an item and a quantity of at least 1 for every line.",
-    "failed": "Could not save. Check the lines and try again."
+    "failed": "Could not save. Check the lines and try again.",
+    "bulkTitle": "Confirm {n} products as single items"
   }
 }

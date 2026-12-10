@@ -31,16 +31,35 @@ export const PlatformProducts = ({
   const t = useTranslations('PlatformProducts');
   const router = useRouter();
   const [selected, setSelected] = useState<PlatformListingRow | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [isBulkOpen, setIsBulkOpen] = useState(false);
+  const isPickable = canEdit && status === 'pending';
+  const bulkRows = rows.filter(row => picked.includes(row.id));
 
   const handleOpen = useCallback(
     (row: PlatformListingRow) => setSelected(row),
     [],
   );
+  const handleTogglePick = useCallback(
+    (row: PlatformListingRow) =>
+      setPicked(current =>
+        current.includes(row.id)
+          ? current.filter(id => id !== row.id)
+          : [...current, row.id],
+      ),
+    [],
+  );
+  const handleOpenBulk = useCallback(() => setIsBulkOpen(true), []);
   const handleClose = useCallback((isOpen: boolean) => {
-    if (!isOpen) setSelected(null);
+    if (!isOpen) {
+      setSelected(null);
+      setIsBulkOpen(false);
+    }
   }, []);
   const handleSaved = useCallback(() => {
     setSelected(null);
+    setIsBulkOpen(false);
+    setPicked([]);
     router.refresh();
   }, [router]);
   const handleShowPending = useCallback(
@@ -72,6 +91,11 @@ export const PlatformProducts = ({
           {t('tabLinked')}
         </Button>
       </div>
+      {isPickable && bulkRows.length > 0 && (
+        <Button size="sm" onClick={handleOpenBulk}>
+          {t('confirmSelected', { n: bulkRows.length })}
+        </Button>
+      )}
       {rows.length === 0 ? (
         <Text size="sm">{t('empty')}</Text>
       ) : (
@@ -81,14 +105,18 @@ export const PlatformProducts = ({
               key={row.id}
               row={row}
               canEdit={canEdit}
+              isPickable={isPickable}
+              isPicked={picked.includes(row.id)}
               onOpen={handleOpen}
+              onTogglePick={handleTogglePick}
             />
           ))}
         </ul>
       )}
       <PlatformProductConfirm
-        isOpen={selected !== null}
+        isOpen={selected !== null || isBulkOpen}
         row={selected}
+        bulkRows={isBulkOpen ? bulkRows : []}
         items={items}
         onOpenChange={handleClose}
         onSaved={handleSaved}

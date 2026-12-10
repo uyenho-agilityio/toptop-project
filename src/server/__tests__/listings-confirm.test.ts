@@ -15,6 +15,7 @@ import {
   sku,
 } from '../database/tables';
 import { confirmListings, recordPlatformListings } from '../listings';
+import { member, user } from '../database/tables';
 
 // Confirming pending platform products (T-65, spec m3-catalog, Q-MAP-2, Q-MAP-4, Q6).
 // "Single item" keeps the draft item with the Admin's unit; "Combo" and "Link to an
@@ -146,6 +147,64 @@ describe('confirmListings: combo and link', () => {
     expect(codes.map(row => row.code).sort()).toEqual(['ITEM-A', 'ITEM-B']);
   });
 
+  it('should confirm a pending product from the backfill, which has no draft item yet', async () => {
+    const [backfilled] = await withBusiness(
+      testDb.db,
+      adminA,
+      ({ tx, businessId }) =>
+        tx
+          .insert(listing)
+          .values({
+            businessId,
+            shopId: shopA,
+            platformSkuId: 'PLATFORM-BF',
+            sellerSku: null,
+            name: 'Backfilled product',
+            variation: null,
+            status: 'pending',
+          })
+          .returning({ id: listing.id }),
+    );
+
+    await confirmListings(testDb.db, adminA, {
+      action: 'single',
+      listingIds: [backfilled.id],
+      components: [],
+      unit: 'hop',
+    });
+
+    expect((await listingStatus('PLATFORM-BF')).status).toBe('linked');
+    const lines = await linesOf(backfilled.id);
+    expect(lines).toHaveLength(1);
+    const [created] = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ unit: sku.unit, status: sku.status })
+        .from(sku)
+        .where(eq(sku.id, lines[0].skuId)),
+    );
+    expect(created).toEqual({ unit: 'hop', status: 'active' });
+  });
+
+  it('should remove the product row of the draft item when a combo replaces it', async () => {
+    const item = await seedItem('ITEM-D');
+    await recordPending('PLATFORM-13');
+    const pending = await listingStatus('PLATFORM-13');
+
+    await confirmListings(testDb.db, adminA, {
+      action: 'combo',
+      listingIds: [pending.id],
+      components: [{ skuId: item, quantity: 1 }],
+    });
+
+    const products = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ name: product.name })
+        .from(product)
+        .where(eq(product.name, 'Product PLATFORM-13')),
+    );
+    expect(products).toEqual([]);
+  });
+
   it('should link the pending product to one existing item in the quantity given', async () => {
     const item = await seedItem('ITEM-C');
     await recordPending('PLATFORM-12');
@@ -194,5 +253,35 @@ describe('confirmListings: combo and link', () => {
         unit: 'cai',
       }),
     ).rejects.toThrow();
+  });
+
+  it('should refuse a confirmation by a User of the Business', async () => {
+    await recordPending('PLATFORM-16');
+    const pending = await listingStatus('PLATFORM-16');
+    await testDb.client.exec('reset role;');
+    await testDb.db
+      .insert(user)
+      .values({ id: 'user-u', name: 'Minh', email: 'minh@example.com' });
+    await testDb.db.insert(member).values({
+      id: 'member-u',
+      organizationId: 'biz-a',
+      userId: 'user-u',
+      role: 'user',
+    });
+    await testDb.actAsApp();
+
+    await expect(
+      confirmListings(
+        testDb.db,
+        { businessId: 'biz-a', userId: 'user-u' },
+        {
+          action: 'single',
+          listingIds: [pending.id],
+          components: [],
+          unit: 'cai',
+        },
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+    expect((await listingStatus('PLATFORM-16')).status).toBe('pending');
   });
 });

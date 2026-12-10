@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { MANUAL_ENTRY_SOURCE_CODE } from '@/constants';
 import { manualEntryInputSchema } from '@/schemas';
@@ -19,6 +20,7 @@ import {
   user,
 } from '../database/tables';
 import { createManualEntry } from '../manual-entry';
+import { product, sku, listing, listingComponent } from '../database/tables';
 
 // Manual entry (T-40, spec m2-import-entry, Q-MAN-1, Q-DUP-1, Q-LOG-1). Every
 // test runs as the app role, so RLS is in force, as in production.
@@ -191,6 +193,116 @@ describe('createManualEntry: saving records', () => {
       netAmount: 285000,
       sourceCode: 'manual_entry',
     });
+  });
+});
+
+describe('createManualEntry: platform links (O1)', () => {
+  const seedItem = (code: string) =>
+    withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: `Item ${code}` })
+        .returning({ id: product.id });
+      const [item] = await tx
+        .insert(sku)
+        .values({
+          businessId,
+          productId: created.id,
+          code,
+          unit: 'cai',
+          status: 'active',
+        })
+        .returning({ id: sku.id });
+      return item.id;
+    });
+
+  it('should link a hand-entered line to the one item whose code it names, with the line quantity', async () => {
+    const itemId = await seedItem('AO-01');
+
+    await save(adminA, orderText());
+
+    const [link] = await rowsOf(tx =>
+      tx
+        .select({ id: listing.id, status: listing.status })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'AO-01')),
+    );
+    expect(link.status).toBe('linked');
+    const lines = await rowsOf(tx =>
+      tx
+        .select({
+          skuId: listingComponent.skuId,
+          quantity: listingComponent.quantity,
+        })
+        .from(listingComponent)
+        .where(eq(listingComponent.listingId, link.id)),
+    );
+    expect(lines).toEqual([{ skuId: itemId, quantity: 2 }]);
+  });
+
+  it('should keep a hand-entered line pending under the typed code when no item has that code', async () => {
+    await save(
+      adminA,
+      orderText({
+        lines: [
+          {
+            sku: 'LAMP-9',
+            productName: 'Den ban',
+            quantity: '1',
+            unitPrice: '90.000',
+            discount: '',
+          },
+        ],
+      }),
+    );
+
+    const [pending] = await rowsOf(tx =>
+      tx
+        .select({ status: listing.status, name: listing.name })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'LAMP-9')),
+    );
+    expect(pending).toEqual({ status: 'pending', name: 'Den ban' });
+  });
+
+  it('should not create a second listing when the same typed code is entered again', async () => {
+    await save(
+      adminA,
+      orderText({
+        lines: [
+          {
+            sku: 'LAMP-9',
+            productName: 'Den ban',
+            quantity: '1',
+            unitPrice: '90.000',
+            discount: '',
+          },
+        ],
+      }),
+    );
+    await save(
+      adminA,
+      orderText({
+        platformOrderId: '580124',
+        lines: [
+          {
+            sku: 'LAMP-9',
+            productName: 'Den ban',
+            quantity: '1',
+            unitPrice: '90.000',
+            discount: '',
+          },
+        ],
+      }),
+    );
+
+    const rows = await rowsOf(tx =>
+      tx
+        .select({ id: listing.id })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'LAMP-9')),
+    );
+    expect(rows).toHaveLength(1);
   });
 });
 

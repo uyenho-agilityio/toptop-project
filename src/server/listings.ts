@@ -39,6 +39,50 @@ const nameOf = (line: PlatformLine) =>
 // shop is kept as it is: a second import creates no item and no second listing. A new
 // product is linked to its item when P-CAT-1 allows it, counting the seller codes of the
 // whole batch, so two new products that share a code are both left pending.
+// A new platform product with no item yet: a draft item and a pending listing that holds it
+// as its one line, until the Admin confirms (Q-MAP-4).
+const addPendingListing = async (
+  context: BusinessContext,
+  shopId: string,
+  line: PlatformLine,
+) => {
+  const { tx, businessId } = context;
+  const code = await freeGeneratedCode(context);
+  const [created] = await tx
+    .insert(product)
+    .values({ businessId, name: nameOf(line) })
+    .returning({ id: product.id });
+  const [draft] = await tx
+    .insert(sku)
+    .values({
+      businessId,
+      productId: created.id,
+      code,
+      unit: LISTING_DRAFT_UNIT,
+      status: 'draft',
+    })
+    .returning({ id: sku.id });
+  const [pending] = await tx
+    .insert(listing)
+    .values({
+      businessId,
+      shopId,
+      platformSkuId: line.platformSkuId,
+      sellerSku: line.sellerSku,
+      name: nameOf(line),
+      variation: line.variation,
+      status: LISTING_STATUS_PENDING,
+    })
+    .returning({ id: listing.id });
+  // The draft item is the pending listing's one line, so confirming knows which item to keep or replace.
+  await tx.insert(listingComponent).values({
+    businessId,
+    listingId: pending.id,
+    skuId: draft.id,
+    quantity: 1,
+  });
+};
+
 export const recordPlatformListings = async (
   context: BusinessContext,
   shopId: string,
@@ -108,40 +152,7 @@ export const recordPlatformListings = async (
       continue;
     }
 
-    const code = await freeGeneratedCode(context);
-    const [created] = await tx
-      .insert(product)
-      .values({ businessId, name: nameOf(line) })
-      .returning({ id: product.id });
-    const [draft] = await tx
-      .insert(sku)
-      .values({
-        businessId,
-        productId: created.id,
-        code,
-        unit: LISTING_DRAFT_UNIT,
-        status: 'draft',
-      })
-      .returning({ id: sku.id });
-    const [pending] = await tx
-      .insert(listing)
-      .values({
-        businessId,
-        shopId,
-        platformSkuId: line.platformSkuId,
-        sellerSku: line.sellerSku,
-        name: nameOf(line),
-        variation: line.variation,
-        status: LISTING_STATUS_PENDING,
-      })
-      .returning({ id: listing.id });
-    // The draft item is the pending listing's one line, so confirming knows which item to keep or replace.
-    await tx.insert(listingComponent).values({
-      businessId,
-      listingId: pending.id,
-      skuId: draft.id,
-      quantity: 1,
-    });
+    await addPendingListing(context, shopId, line);
   }
 };
 
@@ -170,7 +181,7 @@ export const confirmListings = (
 
     for (const listingId of input.listingIds) {
       const [pending] = await tx
-        .select({ status: listing.status })
+        .select({ status: listing.status, name: listing.name })
         .from(listing)
         .where(
           and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
@@ -181,28 +192,75 @@ export const confirmListings = (
         throw new ListingError(409, 'Platform product is already linked');
 
       const draftLines = await tx
-        .select({ id: listingComponent.id, skuId: listingComponent.skuId })
+        .select({
+          id: listingComponent.id,
+          skuId: listingComponent.skuId,
+          productId: sku.productId,
+        })
         .from(listingComponent)
+        .innerJoin(sku, eq(sku.id, listingComponent.skuId))
         .where(eq(listingComponent.listingId, listingId));
 
       if (input.action === 'single') {
+        const unit = input.unit;
+        if (unit === undefined)
+          throw new ListingError(400, 'A single item needs a unit of measure');
         const [draftLine] = draftLines;
-        if (draftLine === undefined)
-          throw new ListingError(409, 'Platform product has no draft item');
-        await tx
-          .update(sku)
-          .set({ unit: input.unit, status: 'active' })
-          .where(
-            and(eq(sku.businessId, businessId), eq(sku.id, draftLine.skuId)),
-          );
+        if (draftLine === undefined) {
+          // A pending product from the pre-M3 backfill has no draft item yet: its item is
+          // created now, with the Admin's unit (T-65, Q3).
+          const code = await freeGeneratedCode(context);
+          const [created] = await tx
+            .insert(product)
+            .values({ businessId, name: pending.name })
+            .returning({ id: product.id });
+          const [item] = await tx
+            .insert(sku)
+            .values({
+              businessId,
+              productId: created.id,
+              code,
+              unit,
+              status: 'active',
+            })
+            .returning({ id: sku.id });
+          await tx.insert(listingComponent).values({
+            businessId,
+            listingId,
+            skuId: item.id,
+            quantity: 1,
+          });
+        } else {
+          await tx
+            .update(sku)
+            .set({ unit, status: 'active' })
+            .where(
+              and(eq(sku.businessId, businessId), eq(sku.id, draftLine.skuId)),
+            );
+        }
       } else {
         await tx
           .delete(listingComponent)
-          .where(eq(listingComponent.listingId, listingId));
-        for (const line of draftLines)
+          .where(
+            and(
+              eq(listingComponent.businessId, businessId),
+              eq(listingComponent.listingId, listingId),
+            ),
+          );
+        for (const line of draftLines) {
           await tx
             .delete(sku)
             .where(and(eq(sku.businessId, businessId), eq(sku.id, line.skuId)));
+          // The draft product has no other item once its draft item is gone (T-65, D2).
+          await tx
+            .delete(product)
+            .where(
+              and(
+                eq(product.businessId, businessId),
+                eq(product.id, line.productId),
+              ),
+            );
+        }
         await tx.insert(listingComponent).values(
           input.components.map(component => ({
             businessId,
@@ -255,7 +313,12 @@ export const changeListingLink = (
 
     await tx
       .delete(listingComponent)
-      .where(eq(listingComponent.listingId, listingId));
+      .where(
+        and(
+          eq(listingComponent.businessId, businessId),
+          eq(listingComponent.listingId, listingId),
+        ),
+      );
     await tx.insert(listingComponent).values(
       components.map(component => ({
         businessId,
@@ -308,3 +371,72 @@ export const listPlatformListings = (
         .map(line => ({ code: line.code, quantity: line.quantity })),
     }));
   });
+
+// Hand-entered order lines (T-65, O1): the code the Admin typed is the platform SKU ID. A code
+// that matches exactly one active item links to that item with the line quantity; any other
+// code stays pending under the typed code. A code already recorded for the shop is kept.
+export const recordTypedLines = async (
+  context: BusinessContext,
+  shopId: string,
+  lines: { code: string; name: string; quantity: number }[],
+) => {
+  const { tx, businessId } = context;
+
+  const known = new Set(
+    (
+      await tx
+        .select({ platformSkuId: listing.platformSkuId })
+        .from(listing)
+        .where(
+          and(eq(listing.businessId, businessId), eq(listing.shopId, shopId)),
+        )
+    ).map(row => row.platformSkuId),
+  );
+  const items = await tx
+    .select({ id: sku.id, code: sku.code })
+    .from(sku)
+    .where(and(eq(sku.businessId, businessId), ne(sku.status, 'inactive')));
+
+  const totals = new Map<string, { name: string; quantity: number }>();
+  for (const line of lines) {
+    const code = line.code.trim();
+    if (code === '' || known.has(code)) continue;
+    const total = totals.get(code);
+    totals.set(code, {
+      name: total?.name ?? line.name,
+      quantity: (total?.quantity ?? 0) + line.quantity,
+    });
+  }
+
+  for (const [code, total] of totals) {
+    const platform: PlatformLine = {
+      platformSkuId: code,
+      sellerSku: code,
+      name: total.name,
+      variation: null,
+    };
+    const matches = items.filter(item => item.code === code);
+    if (matches.length === 1) {
+      const [linked] = await tx
+        .insert(listing)
+        .values({
+          businessId,
+          shopId,
+          platformSkuId: code,
+          sellerSku: code,
+          name: nameOf(platform),
+          variation: null,
+          status: LISTING_STATUS_LINKED,
+        })
+        .returning({ id: listing.id });
+      await tx.insert(listingComponent).values({
+        businessId,
+        listingId: linked.id,
+        skuId: matches[0].id,
+        quantity: total.quantity,
+      });
+      continue;
+    }
+    await addPendingListing(context, shopId, platform);
+  }
+};

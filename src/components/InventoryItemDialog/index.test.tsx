@@ -282,9 +282,14 @@ describe('InventoryItemDialog', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
-        Response.json({ error: 'This item is in a platform link', reason: 'item-in-link' }, { status: 409 }),
+        Response.json(
+          { error: 'This item is in a platform link', reason: 'item-in-link' },
+          { status: 409 },
+        ),
       )
-      .mockResolvedValueOnce(Response.json({ ...savedItem, status: 'inactive' }));
+      .mockResolvedValueOnce(
+        Response.json({ ...savedItem, status: 'inactive' }),
+      );
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     const { onSaved } = renderDialog({ item: savedItem });
@@ -306,4 +311,3 @@ describe('InventoryItemDialog', () => {
     });
   });
 });
-

@@ -134,6 +134,41 @@ describe('sku draft removal', () => {
     expect(rows).toEqual([]);
   });
 
+  it('should keep a draft item that a platform product still refers to', async () => {
+    await withBusiness(testDb.db, adminB, ({ tx, businessId }) =>
+      tx.insert(listingComponent).values({
+        businessId,
+        listingId: listingB,
+        skuId: skuB,
+        quantity: 1,
+      }),
+    );
+
+    await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.delete(sku).where(eq(sku.id, skuB)),
+    );
+
+    const rows = await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.select().from(sku),
+    );
+    expect(rows.map(row => row.id)).toEqual([skuB]);
+  });
+
+  it('should keep a product that an item still refers to', async () => {
+    const [target] = await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.select({ productId: sku.productId }).from(sku).where(eq(sku.id, skuB)),
+    );
+
+    await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.delete(product).where(eq(product.id, target.productId)),
+    );
+
+    const rows = await withBusiness(testDb.db, adminB, ({ tx }) =>
+      tx.select({ id: product.id }).from(product),
+    );
+    expect(rows.map(row => row.id)).toContain(target.productId);
+  });
+
   it('should keep an active item when a delete is attempted', async () => {
     await withBusiness(testDb.db, adminB, ({ tx }) =>
       tx.update(sku).set({ status: 'active' }).where(eq(sku.id, skuB)),
