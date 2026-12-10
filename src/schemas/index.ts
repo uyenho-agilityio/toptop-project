@@ -19,3 +19,4 @@ export * from './product-attributes';
 export * from './listing';
 export * from './reorder';
 export * from './stock-movement';
+export * from './stock-return';
