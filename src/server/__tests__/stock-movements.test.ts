@@ -303,3 +303,25 @@ describe('postManualMovement with a lot (T-67)', () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 });
+
+describe('reverseMovement of a lot receipt (T-67)', () => {
+  it('should take the reversed quantity back out of the same lot', async () => {
+    await testDb.client.exec('reset role;');
+    await testDb.db
+      .update(product)
+      .set({ trackingMode: 'lot' })
+      .where(eq(product.id, PRODUCT_ID));
+    await testDb.actAsApp();
+    const original = await postManualMovement(testDb.db, adminA, {
+      ...receipt(6),
+      lot: { lotCode: 'LOT-R1', expiresOn: '2027-05-31' },
+    });
+
+    await reverseMovement(testDb.db, adminA, original.id, {
+      reasonCode: 'damaged_in_transit',
+    });
+
+    const [lot] = await listLots(testDb.db, adminA, SKU_ID);
+    expect(lot.quantity).toBe(0);
+  });
+});

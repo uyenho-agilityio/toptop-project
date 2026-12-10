@@ -12,6 +12,7 @@ CREATE TABLE "stock_lot" (
 );
 --> statement-breakpoint
 ALTER TABLE "stock_lot" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "stock_lot" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_type_check";--> statement-breakpoint
 ALTER TABLE "stock_movement" ADD COLUMN "lot_id" uuid;--> statement-breakpoint
 ALTER TABLE "stock_lot" ADD CONSTRAINT "stock_lot_business_id_organization_id_fk" FOREIGN KEY ("business_id") REFERENCES "public"."organization"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint

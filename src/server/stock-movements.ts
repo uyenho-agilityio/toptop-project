@@ -325,6 +325,7 @@ export const reverseMovement = (
       note: reason.note?.trim() || null,
       effectiveDate: localToday(new Date()),
       reversesMovementId: movementId,
+      lotId: original.lotId,
     });
   });
 

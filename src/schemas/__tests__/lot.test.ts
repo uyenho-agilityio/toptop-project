@@ -14,18 +14,31 @@ describe('lotInputSchema', () => {
   });
 
   it('should accept a lot without a code, since a code is generated when it is empty', () => {
-    const { lotCode: _lotCode, ...withoutCode } = lot;
-    expect(lotInputSchema.safeParse(withoutCode).success).toBe(true);
+    expect(
+      lotInputSchema.safeParse({
+        expiresOn: lot.expiresOn,
+        quantity: lot.quantity,
+      }).success,
+    ).toBe(true);
   });
 
   it('should accept a lot without a manufacturing date', () => {
-    const { manufacturedOn: _manufacturedOn, ...withoutManufacturing } = lot;
-    expect(lotInputSchema.safeParse(withoutManufacturing).success).toBe(true);
+    expect(
+      lotInputSchema.safeParse({
+        lotCode: lot.lotCode,
+        expiresOn: lot.expiresOn,
+        quantity: lot.quantity,
+      }).success,
+    ).toBe(true);
   });
 
   it('should refuse a lot without an expiry date', () => {
-    const { expiresOn: _expiresOn, ...withoutExpiry } = lot;
-    expect(lotInputSchema.safeParse(withoutExpiry).success).toBe(false);
+    expect(
+      lotInputSchema.safeParse({
+        lotCode: lot.lotCode,
+        quantity: lot.quantity,
+      }).success,
+    ).toBe(false);
   });
 
   it('should refuse a manufacturing date later than the expiry date', () => {
