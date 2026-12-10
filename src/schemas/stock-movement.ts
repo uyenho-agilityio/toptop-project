@@ -1,0 +1,61 @@
+import { z } from 'zod';
+import {
+  MANUAL_MOVEMENT_TYPES,
+  OTHER_REASON,
+  STOCK_MOVEMENT_REASONS,
+} from '@/constants';
+
+// A movement the Admin enters by hand (T-72, spec m3-inventory). A count's quantity is the
+// counted figure (zero or more); every other type's quantity is a non-zero whole number,
+// signed by the caller (receipt +, damage and other issue -, adjustment either sign).
+const localToday = (now: Date) => {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+const isOnOrBeforeToday = (date: string) => date <= localToday(new Date());
+
+export const manualMovementInputSchema = z
+  .object({
+    skuId: z.string().min(1),
+    movementType: z.enum(MANUAL_MOVEMENT_TYPES),
+    quantity: z.number().int(),
+    reasonCode: z.enum(STOCK_MOVEMENT_REASONS).optional(),
+    note: z.string().trim().optional(),
+    effectiveDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine(isOnOrBeforeToday, {
+        message: 'The date cannot be in the future.',
+      }),
+  })
+  .superRefine((input, context) => {
+    if (input.movementType === 'count') {
+      if (input.quantity < 0)
+        context.addIssue({
+          code: 'custom',
+          path: ['quantity'],
+          message: 'A count cannot be negative.',
+        });
+      return;
+    }
+    if (input.quantity === 0)
+      context.addIssue({
+        code: 'custom',
+        path: ['quantity'],
+        message: 'The quantity cannot be zero.',
+      });
+    if (!input.reasonCode)
+      context.addIssue({
+        code: 'custom',
+        path: ['reasonCode'],
+        message: 'Choose a reason.',
+      });
+    if (input.reasonCode === OTHER_REASON && !input.note)
+      context.addIssue({
+        code: 'custom',
+        path: ['note'],
+        message: 'Add a note for "Other".',
+      });
+  });
+
+export type ManualMovementInput = z.infer<typeof manualMovementInputSchema>;
