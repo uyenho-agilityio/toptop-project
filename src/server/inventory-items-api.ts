@@ -15,6 +15,7 @@ import {
   listInventoryItems,
   updateInventoryItem,
 } from './inventory-items';
+import { LotError } from './lots';
 import { ModuleAccessError } from './module-access';
 
 // The inventory item API (T-64). Each function runs for an account that has passed
@@ -30,6 +31,8 @@ const answer = async (run: () => Promise<Response>): Promise<Response> => {
     if (error instanceof InventoryItemError)
       return json({ error: error.message, reason: error.reason }, error.status);
     if (error instanceof ModuleAccessError)
+      return json({ error: error.message }, error.status);
+    if (error instanceof LotError)
       return json({ error: error.message }, error.status);
     throw error;
   }
