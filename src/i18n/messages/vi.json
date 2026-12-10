@@ -624,7 +624,10 @@
     "tabs": {
       "items": "Hàng hóa",
       "platform": "Sản phẩm sàn"
-    }
+    },
+    "stockNotEntered": "Chưa nhập tồn đầu",
+    "enterStock": "Nhập tồn",
+    "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê"
   },
   "Suppliers": {
     "title": "Nhà cung cấp",
@@ -828,5 +831,71 @@
     "windowReadOnly": "Chỉ quản trị viên được đổi khoảng thời gian này.",
     "saveFailed": "Không lưu được khoảng thời gian. Thử lại.",
     "loadFailed": "Không tải được điểm đặt hàng lại. Thử lại."
+  },
+  "StockEntry": {
+    "title": "Nhập tồn",
+    "description": "Ghi một phiếu cho sản phẩm này. Mỗi phiếu giữ lý do của nó.",
+    "movement": "Loại phiếu",
+    "types": {
+      "count": "Tồn đầu hoặc kiểm kê",
+      "receipt": "Nhập hàng",
+      "damage": "Hư hỏng",
+      "other_issue": "Xuất khác",
+      "adjustment": "Điều chỉnh"
+    },
+    "quantity": "Số lượng",
+    "countedQuantity": "Số lượng đếm được",
+    "direction": "Chiều điều chỉnh",
+    "increase": "Cộng vào tồn",
+    "decrease": "Trừ khỏi tồn",
+    "reason": "Lý do",
+    "reasons": {
+      "damaged_in_transit": "Hư hỏng khi vận chuyển",
+      "lost": "Thất lạc hoặc thiếu",
+      "found_on_recount": "Tìm thấy khi kiểm đếm",
+      "supplier_short": "Nhà cung cấp giao thiếu",
+      "expired": "Hết hạn hoặc không bán được",
+      "other": "Khác"
+    },
+    "note": "Ghi chú",
+    "date": "Ngày",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "saving": "Đang lưu",
+    "errors": {
+      "quantity": "Nhập số nguyên.",
+      "reasonCode": "Chọn một lý do.",
+      "note": "Nhập ghi chú cho \"Khác\".",
+      "effectiveDate": "Ngày không được ở tương lai.",
+      "save": "Chưa lưu được. Thử lại."
+    }
+  },
+  "StockHistory": {
+    "stock": "Tồn: {value}",
+    "beyond": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê",
+    "type": "Loại",
+    "allTypes": "Tất cả loại",
+    "from": "Từ ngày",
+    "date": "Ngày",
+    "quantity": "Số lượng",
+    "reason": "Lý do",
+    "actions": "Thao tác",
+    "empty": "Chưa có phiếu nào.",
+    "reverse": "Đảo",
+    "confirmReversal": "Xác nhận đảo",
+    "reversed": "Phiếu đảo",
+    "loadError": "Chưa tải được lịch sử.",
+    "reverseError": "Chưa đảo được phiếu này. Thử lại.",
+    "types": {
+      "count": "Tồn đầu hoặc kiểm kê",
+      "receipt": "Nhập hàng",
+      "sale": "Bán hàng",
+      "cancel_restock": "Hủy đơn, cộng lại",
+      "return_restock": "Trả hàng, cộng lại",
+      "damage": "Hư hỏng",
+      "other_issue": "Xuất khác",
+      "adjustment": "Điều chỉnh"
+    }
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Badge, Text } from '@/components/commons';
+import { Badge, Button, Text } from '@/components/commons';
 import type { InventoryItemView } from '@/types';
 import { itemStatusVariant } from '@/utils';
 import { useFormat } from '@/hooks';
@@ -52,6 +52,49 @@ export const ItemPrice = ({ item }: ItemValueProps) => {
     <Text as="span" size="sm" className="tabular-nums whitespace-nowrap">
       {formatMoney(item.sellingPrice)}
     </Text>
+  );
+};
+
+// The stock of one item (T-72). Until the Admin enters its opening stock, the cell says so
+// and offers "Enter stock" (Admin only); a negative ledger shows 0 and the amount beyond.
+export const ItemStock = ({
+  item,
+  canEnter,
+  onEnter,
+}: ItemValueProps & {
+  canEnter: boolean;
+  onEnter: (item: InventoryItemView) => void;
+}) => {
+  const t = useTranslations('Inventory');
+  if (!item.openingStockEntered)
+    return (
+      <div className="flex flex-col items-start gap-xs">
+        <Text as="span" size="xs" variant="muted">
+          {t('stockNotEntered')}
+        </Text>
+        {canEnter && (
+          <Button
+            size="sm"
+            variant="secondary"
+            fill="outline"
+            onClick={() => onEnter(item)}
+          >
+            {t('enterStock')}
+          </Button>
+        )}
+      </div>
+    );
+  return (
+    <div className="flex flex-col items-start gap-xs">
+      <Text as="span" size="sm" className="tabular-nums">
+        {item.stock ?? 0}
+      </Text>
+      {(item.beyondStock ?? 0) > 0 && (
+        <Text as="span" size="xs" variant="warning">
+          {t('beyondStock', { count: item.beyondStock ?? 0 })}
+        </Text>
+      )}
+    </div>
   );
 };
 

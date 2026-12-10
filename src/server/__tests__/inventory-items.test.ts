@@ -362,10 +362,37 @@ describe('listInventoryItems', () => {
     expect(pending.items.map(row => row.code)).toEqual(['QJ-01']);
   });
 
-  it('should keep every item for "opening stock not entered" until the stock ledger exists', async () => {
+  it('should keep only the items with no opening stock for "opening stock not entered"', async () => {
+    const [counted] = (await listInventoryItems(testDb.db, adminA)).items;
+    // Seeded as the superuser: a stock count on one item means its opening stock is entered.
+    await asSuperuser(`
+      insert into stock_location (business_id, name, is_default) values ('biz-a', 'Default', true);
+      insert into stock_movement (business_id, sku_id, location_id, movement_type, quantity, effective_date, created_by)
+        values ('biz-a', '${counted.id}', (select id from stock_location where business_id = 'biz-a'), 'count', 4, '2026-12-01', 'user-a');
+    `);
+
     const page = await listInventoryItems(testDb.db, adminA, { noStock: true });
 
-    expect(page.items).toHaveLength(3);
+    expect(page.items).toHaveLength(2);
+    expect(page.items.map(row => row.id)).not.toContain(counted.id);
+  });
+
+  it('should show the stock of a counted item, and the amount sold beyond stock as a warning', async () => {
+    const [item] = (await listInventoryItems(testDb.db, adminA)).items;
+    // A count of 4, then a sale of 6: the ledger is -2, shown as 0 with 2 beyond stock.
+    await asSuperuser(`
+      insert into stock_location (business_id, name, is_default) values ('biz-a', 'Default', true);
+      insert into stock_movement (business_id, sku_id, location_id, movement_type, quantity, effective_date, created_by)
+        values ('biz-a', '${item.id}', (select id from stock_location where business_id = 'biz-a'), 'count', 4, '2026-12-01', 'user-a'),
+               ('biz-a', '${item.id}', (select id from stock_location where business_id = 'biz-a'), 'sale', -6, '2026-12-02', 'user-a');
+    `);
+
+    const page = await listInventoryItems(testDb.db, adminA);
+    const row = page.items.find(line => line.id === item.id);
+
+    expect(row?.openingStockEntered).toBe(true);
+    expect(row?.stock).toBe(0);
+    expect(row?.beyondStock).toBe(2);
   });
 
   it('should give a User with the Inventory permission the list and never purchase money', async () => {

@@ -624,7 +624,10 @@
     "tabs": {
       "items": "Items",
       "platform": "Platform products"
-    }
+    },
+    "stockNotEntered": "Opening stock not entered",
+    "enterStock": "Enter stock",
+    "beyondStock": "Sold {count} beyond stock, check the count"
   },
   "Suppliers": {
     "title": "Suppliers",
@@ -828,5 +831,71 @@
     "windowReadOnly": "Only an Admin can change the window.",
     "saveFailed": "The window could not be saved. Try again.",
     "loadFailed": "The reorder point could not be loaded. Try again."
+  },
+  "StockEntry": {
+    "title": "Enter stock",
+    "description": "Record a movement for this item. Each movement keeps its reason.",
+    "movement": "Movement",
+    "types": {
+      "count": "Opening stock or count",
+      "receipt": "Receipt",
+      "damage": "Damage",
+      "other_issue": "Other issue",
+      "adjustment": "Adjustment"
+    },
+    "quantity": "Quantity",
+    "countedQuantity": "Counted quantity",
+    "direction": "Direction",
+    "increase": "Add to stock",
+    "decrease": "Take from stock",
+    "reason": "Reason",
+    "reasons": {
+      "damaged_in_transit": "Damaged in transit",
+      "lost": "Lost or missing",
+      "found_on_recount": "Found on recount",
+      "supplier_short": "Supplier short delivery",
+      "expired": "Expired or unsellable",
+      "other": "Other"
+    },
+    "note": "Note",
+    "date": "Date",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "saving": "Saving",
+    "errors": {
+      "quantity": "Enter a whole number.",
+      "reasonCode": "Choose a reason.",
+      "note": "Add a note for \"Other\".",
+      "effectiveDate": "The date cannot be in the future.",
+      "save": "Could not save. Try again."
+    }
+  },
+  "StockHistory": {
+    "stock": "Stock: {value}",
+    "beyond": "Sold {count} beyond stock, check the count",
+    "type": "Type",
+    "allTypes": "All types",
+    "from": "From",
+    "date": "Date",
+    "quantity": "Quantity",
+    "reason": "Reason",
+    "actions": "Actions",
+    "empty": "No movements yet.",
+    "reverse": "Reverse",
+    "confirmReversal": "Confirm reversal",
+    "reversed": "Reversal",
+    "loadError": "Could not load the history.",
+    "reverseError": "Could not reverse this line. Try again.",
+    "types": {
+      "count": "Opening stock or count",
+      "receipt": "Receipt",
+      "sale": "Sale",
+      "cancel_restock": "Cancelled, added back",
+      "return_restock": "Return, added back",
+      "damage": "Damage",
+      "other_issue": "Other issue",
+      "adjustment": "Adjustment"
+    }
   }
 }

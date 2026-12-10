@@ -1118,3 +1118,72 @@ export const reorderSetting = pgTable(
     businessIsolation('reorder_setting_business_isolation'),
   ],
 );
+
+// The stock location (T-72, spec m3-inventory Q-STK-1). Each Business has one default
+// location, hidden from the UI; every stock movement points at it.
+export const stockLocation = pgTable(
+  'stock_location',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    name: text().notNull(),
+    isDefault: boolean().notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    unique('stock_location_business_id_id_key').on(table.businessId, table.id),
+    uniqueIndex('stock_location_one_default_key')
+      .on(table.businessId)
+      .where(sql`${table.isDefault}`),
+    businessIsolation('stock_location_business_isolation'),
+  ],
+);
+
+// The stock ledger (T-72, spec m3-inventory Q-STK-2, Q-STK-4). An append-only list of
+// signed lines: the stock figure is their sum. The app role may only read and insert
+// (no update, no delete), so a posted line is never changed; a mistake is fixed by an
+// opposite line that points at the original (`reverses_movement_id`).
+export const stockMovement = pgTable(
+  'stock_movement',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    skuId: uuid().notNull(),
+    locationId: uuid().notNull(),
+    movementType: text().notNull(),
+    // Signed, in stock units. A count line holds the difference to the counted figure.
+    quantity: integer().notNull(),
+    reasonCode: text(),
+    note: text(),
+    // The day the movement takes effect (Q-STK-4 compares orders with it); defaults to today.
+    effectiveDate: date({ mode: 'string' }).notNull(),
+    reversesMovementId: uuid(),
+    createdBy: text().notNull(),
+    createdAt: createdAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.locationId],
+      foreignColumns: [stockLocation.businessId, stockLocation.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.reversesMovementId],
+      foreignColumns: [table.businessId, table.id],
+    }).onDelete('restrict'),
+    unique('stock_movement_business_id_id_key').on(table.businessId, table.id),
+    check(
+      'stock_movement_type_check',
+      sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment')`,
+    ),
+    businessIsolation('stock_movement_business_isolation'),
+  ],
+);

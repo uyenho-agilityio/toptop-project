@@ -211,6 +211,13 @@
       "when": 1796873336940,
       "tag": "0029_reorder_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796877763948,
+      "tag": "0030_stock_ledger",
+      "breakpoints": true
     }
   ]
 }

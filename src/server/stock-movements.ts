@@ -1,0 +1,242 @@
+import 'server-only';
+
+import { and, desc, eq, sql } from 'drizzle-orm';
+import {
+  OTHER_REASON,
+  type StockMovementReason,
+  type StockMovementType,
+} from '@/constants';
+import { manualMovementInputSchema, type ManualMovementInput } from '@/schemas';
+import type { BusinessScope, StockMovementView } from '@/types';
+import {
+  withBusiness,
+  type BusinessContext,
+  type TenantDatabase,
+} from './database';
+import { sku, stockLocation, stockMovement } from './database/tables';
+import { isAdmin } from './module-access';
+
+// Stock movements (T-72, spec m3-inventory Q-STK-1, Q-STK-2, Q-STK-4). Every function runs
+// inside `withBusiness`, so it only sees the caller's Business. Posting and reversing are
+// Admin only (checked here, not only in the route). Rows are never updated or deleted.
+
+export class StockMovementError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'StockMovementError';
+  }
+}
+
+type Row = typeof stockMovement.$inferSelect;
+
+const toView = (row: Row): StockMovementView => ({
+  id: row.id,
+  skuId: row.skuId,
+  movementType: row.movementType as StockMovementType,
+  quantity: row.quantity,
+  reasonCode: row.reasonCode,
+  note: row.note,
+  effectiveDate: row.effectiveDate,
+  reversesMovementId: row.reversesMovementId,
+  createdBy: row.createdBy,
+  createdAt: row.createdAt.toISOString(),
+});
+
+// Today's date in local time, the day a movement takes effect by default (design Q11).
+const localToday = (now: Date) => {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+
+const requireAdmin = async (context: BusinessContext) => {
+  if (!(await isAdmin(context)))
+    throw new StockMovementError(403, 'Only an Admin can change stock');
+};
+
+// The Business's default location, created when it is missing (Q-STK-1).
+const defaultLocationId = async (context: BusinessContext) => {
+  const [existing] = await context.tx
+    .select({ id: stockLocation.id })
+    .from(stockLocation)
+    .where(
+      and(
+        eq(stockLocation.businessId, context.businessId),
+        eq(stockLocation.isDefault, true),
+      ),
+    )
+    .limit(1);
+  if (existing) return existing.id;
+
+  const [created] = await context.tx
+    .insert(stockLocation)
+    .values({
+      businessId: context.businessId,
+      name: 'Default',
+      isDefault: true,
+    })
+    .returning({ id: stockLocation.id });
+  return created.id;
+};
+
+// The sum of the ledger lines of one item: the stock figure (Q-STK-2).
+const stockIn = async (context: BusinessContext, skuId: string) => {
+  const [row] = await context.tx
+    .select({
+      total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+    })
+    .from(stockMovement)
+    .where(
+      and(
+        eq(stockMovement.businessId, context.businessId),
+        eq(stockMovement.skuId, skuId),
+      ),
+    );
+  return Number(row?.total ?? 0);
+};
+
+const requireSku = async (context: BusinessContext, skuId: string) => {
+  const [found] = await context.tx
+    .select({ id: sku.id })
+    .from(sku)
+    .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)))
+    .limit(1);
+  if (!found) throw new StockMovementError(404, 'Item not found');
+};
+
+const insertLine = async (
+  context: BusinessContext,
+  line: {
+    skuId: string;
+    movementType: StockMovementType;
+    quantity: number;
+    reasonCode: StockMovementReason | null;
+    note: string | null;
+    effectiveDate: string;
+    reversesMovementId: string | null;
+  },
+) => {
+  const locationId = await defaultLocationId(context);
+  const [row] = await context.tx
+    .insert(stockMovement)
+    .values({
+      businessId: context.businessId,
+      locationId,
+      createdBy: context.userId,
+      ...line,
+    })
+    .returning();
+  return toView(row);
+};
+
+// The Admin posts a movement entered by hand. A count is stored as the difference to the
+// figure on hand, so the stock figure stays the plain sum of its lines (Q-STK-2, Q-STK-4).
+export const postManualMovement = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  input: ManualMovementInput,
+): Promise<StockMovementView> =>
+  withBusiness(db, scope, async context => {
+    await requireAdmin(context);
+    const parsed = manualMovementInputSchema.parse(input);
+    await requireSku(context, parsed.skuId);
+
+    const quantity =
+      parsed.movementType === 'count'
+        ? parsed.quantity - (await stockIn(context, parsed.skuId))
+        : parsed.quantity;
+
+    return insertLine(context, {
+      skuId: parsed.skuId,
+      movementType: parsed.movementType,
+      quantity,
+      reasonCode: parsed.reasonCode ?? null,
+      note: parsed.note ?? null,
+      effectiveDate: parsed.effectiveDate,
+      reversesMovementId: null,
+    });
+  });
+
+// A mistake is fixed with an opposite line that points at the original (Q-STK-2). A line
+// can be reversed once, and a reversal line cannot be reversed.
+export const reverseMovement = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  movementId: string,
+  reason: { reasonCode: StockMovementReason; note?: string },
+): Promise<StockMovementView> =>
+  withBusiness(db, scope, async context => {
+    await requireAdmin(context);
+    if (reason.reasonCode === OTHER_REASON && !reason.note?.trim())
+      throw new StockMovementError(400, 'Add a note for "Other"');
+
+    const [original] = await context.tx
+      .select()
+      .from(stockMovement)
+      .where(
+        and(
+          eq(stockMovement.businessId, context.businessId),
+          eq(stockMovement.id, movementId),
+        ),
+      )
+      .limit(1);
+    if (!original) throw new StockMovementError(404, 'Movement not found');
+    if (original.reversesMovementId)
+      throw new StockMovementError(409, 'A reversal cannot be reversed');
+
+    const [already] = await context.tx
+      .select({ id: stockMovement.id })
+      .from(stockMovement)
+      .where(
+        and(
+          eq(stockMovement.businessId, context.businessId),
+          eq(stockMovement.reversesMovementId, movementId),
+        ),
+      )
+      .limit(1);
+    if (already) throw new StockMovementError(409, 'Already reversed');
+
+    return insertLine(context, {
+      skuId: original.skuId,
+      movementType: 'adjustment',
+      quantity: -original.quantity,
+      reasonCode: reason.reasonCode,
+      note: reason.note?.trim() || null,
+      effectiveDate: localToday(new Date()),
+      reversesMovementId: movementId,
+    });
+  });
+
+// The stock figure of one item (the sum of its lines). Read by any member who can read
+// the Business; it is never negative on screen (see utils/stock).
+export const stockFor = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  skuId: string,
+): Promise<number> =>
+  withBusiness(db, scope, context => stockIn(context, skuId));
+
+// The movement history of one item, newest effective date first (Q-ANL history).
+export const listMovements = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  skuId: string,
+): Promise<StockMovementView[]> =>
+  withBusiness(db, scope, async context => {
+    const rows = await context.tx
+      .select()
+      .from(stockMovement)
+      .where(
+        and(
+          eq(stockMovement.businessId, context.businessId),
+          eq(stockMovement.skuId, skuId),
+        ),
+      )
+      .orderBy(
+        desc(stockMovement.effectiveDate),
+        desc(stockMovement.createdAt),
+      );
+    return rows.map(toView);
+  });
