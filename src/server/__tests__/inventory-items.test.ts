@@ -487,3 +487,19 @@ describe('updateInventoryItem tracking mode with stock (T-67)', () => {
     ).rejects.toMatchObject({ status: 409 });
   });
 });
+
+describe('updateInventoryItem tracking mode by a User (T-67)', () => {
+  it('should refuse a tracking mode change by a User who cannot edit items', async () => {
+    const item = await createInventoryItem(
+      testDb.db,
+      adminA,
+      newItem({ code: 'AO-01' }),
+    );
+
+    await expect(
+      updateInventoryItem(testDb.db, userC, item.id, { trackingMode: 'lot' }),
+    ).rejects.toBeInstanceOf(Error);
+    const stored = await listInventoryItems(testDb.db, adminA);
+    expect(stored.items[0].trackingMode).toBe('quantity');
+  });
+});
