@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { manualMovementInputSchema } from '../stock-movement';
+import {
+  manualMovementInputSchema,
+  reverseMovementInputSchema,
+} from '../stock-movement';
 
 // A manual stock movement (T-72, spec m3-inventory "Receipts, issues, adjustments", Q-STK-4).
 // Quantity is a non-zero whole number, a reason is required except for a count, "Other"
@@ -82,5 +85,30 @@ describe('manualMovementInputSchema', () => {
       quantity: 0,
     });
     expect(parsed.success).toBe(true);
+  });
+});
+
+// A reversal (T-72, Q-STK-2) needs a reason from the list, and a note when the reason is "Other".
+describe('reverseMovementInputSchema', () => {
+  it('should accept a reason from the list', () => {
+    const parsed = reverseMovementInputSchema.safeParse({
+      reasonCode: 'lost',
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it('should refuse "Other" without a note', () => {
+    const parsed = reverseMovementInputSchema.safeParse({
+      reasonCode: 'other',
+      note: '   ',
+    });
+    expect(parsed.success).toBe(false);
+  });
+
+  it('should refuse a reason outside the list', () => {
+    const parsed = reverseMovementInputSchema.safeParse({
+      reasonCode: 'made_up',
+    });
+    expect(parsed.success).toBe(false);
   });
 });

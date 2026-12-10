@@ -59,3 +59,20 @@ export const manualMovementInputSchema = z
   });
 
 export type ManualMovementInput = z.infer<typeof manualMovementInputSchema>;
+
+// The reason for a reversal (T-72, Q-STK-2): a reason from the list, and a note for "Other".
+export const reverseMovementInputSchema = z
+  .object({
+    reasonCode: z.enum(STOCK_MOVEMENT_REASONS),
+    note: z.string().trim().optional(),
+  })
+  .superRefine((input, context) => {
+    if (input.reasonCode === OTHER_REASON && !input.note)
+      context.addIssue({
+        code: 'custom',
+        path: ['note'],
+        message: 'Add a note for "Other".',
+      });
+  });
+
+export type ReverseMovementInput = z.infer<typeof reverseMovementInputSchema>;
