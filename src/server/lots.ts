@@ -169,58 +169,63 @@ export const splitStockIntoLots = (
 // Checks a tracking mode change before the product is saved (P-STK-3, Q-TRK-4). Changing
 // to lot needs the stock on hand split into lots; changing to serial needs serials, which
 // T-136 adds, so it is refused while stock is on hand.
+export const assertModeChangeIn = async (
+  context: BusinessContext,
+  productId: string,
+  mode: TrackingMode,
+): Promise<void> => {
+  await requireAdmin(context);
+  const [owner] = await context.tx
+    .select({ id: product.id })
+    .from(product)
+    .where(
+      and(
+        eq(product.businessId, context.businessId),
+        eq(product.id, productId),
+      ),
+    )
+    .limit(1);
+  if (!owner) throw new LotError(404, 'Product not found');
+
+  const skus = await context.tx
+    .select({ id: sku.id })
+    .from(sku)
+    .where(
+      and(eq(sku.businessId, context.businessId), eq(sku.productId, productId)),
+    );
+  for (const item of skus) {
+    const onHand = await stockIn(context, item.id);
+    if (onHand <= 0) continue;
+    if (mode === 'serial')
+      throw new LotError(
+        409,
+        'Serial entry is needed for the stock on hand (T-136)',
+      );
+    if (mode === 'lot') {
+      const [lotted] = await context.tx
+        .select({
+          total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+        })
+        .from(stockMovement)
+        .where(
+          and(
+            eq(stockMovement.businessId, context.businessId),
+            eq(stockMovement.skuId, item.id),
+            isNotNull(stockMovement.lotId),
+          ),
+        );
+      if (Number(lotted?.total ?? 0) !== onHand)
+        throw new LotError(409, 'Split the stock on hand into lots first');
+    }
+  }
+};
+
 export const assertTrackingModeChange = (
   db: TenantDatabase,
   scope: BusinessScope,
   productId: string,
   mode: TrackingMode,
 ): Promise<void> =>
-  withBusiness(db, scope, async context => {
-    await requireAdmin(context);
-    const [owner] = await context.tx
-      .select({ id: product.id })
-      .from(product)
-      .where(
-        and(
-          eq(product.businessId, context.businessId),
-          eq(product.id, productId),
-        ),
-      )
-      .limit(1);
-    if (!owner) throw new LotError(404, 'Product not found');
-
-    const skus = await context.tx
-      .select({ id: sku.id })
-      .from(sku)
-      .where(
-        and(
-          eq(sku.businessId, context.businessId),
-          eq(sku.productId, productId),
-        ),
-      );
-    for (const item of skus) {
-      const onHand = await stockIn(context, item.id);
-      if (onHand <= 0) continue;
-      if (mode === 'serial')
-        throw new LotError(
-          409,
-          'Serial entry is needed for the stock on hand (T-136)',
-        );
-      if (mode === 'lot') {
-        const [lotted] = await context.tx
-          .select({
-            total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
-          })
-          .from(stockMovement)
-          .where(
-            and(
-              eq(stockMovement.businessId, context.businessId),
-              eq(stockMovement.skuId, item.id),
-              isNotNull(stockMovement.lotId),
-            ),
-          );
-        if (Number(lotted?.total ?? 0) !== onHand)
-          throw new LotError(409, 'Split the stock on hand into lots first');
-      }
-    }
-  });
+  withBusiness(db, scope, context =>
+    assertModeChangeIn(context, productId, mode),
+  );

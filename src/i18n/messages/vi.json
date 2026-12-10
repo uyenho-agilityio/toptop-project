@@ -619,7 +619,9 @@
       "done": "Xong",
       "optionNames": "Sản phẩm còn mặt hàng khác, nên không đổi được số lượng tên biến thể.",
       "linkedWarning": "Mục này đang nằm trong liên kết sản phẩm sàn. Tắt mục sẽ đổi liên kết cho đơn mới.",
-      "deactivateAnyway": "Vẫn tắt"
+      "deactivateAnyway": "Vẫn tắt",
+      "serialBlocked": "Cần nhập serial cho tồn kho hiện có (T-136)",
+      "splitStock": "Tách tồn kho thành lô"
     },
     "tabs": {
       "items": "Hàng hóa",

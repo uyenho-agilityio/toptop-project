@@ -465,6 +465,8 @@ export const InventoryItemForm = ({
         attributes={attributes}
         onChange={updateAttributes}
         onOpenChange={setIsConfigOpen}
+        skuId={item?.id ?? null}
+        stockOnHand={item?.stock ?? null}
       />
 
       {item && item.status !== 'draft' && (

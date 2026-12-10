@@ -346,3 +346,59 @@ describe('InventoryItemDialog', () => {
     });
   });
 });
+
+// Changing the tracking mode of an item with stock (T-67, P-STK-3, Q-TRK-4). A lot needs
+// the stock on hand split into lots; a serial needs serial entry (T-136), so it is refused.
+describe('InventoryItemDialog tracking mode with stock (T-67)', () => {
+  const itemWithStock: InventoryItemView = { ...savedItem, stock: 10 };
+
+  it('should block serial tracking while the item has stock on hand', async () => {
+    const user = userEvent.setup();
+    renderDialog({ item: itemWithStock });
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    await user.click(await screen.findByLabelText('Tracking mode'));
+    await user.click(
+      await screen.findByRole('option', { name: 'Serial number' }),
+    );
+
+    expect(
+      await screen.findByText(
+        'Serial entry is needed for the stock on hand (T-136)',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('should offer to split the stock into lots when lot tracking is chosen for an item with stock', async () => {
+    const user = userEvent.setup();
+    renderDialog({ item: itemWithStock });
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    await user.click(await screen.findByLabelText('Tracking mode'));
+    await user.click(
+      await screen.findByRole('option', { name: 'Lot and expiry' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Split stock into lots' }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Split stock into lots' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not ask for a split when the item has no stock on hand', async () => {
+    const user = userEvent.setup();
+    renderDialog({ item: { ...savedItem, stock: 0 } });
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    await user.click(await screen.findByLabelText('Tracking mode'));
+    await user.click(
+      await screen.findByRole('option', { name: 'Lot and expiry' }),
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Split stock into lots' }),
+    ).not.toBeInTheDocument();
+  });
+});
