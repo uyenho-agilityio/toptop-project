@@ -16,6 +16,7 @@ import {
   shop,
   sku,
 } from '../database/tables';
+import { InventoryItemError } from '../inventory-items';
 import { getReorderPoint } from '../reorder-point';
 
 // Reorder point (T-69, spec m3-inventory Q-ROP-1 to Q-ROP-4). Expected values are worked
@@ -203,5 +204,35 @@ describe('getReorderPoint: manual level and missing inputs', () => {
 
     expect(view.value).toBeNull();
     expect(view.missing).toEqual(['leadTime']);
+  });
+});
+
+describe('getReorderPoint: another Business', () => {
+  it('should answer not found for an item of another Business, even for its Admin', async () => {
+    // Seeded as the owner, before the app role runs: an item of Business B.
+    await testDb.client.exec('reset role;');
+    const [productB] = await testDb.db
+      .insert(product)
+      .values({ businessId: 'biz-b', name: 'Ao B' })
+      .returning({ id: product.id });
+    const [itemB] = await testDb.db
+      .insert(sku)
+      .values({
+        businessId: 'biz-b',
+        productId: productB.id,
+        code: 'AO-B',
+        unit: 'cai',
+        status: 'active',
+        leadTimeDays: 5,
+      })
+      .returning({ id: sku.id });
+    await testDb.actAsApp();
+
+    const error = await getReorderPoint(testDb.db, adminA, itemB.id, {
+      windowDays: 30,
+    }).catch(caught => caught);
+
+    expect(error).toBeInstanceOf(InventoryItemError);
+    expect(error.status).toBe(404);
   });
 });
