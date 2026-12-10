@@ -25,6 +25,8 @@ import {
   updateInventoryItem,
 } from '../inventory-items';
 import { ModuleAccessError } from '../module-access';
+import { splitStockIntoLots } from '../lots';
+import { postManualMovement } from '../stock-movements';
 
 // Inventory items (T-64, spec m3-catalog, Q-CAT-1 to Q-CAT-6, Q-PERM-1). Every test
 // runs as the app role, so RLS is in force, as in production.
@@ -434,5 +436,70 @@ describe('row isolation', () => {
     const rowsWithoutBusiness = await testDb.db.select().from(sku);
 
     expect(rowsWithoutBusiness).toEqual([]);
+  });
+});
+
+describe('updateInventoryItem tracking mode with stock (T-67)', () => {
+  const stockedItem = async () => {
+    const item = await createInventoryItem(
+      testDb.db,
+      adminA,
+      newItem({ code: 'AO-01' }),
+    );
+    await postManualMovement(testDb.db, adminA, {
+      skuId: item.id,
+      movementType: 'receipt',
+      quantity: 10,
+      reasonCode: 'supplier_short',
+      effectiveDate: '2026-12-01',
+    });
+    return item;
+  };
+
+  it('should refuse lot tracking while the stock on hand is not split into lots', async () => {
+    const item = await stockedItem();
+
+    await expect(
+      updateInventoryItem(testDb.db, adminA, item.id, { trackingMode: 'lot' }),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('should allow lot tracking once the stock on hand is split into lots', async () => {
+    const item = await stockedItem();
+    await splitStockIntoLots(testDb.db, adminA, item.id, [
+      { lotCode: 'LOT-A', expiresOn: '2027-06-30', quantity: 10 },
+    ]);
+
+    const updated = await updateInventoryItem(testDb.db, adminA, item.id, {
+      trackingMode: 'lot',
+    });
+
+    expect(updated.trackingMode).toBe('lot');
+  });
+
+  it('should refuse serial tracking while the item has stock on hand', async () => {
+    const item = await stockedItem();
+
+    await expect(
+      updateInventoryItem(testDb.db, adminA, item.id, {
+        trackingMode: 'serial',
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe('updateInventoryItem tracking mode by a User (T-67)', () => {
+  it('should refuse a tracking mode change by a User who cannot edit items', async () => {
+    const item = await createInventoryItem(
+      testDb.db,
+      adminA,
+      newItem({ code: 'AO-01' }),
+    );
+
+    await expect(
+      updateInventoryItem(testDb.db, userC, item.id, { trackingMode: 'lot' }),
+    ).rejects.toBeInstanceOf(Error);
+    const stored = await listInventoryItems(testDb.db, adminA);
+    expect(stored.items[0].trackingMode).toBe('quantity');
   });
 });

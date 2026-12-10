@@ -30,3 +30,5 @@ export * from './listing';
 export * from './reorder';
 export * from './stock-movement';
 export * from './stock-return';
+export * from './lot';
+export * from './tracking-mode';

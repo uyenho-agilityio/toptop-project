@@ -55,3 +55,12 @@ export type InventoryListPage = {
   items: InventoryItemView[];
   categories: InventoryCategoryOption[];
 };
+
+// A lot of a lot-tracked item and the quantity it holds (T-67).
+export type StockLotView = {
+  id: string;
+  lotCode: string;
+  expiresOn: string;
+  manufacturedOn: string | null;
+  quantity: number;
+};

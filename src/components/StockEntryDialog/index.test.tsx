@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '../__tests__/intl';
@@ -93,5 +93,80 @@ describe('StockEntryDialog', () => {
     expect(
       await screen.findByText('Only an Admin can change stock'),
     ).toBeInTheDocument();
+  });
+});
+
+// A receipt of a product tracked by lot (T-67, Q-TRK-2): the lot code is optional, the
+// expiry date is required and the manufacturing date is optional.
+describe('StockEntryDialog for a lot-tracked product', () => {
+  const renderLotDialog = () =>
+    renderWithIntl(
+      <StockEntryDialog
+        isOpen
+        skuId="sku-1"
+        isLotTracked
+        onOpenChange={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+  it('should show the lot fields only for a product tracked by lot', () => {
+    renderWithIntl(
+      <StockEntryDialog
+        isOpen
+        skuId="sku-1"
+        onOpenChange={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByLabelText('Lot code')).toBeNull();
+    expect(screen.queryByLabelText('Expiry date')).toBeNull();
+  });
+
+  it('should ask for the lot code, the expiry date and the manufacturing date', () => {
+    renderLotDialog();
+
+    expect(screen.getByLabelText('Lot code')).toBeInTheDocument();
+    expect(screen.getByLabelText('Expiry date')).toBeInTheDocument();
+    expect(screen.getByLabelText('Manufacturing date')).toBeInTheDocument();
+  });
+
+  it('should refuse a lot receipt without an expiry date', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockPost(new Response(null, { status: 201 }));
+    renderLotDialog();
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '6');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(
+      await screen.findByText('Enter the lot and its expiry date.'),
+    ).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('should post the lot with the receipt', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockPost(new Response(null, { status: 201 }));
+    renderLotDialog();
+
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '6');
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Supplier short delivery' }),
+    );
+    await user.type(screen.getByLabelText('Lot code'), 'LOT-N1');
+    fireEvent.change(screen.getByLabelText('Expiry date'), {
+      target: { value: '2027-05-31' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(postedBody(fetchMock)).toMatchObject({
+      movementType: 'receipt',
+      quantity: 6,
+      lot: { lotCode: 'LOT-N1', expiresOn: '2027-05-31' },
+    });
   });
 });

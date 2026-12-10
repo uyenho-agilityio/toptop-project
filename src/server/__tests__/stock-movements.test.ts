@@ -1,5 +1,7 @@
 // @vitest-environment node
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { listLots } from '../lots';
 import {
   createTestDb,
   seedTwoBusinesses,
@@ -198,5 +200,128 @@ describe('listMovements', () => {
     const history = await listMovements(testDb.db, adminA, SKU_ID);
 
     expect(history.map(row => row.movementType)).toEqual(['damage', 'receipt']);
+  });
+});
+
+describe('postManualMovement with a lot (T-67)', () => {
+  const setTrackingMode = async (trackingMode: 'quantity' | 'lot') => {
+    await testDb.client.exec('reset role;');
+    await testDb.db
+      .update(product)
+      .set({ trackingMode })
+      .where(eq(product.id, PRODUCT_ID));
+    await testDb.actAsApp();
+  };
+
+  it('should record a receipt into a new lot with its expiry date', async () => {
+    await setTrackingMode('lot');
+
+    await postManualMovement(testDb.db, adminA, {
+      ...receipt(6),
+      lot: { lotCode: 'LOT-N1', expiresOn: '2027-05-31' },
+    });
+
+    expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(6);
+    expect(
+      (await listLots(testDb.db, adminA, SKU_ID)).map(lot => [
+        lot.lotCode,
+        lot.expiresOn,
+        lot.quantity,
+      ]),
+    ).toEqual([['LOT-N1', '2027-05-31', 6]]);
+  });
+
+  it('should add a receipt to an existing lot with the same code', async () => {
+    await setTrackingMode('lot');
+    await postManualMovement(testDb.db, adminA, {
+      ...receipt(6),
+      lot: { lotCode: 'LOT-N1', expiresOn: '2027-05-31' },
+    });
+
+    await postManualMovement(testDb.db, adminA, {
+      ...receipt(4),
+      lot: { lotCode: 'lot-n1', expiresOn: '2027-05-31' },
+    });
+
+    const lots = await listLots(testDb.db, adminA, SKU_ID);
+    expect(lots.map(lot => lot.quantity)).toEqual([10]);
+  });
+
+  it('should generate a lot code when the code is left empty', async () => {
+    await setTrackingMode('lot');
+
+    await postManualMovement(testDb.db, adminA, {
+      ...receipt(3),
+      lot: { expiresOn: '2027-05-31' },
+    });
+
+    const [lot] = await listLots(testDb.db, adminA, SKU_ID);
+    expect(lot.lotCode).toMatch(/^LOT-\d{6}-[A-Z2-9]{4}$/);
+  });
+
+  it('should refuse a lot receipt without an expiry date', async () => {
+    await setTrackingMode('lot');
+
+    await expect(
+      postManualMovement(testDb.db, adminA, {
+        ...receipt(6),
+        // @ts-expect-error the expiry date is missing on purpose
+        lot: { lotCode: 'LOT-N1' },
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('should refuse a receipt into an existing lot with another expiry date', async () => {
+    await setTrackingMode('lot');
+    await postManualMovement(testDb.db, adminA, {
+      ...receipt(6),
+      lot: { lotCode: 'LOT-N1', expiresOn: '2027-05-31' },
+    });
+
+    await expect(
+      postManualMovement(testDb.db, adminA, {
+        ...receipt(4),
+        lot: { lotCode: 'LOT-N1', expiresOn: '2027-09-30' },
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('should refuse a receipt without a lot for a product tracked by lot', async () => {
+    await setTrackingMode('lot');
+
+    await expect(
+      postManualMovement(testDb.db, adminA, receipt(6)),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('should refuse a lot on a product that is not tracked by lot', async () => {
+    await expect(
+      postManualMovement(testDb.db, adminA, {
+        ...receipt(6),
+        lot: { lotCode: 'LOT-N1', expiresOn: '2027-05-31' },
+      }),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('reverseMovement of a lot receipt (T-67)', () => {
+  it('should take the reversed quantity back out of the same lot', async () => {
+    await testDb.client.exec('reset role;');
+    await testDb.db
+      .update(product)
+      .set({ trackingMode: 'lot' })
+      .where(eq(product.id, PRODUCT_ID));
+    await testDb.actAsApp();
+    const original = await postManualMovement(testDb.db, adminA, {
+      ...receipt(6),
+      lot: { lotCode: 'LOT-R1', expiresOn: '2027-05-31' },
+    });
+
+    await reverseMovement(testDb.db, adminA, original.id, {
+      reasonCode: 'damaged_in_transit',
+    });
+
+    const [lot] = await listLots(testDb.db, adminA, SKU_ID);
+    expect(lot.quantity).toBe(0);
   });
 });

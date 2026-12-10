@@ -27,6 +27,8 @@ import { HttpError, postStockMovement } from '@/services';
 type StockEntryDialogProps = {
   isOpen: boolean;
   skuId: string;
+  /** The product is tracked by lot: a receipt asks for its lot (T-67). */
+  isLotTracked?: boolean;
   onOpenChange: (isOpen: boolean) => void;
   /** Called after a save, so the list and the history reload from the server. */
   onSaved: () => void;
@@ -34,7 +36,15 @@ type StockEntryDialogProps = {
 
 type Direction = 'increase' | 'decrease';
 type FieldErrors = Partial<
-  Record<'quantity' | 'reasonCode' | 'note' | 'effectiveDate', string>
+  Record<
+    | 'quantity'
+    | 'reasonCode'
+    | 'note'
+    | 'effectiveDate'
+    | 'lot'
+    | 'lotManufacturedOn',
+    string
+  >
 >;
 
 // The day a movement takes effect by default: today, in local time (design Q11).
@@ -63,6 +73,7 @@ const signedQuantity = (
 export const StockEntryDialog = ({
   isOpen,
   skuId,
+  isLotTracked = false,
   onOpenChange,
   onSaved,
 }: StockEntryDialogProps) => {
@@ -76,6 +87,7 @@ export const StockEntryDialog = ({
           <StockEntryForm
             ids={ids}
             skuId={skuId}
+            isLotTracked={isLotTracked}
             onCancel={() => onOpenChange(false)}
             onSaved={() => {
               onSaved();
@@ -91,6 +103,7 @@ export const StockEntryDialog = ({
 type StockEntryFormProps = {
   ids: string;
   skuId: string;
+  isLotTracked: boolean;
   onCancel: () => void;
   onSaved: () => void;
 };
@@ -98,6 +111,7 @@ type StockEntryFormProps = {
 const StockEntryForm = ({
   ids,
   skuId,
+  isLotTracked,
   onCancel,
   onSaved,
 }: StockEntryFormProps) => {
@@ -109,6 +123,9 @@ const StockEntryForm = ({
   const [reasonCode, setReasonCode] = useState<StockMovementReason | ''>('');
   const [note, setNote] = useState('');
   const [effectiveDate, setEffectiveDate] = useState(localToday());
+  const [lotCode, setLotCode] = useState('');
+  const [lotExpiresOn, setLotExpiresOn] = useState('');
+  const [lotManufacturedOn, setLotManufacturedOn] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -137,11 +154,22 @@ const StockEntryForm = ({
       reasonCode: reasonCode || undefined,
       note: note.trim() || undefined,
       effectiveDate,
+      ...(isLotTracked &&
+        movementType === 'receipt' && {
+          lot: {
+            lotCode: lotCode.trim() || undefined,
+            expiresOn: lotExpiresOn,
+            manufacturedOn: lotManufacturedOn || undefined,
+          },
+        }),
     });
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
-        const field = String(issue.path[0]) as keyof FieldErrors;
+        const field =
+          issue.path[0] === 'lot' && issue.path[1] === 'manufacturedOn'
+            ? 'lotManufacturedOn'
+            : (String(issue.path[0]) as keyof FieldErrors);
         next[field] = t(`errors.${field}`);
       }
       setErrors(next);
@@ -286,6 +314,47 @@ const StockEntryForm = ({
         <Text variant="error" size="sm" role="alert">
           {saveError}
         </Text>
+      )}
+
+      {isLotTracked && movementType === 'receipt' && (
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={`${ids}-lot-code`} className="text-sm font-medium">
+            {t('lotCode')}
+          </label>
+          <Input
+            id={`${ids}-lot-code`}
+            value={lotCode}
+            onChange={event => setLotCode(event.target.value)}
+          />
+          <label htmlFor={`${ids}-lot-expiry`} className="text-sm font-medium">
+            {t('expiresOn')}
+          </label>
+          <Input
+            id={`${ids}-lot-expiry`}
+            type="date"
+            value={lotExpiresOn}
+            aria-invalid={Boolean(errors.lot)}
+            onChange={event => setLotExpiresOn(event.target.value)}
+          />
+          <label
+            htmlFor={`${ids}-lot-manufactured`}
+            className="text-sm font-medium"
+          >
+            {t('manufacturedOn')}
+          </label>
+          <Input
+            id={`${ids}-lot-manufactured`}
+            type="date"
+            value={lotManufacturedOn}
+            aria-invalid={Boolean(errors.lotManufacturedOn)}
+            onChange={event => setLotManufacturedOn(event.target.value)}
+          />
+          {(errors.lot || errors.lotManufacturedOn) && (
+            <Text variant="error" size="sm">
+              {errors.lot ?? errors.lotManufacturedOn}
+            </Text>
+          )}
+        </div>
       )}
 
       <div className="flex justify-end gap-sm">

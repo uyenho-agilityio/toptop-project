@@ -619,7 +619,10 @@
       "done": "Done",
       "optionNames": "The product has other items, so its variant names cannot change in number.",
       "linkedWarning": "This item is in a platform link. Deactivating it changes the link for new orders.",
-      "deactivateAnyway": "Deactivate anyway"
+      "deactivateAnyway": "Deactivate anyway",
+      "serialBlocked": "Serial entry is needed for the stock on hand (T-136)",
+      "splitFirst": "Split the stock on hand into lots first, then change the tracking mode.",
+      "splitStock": "Split stock into lots"
     },
     "tabs": {
       "items": "Items",
@@ -869,8 +872,13 @@
       "reasonCode": "Choose a reason.",
       "note": "Add a note for \"Other\".",
       "effectiveDate": "The date cannot be in the future.",
-      "save": "Could not save. Try again."
-    }
+      "save": "Could not save. Try again.",
+      "lot": "Enter the lot and its expiry date.",
+      "lotManufacturedOn": "Manufacturing date must not be after the expiry date."
+    },
+    "lotCode": "Lot code",
+    "expiresOn": "Expiry date",
+    "manufacturedOn": "Manufacturing date"
   },
   "StockHistory": {
     "stock": "Stock: {value}",
@@ -920,5 +928,24 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "loadError": "Could not update the return. Try again."
+  },
+  "LotSplit": {
+    "title": "Split stock into lots",
+    "description": "Divide the stock on hand into lots. The lots must add up to the stock on hand.",
+    "stockOnHand": "Stock on hand: {count}",
+    "total": "Lots total {total} of {stockOnHand}",
+    "lotCode": "Lot code",
+    "expiresOn": "Expiry date",
+    "manufacturedOn": "Manufacturing date",
+    "quantity": "Quantity",
+    "addLot": "Add lot",
+    "removeLot": "Remove lot",
+    "save": "Save",
+    "saving": "Saving",
+    "cancel": "Cancel",
+    "close": "Close",
+    "errors": {
+      "save": "Could not save the lots. Try again."
+    }
   }
 }

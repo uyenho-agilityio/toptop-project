@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Button, Input, Select, Text } from '@/components/commons';
+import { LotSplitDialog } from '@/components/LotSplitDialog';
 import {
   Dialog,
   DialogContent,
@@ -36,6 +37,9 @@ type AttributesDialogProps = {
   attributes: AttributeText;
   onChange: (change: Partial<AttributeText>) => void;
   onOpenChange: (isOpen: boolean) => void;
+  /** The item and its stock on hand; null for an item not saved yet (T-67). */
+  skuId: string | null;
+  stockOnHand: number | null;
 };
 
 export const AttributesDialog = ({
@@ -43,8 +47,11 @@ export const AttributesDialog = ({
   attributes,
   onChange,
   onOpenChange,
+  skuId,
+  stockOnHand,
 }: AttributesDialogProps) => {
   const t = useTranslations('Inventory');
+  const [isSplitOpen, setIsSplitOpen] = useState(false);
   const trackingId = useId();
   const variantNameId = useId();
   const variantValueId = useId();
@@ -58,6 +65,7 @@ export const AttributesDialog = ({
     label: t(`dialog.tracking.${value}`),
   }));
   const slots = Array.from({ length: MAX_OPTION_COUNT }, (_, index) => index);
+  const hasStock = (stockOnHand ?? 0) > 0;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -90,6 +98,29 @@ export const AttributesDialog = ({
             <Text as="span" size="xs" variant="muted">
               {t('dialog.trackingModeHint')}
             </Text>
+            {hasStock && attributes.trackingMode === 'serial' && (
+              <Text variant="error" size="sm">
+                {t('dialog.serialBlocked')}
+              </Text>
+            )}
+            {hasStock && attributes.trackingMode === 'lot' && skuId && (
+              <Button
+                variant="secondary"
+                fill="outline"
+                onClick={() => setIsSplitOpen(true)}
+              >
+                {t('dialog.splitStock')}
+              </Button>
+            )}
+            {skuId && stockOnHand !== null && (
+              <LotSplitDialog
+                isOpen={isSplitOpen}
+                skuId={skuId}
+                stockOnHand={stockOnHand}
+                onOpenChange={setIsSplitOpen}
+                onSaved={() => setIsSplitOpen(false)}
+              />
+            )}
           </div>
 
           {slots.map(index => (

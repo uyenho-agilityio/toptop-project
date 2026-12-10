@@ -164,6 +164,47 @@ describe('InventoryItemDialog', () => {
     );
   });
 
+  it('should say to split the stock first when the server refuses a lot change (409)', async () => {
+    mockFetch(
+      Response.json(
+        {
+          error: 'Split the stock on hand into lots first',
+          reason: 'split_stock_first',
+        },
+        { status: 409 },
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Split the stock on hand into lots first, then change the tracking mode.',
+    );
+  });
+
+  it('should say serial entry is needed when the server refuses a serial change (409)', async () => {
+    mockFetch(
+      Response.json(
+        { error: 'Serial entry is needed', reason: 'serial_stock_blocked' },
+        { status: 409 },
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+
+    await user.type(screen.getByLabelText('Name'), 'Ao so mi');
+    await user.type(screen.getByLabelText('Unit'), 'cai');
+    await user.click(screen.getByRole('button', { name: 'Add item' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Serial entry is needed for the stock on hand (T-136)',
+    );
+  });
+
   it('should send only the fields the Admin changed when an item is edited', async () => {
     const fetchMock = mockFetch(Response.json(savedItem));
     const user = userEvent.setup();
@@ -344,5 +385,61 @@ describe('InventoryItemDialog', () => {
       status: 'inactive',
       confirmLinkedDeactivation: true,
     });
+  });
+});
+
+// Changing the tracking mode of an item with stock (T-67, P-STK-3, Q-TRK-4). A lot needs
+// the stock on hand split into lots; a serial needs serial entry (T-136), so it is refused.
+describe('InventoryItemDialog tracking mode with stock (T-67)', () => {
+  const itemWithStock: InventoryItemView = { ...savedItem, stock: 10 };
+
+  it('should block serial tracking while the item has stock on hand', async () => {
+    const user = userEvent.setup();
+    renderDialog({ item: itemWithStock });
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    await user.click(await screen.findByLabelText('Tracking mode'));
+    await user.click(
+      await screen.findByRole('option', { name: 'Serial number' }),
+    );
+
+    expect(
+      await screen.findByText(
+        'Serial entry is needed for the stock on hand (T-136)',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('should offer to split the stock into lots when lot tracking is chosen for an item with stock', async () => {
+    const user = userEvent.setup();
+    renderDialog({ item: itemWithStock });
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    await user.click(await screen.findByLabelText('Tracking mode'));
+    await user.click(
+      await screen.findByRole('option', { name: 'Lot and expiry' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Split stock into lots' }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Split stock into lots' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not ask for a split when the item has no stock on hand', async () => {
+    const user = userEvent.setup();
+    renderDialog({ item: { ...savedItem, stock: 0 } });
+    await user.click(screen.getByRole('button', { name: 'Configuration' }));
+
+    await user.click(await screen.findByLabelText('Tracking mode'));
+    await user.click(
+      await screen.findByRole('option', { name: 'Lot and expiry' }),
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Split stock into lots' }),
+    ).not.toBeInTheDocument();
   });
 });

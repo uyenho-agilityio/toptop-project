@@ -42,6 +42,7 @@ import {
   type BusinessContext,
   type TenantDatabase,
 } from './database';
+import { assertModeChangeIn } from './lots';
 import {
   listingComponent,
   product,
@@ -443,6 +444,12 @@ const updateItemIn = async (
 ): Promise<InventoryItemView> => {
   await assertAdmin(context);
   const before = await findItem(context, skuId);
+  // A changed tracking mode needs the stock on hand split into lots (T-67, P-STK-3).
+  if (
+    input.trackingMode !== undefined &&
+    input.trackingMode !== before.trackingMode
+  )
+    await assertModeChangeIn(context, before.productId, input.trackingMode);
   // Deactivating an item that a platform link uses needs the Admin's confirmation (Q9).
   if (
     input.status === 'inactive' &&

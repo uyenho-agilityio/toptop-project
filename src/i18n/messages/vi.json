@@ -619,7 +619,10 @@
       "done": "Xong",
       "optionNames": "Sản phẩm còn mặt hàng khác, nên không đổi được số lượng tên biến thể.",
       "linkedWarning": "Mục này đang nằm trong liên kết sản phẩm sàn. Tắt mục sẽ đổi liên kết cho đơn mới.",
-      "deactivateAnyway": "Vẫn tắt"
+      "deactivateAnyway": "Vẫn tắt",
+      "serialBlocked": "Cần nhập serial cho tồn kho hiện có (T-136)",
+      "splitFirst": "Hãy tách tồn kho hiện có thành lô trước, rồi mới đổi cách theo dõi.",
+      "splitStock": "Tách tồn kho thành lô"
     },
     "tabs": {
       "items": "Hàng hóa",
@@ -869,8 +872,13 @@
       "reasonCode": "Chọn một lý do.",
       "note": "Nhập ghi chú cho \"Khác\".",
       "effectiveDate": "Ngày không được ở tương lai.",
-      "save": "Chưa lưu được. Thử lại."
-    }
+      "save": "Chưa lưu được. Thử lại.",
+      "lot": "Nhập lô và hạn sử dụng.",
+      "lotManufacturedOn": "Ngày sản xuất không được sau hạn sử dụng."
+    },
+    "lotCode": "Mã lô",
+    "expiresOn": "Hạn sử dụng",
+    "manufacturedOn": "Ngày sản xuất"
   },
   "StockHistory": {
     "stock": "Tồn: {value}",
@@ -920,5 +928,24 @@
     "confirm": "Xác nhận",
     "cancel": "Hủy",
     "loadError": "Không cập nhật được. Thử lại."
+  },
+  "LotSplit": {
+    "title": "Tách tồn kho thành lô",
+    "description": "Chia tồn kho hiện có thành các lô. Tổng số lượng các lô phải bằng tồn kho hiện có.",
+    "stockOnHand": "Tồn kho hiện có: {count}",
+    "total": "Tổng các lô {total} trên {stockOnHand}",
+    "lotCode": "Mã lô",
+    "expiresOn": "Hạn sử dụng",
+    "manufacturedOn": "Ngày sản xuất",
+    "quantity": "Số lượng",
+    "addLot": "Thêm lô",
+    "removeLot": "Xóa lô",
+    "save": "Lưu",
+    "saving": "Đang lưu",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "errors": {
+      "save": "Không lưu được các lô. Thử lại."
+    }
   }
 }

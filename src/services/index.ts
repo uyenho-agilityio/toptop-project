@@ -13,3 +13,4 @@ export * from './listings';
 export * from './reorder';
 export * from './stock-movements';
 export * from './stock-returns';
+export * from './lots';
