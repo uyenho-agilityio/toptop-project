@@ -38,13 +38,15 @@ const line = {
 
 describe('listStockMovements', () => {
   it('should read the stock figure and the history of one item', async () => {
-    const fetchMock = mockFetch({ shown: 5, beyondStock: 0, movements: [line] });
+    const fetchMock = mockFetch({
+      shown: 5,
+      beyondStock: 0,
+      movements: [line],
+    });
 
     const page = await listStockMovements('sku-1');
 
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      '/api/stock-movements?skuId=sku-1',
-    );
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/stock-movements?skuId=sku-1');
     expect(page.shown).toBe(5);
     expect(page.beyondStock).toBe(0);
     expect(page.movements[0].movementType).toBe('receipt');
