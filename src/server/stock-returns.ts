@@ -116,22 +116,43 @@ export const resolveReturn = (
         input.error.issues[0]?.message ?? 'Invalid choice',
       );
     const { tx, businessId, userId } = context;
+    const { choice, reasonCode, note } = input.data;
 
+    // The state moves first, on a row that is still awaiting: a concurrent second choice
+    // waits for the first and then finds nothing to change, so no restock is posted twice.
     const [row] = await tx
-      .select()
-      .from(stockReturn)
+      .update(stockReturn)
+      .set({
+        state: choice,
+        reasonCode: choice === 'damaged' ? (reasonCode ?? null) : null,
+        note: choice === 'damaged' ? (note ?? null) : null,
+        resolvedBy: userId,
+        resolvedAt: sql`now()`,
+        updatedAt: sql`now()`,
+      })
       .where(
         and(
           eq(stockReturn.businessId, businessId),
           eq(stockReturn.id, returnId),
+          eq(stockReturn.state, 'awaiting'),
         ),
       )
-      .limit(1);
-    if (!row) throw new StockReturnError(404, 'Return not found');
-    if (row.state !== 'awaiting')
+      .returning();
+    if (!row) {
+      const [existing] = await tx
+        .select({ id: stockReturn.id })
+        .from(stockReturn)
+        .where(
+          and(
+            eq(stockReturn.businessId, businessId),
+            eq(stockReturn.id, returnId),
+          ),
+        )
+        .limit(1);
+      if (!existing) throw new StockReturnError(404, 'Return not found');
       throw new StockReturnError(409, 'This return is already resolved');
+    }
 
-    const { choice, reasonCode, note } = input.data;
     if (choice === 'sellable') {
       const [location] = await tx
         .select({ id: stockLocation.id })
@@ -156,21 +177,4 @@ export const resolveReturn = (
         createdBy: userId,
       });
     }
-
-    await tx
-      .update(stockReturn)
-      .set({
-        state: choice,
-        reasonCode: choice === 'damaged' ? (reasonCode ?? null) : null,
-        note: choice === 'damaged' ? (note ?? null) : null,
-        resolvedBy: userId,
-        resolvedAt: sql`now()`,
-        updatedAt: sql`now()`,
-      })
-      .where(
-        and(
-          eq(stockReturn.businessId, businessId),
-          eq(stockReturn.id, returnId),
-        ),
-      );
   });

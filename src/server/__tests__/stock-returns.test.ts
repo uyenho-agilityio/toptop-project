@@ -30,6 +30,7 @@ import { stockFor } from '../stock-movements';
 
 const adminA = { businessId: 'biz-a', userId: 'user-a' };
 const userC = { businessId: 'biz-a', userId: 'user-c' };
+const adminB = { businessId: 'biz-b', userId: 'user-b' };
 const SKU_ID = '00000000-0000-4000-8000-0000000000c1';
 const PRODUCT_ID = '00000000-0000-4000-8000-0000000000c0';
 const LISTING_ID = '00000000-0000-4000-8000-0000000000d1';
@@ -172,6 +173,27 @@ describe('resolveReturn', () => {
     await expect(
       resolveReturn(testDb.db, adminA, id, { choice: 'sellable' }),
     ).rejects.toBeInstanceOf(StockReturnError);
+  });
+});
+
+describe('resolveReturn: one restock only', () => {
+  it('should refuse a second Sellable and post the restock once', async () => {
+    const id = await soldAndWaiting('FAKE-4007');
+    await resolveReturn(testDb.db, adminA, id, { choice: 'sellable' });
+
+    await expect(
+      resolveReturn(testDb.db, adminA, id, { choice: 'sellable' }),
+    ).rejects.toBeInstanceOf(StockReturnError);
+    expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(0);
+  });
+
+  it('should refuse an Admin of another Business and leave the return waiting', async () => {
+    const id = await soldAndWaiting('FAKE-4008');
+
+    await expect(
+      resolveReturn(testDb.db, adminB, id, { choice: 'sellable' }),
+    ).rejects.toBeInstanceOf(StockReturnError);
+    expect(await listWaitingReturns(testDb.db, adminA)).toHaveLength(1);
   });
 });
 
