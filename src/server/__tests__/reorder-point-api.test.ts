@@ -35,14 +35,12 @@ beforeEach(async () => {
   await testDb.db
     .insert(user)
     .values({ id: 'user-c', name: 'User C', email: 'user-c@example.com' });
-  await testDb.db
-    .insert(member)
-    .values({
-      id: 'member-c',
-      organizationId: 'biz-a',
-      userId: 'user-c',
-      role: 'user',
-    });
+  await testDb.db.insert(member).values({
+    id: 'member-c',
+    organizationId: 'biz-a',
+    userId: 'user-c',
+    role: 'user',
+  });
   await testDb.actAsApp();
 });
 
