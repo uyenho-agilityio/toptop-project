@@ -31,6 +31,7 @@ import { cancelPayment, recordPayment } from '../purchase-payments';
 import {
   cancelPurchaseRecord,
   createPurchaseRecord,
+  listPurchaseRecords,
   PurchaseRecordError,
 } from '../purchase-records';
 
@@ -246,6 +247,35 @@ describe('recordPayment', () => {
         recordId: record.id,
       }),
     ]);
+  });
+});
+
+describe('payments across Businesses', () => {
+  it('should not let another Business cancel a payment', async () => {
+    const record = await waitingRecord();
+    const paid = await recordPayment(testDb.db, adminA, record.id, payment());
+
+    await expect(
+      cancelPayment(testDb.db, adminB, record.id, paid.payments[0].id, {
+        reason: 'Not mine',
+      }),
+    ).rejects.toMatchObject({ status: 404 });
+
+    const rows = await asSuperuser(() =>
+      testDb.db
+        .select({ cancelledAt: purchasePayment.cancelledAt })
+        .from(purchasePayment),
+    );
+    expect(rows).toEqual([{ cancelledAt: null }]);
+  });
+
+  it('should not show another Business its records or payments', async () => {
+    const record = await waitingRecord();
+    await recordPayment(testDb.db, adminA, record.id, payment());
+
+    const page = await listPurchaseRecords(testDb.db, adminB);
+
+    expect(page.records).toHaveLength(0);
   });
 });
 

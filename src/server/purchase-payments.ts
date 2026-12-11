@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { APP_TIME_ZONE, PURCHASE_RECORD_RECORD_TYPE } from '@/constants';
 import type { CancelPaymentInput, RecordPaymentInput } from '@/schemas';
 import type { BusinessScope, PurchaseRecordView } from '@/types';
@@ -150,6 +150,7 @@ const cancelPaymentIn = async (
         eq(purchasePayment.businessId, context.businessId),
         eq(purchasePayment.recordId, recordId),
         eq(purchasePayment.id, paymentId),
+        isNull(purchasePayment.cancelledAt),
       ),
     );
 
