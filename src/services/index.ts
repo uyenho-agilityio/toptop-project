@@ -10,6 +10,7 @@ export * from './import';
 export * from './inventory-items';
 export * from './suppliers';
 export * from './purchase-records';
+export * from './purchase-payments';
 export * from './listings';
 export * from './reorder';
 export * from './stock-movements';
