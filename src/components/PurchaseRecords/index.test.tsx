@@ -79,6 +79,9 @@ const page: PurchaseRecordListPage = {
       depositAmount: 50000,
       total: 850000,
       lines: [],
+      paymentStatus: 'partly_paid',
+      amountOwed: 800000,
+      payments: [],
     },
   ],
   // The shirt's main supplier is Kho Bac.
@@ -202,5 +205,90 @@ describe('PurchaseRecords form', () => {
     // 1 December plus 30 credit days is 31 December.
     expect(screen.getByLabelText('Order date')).toHaveValue('2026-12-01');
     expect(screen.getByLabelText('Due date')).toHaveValue('2026-12-31');
+  });
+});
+
+// A waiting record with one payment of 300,000 (so 500,000 is still owed), and one more
+// payment cancelled with its reason.
+const paidPage: PurchaseRecordListPage = {
+  ...page,
+  records: [
+    {
+      ...page.records[0],
+      paymentStatus: 'partly_paid',
+      amountOwed: 500000,
+      payments: [
+        {
+          id: '30000000-0000-4000-8000-000000000011',
+          amount: 300000,
+          paidOn: '2026-12-05',
+          source: 'bank_transfer',
+          note: null,
+          cancelledAt: null,
+          cancelReason: null,
+        },
+        {
+          id: '30000000-0000-4000-8000-000000000012',
+          amount: 50000,
+          paidOn: '2026-12-04',
+          source: 'cash',
+          note: null,
+          cancelledAt: '2026-12-04T10:00:00Z',
+          cancelReason: 'Typed twice',
+        },
+      ],
+    },
+  ],
+};
+
+describe('PurchaseRecords payments', () => {
+  it('should show the payment status and the amount still owed on each record', () => {
+    renderSection(true);
+
+    expect(screen.getByText('Partly paid')).toBeInTheDocument();
+    expect(screen.getByText('Still owed: 800,000 ₫')).toBeInTheDocument();
+  });
+
+  it('should offer Record payment to the Admin on a waiting record', () => {
+    renderSection(true);
+
+    expect(
+      screen.getByRole('button', { name: 'Record payment' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should hide Record payment from a User who only has the Suppliers permission', () => {
+    renderSection(false);
+
+    expect(
+      screen.queryByRole('button', { name: 'Record payment' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should list each payment with its amount, and offer Cancel payment for a live one', () => {
+    renderWithIntl(
+      <PurchaseRecords
+        page={paidPage}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('300,000 ₫')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Cancel payment' })).toHaveLength(1);
+  });
+
+  it('should show the reason of a cancelled payment and no cancel button for it', () => {
+    renderWithIntl(
+      <PurchaseRecords
+        page={paidPage}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('Cancelled: Typed twice')).toBeInTheDocument();
   });
 });

@@ -4,11 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
+import { PurchasePaymentForm } from '@/components/PurchasePaymentDialog';
 import { Dialog, DialogContent } from '@/components/ui';
 import { cancelPurchaseRecord } from '@/services';
 import type {
   PurchaseItemOption,
   PurchaseRecordListPage,
+  PurchasePaymentView,
   PurchaseRecordView,
   SupplierView,
 } from '@/types';
@@ -28,6 +30,13 @@ type PurchaseRecordsProps = {
 
 type DialogState = { isOpen: boolean; record: PurchaseRecordView | null };
 
+// The payment dialog: a new payment on a record (payment null), or the cancel of one
+// payment (T-78).
+type PaymentDialogState = {
+  record: PurchaseRecordView;
+  payment: PurchasePaymentView | null;
+} | null;
+
 // The Purchase records section of the Suppliers tab (T-77). It lists each record with its
 // supplier, dates, deposit and total. The Admin adds a purchase, and edits or cancels one
 // that is still waiting for delivery. Saves reload the page from the server.
@@ -45,6 +54,22 @@ export const PurchaseRecords = ({
     record: null,
   });
   const [isCancelFailed, setIsCancelFailed] = useState(false);
+  const [paymentDialog, setPaymentDialog] = useState<PaymentDialogState>(null);
+
+  const handlePaymentDialogOpenChange = useCallback(
+    (isOpen: boolean) => {
+      if (!isOpen) setPaymentDialog(null);
+    },
+    [],
+  );
+  const handlePaymentSaved = useCallback(() => {
+    setPaymentDialog(null);
+    router.refresh();
+  }, [router]);
+  const handlePaymentDialogCancel = useCallback(
+    () => setPaymentDialog(null),
+    [],
+  );
 
   const handleAddClick = useCallback(
     () => setDialog({ isOpen: true, record: null }),
@@ -120,6 +145,25 @@ export const PurchaseRecords = ({
                       ? t('status.waiting')
                       : t('status.cancelled')}
                   </Text>
+                  <Text size="sm" className="font-medium">
+                    {t(`payment.status.${record.paymentStatus}`)}
+                  </Text>
+                  <Text size="sm" variant="muted">
+                    {t('payment.owed', {
+                      amount: formatMoney(record.amountOwed, locale),
+                    })}
+                  </Text>
+                  {canEdit && record.status === 'waiting' && (
+                    <Button
+                      variant="secondary"
+                      fill="outline"
+                      onClick={() =>
+                        setPaymentDialog({ record, payment: null })
+                      }
+                    >
+                      {t('payment.record')}
+                    </Button>
+                  )}
                   {canEdit && record.status === 'waiting' && (
                     <div className="flex gap-sm">
                       <Button
@@ -140,10 +184,84 @@ export const PurchaseRecords = ({
                   )}
                 </div>
               </Card>
+              <div className="flex flex-col gap-xs px-lg pb-lg">
+                <Text size="sm" variant="muted">
+                  {t('payment.list')}
+                </Text>
+                {record.payments.length === 0 && (
+                  <Text size="sm" variant="muted">
+                    {t('payment.none')}
+                  </Text>
+                )}
+                {record.payments.map(payment => (
+                  <div
+                    key={payment.id}
+                    className="flex flex-wrap items-center justify-between gap-md"
+                  >
+                    <div className="flex flex-col">
+                      <Text className="font-medium">
+                        {formatMoney(payment.amount, locale)}
+                      </Text>
+                      <Text size="sm" variant="muted">
+                        {formatDate(payment.paidOn, locale)} ·{' '}
+                        {t(`payment.sources.${payment.source}`)}
+                      </Text>
+                      {payment.cancelledAt && (
+                        <Text size="sm" variant="muted">
+                          {t('payment.cancelled', {
+                            reason: payment.cancelReason ?? '',
+                          })}
+                        </Text>
+                      )}
+                    </div>
+                    {canEdit &&
+                      record.status === 'waiting' &&
+                      !payment.cancelledAt && (
+                        <Button
+                          variant="secondary"
+                          fill="ghost"
+                          onClick={() =>
+                            setPaymentDialog({ record, payment })
+                          }
+                        >
+                          {t('payment.cancel')}
+                        </Button>
+                      )}
+                  </div>
+                ))}
+              </div>
             </li>
           ))}
         </ul>
       )}
+
+      <Dialog
+        open={paymentDialog !== null}
+        onOpenChange={handlePaymentDialogOpenChange}
+      >
+        <DialogContent closeLabel={t('dialog.close')}>
+          {paymentDialog && paymentDialog.payment === null && (
+            <PurchasePaymentForm
+              mode="record"
+              recordId={paymentDialog.record.id}
+              amountOwed={paymentDialog.record.amountOwed}
+              onCancel={handlePaymentDialogCancel}
+              onSaved={handlePaymentSaved}
+            />
+          )}
+          {paymentDialog && paymentDialog.payment !== null && (
+            <PurchasePaymentForm
+              mode="cancel"
+              recordId={paymentDialog.record.id}
+              paymentId={paymentDialog.payment.id}
+              amount={paymentDialog.payment.amount}
+              paidOn={paymentDialog.payment.paidOn}
+              onCancel={handlePaymentDialogCancel}
+              onSaved={handlePaymentSaved}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={dialog.isOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent
