@@ -1051,5 +1051,12 @@
       "none": "No payments yet.",
       "cancelled": "Cancelled: {reason}"
     }
+  },
+  "Payables": {
+    "title": "Payables",
+    "stillOwed": "Still owed",
+    "dueSoon": "Due within 7 days",
+    "overdue": "Overdue",
+    "records": "{count, plural, one {# record} other {# records}}"
   }
 }

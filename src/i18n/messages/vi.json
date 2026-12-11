@@ -1051,5 +1051,12 @@
       "none": "Chưa có thanh toán.",
       "cancelled": "Đã hủy: {reason}"
     }
+  },
+  "Payables": {
+    "title": "Công nợ",
+    "stillOwed": "Còn nợ",
+    "dueSoon": "Đến hạn trong 7 ngày",
+    "overdue": "Quá hạn",
+    "records": "{count, plural, other {# phiếu}}"
   }
 }

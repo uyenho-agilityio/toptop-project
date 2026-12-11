@@ -16,6 +16,7 @@ import {
   PlatformProducts,
   StockReturns,
   PurchaseRecords,
+  Payables,
   SupplierList,
   SupplierTabs,
 } from '@/components';
@@ -269,6 +270,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     return (
       <>
         <SupplierTabs active="suppliers" />
+        <Payables />
         <SupplierList page={page} canEdit={canEdit} />
       </>
     );
