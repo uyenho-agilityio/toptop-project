@@ -683,6 +683,10 @@
       "saving": "Saving…",
       "cancel": "Cancel",
       "close": "Close"
+    },
+    "tabs": {
+      "suppliers": "Suppliers",
+      "purchases": "Purchase records"
     }
   },
   "ImportTemplates": {
@@ -946,6 +950,55 @@
     "close": "Close",
     "errors": {
       "save": "Could not save the lots. Try again."
+    }
+  },
+  "PurchaseRecords": {
+    "title": "Purchase records",
+    "description": "What you ordered from each supplier, and what is still waiting for delivery.",
+    "add": "New purchase",
+    "edit": "Edit",
+    "cancel": "Cancel purchase",
+    "cancelFailed": "The purchase could not be cancelled. Try again.",
+    "empty": "No purchase records yet. Add one when you order from a supplier.",
+    "columns": {
+      "number": "Number",
+      "supplier": "Supplier",
+      "orderDate": "Order date",
+      "dueDate": "Due date",
+      "deposit": "Deposit",
+      "total": "Total",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "waiting": "Waiting for delivery",
+      "cancelled": "Cancelled"
+    },
+    "notEntered": "Not entered",
+    "dialog": {
+      "addTitle": "New purchase",
+      "editTitle": "Edit purchase",
+      "intro": "Choose the supplier and the items. Nothing is saved until you confirm.",
+      "supplier": "Supplier",
+      "orderDate": "Order date",
+      "dueDate": "Due date",
+      "deposit": "Deposit paid",
+      "item": "Item {n}",
+      "quantity": "Quantity {n}",
+      "unit": "Unit {n}",
+      "unitPrice": "Unit price {n}",
+      "addLine": "Add item",
+      "removeLine": "Remove item {n}",
+      "review": "Review",
+      "back": "Back",
+      "confirm": "Confirm",
+      "close": "Close",
+      "summaryTitle": "Check the purchase",
+      "lineTotal": "Line total",
+      "total": "Total",
+      "missing": "Choose a supplier and at least one item.",
+      "invalid": "Check the quantities, prices, deposit and dates.",
+      "failed": "The purchase could not be saved. Try again."
     }
   }
 }

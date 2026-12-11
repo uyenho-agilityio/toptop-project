@@ -320,7 +320,7 @@ export const dataChangeLog = pgTable(
     ),
     check(
       'data_change_log_record_type_check',
-      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier')`,
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record')`,
     ),
     businessRead('data_change_log_business_read'),
     businessInsert('data_change_log_business_insert'),
@@ -1278,4 +1278,164 @@ export const stockReturn = pgTable(
     check('stock_return_quantity_check', sql`${table.quantity} > 0`),
     businessIsolation('stock_return_business_isolation'),
   ],
+);
+
+// A purchase record of the Business (T-77, spec m3-suppliers, Q-PUR-1, Q-PAY-4). Waiting
+// records add no stock; a cancelled one is kept. Money is whole VND. Tenant table: RLS by
+// Business.
+export const purchaseRecord = pgTable(
+  'purchase_record',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    number: text().notNull(),
+    supplierId: uuid().notNull(),
+    status: text().notNull().default('waiting'),
+    orderDate: date({ mode: 'string' }).notNull(),
+    dueDate: date({ mode: 'string' }),
+    depositAmount: bigint({ mode: 'number' }).notNull().default(0),
+    total: bigint({ mode: 'number' }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.supplierId],
+      foreignColumns: [supplier.businessId, supplier.id],
+    }).onDelete('restrict'),
+    unique('purchase_record_business_id_id_key').on(table.businessId, table.id),
+    unique('purchase_record_business_id_number_key').on(
+      table.businessId,
+      table.number,
+    ),
+    index('purchase_record_business_id_supplier_id_idx').on(
+      table.businessId,
+      table.supplierId,
+    ),
+    check(
+      'purchase_record_status_check',
+      sql`${table.status} in ('waiting', 'cancelled')`,
+    ),
+    check(
+      'purchase_record_deposit_check',
+      sql`${table.depositAmount} between 0 and ${table.total}`,
+    ),
+    check(
+      'purchase_record_due_date_check',
+      sql`${table.dueDate} is null or ${table.dueDate} >= ${table.orderDate}`,
+    ),
+    businessIsolation('purchase_record_business_isolation'),
+  ],
+);
+
+// The lines of a purchase record (T-77, Q-PUR-3). The factor and the purchase unit name
+// are kept as they were when the record was saved. Tenant table: RLS by Business.
+export const purchaseRecordLine = pgTable(
+  'purchase_record_line',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    recordId: uuid().notNull(),
+    lineNo: integer().notNull(),
+    skuId: uuid().notNull(),
+    unitKind: text().notNull(),
+    purchaseUnitName: text(),
+    conversionFactor: integer().notNull().default(1),
+    quantity: integer().notNull(),
+    stockQuantity: integer().notNull(),
+    unitPrice: bigint({ mode: 'number' }).notNull(),
+    lineTotal: bigint({ mode: 'number' }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.recordId],
+      foreignColumns: [purchaseRecord.businessId, purchaseRecord.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    unique('purchase_record_line_record_line_key').on(
+      table.businessId,
+      table.recordId,
+      table.lineNo,
+    ),
+    index('purchase_record_line_business_id_sku_id_idx').on(
+      table.businessId,
+      table.skuId,
+    ),
+    check(
+      'purchase_record_line_unit_kind_check',
+      sql`${table.unitKind} in ('stock', 'purchase')`,
+    ),
+    check('purchase_record_line_quantity_check', sql`${table.quantity} >= 1`),
+    check(
+      'purchase_record_line_factor_check',
+      sql`${table.conversionFactor} >= 1`,
+    ),
+    check(
+      'purchase_record_line_stock_quantity_check',
+      sql`${table.stockQuantity} = ${table.quantity} * ${table.conversionFactor}`,
+    ),
+    check(
+      'purchase_record_line_total_check',
+      sql`${table.lineTotal} = ${table.quantity} * ${table.unitPrice} and ${table.unitPrice} >= 0`,
+    ),
+    businessIsolation('purchase_record_line_business_isolation'),
+  ],
+);
+
+// The item-supplier link (Q-SUP-1): which supplier is the main one for an item. Written
+// when the first record of the item is saved; changes to a waiting record do not move it.
+export const skuSupplier = pgTable(
+  'sku_supplier',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    skuId: uuid().notNull(),
+    supplierId: uuid().notNull(),
+    isMain: boolean().notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.supplierId],
+      foreignColumns: [supplier.businessId, supplier.id],
+    }).onDelete('restrict'),
+    unique('sku_supplier_business_sku_supplier_key').on(
+      table.businessId,
+      table.skuId,
+      table.supplierId,
+    ),
+    uniqueIndex('sku_supplier_one_main_key')
+      .on(table.businessId, table.skuId)
+      .where(sql`${table.isMain}`),
+    businessIsolation('sku_supplier_business_isolation'),
+  ],
+);
+
+// The next number of purchase records per Business (PO-0001, PO-0002...). Bumped in the
+// same transaction as the record, so a failed save leaves no gap.
+export const purchaseRecordCounter = pgTable(
+  'purchase_record_counter',
+  {
+    businessId: text()
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    lastNumber: integer().notNull().default(0),
+  },
+  () => [businessIsolation('purchase_record_counter_business_isolation')],
 );

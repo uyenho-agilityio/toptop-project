@@ -232,6 +232,13 @@
       "when": 1796897262748,
       "tag": "0032_stock_lot",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796953902202,
+      "tag": "0033_purchase_records",
+      "breakpoints": true
     }
   ]
 }
