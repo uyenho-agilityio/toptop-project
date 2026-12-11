@@ -286,7 +286,8 @@ export const PurchaseRecords = ({
                         )}
                       </div>
                       {canEdit &&
-                        record.status !== 'cancelled' &&
+                        (record.status === 'waiting' ||
+                          record.status === 'received') &&
                         !payment.cancelledAt && (
                           <Button
                             variant="secondary"
