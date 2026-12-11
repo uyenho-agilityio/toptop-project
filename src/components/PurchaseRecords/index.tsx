@@ -208,6 +208,22 @@ export const PurchaseRecords = ({
                   </div>
                 </div>
 
+                {canEdit &&
+                  record.status === 'received' &&
+                  record.amountOwed > 0 && (
+                    <div className="flex flex-wrap justify-end gap-sm border-t border-border pt-md">
+                      <Button
+                        variant="secondary"
+                        fill="outline"
+                        onClick={() =>
+                          setPaymentDialog({ record, payment: null })
+                        }
+                      >
+                        {t('payment.record')}
+                      </Button>
+                    </div>
+                  )}
+
                 {canEdit && record.status === 'waiting' && (
                   <div className="flex flex-wrap justify-end gap-sm border-t border-border pt-md">
                     <Button
@@ -270,7 +286,7 @@ export const PurchaseRecords = ({
                         )}
                       </div>
                       {canEdit &&
-                        record.status === 'waiting' &&
+                        record.status !== 'cancelled' &&
                         !payment.cancelledAt && (
                           <Button
                             variant="secondary"

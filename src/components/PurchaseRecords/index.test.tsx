@@ -348,6 +348,56 @@ describe('PurchaseRecords payments', () => {
     ).toBeInTheDocument();
   });
 
+  it('should offer Record payment on a received record that still owes money (D2)', () => {
+    const received: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        {
+          ...page.records[0],
+          status: 'received',
+          paymentStatus: 'not_paid',
+          amountOwed: 800000,
+        },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={received}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Record payment' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not offer Record payment on a received record that is paid in full', () => {
+    const paid: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        {
+          ...page.records[0],
+          status: 'received',
+          paymentStatus: 'paid_in_full',
+          amountOwed: 0,
+        },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={paid}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Record payment' })).toBeNull();
+  });
+
   it('should hide Record payment from a User who only has the Suppliers permission', () => {
     renderSection(false);
 
