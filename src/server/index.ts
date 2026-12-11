@@ -32,3 +32,5 @@ export * from './reorder-point-api';
 export * from './stock-movements-api';
 export * from './lots-api';
 export * from './stock-returns-api';
+export * from './payables-api';
+export * from './payables';
