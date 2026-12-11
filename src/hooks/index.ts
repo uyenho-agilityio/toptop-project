@@ -6,3 +6,4 @@ export * from './useTheme';
 export * from './useToast';
 export * from './useQueryEdit';
 export * from './useShopFilter';
+export * from './usePurchasePayments';
