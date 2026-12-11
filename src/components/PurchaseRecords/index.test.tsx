@@ -179,6 +179,35 @@ describe('PurchaseRecords form', () => {
     expect(init.method).toBe('POST');
   });
 
+  it('should group the deposit and unit price, and send them as plain numbers', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockFetch(
+      Response.json(
+        { ...page.records[0], id: 'record-2', number: 'PO-0002' },
+        { status: 201 },
+      ),
+    );
+    renderSection(true);
+
+    await user.click(screen.getByRole('button', { name: 'New purchase' }));
+    await user.click(screen.getByRole('combobox', { name: 'Item 1' }));
+    await user.click(screen.getByRole('option', { name: 'AO-01 · Ao so mi' }));
+    await user.type(screen.getByLabelText('Quantity 1'), '10');
+    await user.type(screen.getByLabelText('Unit price 1'), '25000');
+    await user.type(screen.getByLabelText('Deposit paid'), '50000');
+
+    expect(screen.getByLabelText('Unit price 1')).toHaveValue('25,000');
+    expect(screen.getByLabelText('Deposit paid')).toHaveValue('50,000');
+
+    await user.click(screen.getByRole('button', { name: 'Review' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.depositAmount).toBe(50000);
+    expect(body.lines[0].unitPrice).toBe(25000);
+  });
+
   it('should pre-fill the supplier with the main supplier of the chosen item', async () => {
     const user = userEvent.setup();
     renderSection(true);
@@ -267,10 +296,10 @@ describe('PurchaseRecords payments', () => {
     expect(screen.queryByText('Cancelled')).not.toBeInTheDocument();
   });
 
-  it('should show the total in the primary colour', () => {
+  it('should show the total in the primary colour of the theme', () => {
     renderSection(true);
 
-    expect(screen.getByText('850,000 ₫')).toHaveClass('text-primary-text');
+    expect(screen.getByText('850,000 ₫')).toHaveClass('text-primary');
   });
 
   it('should show an amount still owed in the error colour', () => {

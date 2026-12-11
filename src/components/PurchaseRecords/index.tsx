@@ -184,7 +184,7 @@ export const PurchaseRecords = ({
                     </Text>
                   </div>
                   <div className="flex flex-col items-end gap-xs">
-                    <Text variant="primary" className="text-lg font-semibold">
+                    <Text className="text-primary text-lg font-semibold">
                       {formatMoney(record.total, locale)}
                     </Text>
                     <Text size="sm" variant="muted">

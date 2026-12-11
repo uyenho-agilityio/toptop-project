@@ -14,7 +14,13 @@ import type {
   PurchaseRecordView,
   SupplierView,
 } from '@/types';
-import { addDays, formatMoney, vietnamToday } from '@/utils';
+import {
+  addDays,
+  formatMoney,
+  groupMoneyInput,
+  moneyInputDigits,
+  vietnamToday,
+} from '@/utils';
 
 type PurchaseRecordFormProps = {
   /** The record to change; null when adding a purchase. */
@@ -39,13 +45,16 @@ type LineDraft = {
 type Step = 'edit' | 'review';
 type FormFailure = 'missing' | 'invalid' | 'failed';
 
-const draftFromRecord = (record: PurchaseRecordView): LineDraft[] =>
+const draftFromRecord = (
+  record: PurchaseRecordView,
+  locale: 'en' | 'vi',
+): LineDraft[] =>
   record.lines.map((line, index) => ({
     key: index,
     skuId: line.skuId,
     quantity: String(line.quantity),
     unitKind: line.unitKind,
-    unitPrice: String(line.unitPrice),
+    unitPrice: groupMoneyInput(String(line.unitPrice), locale),
   }));
 
 const blankLine = (key: number): LineDraft => ({
@@ -69,12 +78,13 @@ const toInput = (
     supplierId,
     orderDate,
     dueDate: dueDate === '' ? null : dueDate,
-    depositAmount: deposit.trim() === '' ? 0 : Number(deposit),
+    depositAmount:
+      moneyInputDigits(deposit) === '' ? 0 : Number(moneyInputDigits(deposit)),
     lines: lines.map(line => ({
       skuId: line.skuId,
       quantity: Number(line.quantity),
       unitKind: line.unitKind,
-      unitPrice: Number(line.unitPrice),
+      unitPrice: Number(moneyInputDigits(line.unitPrice)),
     })),
   });
   return parsed.success ? parsed.data : null;
@@ -83,7 +93,8 @@ const toInput = (
 // The total of the lines the Admin typed, in whole VND.
 const totalOfLines = (lines: LineDraft[]) =>
   lines.reduce(
-    (sum, line) => sum + Number(line.quantity) * Number(line.unitPrice),
+    (sum, line) =>
+      sum + Number(line.quantity) * Number(moneyInputDigits(line.unitPrice)),
     0,
   );
 
@@ -111,10 +122,10 @@ export const PurchaseRecordForm = ({
   );
   const [dueDate, setDueDate] = useState(record?.dueDate ?? '');
   const [deposit, setDeposit] = useState(
-    record ? String(record.depositAmount) : '',
+    record ? groupMoneyInput(String(record.depositAmount), locale) : '',
   );
   const [lines, setLines] = useState<LineDraft[]>(
-    record ? draftFromRecord(record) : [blankLine(0)],
+    record ? draftFromRecord(record, locale) : [blankLine(0)],
   );
   const [nextKey, setNextKey] = useState(record ? record.lines.length : 1);
   const [step, setStep] = useState<Step>('edit');
@@ -217,7 +228,7 @@ export const PurchaseRecordForm = ({
         <ul className="flex flex-col gap-sm">
           {lines.map(line => {
             const item = items.find(option => option.skuId === line.skuId);
-            const unitPrice = Number(line.unitPrice);
+            const unitPrice = Number(moneyInputDigits(line.unitPrice));
             return (
               <li key={line.key} className="flex justify-between gap-md">
                 <span>
@@ -317,7 +328,9 @@ export const PurchaseRecordForm = ({
             id={depositId}
             inputMode="numeric"
             value={deposit}
-            onChange={event => setDeposit(event.target.value)}
+            onChange={event =>
+              setDeposit(groupMoneyInput(event.target.value, locale))
+            }
           />
         </div>
       </div>
@@ -369,7 +382,9 @@ export const PurchaseRecordForm = ({
                 inputMode="numeric"
                 value={line.unitPrice}
                 onChange={event =>
-                  updateLine(line.key, { unitPrice: event.target.value })
+                  updateLine(line.key, {
+                    unitPrice: groupMoneyInput(event.target.value, locale),
+                  })
                 }
               />
               {lines.length > 1 && (
