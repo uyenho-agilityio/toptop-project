@@ -267,6 +267,43 @@ describe('PurchaseRecords payments', () => {
     expect(screen.queryByText('Cancelled')).not.toBeInTheDocument();
   });
 
+  it('should show the total in the primary colour', () => {
+    renderSection(true);
+
+    expect(screen.getByText('850,000 ₫')).toHaveClass('text-primary-text');
+  });
+
+  it('should show an amount still owed in the error colour', () => {
+    renderSection(true);
+
+    expect(screen.getByText('Partly paid')).toHaveClass('text-error-text');
+    expect(screen.getByText('Still owed: 800,000 ₫')).toHaveClass(
+      'text-error-text',
+    );
+  });
+
+  it('should show a fully paid record in the success colour', () => {
+    const paid: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        { ...page.records[0], paymentStatus: 'paid_in_full', amountOwed: 0 },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={paid}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(screen.getByText('Paid in full')).toHaveClass('text-success-text');
+    expect(screen.getByText('Still owed: 0 ₫')).toHaveClass(
+      'text-success-text',
+    );
+  });
+
   it('should show the payment status and the amount still owed on each record', () => {
     renderSection(true);
 

@@ -49,6 +49,11 @@ export const PurchaseRecords = ({
 }: PurchaseRecordsProps) => {
   const t = useTranslations('PurchaseRecords');
   const locale = useLocale() as 'en' | 'vi';
+  // A record still owed shows its payment status in the error colour, a paid one in the success colour.
+  const paymentVariantOf = (
+    paymentStatus: PurchaseRecordView['paymentStatus'],
+  ) => (paymentStatus === 'paid_in_full' ? 'success' : 'error');
+
   // The label of a record's status: waiting, received or cancelled (T-79).
   const statusLabelOf = (status: PurchaseRecordView['status']) => {
     switch (status) {
@@ -179,16 +184,23 @@ export const PurchaseRecords = ({
                     </Text>
                   </div>
                   <div className="flex flex-col items-end gap-xs">
-                    <Text className="font-medium">
+                    <Text variant="primary" className="text-lg font-semibold">
                       {formatMoney(record.total, locale)}
                     </Text>
                     <Text size="sm" variant="muted">
                       {statusLabelOf(record.status)}
                     </Text>
-                    <Text size="sm" className="font-medium">
+                    <Text
+                      size="sm"
+                      variant={paymentVariantOf(record.paymentStatus)}
+                      className="font-medium"
+                    >
                       {t(`payment.status.${record.paymentStatus}`)}
                     </Text>
-                    <Text size="sm" variant="muted">
+                    <Text
+                      size="sm"
+                      variant={record.amountOwed > 0 ? 'error' : 'success'}
+                    >
                       {t('payment.owed', {
                         amount: formatMoney(record.amountOwed, locale),
                       })}
