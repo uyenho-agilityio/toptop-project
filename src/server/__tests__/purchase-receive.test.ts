@@ -419,6 +419,79 @@ describe('receiveRecord', () => {
     expect(await skuRow()).toMatchObject({ stockValue: 600000 });
   });
 
+  it('should undo the stock, its value and the lines when the record cannot be marked received', async () => {
+    const record = await createPurchaseRecord(testDb.db, adminA, recordInput());
+    const [lineA, lineB] = await lineIdsOf(record.id);
+    // A trigger makes the last write of the receipt fail, after the stock is added.
+    await asSuperuser(() =>
+      testDb.client.exec(
+        `CREATE FUNCTION block_record_update() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'record blocked'; END $$; CREATE TRIGGER block_record_update BEFORE UPDATE ON purchase_record FOR EACH ROW EXECUTE FUNCTION block_record_update();`,
+      ),
+    );
+
+    try {
+      await expect(
+        receiveRecord(
+          testDb.db,
+          adminA,
+          record.id,
+          receiveAll([
+            { lineId: lineA, receivedQuantity: 10 },
+            { lineId: lineB, receivedQuantity: 2 },
+          ]),
+        ),
+      ).rejects.toThrow();
+    } finally {
+      await asSuperuser(() =>
+        testDb.client.exec(
+          'DROP TRIGGER block_record_update ON purchase_record; DROP FUNCTION block_record_update();',
+        ),
+      );
+    }
+
+    expect(await onHand()).toBe(0);
+    expect(await skuRow()).toMatchObject({ stockValue: 0 });
+    const lines = await lineIdsOf(record.id);
+    expect(lines).toEqual([lineA, lineB]);
+    const received = await asSuperuser(() =>
+      testDb.db
+        .select({ receivedQuantity: purchaseRecordLine.receivedQuantity })
+        .from(purchaseRecordLine)
+        .where(eq(purchaseRecordLine.recordId, record.id)),
+    );
+    expect(received.map(row => row.receivedQuantity)).toEqual([null, null]);
+  });
+
+  it('should value the receipt at the purchase price of each line', async () => {
+    const record = await createPurchaseRecord(testDb.db, adminA, recordInput());
+    const [lineA, lineB] = await lineIdsOf(record.id);
+
+    await receiveRecord(
+      testDb.db,
+      adminA,
+      record.id,
+      receiveAll([
+        { lineId: lineA, receivedQuantity: 10 },
+        { lineId: lineB, receivedQuantity: 2 },
+      ]),
+    );
+
+    // 10 at 25,000 and 2 boxes at 300,000: the receipt carries the line prices as its value.
+    const receiptValue = await asSuperuser(async () => {
+      const rows = await testDb.db
+        .select({ value: stockMovement.value })
+        .from(stockMovement)
+        .where(
+          and(
+            eq(stockMovement.skuId, SKU_A),
+            eq(stockMovement.movementType, 'receipt'),
+          ),
+        );
+      return rows.reduce((sum, row) => sum + (row.value ?? 0), 0);
+    });
+    expect(receiptValue).toBe(850000);
+  });
+
   it('should refuse an Admin of another Business and leave the record waiting', async () => {
     const record = await createPurchaseRecord(testDb.db, adminA, recordInput());
     const [lineA, lineB] = await lineIdsOf(record.id);
