@@ -294,3 +294,37 @@ describe('PurchaseRecords payments', () => {
     expect(screen.getByText('Cancelled: Typed twice')).toBeInTheDocument();
   });
 });
+
+describe('PurchaseRecords after a payment is saved', () => {
+  it('should show the new amount still owed at once, without a reload', async () => {
+    const updated = {
+      ...page.records[0],
+      paymentStatus: 'partly_paid' as const,
+      amountOwed: 500000,
+      payments: [
+        {
+          id: '30000000-0000-4000-8000-000000000021',
+          amount: 300000,
+          paidOn: '2026-12-05',
+          source: 'cash' as const,
+          note: null,
+          cancelledAt: null,
+          cancelReason: null,
+        },
+      ],
+    };
+    mockFetch(Response.json(updated, { status: 201 }));
+    renderSection(true);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Record payment' }),
+    );
+    await userEvent.type(screen.getByLabelText('Amount'), '300000');
+    await userEvent.click(screen.getByRole('button', { name: 'Save payment' }));
+
+    await waitFor(() =>
+      expect(screen.getByText('Still owed: 500,000 ₫')).toBeInTheDocument(),
+    );
+    expect(screen.getByText('300,000 ₫')).toBeInTheDocument();
+  });
+});

@@ -55,14 +55,34 @@ export const PurchaseRecords = ({
   });
   const [isCancelFailed, setIsCancelFailed] = useState(false);
   const [paymentDialog, setPaymentDialog] = useState<PaymentDialogState>(null);
+  // The answers of saved payments, kept with the page they came from: a page loaded again
+  // from the server has its own records, so the saved answers no longer apply to it.
+  const [saved, setSaved] = useState<{
+    page: PurchaseRecordListPage;
+    views: Record<string, PurchaseRecordView>;
+  } | null>(null);
+  const savedViews = saved?.page === page ? saved.views : {};
+  const records = page.records.map(stored => savedViews[stored.id] ?? stored);
 
   const handlePaymentDialogOpenChange = useCallback((isOpen: boolean) => {
     if (!isOpen) setPaymentDialog(null);
   }, []);
-  const handlePaymentSaved = useCallback(() => {
-    setPaymentDialog(null);
-    router.refresh();
-  }, [router]);
+  // A saved payment shows at once: the server's answer replaces the record in the list
+  // until the page is loaded again, so the card never shows the amount from before.
+  const handlePaymentSaved = useCallback(
+    (updated: PurchaseRecordView) => {
+      setSaved(current => ({
+        page,
+        views: {
+          ...(current?.page === page ? current.views : {}),
+          [updated.id]: updated,
+        },
+      }));
+      setPaymentDialog(null);
+      router.refresh();
+    },
+    [page, router],
+  );
   const handlePaymentDialogCancel = useCallback(
     () => setPaymentDialog(null),
     [],
@@ -118,7 +138,7 @@ export const PurchaseRecords = ({
         </Card>
       ) : (
         <ul className="flex flex-col gap-md">
-          {page.records.map(record => (
+          {records.map(record => (
             <li key={record.id}>
               <Card className="flex flex-wrap items-center justify-between gap-md p-lg">
                 <div className="flex flex-col gap-xs">

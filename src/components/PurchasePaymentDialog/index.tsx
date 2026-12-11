@@ -6,6 +6,7 @@ import { Button, Heading, Input, Select, Text } from '@/components/commons';
 import { PAYMENT_SOURCES } from '@/constants';
 import { cancelPaymentInputSchema, recordPaymentInputSchema } from '@/schemas';
 import { usePurchasePayments } from '@/hooks';
+import type { PurchaseRecordView } from '@/types';
 import { formatDate, formatMoney, vietnamToday } from '@/utils';
 
 type RecordModeProps = {
@@ -14,7 +15,7 @@ type RecordModeProps = {
   /** The amount still owed on the record; a payment cannot be more (Q-PAY-2). */
   amountOwed: number;
   onCancel: () => void;
-  onSaved: () => void;
+  onSaved: (record: PurchaseRecordView) => void;
 };
 
 type CancelModeProps = {
@@ -24,7 +25,7 @@ type CancelModeProps = {
   amount: number;
   paidOn: string;
   onCancel: () => void;
-  onSaved: () => void;
+  onSaved: (record: PurchaseRecordView) => void;
 };
 
 type PurchasePaymentFormProps = RecordModeProps | CancelModeProps;
@@ -78,7 +79,7 @@ export const PurchasePaymentForm = (props: PurchasePaymentFormProps) => {
           return;
         }
         const saved = await cancelPayment(recordId, paymentId, parsed.data);
-        if (saved) onSaved();
+        if (saved) onSaved(saved);
         return;
       }
 
@@ -98,7 +99,7 @@ export const PurchasePaymentForm = (props: PurchasePaymentFormProps) => {
         return;
       }
       const saved = await recordPayment(recordId, parsed.data);
-      if (saved) onSaved();
+      if (saved) onSaved(saved);
     },
     [
       isCancel,
