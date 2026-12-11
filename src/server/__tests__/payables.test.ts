@@ -177,6 +177,21 @@ describe('readPayables', () => {
     expect(result.owed).toEqual({ amount: 60000, count: 3 });
   });
 
+  it('should leave out cancelled purchase records', async () => {
+    await seedRecord({
+      id: '60000000-0000-4000-8000-00000000000a',
+      number: 'PR-000A',
+      status: 'cancelled',
+      total: 100000,
+      dueDate: '2026-12-01',
+    });
+
+    const result = await readPayables(testDb.db, adminA, NOW);
+
+    expect(result.owed).toEqual({ amount: 0, count: 0 });
+    expect(result.overdue).toEqual({ amount: 0, count: 0 });
+  });
+
   it('should leave out received records of another Business', async () => {
     await seedRecord({
       id: '60000000-0000-4000-8000-000000000008',
