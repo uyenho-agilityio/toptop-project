@@ -69,6 +69,7 @@ export * from './import';
 export * from './import-history';
 export * from './inventory';
 export * from './supplier';
+export * from './purchase-record';
 export * from './listing';
 export * from './reorder';
 export * from './stock-movement';

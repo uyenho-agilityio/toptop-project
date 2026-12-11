@@ -11,6 +11,7 @@ export const CHANGE_RECORD_TYPES = [
   'invitation',
   'inventory_item',
   'supplier',
+  'purchase_record',
 ] as const;
 
 export type ChangeRecordType = (typeof CHANGE_RECORD_TYPES)[number];
