@@ -148,6 +148,7 @@ const cancelPaymentIn = async (
     .where(
       and(
         eq(purchasePayment.businessId, context.businessId),
+        eq(purchasePayment.recordId, recordId),
         eq(purchasePayment.id, paymentId),
       ),
     );
