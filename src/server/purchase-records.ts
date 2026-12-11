@@ -8,6 +8,7 @@ import {
   PURCHASE_RECORD_RECORD_TYPE,
   type PurchaseRecordStatus,
   type PurchaseUnitKind,
+  type TrackingMode,
 } from '@/constants';
 import type { CreatePurchaseRecordInput } from '@/schemas';
 import { amountOwed, paymentStatus } from '@/utils';
@@ -23,6 +24,7 @@ import {
   type TenantDatabase,
 } from './database';
 import {
+  product,
   purchasePayment,
   purchaseRecord,
   purchaseRecordCounter,
@@ -136,13 +138,24 @@ const readRecords = async (
     .orderBy(asc(purchaseRecord.number));
 
   const lines = await context.tx
-    .select({ line: purchaseRecordLine, itemCode: sku.code })
+    .select({
+      line: purchaseRecordLine,
+      itemCode: sku.code,
+      trackingMode: product.trackingMode,
+    })
     .from(purchaseRecordLine)
     .innerJoin(
       sku,
       and(
         eq(sku.businessId, purchaseRecordLine.businessId),
         eq(sku.id, purchaseRecordLine.skuId),
+      ),
+    )
+    .innerJoin(
+      product,
+      and(
+        eq(product.businessId, sku.businessId),
+        eq(product.id, sku.productId),
       ),
     )
     .where(eq(purchaseRecordLine.businessId, context.businessId))
@@ -171,7 +184,7 @@ const readRecords = async (
     total: record.total,
     lines: lines
       .filter(row => row.line.recordId === record.id)
-      .map(({ line, itemCode }) => ({
+      .map(({ line, itemCode, trackingMode }) => ({
         lineId: line.id,
         skuId: line.skuId,
         itemCode,
@@ -182,6 +195,7 @@ const readRecords = async (
         stockQuantity: line.stockQuantity,
         unitPrice: line.unitPrice,
         lineTotal: line.lineTotal,
+        trackingMode: trackingMode as TrackingMode,
       })),
     ...paymentFieldsOf(
       record,

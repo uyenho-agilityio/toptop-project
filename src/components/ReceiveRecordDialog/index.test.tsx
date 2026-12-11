@@ -44,11 +44,17 @@ const record = {
       stockQuantity: 10,
       unitPrice: 25000,
       lineTotal: 250000,
+      trackingMode: 'quantity',
     },
   ],
   paymentStatus: 'not_paid',
   amountOwed: 250000,
   payments: [],
+} as PurchaseRecordView;
+
+const lotRecord = {
+  ...record,
+  lines: record.lines.map(line => ({ ...line, trackingMode: 'lot' as const })),
 } as PurchaseRecordView;
 
 describe('ReceiveRecordForm', () => {
@@ -101,7 +107,7 @@ describe('ReceiveRecordForm', () => {
     const fetchMock = mockFetch(Response.json({ id: RECORD_ID }));
     renderWithIntl(
       <ReceiveRecordForm
-        record={record}
+        record={lotRecord}
         onCancel={vi.fn()}
         onSaved={vi.fn()}
       />,
@@ -126,6 +132,19 @@ describe('ReceiveRecordForm', () => {
         },
       ],
     });
+  });
+
+  it('should ask for a lot code and expiry date only on a lot item', () => {
+    renderWithIntl(
+      <ReceiveRecordForm
+        record={record}
+        onCancel={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByLabelText('Lot code')).toBeNull();
+    expect(screen.queryByLabelText('Expiry date')).toBeNull();
   });
 
   it('should refuse a quantity that is not a whole number and send nothing', async () => {

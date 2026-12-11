@@ -24,6 +24,7 @@ type LineDraft = {
   lineId: string;
   itemCode: string;
   quantity: number;
+  isLot: boolean;
   arrived: string;
   lotCode: string;
   expiryDate: string;
@@ -54,6 +55,7 @@ export const ReceiveRecordForm = ({
       lineId: line.lineId,
       itemCode: line.itemCode,
       quantity: line.quantity,
+      isLot: line.trackingMode === 'lot',
       arrived: String(line.quantity),
       lotCode: '',
       expiryDate: '',
@@ -156,33 +158,39 @@ export const ReceiveRecordForm = ({
                 />
               </div>
 
-              <div className="flex flex-col gap-xs">
-                <label htmlFor={lotId} className="text-sm md:hidden">
-                  {t('receive.lotCode')}
-                </label>
-                <Input
-                  id={lotId}
-                  name={`lotCode:${line.lineId}`}
-                  aria-label={t('receive.lotCode')}
-                  placeholder={t('receive.lotPlaceholder')}
-                  value={line.lotCode}
-                  onChange={handleChange}
-                />
-              </div>
+              {line.isLot ? (
+                <>
+                  <div className="flex flex-col gap-xs">
+                    <label htmlFor={lotId} className="text-sm md:hidden">
+                      {t('receive.lotCode')}
+                    </label>
+                    <Input
+                      id={lotId}
+                      name={`lotCode:${line.lineId}`}
+                      aria-label={t('receive.lotCode')}
+                      placeholder={t('receive.lotPlaceholder')}
+                      value={line.lotCode}
+                      onChange={handleChange}
+                    />
+                  </div>
 
-              <div className="flex flex-col gap-xs">
-                <label htmlFor={expiryId} className="text-sm md:hidden">
-                  {t('receive.expiry')}
-                </label>
-                <Input
-                  id={expiryId}
-                  name={`expiry:${line.lineId}`}
-                  aria-label={t('receive.expiry')}
-                  type="date"
-                  value={line.expiryDate}
-                  onChange={handleChange}
-                />
-              </div>
+                  <div className="flex flex-col gap-xs">
+                    <label htmlFor={expiryId} className="text-sm md:hidden">
+                      {t('receive.expiry')}
+                    </label>
+                    <Input
+                      id={expiryId}
+                      name={`expiry:${line.lineId}`}
+                      aria-label={t('receive.expiry')}
+                      type="date"
+                      value={line.expiryDate}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </>
+              ) : (
+                <div className="hidden md:col-span-2 md:block" />
+              )}
             </div>
           );
         })}

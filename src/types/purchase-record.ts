@@ -2,6 +2,7 @@ import type {
   PaymentStatus,
   PurchaseRecordStatus,
   PurchaseUnitKind,
+  TrackingMode,
 } from '@/constants';
 import type { PurchasePaymentView } from './purchase-payment';
 
@@ -19,6 +20,8 @@ export type PurchaseRecordLineView = {
   stockQuantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** How the item is tracked; a lot item asks for a lot code and an expiry date (T-79). */
+  trackingMode: TrackingMode;
 };
 
 export type PurchaseRecordView = {
