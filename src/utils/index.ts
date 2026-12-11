@@ -45,3 +45,4 @@ export * from './stock';
 export * from './order-stock-plan';
 export * from './stock-return';
 export * from './lot-code';
+export * from './payment-status';
