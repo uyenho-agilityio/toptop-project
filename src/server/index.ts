@@ -26,6 +26,7 @@ export * from './import-api';
 export * from './import-history-api';
 export * from './inventory-items-api';
 export * from './suppliers-api';
+export * from './purchase-records-api';
 export * from './listings-api';
 export * from './reorder-point-api';
 export * from './stock-movements-api';
