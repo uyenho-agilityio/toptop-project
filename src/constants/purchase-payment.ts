@@ -17,6 +17,7 @@ export const PAYMENT_STATUSES = [
   'partly_paid',
   'paid_in_full',
 ] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 // Lengths of the free-text fields (design Q10, Q11).
 export const PAYMENT_NOTE_MAX = 500;
