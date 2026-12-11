@@ -120,6 +120,31 @@ describe('PurchaseRecords list', () => {
   });
 });
 
+describe('PurchaseRecords actions', () => {
+  it('should offer edit and cancel only on a waiting record', () => {
+    const cancelled = {
+      ...page.records[0],
+      id: '30000000-0000-4000-8000-000000000002',
+      number: 'PO-0002',
+      status: 'cancelled' as const,
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={{ ...page, records: [...page.records, cancelled] }}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit
+      />,
+    );
+
+    expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
+    expect(
+      screen.getAllByRole('button', { name: 'Cancel purchase' }),
+    ).toHaveLength(1);
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+  });
+});
+
 describe('PurchaseRecords form', () => {
   it('should send nothing before the Admin confirms the purchase', async () => {
     const user = userEvent.setup();
