@@ -169,6 +169,16 @@ describe('InventoryList', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('should warn the owner when an item counted at zero has no stock left', () => {
+    renderList({
+      page: pageOf([{ ...shirt, openingStockEntered: true, stock: 0 }]),
+    });
+
+    expect(
+      screen.getAllByText('Out of stock, check the count').length,
+    ).toBeGreaterThan(0);
+  });
+
   it('should show the selling price in VND and "Not entered" when there is none', () => {
     renderList();
 

@@ -1,4 +1,4 @@
-import type { CreatePurchaseRecordInput } from '@/schemas';
+import type { CreatePurchaseRecordInput, ReceiveRecordInput } from '@/schemas';
 import type { PurchaseRecordView } from '@/types';
 import { httpClient } from './httpClient';
 
@@ -18,4 +18,14 @@ export const updatePurchaseRecord = (
 export const cancelPurchaseRecord = (recordId: string) =>
   httpClient.post<PurchaseRecordView>(
     `/api/purchase-records/${encodeURIComponent(recordId)}/cancel`,
+  );
+
+// Confirms the delivery of a waiting record (T-79, Admin only): adds the stock and the payable.
+export const receivePurchaseRecord = (
+  recordId: string,
+  input: ReceiveRecordInput,
+) =>
+  httpClient.post<PurchaseRecordView>(
+    `/api/purchase-records/${encodeURIComponent(recordId)}/receive`,
+    input,
   );

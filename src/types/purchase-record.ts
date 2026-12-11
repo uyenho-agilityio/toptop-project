@@ -2,12 +2,15 @@ import type {
   PaymentStatus,
   PurchaseRecordStatus,
   PurchaseUnitKind,
+  TrackingMode,
 } from '@/constants';
 import type { PurchasePaymentView } from './purchase-payment';
 
 // A purchase record as the Suppliers section and the API show it (T-77). Money is whole
 // VND. A line keeps the purchase unit and factor from the time it was saved (Q-PUR-3).
 export type PurchaseRecordLineView = {
+  /** The line's id, used to confirm its delivery (T-79). */
+  lineId: string;
   skuId: string;
   itemCode: string;
   quantity: number;
@@ -17,6 +20,8 @@ export type PurchaseRecordLineView = {
   stockQuantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** How the item is tracked; a lot item asks for a lot code and an expiry date (T-79). */
+  trackingMode: TrackingMode;
 };
 
 export type PurchaseRecordView = {

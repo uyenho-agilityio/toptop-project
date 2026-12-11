@@ -22,7 +22,7 @@ type Context = BusinessContext;
 
 const NOT_FOUND = 'Purchase record not found';
 const PAYMENT_NOT_FOUND = 'Payment not found';
-const NOT_WAITING = 'Payments can only change on a waiting record';
+const NOT_OPEN = 'Payments can only change on a record that is not cancelled';
 const FUTURE_DATE = 'The payment date cannot be in the future';
 const OVER_OWED = 'The amount is more than the amount still owed';
 const ALREADY_CANCELLED = 'The payment is already cancelled';
@@ -50,8 +50,9 @@ const lockWaitingRecord = async (context: Context, recordId: string) => {
     )
     .for('update');
   if (!record) throw new PurchaseRecordError(404, NOT_FOUND);
-  if (record.status !== 'waiting')
-    throw new PurchaseRecordError(409, NOT_WAITING);
+  // Waiting and received records take payments (T-79, D2); a cancelled one does not.
+  if (record.status !== 'waiting' && record.status !== 'received')
+    throw new PurchaseRecordError(409, NOT_OPEN);
   return record;
 };
 

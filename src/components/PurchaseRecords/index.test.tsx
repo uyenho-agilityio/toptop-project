@@ -179,6 +179,35 @@ describe('PurchaseRecords form', () => {
     expect(init.method).toBe('POST');
   });
 
+  it('should group the deposit and unit price, and send them as plain numbers', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockFetch(
+      Response.json(
+        { ...page.records[0], id: 'record-2', number: 'PO-0002' },
+        { status: 201 },
+      ),
+    );
+    renderSection(true);
+
+    await user.click(screen.getByRole('button', { name: 'New purchase' }));
+    await user.click(screen.getByRole('combobox', { name: 'Item 1' }));
+    await user.click(screen.getByRole('option', { name: 'AO-01 · Ao so mi' }));
+    await user.type(screen.getByLabelText('Quantity 1'), '10');
+    await user.type(screen.getByLabelText('Unit price 1'), '25000');
+    await user.type(screen.getByLabelText('Deposit paid'), '50000');
+
+    expect(screen.getByLabelText('Unit price 1')).toHaveValue('25,000');
+    expect(screen.getByLabelText('Deposit paid')).toHaveValue('50,000');
+
+    await user.click(screen.getByRole('button', { name: 'Review' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.depositAmount).toBe(50000);
+    expect(body.lines[0].unitPrice).toBe(25000);
+  });
+
   it('should pre-fill the supplier with the main supplier of the chosen item', async () => {
     const user = userEvent.setup();
     renderSection(true);
@@ -242,6 +271,68 @@ const paidPage: PurchaseRecordListPage = {
 };
 
 describe('PurchaseRecords payments', () => {
+  it('should show a received record as received, not as cancelled (T-79)', () => {
+    const received: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        {
+          ...page.records[0],
+          status: 'received',
+          paymentStatus: 'not_paid',
+          amountOwed: 800000,
+        },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={received}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(screen.getByText('Received')).toBeInTheDocument();
+    expect(screen.queryByText('Cancelled')).not.toBeInTheDocument();
+  });
+
+  it('should show the total in the primary colour of the theme', () => {
+    renderSection(true);
+
+    expect(screen.getByText('850,000 ₫')).toHaveClass('text-primary');
+  });
+
+  it('should show an amount still owed in the error colour', () => {
+    renderSection(true);
+
+    expect(screen.getByText('Partly paid')).toHaveClass('text-error-text');
+    expect(screen.getByText('Still owed: 800,000 ₫')).toHaveClass(
+      'text-error-text',
+    );
+  });
+
+  it('should show a fully paid record in the success colour', () => {
+    const paid: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        { ...page.records[0], paymentStatus: 'paid_in_full', amountOwed: 0 },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={paid}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(screen.getByText('Paid in full')).toHaveClass('text-success-text');
+    expect(screen.getByText('Still owed: 0 ₫')).toHaveClass(
+      'text-success-text',
+    );
+  });
+
   it('should show the payment status and the amount still owed on each record', () => {
     renderSection(true);
 
@@ -255,6 +346,56 @@ describe('PurchaseRecords payments', () => {
     expect(
       screen.getByRole('button', { name: 'Record payment' }),
     ).toBeInTheDocument();
+  });
+
+  it('should offer Record payment on a received record that still owes money (D2)', () => {
+    const received: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        {
+          ...page.records[0],
+          status: 'received',
+          paymentStatus: 'not_paid',
+          amountOwed: 800000,
+        },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={received}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Record payment' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not offer Record payment on a received record that is paid in full', () => {
+    const paid: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        {
+          ...page.records[0],
+          status: 'received',
+          paymentStatus: 'paid_in_full',
+          amountOwed: 0,
+        },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={paid}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Record payment' })).toBeNull();
   });
 
   it('should hide Record payment from a User who only has the Suppliers permission', () => {

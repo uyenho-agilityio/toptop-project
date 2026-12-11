@@ -7,7 +7,13 @@ import { PAYMENT_SOURCES } from '@/constants';
 import { cancelPaymentInputSchema, recordPaymentInputSchema } from '@/schemas';
 import { usePurchasePayments } from '@/hooks';
 import type { PurchaseRecordView } from '@/types';
-import { formatDate, formatMoney, vietnamToday } from '@/utils';
+import {
+  formatDate,
+  formatMoney,
+  groupMoneyInput,
+  moneyInputDigits,
+  vietnamToday,
+} from '@/utils';
 
 type RecordModeProps = {
   mode: 'record';
@@ -83,9 +89,10 @@ export const PurchasePaymentForm = (props: PurchasePaymentFormProps) => {
         return;
       }
 
-      const digits = /^\d+$/.test(amount) ? Number(amount) : Number.NaN;
+      const digits = moneyInputDigits(amount);
+      const parsedAmount = /^\d+$/.test(digits) ? Number(digits) : Number.NaN;
       const parsed = recordPaymentInputSchema.safeParse({
-        amount: digits,
+        amount: parsedAmount,
         paidOn,
         source,
         note: note.trim() === '' ? null : note.trim(),
@@ -177,7 +184,9 @@ export const PurchasePaymentForm = (props: PurchasePaymentFormProps) => {
             id={amountId}
             inputMode="numeric"
             value={amount}
-            onChange={event => setAmount(event.target.value)}
+            onChange={event =>
+              setAmount(groupMoneyInput(event.target.value, locale))
+            }
           />
         </div>
 

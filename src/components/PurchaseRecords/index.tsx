@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
 import { PurchasePaymentForm } from '@/components/PurchasePaymentDialog';
+import { ReceiveRecordForm } from '@/components/ReceiveRecordDialog';
 import { Dialog, DialogContent } from '@/components/ui';
 import { cancelPurchaseRecord } from '@/services';
 import type {
@@ -48,6 +49,22 @@ export const PurchaseRecords = ({
 }: PurchaseRecordsProps) => {
   const t = useTranslations('PurchaseRecords');
   const locale = useLocale() as 'en' | 'vi';
+  // A record still owed shows its payment status in the error colour, a paid one in the success colour.
+  const paymentVariantOf = (
+    paymentStatus: PurchaseRecordView['paymentStatus'],
+  ) => (paymentStatus === 'paid_in_full' ? 'success' : 'error');
+
+  // The label of a record's status: waiting, received or cancelled (T-79).
+  const statusLabelOf = (status: PurchaseRecordView['status']) => {
+    switch (status) {
+      case 'waiting':
+        return t('status.waiting');
+      case 'received':
+        return t('status.received');
+      default:
+        return t('status.cancelled');
+    }
+  };
   const router = useRouter();
   const [dialog, setDialog] = useState<DialogState>({
     isOpen: false,
@@ -55,6 +72,9 @@ export const PurchaseRecords = ({
   });
   const [isCancelFailed, setIsCancelFailed] = useState(false);
   const [paymentDialog, setPaymentDialog] = useState<PaymentDialogState>(null);
+  // The waiting record whose delivery is being confirmed (T-79); null when closed.
+  const [receivingRecord, setReceivingRecord] =
+    useState<PurchaseRecordView | null>(null);
   // The answers of saved payments, kept with the page they came from: a page loaded again
   // from the server has its own records, so the saved answers no longer apply to it.
   const [saved, setSaved] = useState<{
@@ -87,6 +107,15 @@ export const PurchaseRecords = ({
     () => setPaymentDialog(null),
     [],
   );
+  const handleReceiveDialogOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) setReceivingRecord(null);
+  }, []);
+  // A confirmed delivery reloads the page: the record now shows as received.
+  const handleReceiveSaved = useCallback(() => {
+    setReceivingRecord(null);
+    router.refresh();
+  }, [router]);
+  const handleReceiveCancel = useCallback(() => setReceivingRecord(null), []);
 
   const handleAddClick = useCallback(
     () => setDialog({ isOpen: true, record: null }),
@@ -140,37 +169,77 @@ export const PurchaseRecords = ({
         <ul className="flex flex-col gap-md">
           {records.map(record => (
             <li key={record.id}>
-              <Card className="flex flex-wrap items-center justify-between gap-md p-lg">
-                <div className="flex flex-col gap-xs">
-                  <Text className="font-medium">{record.number}</Text>
-                  <Text size="sm" variant="muted">
-                    {record.supplierName} ·{' '}
-                    {formatDate(record.orderDate, locale)}
-                  </Text>
-                  <Text size="sm" variant="muted">
-                    {record.dueDate
-                      ? formatDate(record.dueDate, locale)
-                      : t('notEntered')}
-                  </Text>
+              <Card className="flex flex-col gap-md p-lg">
+                <div className="flex flex-wrap items-start justify-between gap-md">
+                  <div className="flex flex-col gap-xs">
+                    <Text className="font-medium">{record.number}</Text>
+                    <Text size="sm" variant="muted">
+                      {record.supplierName} ·{' '}
+                      {formatDate(record.orderDate, locale)}
+                    </Text>
+                    <Text size="sm" variant="muted">
+                      {record.dueDate
+                        ? formatDate(record.dueDate, locale)
+                        : t('notEntered')}
+                    </Text>
+                  </div>
+                  <div className="flex flex-col items-end gap-xs">
+                    <Text className="text-primary text-lg font-semibold">
+                      {formatMoney(record.total, locale)}
+                    </Text>
+                    <Text size="sm" variant="muted">
+                      {statusLabelOf(record.status)}
+                    </Text>
+                    <Text
+                      size="sm"
+                      variant={paymentVariantOf(record.paymentStatus)}
+                      className="font-medium"
+                    >
+                      {t(`payment.status.${record.paymentStatus}`)}
+                    </Text>
+                    <Text
+                      size="sm"
+                      variant={record.amountOwed > 0 ? 'error' : 'success'}
+                    >
+                      {t('payment.owed', {
+                        amount: formatMoney(record.amountOwed, locale),
+                      })}
+                    </Text>
+                  </div>
                 </div>
-                <div className="flex flex-col items-end gap-xs">
-                  <Text className="font-medium">
-                    {formatMoney(record.total, locale)}
-                  </Text>
-                  <Text size="sm" variant="muted">
-                    {record.status === 'waiting'
-                      ? t('status.waiting')
-                      : t('status.cancelled')}
-                  </Text>
-                  <Text size="sm" className="font-medium">
-                    {t(`payment.status.${record.paymentStatus}`)}
-                  </Text>
-                  <Text size="sm" variant="muted">
-                    {t('payment.owed', {
-                      amount: formatMoney(record.amountOwed, locale),
-                    })}
-                  </Text>
-                  {canEdit && record.status === 'waiting' && (
+
+                {canEdit &&
+                  record.status === 'received' &&
+                  record.amountOwed > 0 && (
+                    <div className="flex flex-wrap justify-end gap-sm border-t border-border pt-md">
+                      <Button
+                        variant="secondary"
+                        fill="outline"
+                        onClick={() =>
+                          setPaymentDialog({ record, payment: null })
+                        }
+                      >
+                        {t('payment.record')}
+                      </Button>
+                    </div>
+                  )}
+
+                {canEdit && record.status === 'waiting' && (
+                  <div className="flex flex-wrap justify-end gap-sm border-t border-border pt-md">
+                    <Button
+                      variant="secondary"
+                      fill="ghost"
+                      onClick={() => handleCancelRecord(record)}
+                    >
+                      {t('cancel')}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      fill="outline"
+                      onClick={() => handleEditRecord(record)}
+                    >
+                      {t('edit')}
+                    </Button>
                     <Button
                       variant="secondary"
                       fill="outline"
@@ -180,71 +249,60 @@ export const PurchaseRecords = ({
                     >
                       {t('payment.record')}
                     </Button>
+                    <Button onClick={() => setReceivingRecord(record)}>
+                      {t('receive.title')}
+                    </Button>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-sm border-t border-border pt-md">
+                  <Text size="sm" variant="muted">
+                    {t('payment.list')}
+                  </Text>
+                  {record.payments.length === 0 && (
+                    <Text size="sm" variant="muted">
+                      {t('payment.none')}
+                    </Text>
                   )}
-                  {canEdit && record.status === 'waiting' && (
-                    <div className="flex gap-sm">
-                      <Button
-                        variant="secondary"
-                        fill="outline"
-                        onClick={() => handleEditRecord(record)}
-                      >
-                        {t('edit')}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        fill="ghost"
-                        onClick={() => handleCancelRecord(record)}
-                      >
-                        {t('cancel')}
-                      </Button>
+                  {record.payments.map(payment => (
+                    <div
+                      key={payment.id}
+                      className="flex flex-wrap items-center justify-between gap-md"
+                    >
+                      <div className="flex flex-col">
+                        <Text className="font-medium">
+                          {formatMoney(payment.amount, locale)}
+                        </Text>
+                        <Text size="sm" variant="muted">
+                          {formatDate(payment.paidOn, locale)} ·{' '}
+                          {t(`payment.sources.${payment.source}`)}
+                        </Text>
+                        {payment.cancelledAt && (
+                          <Text size="sm" variant="muted">
+                            {t('payment.cancelled', {
+                              reason: payment.cancelReason ?? '',
+                            })}
+                          </Text>
+                        )}
+                      </div>
+                      {canEdit &&
+                        (record.status === 'waiting' ||
+                          record.status === 'received') &&
+                        !payment.cancelledAt && (
+                          <Button
+                            variant="secondary"
+                            fill="ghost"
+                            onClick={() =>
+                              setPaymentDialog({ record, payment })
+                            }
+                          >
+                            {t('payment.cancel')}
+                          </Button>
+                        )}
                     </div>
-                  )}
+                  ))}
                 </div>
               </Card>
-              <div className="flex flex-col gap-xs px-lg pb-lg">
-                <Text size="sm" variant="muted">
-                  {t('payment.list')}
-                </Text>
-                {record.payments.length === 0 && (
-                  <Text size="sm" variant="muted">
-                    {t('payment.none')}
-                  </Text>
-                )}
-                {record.payments.map(payment => (
-                  <div
-                    key={payment.id}
-                    className="flex flex-wrap items-center justify-between gap-md"
-                  >
-                    <div className="flex flex-col">
-                      <Text className="font-medium">
-                        {formatMoney(payment.amount, locale)}
-                      </Text>
-                      <Text size="sm" variant="muted">
-                        {formatDate(payment.paidOn, locale)} ·{' '}
-                        {t(`payment.sources.${payment.source}`)}
-                      </Text>
-                      {payment.cancelledAt && (
-                        <Text size="sm" variant="muted">
-                          {t('payment.cancelled', {
-                            reason: payment.cancelReason ?? '',
-                          })}
-                        </Text>
-                      )}
-                    </div>
-                    {canEdit &&
-                      record.status === 'waiting' &&
-                      !payment.cancelledAt && (
-                        <Button
-                          variant="secondary"
-                          fill="ghost"
-                          onClick={() => setPaymentDialog({ record, payment })}
-                        >
-                          {t('payment.cancel')}
-                        </Button>
-                      )}
-                  </div>
-                ))}
-              </div>
             </li>
           ))}
         </ul>
@@ -254,7 +312,10 @@ export const PurchaseRecords = ({
         open={paymentDialog !== null}
         onOpenChange={handlePaymentDialogOpenChange}
       >
-        <DialogContent closeLabel={t('dialog.close')}>
+        <DialogContent
+          closeLabel={t('dialog.close')}
+          className="max-h-dvh overflow-y-auto md:max-w-2xl"
+        >
           {paymentDialog && paymentDialog.payment === null && (
             <PurchasePaymentForm
               mode="record"
@@ -278,10 +339,28 @@ export const PurchaseRecords = ({
         </DialogContent>
       </Dialog>
 
+      <Dialog
+        open={receivingRecord !== null}
+        onOpenChange={handleReceiveDialogOpenChange}
+      >
+        <DialogContent
+          closeLabel={t('dialog.close')}
+          className="max-h-dvh overflow-y-auto md:max-w-3xl"
+        >
+          {receivingRecord && (
+            <ReceiveRecordForm
+              record={receivingRecord}
+              onCancel={handleReceiveCancel}
+              onSaved={handleReceiveSaved}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={dialog.isOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent
           closeLabel={t('dialog.close')}
-          className="top-md bottom-md translate-y-0 overflow-y-auto md:max-w-3xl"
+          className="max-h-dvh overflow-y-auto md:max-w-3xl"
         >
           {dialog.isOpen && (
             <PurchaseRecordForm

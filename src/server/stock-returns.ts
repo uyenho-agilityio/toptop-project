@@ -18,6 +18,7 @@ import {
   stockReturn,
 } from './database/tables';
 import { isAdmin } from './module-access';
+import { addStockValue, valueOfReturnedUnits } from './stock-movements';
 
 // Returns awaiting receipt (T-73, spec m3-inventory Q-STK-5, P-STK-2). Sellable posts a
 // return line that adds the units back; Damaged and Not received add nothing. Every
@@ -166,6 +167,13 @@ export const resolveReturn = (
         .limit(1);
       if (!location)
         throw new StockReturnError(500, 'No default stock location');
+      // A returned unit comes back at the cost it left at (T-79, P-VAL-1).
+      const value = await valueOfReturnedUnits(
+        context,
+        row.orderLineId,
+        row.skuId,
+        row.quantity,
+      );
       await tx.insert(stockMovement).values({
         businessId,
         skuId: row.skuId,
@@ -175,6 +183,8 @@ export const resolveReturn = (
         quantity: row.quantity,
         effectiveDate: todayInVietnam(new Date()),
         createdBy: userId,
+        value,
       });
+      await addStockValue(context, row.skuId, value);
     }
   });

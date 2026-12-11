@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import {
   OTHER_REASON,
   type StockMovementReason,
@@ -12,7 +12,7 @@ import {
   type ManualMovementInput,
 } from '@/schemas';
 import type { BusinessScope, StockMovementView } from '@/types';
-import { generateLotCode } from '@/utils';
+import { costOfLeaving, generateLotCode, priceUnits } from '@/utils';
 import {
   withBusiness,
   type BusinessContext,
@@ -152,7 +152,7 @@ const requireSku = async (context: BusinessContext, skuId: string) => {
   if (!found) throw new StockMovementError(404, 'Item not found');
 };
 
-const insertLine = async (
+export const insertLine = async (
   context: BusinessContext,
   line: {
     skuId: string;
@@ -163,6 +163,7 @@ const insertLine = async (
     effectiveDate: string;
     reversesMovementId: string | null;
     lotId?: string | null;
+    value?: number | null;
   },
 ) => {
   const locationId = await defaultLocationId(context);
@@ -179,8 +180,94 @@ const insertLine = async (
   return toView(row);
 };
 
+// The item's stock value, read under a row lock so one posting changes it at a time (T-79).
+const lockedStockValue = async (context: BusinessContext, skuId: string) => {
+  const [row] = await context.tx
+    .select({ stockValue: sku.stockValue })
+    .from(sku)
+    .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)))
+    .for('update');
+  return Number(row?.stockValue ?? 0);
+};
+
+// Adds a change (signed, whole VND) to the stock value of an item.
+export const addStockValue = async (
+  context: BusinessContext,
+  skuId: string,
+  change: number,
+) => {
+  await context.tx
+    .update(sku)
+    .set({ stockValue: sql`${sku.stockValue} + ${change}` })
+    .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)));
+};
+
+// The signed value of units that leave an item (sale, damage, issue, Q-ANL-1, P-VAL-1). They
+// take the average cost by the spec rounding rule. Only priced stock carries value: units
+// beyond it leave with none (P-VAL-4). The caller books the value with its line.
+export const valueOutflow = async (
+  context: BusinessContext,
+  skuId: string,
+  leaving: number,
+): Promise<number> => {
+  const stockValue = await lockedStockValue(context, skuId);
+  const onHand = await stockIn(context, skuId);
+  const priced = Math.min(leaving, Math.max(0, onHand));
+  if (priced <= 0) return 0;
+  return -costOfLeaving(stockValue, onHand, priced);
+};
+
+// The value of units that come back to stock from an order line (cancelled or returned,
+// P-VAL-1): the cost they left at, from the net sales of that line at the average.
+export const valueOfReturnedUnits = async (
+  context: BusinessContext,
+  orderLineId: string,
+  skuId: string,
+  units: number,
+): Promise<number> => {
+  const [row] = await context.tx
+    .select({
+      value: sql<string>`coalesce(sum(${stockMovement.value}), 0)::bigint`,
+      quantity: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+    })
+    .from(stockMovement)
+    .where(
+      and(
+        eq(stockMovement.businessId, context.businessId),
+        eq(stockMovement.orderLineId, orderLineId),
+        eq(stockMovement.skuId, skuId),
+        inArray(stockMovement.movementType, ['sale', 'cancel_restock']),
+      ),
+    );
+  const soldValue = -Number(row?.value ?? 0);
+  const soldQuantity = -Number(row?.quantity ?? 0);
+  if (soldQuantity <= 0 || units <= 0) return 0;
+  return priceUnits(soldValue, Math.min(units, soldQuantity), soldQuantity);
+};
+
+// Books the units a line adds to the item: its value, or units with no cost yet when the
+// value is null (opening stock and manual gains, P-VAL-3).
+const postLineValue = async (
+  context: BusinessContext,
+  skuId: string,
+  quantity: number,
+  value: number | null,
+) => {
+  if (value !== null) {
+    await addStockValue(context, skuId, value);
+    return;
+  }
+  if (quantity === 0) return;
+  await context.tx
+    .update(sku)
+    .set({
+      unpricedQuantity: sql`greatest(${sku.unpricedQuantity} + ${quantity}, 0)`,
+    })
+    .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)));
+};
+
 // Whether the product of an item is tracked by lot (T-67, Q-TRK-1).
-const isLotTracked = async (context: BusinessContext, skuId: string) => {
+export const isLotTracked = async (context: BusinessContext, skuId: string) => {
   const [row] = await context.tx
     .select({ trackingMode: product.trackingMode })
     .from(sku)
@@ -198,7 +285,7 @@ const isLotTracked = async (context: BusinessContext, skuId: string) => {
 
 // The lot a receipt goes into (T-67, Q-TRK-2). A lot code is matched ignoring case; a new
 // code creates the lot, and a blank one is generated from the receiving day.
-const receiveIntoLot = async (
+export const receiveIntoLot = async (
   context: BusinessContext,
   skuId: string,
   lot: LotDetails,
@@ -266,7 +353,11 @@ export const postManualMovement = (
         )
       : null;
 
-    return insertLine(context, {
+    const value =
+      quantity < 0
+        ? await valueOutflow(context, parsed.skuId, -quantity)
+        : null;
+    const line = await insertLine(context, {
       skuId: parsed.skuId,
       movementType: parsed.movementType,
       quantity,
@@ -275,7 +366,10 @@ export const postManualMovement = (
       effectiveDate: parsed.effectiveDate,
       reversesMovementId: null,
       lotId,
+      value,
     });
+    await postLineValue(context, parsed.skuId, quantity, value);
+    return line;
   });
 
 // A mistake is fixed with an opposite line that points at the original (Q-STK-2). A line
@@ -317,7 +411,9 @@ export const reverseMovement = (
       .limit(1);
     if (already) throw new StockMovementError(409, 'Already reversed');
 
-    return insertLine(context, {
+    // The reversal takes back the value the original line carried (P-VAL-1).
+    const value = original.value === null ? null : -original.value;
+    const line = await insertLine(context, {
       skuId: original.skuId,
       movementType: 'adjustment',
       quantity: -original.quantity,
@@ -326,7 +422,10 @@ export const reverseMovement = (
       effectiveDate: localToday(new Date()),
       reversesMovementId: movementId,
       lotId: original.lotId,
+      value,
     });
+    await postLineValue(context, original.skuId, -original.quantity, value);
+    return line;
   });
 
 // The stock figure of one item (the sum of its lines). Read by any member who can read

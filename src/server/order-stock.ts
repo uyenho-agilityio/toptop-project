@@ -13,6 +13,11 @@ import {
   stockMovement,
   stockReturn,
 } from './database/tables';
+import {
+  addStockValue,
+  valueOfReturnedUnits,
+  valueOutflow,
+} from './stock-movements';
 
 // Stock from platform orders (T-73, spec m3-inventory Q-STK-3, Q-STK-5; design Q2, Q4).
 // Runs inside the caller's transaction: the import writes its lines and this posts the
@@ -225,18 +230,37 @@ export const applyOrderStock = async (
         effectiveDate: orderDate(line.order.orderTime),
         createdBy: userId,
       };
-      if (movement.sale !== 0)
+      if (movement.sale !== 0) {
+        // Sold units leave at the average cost (T-79, P-VAL-1).
+        const value = await valueOutflow(
+          context,
+          movement.skuId,
+          -movement.sale,
+        );
         await tx.insert(stockMovement).values({
           ...base,
           movementType: 'sale',
           quantity: movement.sale,
+          value,
         });
-      if (movement.cancelRestock > 0)
+        await addStockValue(context, movement.skuId, value);
+      }
+      if (movement.cancelRestock > 0) {
+        // Cancelled units come back at the cost they left at (P-VAL-1).
+        const value = await valueOfReturnedUnits(
+          context,
+          line.orderLineId,
+          movement.skuId,
+          movement.cancelRestock,
+        );
         await tx.insert(stockMovement).values({
           ...base,
           movementType: 'cancel_restock',
           quantity: movement.cancelRestock,
+          value,
         });
+        await addStockValue(context, movement.skuId, value);
+      }
       if (movement.waiting > 0)
         await recordWaiting(
           context,

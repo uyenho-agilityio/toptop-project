@@ -41,6 +41,22 @@ describe('PurchasePaymentForm, record a payment', () => {
     expect(screen.getByLabelText('Note')).toBeInTheDocument();
   });
 
+  it('should group the amount with thousand separators as it is typed', async () => {
+    renderWithIntl(
+      <PurchasePaymentForm
+        mode="record"
+        recordId={RECORD_ID}
+        amountOwed={800000}
+        onCancel={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    await userEvent.type(screen.getByLabelText('Amount'), '440000');
+
+    expect(screen.getByLabelText('Amount')).toHaveValue('440,000');
+  });
+
   it('should refuse an amount above the amount still owed and send nothing', async () => {
     const fetchMock = mockFetch(Response.json({}, { status: 201 }));
     renderWithIntl(

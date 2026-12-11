@@ -8,6 +8,7 @@ import {
   PURCHASE_RECORD_RECORD_TYPE,
   type PurchaseRecordStatus,
   type PurchaseUnitKind,
+  type TrackingMode,
 } from '@/constants';
 import type { CreatePurchaseRecordInput } from '@/schemas';
 import { amountOwed, paymentStatus } from '@/utils';
@@ -23,6 +24,7 @@ import {
   type TenantDatabase,
 } from './database';
 import {
+  product,
   purchasePayment,
   purchaseRecord,
   purchaseRecordCounter,
@@ -67,13 +69,29 @@ const numberOf = (value: number) =>
 
 // The payment fields of a record (T-78): the status and the amount still owed, calculated
 // from the deposit and the payments not cancelled, and every payment with its cancellation.
+// What the record bills: the ordered total while waiting; once received, the lines' received
+// quantities at their prices (T-79, Q-PUR-1), so a short delivery owes less.
+const billedTotalOf = (
+  record: typeof purchaseRecord.$inferSelect,
+  lines: (typeof purchaseRecordLine.$inferSelect)[],
+) => {
+  if (record.status !== 'received') return record.total;
+  return lines
+    .filter(line => line.recordId === record.id)
+    .reduce(
+      (sum, line) => sum + (line.receivedQuantity ?? 0) * line.unitPrice,
+      0,
+    );
+};
+
 const paymentFieldsOf = (
   record: typeof purchaseRecord.$inferSelect,
   payments: (typeof purchasePayment.$inferSelect)[],
+  lines: (typeof purchaseRecordLine.$inferSelect)[],
 ) => {
   const own = payments.filter(payment => payment.recordId === record.id);
   const calculation = {
-    total: record.total,
+    total: billedTotalOf(record, lines),
     depositAmount: record.depositAmount,
     payments: own.map(payment => ({
       amount: payment.amount,
@@ -120,13 +138,24 @@ const readRecords = async (
     .orderBy(asc(purchaseRecord.number));
 
   const lines = await context.tx
-    .select({ line: purchaseRecordLine, itemCode: sku.code })
+    .select({
+      line: purchaseRecordLine,
+      itemCode: sku.code,
+      trackingMode: product.trackingMode,
+    })
     .from(purchaseRecordLine)
     .innerJoin(
       sku,
       and(
         eq(sku.businessId, purchaseRecordLine.businessId),
         eq(sku.id, purchaseRecordLine.skuId),
+      ),
+    )
+    .innerJoin(
+      product,
+      and(
+        eq(product.businessId, sku.businessId),
+        eq(product.id, sku.productId),
       ),
     )
     .where(eq(purchaseRecordLine.businessId, context.businessId))
@@ -155,7 +184,8 @@ const readRecords = async (
     total: record.total,
     lines: lines
       .filter(row => row.line.recordId === record.id)
-      .map(({ line, itemCode }) => ({
+      .map(({ line, itemCode, trackingMode }) => ({
+        lineId: line.id,
         skuId: line.skuId,
         itemCode,
         quantity: line.quantity,
@@ -165,8 +195,13 @@ const readRecords = async (
         stockQuantity: line.stockQuantity,
         unitPrice: line.unitPrice,
         lineTotal: line.lineTotal,
+        trackingMode: trackingMode as TrackingMode,
       })),
-    ...paymentFieldsOf(record, payments),
+    ...paymentFieldsOf(
+      record,
+      payments,
+      lines.map(row => row.line),
+    ),
   }));
 };
 

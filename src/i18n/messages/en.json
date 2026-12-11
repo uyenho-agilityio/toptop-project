@@ -631,7 +631,8 @@
     },
     "stockNotEntered": "Opening stock not entered",
     "enterStock": "Enter stock",
-    "beyondStock": "Sold {count} beyond stock, check the count"
+    "beyondStock": "Sold {count} beyond stock, check the count",
+    "zeroStock": "Out of stock, check the count"
   },
   "Suppliers": {
     "title": "Suppliers",
@@ -972,6 +973,7 @@
     },
     "status": {
       "waiting": "Waiting for delivery",
+      "received": "Received",
       "cancelled": "Cancelled"
     },
     "notEntered": "Not entered",
@@ -999,6 +1001,21 @@
       "missing": "Choose a supplier and at least one item.",
       "invalid": "Check the quantities, prices, deposit and dates.",
       "failed": "The purchase could not be saved. Try again."
+    },
+    "receive": {
+      "title": "Receive goods",
+      "intro": "Correct each quantity to what arrived. Confirming adds the stock, records the cost and creates the payable. A received record is not edited: fix a mistake with an adjustment.",
+      "ordered": "Ordered: {quantity}",
+      "arrivedFor": "Arrived: {code}",
+      "lotCode": "Lot code",
+      "expiry": "Expiry date",
+      "save": "Confirm receipt",
+      "back": "Back",
+      "invalid": "Check the quantities: whole numbers, 0 or more.",
+      "failed": "The receipt could not be confirmed. Try again.",
+      "item": "Item",
+      "arrivedHeader": "Arrived",
+      "lotPlaceholder": "Auto if blank"
     },
     "payment": {
       "recordTitle": "Record payment",

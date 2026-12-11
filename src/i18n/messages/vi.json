@@ -631,7 +631,8 @@
     },
     "stockNotEntered": "Chưa nhập tồn đầu",
     "enterStock": "Nhập tồn",
-    "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê"
+    "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê",
+    "zeroStock": "Hết hàng, kiểm tra kiểm kê"
   },
   "Suppliers": {
     "title": "Nhà cung cấp",
@@ -972,6 +973,7 @@
     },
     "status": {
       "waiting": "Chờ giao hàng",
+      "received": "Đã nhận",
       "cancelled": "Đã hủy"
     },
     "notEntered": "Chưa nhập",
@@ -999,6 +1001,21 @@
       "missing": "Chọn nhà cung cấp và ít nhất một mặt hàng.",
       "invalid": "Kiểm tra số lượng, đơn giá, tiền cọc và ngày.",
       "failed": "Không thể lưu đơn mua. Vui lòng thử lại."
+    },
+    "receive": {
+      "title": "Nhận hàng",
+      "intro": "Sửa từng số lượng về đúng số đã về. Xác nhận sẽ cộng tồn kho, ghi giá vốn và tạo khoản phải trả. Phiếu đã nhận không được sửa: lỗi được sửa bằng một dòng điều chỉnh.",
+      "ordered": "Đã đặt: {quantity}",
+      "arrivedFor": "Đã về: {code}",
+      "lotCode": "Mã lô",
+      "expiry": "Hạn dùng",
+      "save": "Xác nhận nhận hàng",
+      "back": "Quay lại",
+      "invalid": "Kiểm tra số lượng: số nguyên, từ 0 trở lên.",
+      "failed": "Chưa xác nhận được việc nhận hàng. Thử lại.",
+      "item": "Mặt hàng",
+      "arrivedHeader": "Đã về",
+      "lotPlaceholder": "Tự tạo nếu để trống"
     },
     "payment": {
       "recordTitle": "Ghi thanh toán",
