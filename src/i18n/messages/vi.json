@@ -999,6 +999,40 @@
       "missing": "Chọn nhà cung cấp và ít nhất một mặt hàng.",
       "invalid": "Kiểm tra số lượng, đơn giá, tiền cọc và ngày.",
       "failed": "Không thể lưu đơn mua. Vui lòng thử lại."
+    },
+    "payment": {
+      "recordTitle": "Ghi thanh toán",
+      "cancelTitle": "Hủy thanh toán",
+      "cancelIntro": "Khoản thanh toán {amount} ngày {paidOn}. Khoản này vẫn nằm trong phiếu, được đánh dấu đã hủy.",
+      "owed": "Còn nợ: {amount}",
+      "amount": "Số tiền",
+      "paidOn": "Ngày thanh toán",
+      "source": "Nguồn thanh toán",
+      "note": "Ghi chú",
+      "reason": "Lý do hủy",
+      "invalid": "Kiểm tra số tiền, ngày và nguồn thanh toán.",
+      "overOwed": "Số tiền lớn hơn số còn nợ.",
+      "reasonRequired": "Nhập lý do.",
+      "failed": "Không lưu được thanh toán. Thử lại.",
+      "back": "Quay lại",
+      "save": "Lưu thanh toán",
+      "cancelSave": "Hủy khoản này",
+      "sources": {
+        "cash": "Tiền mặt",
+        "bank_transfer": "Chuyển khoản",
+        "e_wallet": "Ví điện tử",
+        "other": "Khác"
+      },
+      "status": {
+        "not_paid": "Chưa trả",
+        "partly_paid": "Trả một phần",
+        "paid_in_full": "Đã trả đủ"
+      },
+      "record": "Ghi thanh toán",
+      "cancel": "Hủy thanh toán",
+      "list": "Thanh toán",
+      "none": "Chưa có thanh toán.",
+      "cancelled": "Đã hủy: {reason}"
     }
   }
 }

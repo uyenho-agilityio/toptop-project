@@ -1439,3 +1439,45 @@ export const purchaseRecordCounter = pgTable(
   },
   () => [businessIsolation('purchase_record_counter_business_isolation')],
 );
+
+// A payment against a purchase record (T-78, Q-PAY-2). A payment is never deleted: a wrong
+// one is cancelled with a reason. The app role has no DELETE on this table. Tenant table:
+// RLS by Business.
+export const purchasePayment = pgTable(
+  'purchase_payment',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    recordId: uuid().notNull(),
+    amount: bigint({ mode: 'number' }).notNull(),
+    paidOn: date({ mode: 'string' }).notNull(),
+    source: text().notNull(),
+    note: text(),
+    cancelledAt: timestamp({ withTimezone: true }),
+    cancelReason: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.recordId],
+      foreignColumns: [purchaseRecord.businessId, purchaseRecord.id],
+    }).onDelete('restrict'),
+    index('purchase_payment_business_id_record_id_idx').on(
+      table.businessId,
+      table.recordId,
+    ),
+    check('purchase_payment_amount_check', sql`${table.amount} > 0`),
+    check(
+      'purchase_payment_source_check',
+      sql`${table.source} in ('cash', 'bank_transfer', 'e_wallet', 'other')`,
+    ),
+    check(
+      'purchase_payment_cancel_check',
+      sql`(${table.cancelledAt} is null) = (${table.cancelReason} is null)`,
+    ),
+    businessIsolation('purchase_payment_business_isolation'),
+  ],
+);

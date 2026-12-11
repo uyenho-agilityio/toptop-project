@@ -1,7 +1,11 @@
 import 'server-only';
 
 import { z } from 'zod';
-import { createPurchaseRecordInputSchema } from '@/schemas';
+import {
+  cancelPaymentInputSchema,
+  createPurchaseRecordInputSchema,
+  recordPaymentInputSchema,
+} from '@/schemas';
 import type { PurchaseItemOption, PurchaseRecordListPage } from '@/types';
 import {
   cancelPurchaseRecord,
@@ -15,6 +19,7 @@ import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
 import { listInventoryItems } from './inventory-items';
 import { ModuleAccessError } from './module-access';
+import { cancelPayment, recordPayment } from './purchase-payments';
 
 // The purchase record API (T-77). Each function runs for an account that has passed its
 // route's permission check (Admin); it resolves the caller's Business, runs the service
@@ -41,6 +46,7 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
 };
 
 const NOT_FOUND = 'Purchase record not found';
+const PAYMENT_NOT_FOUND = 'Payment not found';
 const INVALID = 'Check the purchase record: a value is not valid';
 
 // Adds a purchase record. The body is validated with the same schema as the form; a value
@@ -95,6 +101,61 @@ export const cancelPurchaseRecordRoute = (userId: string, recordId: string) =>
 
     const record = await withDb(async db =>
       cancelPurchaseRecord(db, await invitationScopeFor(db, userId), recordId),
+    );
+    return json(record);
+  });
+
+// Records a payment on a waiting record (T-78, Admin only). The body is validated with the
+// schema of the form; the server checks the date and the amount owed.
+export const recordPaymentRoute = (
+  userId: string,
+  recordId: string,
+  request: Request,
+) =>
+  answer(async () => {
+    if (!z.uuid().safeParse(recordId).success)
+      return json({ error: NOT_FOUND }, 404);
+    const parsed = recordPaymentInputSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success) return json({ error: INVALID }, 400);
+
+    const record = await withDb(async db =>
+      recordPayment(
+        db,
+        await invitationScopeFor(db, userId),
+        recordId,
+        parsed.data,
+      ),
+    );
+    return json(record, 201);
+  });
+
+// Cancels a payment with a reason (T-78, Admin only). The payment is kept.
+export const cancelPaymentRoute = (
+  userId: string,
+  recordId: string,
+  paymentId: string,
+  request: Request,
+) =>
+  answer(async () => {
+    if (!z.uuid().safeParse(recordId).success)
+      return json({ error: NOT_FOUND }, 404);
+    if (!z.uuid().safeParse(paymentId).success)
+      return json({ error: PAYMENT_NOT_FOUND }, 404);
+    const parsed = cancelPaymentInputSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success) return json({ error: INVALID }, 400);
+
+    const record = await withDb(async db =>
+      cancelPayment(
+        db,
+        await invitationScopeFor(db, userId),
+        recordId,
+        paymentId,
+        parsed.data,
+      ),
     );
     return json(record);
   });

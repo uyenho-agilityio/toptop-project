@@ -22,3 +22,4 @@ export * from './stock-movement';
 export * from './stock-return';
 export * from './lot';
 export * from './purchase-record';
+export * from './purchase-payment';

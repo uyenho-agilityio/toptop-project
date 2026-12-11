@@ -999,6 +999,40 @@
       "missing": "Choose a supplier and at least one item.",
       "invalid": "Check the quantities, prices, deposit and dates.",
       "failed": "The purchase could not be saved. Try again."
+    },
+    "payment": {
+      "recordTitle": "Record payment",
+      "cancelTitle": "Cancel payment",
+      "cancelIntro": "Payment of {amount} on {paidOn}. It stays in the record, marked as cancelled.",
+      "owed": "Still owed: {amount}",
+      "amount": "Amount",
+      "paidOn": "Payment date",
+      "source": "Payment source",
+      "note": "Note",
+      "reason": "Reason for cancelling",
+      "invalid": "Check the amount, the date and the source.",
+      "overOwed": "The amount is more than the amount still owed.",
+      "reasonRequired": "Enter a reason.",
+      "failed": "The payment could not be saved. Try again.",
+      "back": "Back",
+      "save": "Save payment",
+      "cancelSave": "Cancel this payment",
+      "sources": {
+        "cash": "Cash",
+        "bank_transfer": "Bank transfer",
+        "e_wallet": "E-wallet",
+        "other": "Other"
+      },
+      "status": {
+        "not_paid": "Not paid",
+        "partly_paid": "Partly paid",
+        "paid_in_full": "Paid in full"
+      },
+      "record": "Record payment",
+      "cancel": "Cancel payment",
+      "list": "Payments",
+      "none": "No payments yet.",
+      "cancelled": "Cancelled: {reason}"
     }
   }
 }
