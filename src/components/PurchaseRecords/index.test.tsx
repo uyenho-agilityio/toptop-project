@@ -1,0 +1,181 @@
+import { cleanup, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type {
+  PurchaseItemOption,
+  PurchaseRecordListPage,
+  SupplierView,
+} from '@/types';
+import { renderWithIntl } from '../__tests__/intl';
+import { PurchaseRecords } from '.';
+
+// The Purchase records section of the Suppliers tab (T-77). The Admin adds, edits and
+// cancels; a User with the Suppliers permission only sees the list. Nothing is sent
+// before the Admin confirms (Q-PUR-1 and the confirmation rule of the ticket).
+
+vi.mock('next/navigation', async importOriginal => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
+  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
+}));
+
+const mockFetch = (response: Response) => {
+  const fetchMock = vi.fn().mockResolvedValue(response);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+const minh: SupplierView = {
+  id: '10000000-0000-4000-8000-000000000001',
+  name: 'Xuong May Minh',
+  contactPerson: null,
+  phone: null,
+  email: null,
+  address: null,
+  notes: null,
+  leadTimeDays: null,
+  creditDays: 30,
+  status: 'active',
+};
+
+const kho: SupplierView = {
+  ...minh,
+  id: '10000000-0000-4000-8000-000000000002',
+  name: 'Kho Bac',
+  creditDays: null,
+};
+
+const shirt: PurchaseItemOption = {
+  skuId: '20000000-0000-4000-8000-000000000001',
+  code: 'AO-01',
+  name: 'Ao so mi',
+  unit: 'cai',
+  purchaseUnit: { name: 'box', factor: 12 },
+};
+
+const pants: PurchaseItemOption = {
+  skuId: '20000000-0000-4000-8000-000000000002',
+  code: 'QU-01',
+  name: 'Quan tay',
+  unit: 'cai',
+  purchaseUnit: null,
+};
+
+const page: PurchaseRecordListPage = {
+  records: [
+    {
+      id: '30000000-0000-4000-8000-000000000001',
+      number: 'PO-0001',
+      status: 'waiting',
+      supplierId: '10000000-0000-4000-8000-000000000001',
+      supplierName: 'Xuong May Minh',
+      orderDate: '2026-12-01',
+      dueDate: '2026-12-31',
+      depositAmount: 50000,
+      total: 850000,
+      lines: [],
+    },
+  ],
+  // The shirt's main supplier is Kho Bac.
+  mainSuppliers: {
+    '20000000-0000-4000-8000-000000000001':
+      '10000000-0000-4000-8000-000000000002',
+  },
+};
+
+const renderSection = (canEdit: boolean) =>
+  renderWithIntl(
+    <PurchaseRecords
+      page={page}
+      suppliers={[minh, kho]}
+      items={[shirt, pants]}
+      canEdit={canEdit}
+    />,
+  );
+
+describe('PurchaseRecords list', () => {
+  it('should list each record with its number, supplier, total and status', () => {
+    renderSection(true);
+
+    expect(screen.getByText('PO-0001')).toBeInTheDocument();
+    expect(screen.getByText(/Xuong May Minh/)).toBeInTheDocument();
+    expect(screen.getByText('850,000 ₫')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for delivery')).toBeInTheDocument();
+  });
+
+  it('should hide adding and editing from a User who only has the Suppliers permission', () => {
+    renderSection(false);
+
+    expect(
+      screen.queryByRole('button', { name: 'New purchase' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Edit' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('PurchaseRecords form', () => {
+  it('should send nothing before the Admin confirms the purchase', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockFetch(
+      Response.json(
+        { ...page.records[0], id: 'record-2', number: 'PO-0002' },
+        {
+          status: 201,
+        },
+      ),
+    );
+    renderSection(true);
+
+    await user.click(screen.getByRole('button', { name: 'New purchase' }));
+    await user.click(screen.getByRole('combobox', { name: 'Item 1' }));
+    await user.click(screen.getByRole('option', { name: 'AO-01 · Ao so mi' }));
+    await user.type(screen.getByLabelText('Quantity 1'), '10');
+    await user.type(screen.getByLabelText('Unit price 1'), '25000');
+    await user.click(screen.getByRole('button', { name: 'Review' }));
+
+    expect(screen.getByText('Check the purchase')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/purchase-records');
+    expect(init.method).toBe('POST');
+  });
+
+  it('should pre-fill the supplier with the main supplier of the chosen item', async () => {
+    const user = userEvent.setup();
+    renderSection(true);
+
+    await user.click(screen.getByRole('button', { name: 'New purchase' }));
+    await user.click(screen.getByRole('combobox', { name: 'Item 1' }));
+    await user.click(screen.getByRole('option', { name: 'AO-01 · Ao so mi' }));
+
+    expect(
+      screen.getByRole('combobox', { name: 'Supplier' }),
+    ).toHaveTextContent('Kho Bac');
+  });
+
+  it('should fill the due date from the supplier credit days, counted from the order date', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T09:00:00+07:00'));
+    const user = userEvent.setup();
+    renderSection(true);
+
+    await user.click(screen.getByRole('button', { name: 'New purchase' }));
+    await user.click(screen.getByRole('combobox', { name: 'Supplier' }));
+    await user.click(screen.getByRole('option', { name: 'Xuong May Minh' }));
+
+    // 1 December plus 30 credit days is 31 December.
+    expect(screen.getByLabelText('Order date')).toHaveValue('2026-12-01');
+    expect(screen.getByLabelText('Due date')).toHaveValue('2026-12-31');
+  });
+});

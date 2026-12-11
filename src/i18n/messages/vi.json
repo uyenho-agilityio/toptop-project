@@ -947,5 +947,54 @@
     "errors": {
       "save": "Không lưu được các lô. Thử lại."
     }
+  },
+  "PurchaseRecords": {
+    "title": "Đơn mua hàng",
+    "description": "Những gì bạn đã đặt từ từng nhà cung cấp, và những gì còn chờ giao.",
+    "add": "Đơn mua mới",
+    "edit": "Sửa",
+    "cancel": "Hủy đơn mua",
+    "cancelFailed": "Không thể hủy đơn mua. Vui lòng thử lại.",
+    "empty": "Chưa có đơn mua nào. Thêm đơn khi bạn đặt hàng từ nhà cung cấp.",
+    "columns": {
+      "number": "Số",
+      "supplier": "Nhà cung cấp",
+      "orderDate": "Ngày đặt",
+      "dueDate": "Hạn thanh toán",
+      "deposit": "Đặt cọc",
+      "total": "Tổng tiền",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "status": {
+      "waiting": "Chờ giao hàng",
+      "cancelled": "Đã hủy"
+    },
+    "notEntered": "Chưa nhập",
+    "dialog": {
+      "addTitle": "Đơn mua mới",
+      "editTitle": "Sửa đơn mua",
+      "intro": "Chọn nhà cung cấp và các mặt hàng. Chưa lưu gì cho đến khi bạn xác nhận.",
+      "supplier": "Nhà cung cấp",
+      "orderDate": "Ngày đặt",
+      "dueDate": "Hạn thanh toán",
+      "deposit": "Tiền đặt cọc",
+      "item": "Mặt hàng {n}",
+      "quantity": "Số lượng {n}",
+      "unit": "Đơn vị {n}",
+      "unitPrice": "Đơn giá {n}",
+      "addLine": "Thêm mặt hàng",
+      "removeLine": "Bỏ mặt hàng {n}",
+      "review": "Xem lại",
+      "back": "Quay lại",
+      "confirm": "Xác nhận",
+      "close": "Đóng",
+      "summaryTitle": "Kiểm tra đơn mua",
+      "lineTotal": "Thành tiền",
+      "total": "Tổng cộng",
+      "missing": "Chọn nhà cung cấp và ít nhất một mặt hàng.",
+      "invalid": "Kiểm tra số lượng, đơn giá, tiền cọc và ngày.",
+      "failed": "Không thể lưu đơn mua. Vui lòng thử lại."
+    }
   }
 }

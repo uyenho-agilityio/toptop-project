@@ -15,6 +15,7 @@ import {
   MetricCard,
   PlatformProducts,
   StockReturns,
+  PurchaseRecords,
   SupplierList,
 } from '@/components';
 import {
@@ -29,6 +30,8 @@ import {
   loadFilterShopsForUser,
   loadInventoryPage,
   loadPlatformListings,
+  loadPurchaseItemOptions,
+  loadPurchaseRecordPage,
   loadWaitingReturns,
   loadOverviewForUser,
   loadSupplierPage,
@@ -241,12 +244,23 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
   if (module === 'supplier') {
     // The Suppliers tab: a User sees it only with the Suppliers permission (the module
     // check above); only the Admin edits.
-    const page = await loadSupplierPage(access.session.user.id);
+    const userId = access.session.user.id;
+    const canEdit = await hasPermission(access, 'admin');
+    const page = await loadSupplierPage(userId);
+    const purchases = await loadPurchaseRecordPage(userId);
+    const items = canEdit ? await loadPurchaseItemOptions(userId) : [];
     return (
-      <SupplierList
-        page={page}
-        canEdit={await hasPermission(access, 'admin')}
-      />
+      <>
+        <SupplierList page={page} canEdit={canEdit} />
+        <PurchaseRecords
+          page={purchases}
+          suppliers={page.suppliers.filter(
+            supplier => supplier.status === 'active',
+          )}
+          items={items}
+          canEdit={canEdit}
+        />
+      </>
     );
   }
 

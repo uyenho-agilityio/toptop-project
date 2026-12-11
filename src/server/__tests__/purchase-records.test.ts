@@ -385,3 +385,12 @@ describe('updatePurchaseRecord and cancelPurchaseRecord', () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('listPurchaseRecords main suppliers', () => {
+  it('should give each item its main supplier for the form to pre-fill', async () => {
+    await createPurchaseRecord(testDb.db, adminA, recordInput());
+
+    const page = await listPurchaseRecords(testDb.db, userC);
+    expect(page.mainSuppliers).toEqual({ [SKU_A]: SUPPLIER_A });
+  });
+});

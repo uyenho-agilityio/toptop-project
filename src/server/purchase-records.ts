@@ -408,7 +408,21 @@ const listPurchaseRecordsIn = async (
 ): Promise<PurchaseRecordListPage> => {
   if (!(await canOpenModule(context, 'supplier')))
     throw new ModuleAccessError(403, NO_ACCESS);
-  return { records: await readRecords(context) };
+  const links = await context.tx
+    .select({ skuId: skuSupplier.skuId, supplierId: skuSupplier.supplierId })
+    .from(skuSupplier)
+    .where(
+      and(
+        eq(skuSupplier.businessId, context.businessId),
+        eq(skuSupplier.isMain, true),
+      ),
+    );
+  return {
+    records: await readRecords(context),
+    mainSuppliers: Object.fromEntries(
+      links.map(link => [link.skuId, link.supplierId]),
+    ),
+  };
 };
 
 // Creates a purchase record in "Waiting for delivery" (Admin only).

@@ -30,4 +30,16 @@ export type PurchaseRecordView = {
 // The purchase records of the Business, ordered by number.
 export type PurchaseRecordListPage = {
   records: PurchaseRecordView[];
+  /** The main supplier of each item that has one, by item id (Q-SUP-1). */
+  mainSuppliers: Record<string, string>;
+};
+
+// An item the form can choose (T-77): an active item of the Business, with its purchase
+// unit when it has one.
+export type PurchaseItemOption = {
+  skuId: string;
+  code: string;
+  name: string;
+  unit: string;
+  purchaseUnit: { name: string; factor: number } | null;
 };

@@ -2,15 +2,18 @@ import 'server-only';
 
 import { z } from 'zod';
 import { createPurchaseRecordInputSchema } from '@/schemas';
+import type { PurchaseItemOption, PurchaseRecordListPage } from '@/types';
 import {
+  cancelPurchaseRecord,
   createPurchaseRecord,
+  listPurchaseRecords,
   PurchaseRecordError,
   updatePurchaseRecord,
-  cancelPurchaseRecord,
 } from './purchase-records';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
+import { listInventoryItems } from './inventory-items';
 import { ModuleAccessError } from './module-access';
 
 // The purchase record API (T-77). Each function runs for an account that has passed its
@@ -94,4 +97,33 @@ export const cancelPurchaseRecordRoute = (userId: string, recordId: string) =>
       cancelPurchaseRecord(db, await invitationScopeFor(db, userId), recordId),
     );
     return json(record);
+  });
+
+// The purchase records of the Suppliers tab. The list needs the `supplier` permission
+// (checked in the service).
+export const loadPurchaseRecordPage = (
+  userId: string,
+): Promise<PurchaseRecordListPage> =>
+  withDb(async db =>
+    listPurchaseRecords(db, await invitationScopeFor(db, userId)),
+  );
+
+// The active items the purchase form can choose, with their purchase unit.
+export const loadPurchaseItemOptions = (
+  userId: string,
+): Promise<PurchaseItemOption[]> =>
+  withDb(async db => {
+    const page = await listInventoryItems(
+      db,
+      await invitationScopeFor(db, userId),
+    );
+    return page.items
+      .filter(item => item.status === 'active')
+      .map(item => ({
+        skuId: item.id,
+        code: item.code,
+        name: item.variant ? `${item.name} ${item.variant}` : item.name,
+        unit: item.unit,
+        purchaseUnit: item.purchaseUnit,
+      }));
   });

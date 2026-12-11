@@ -1,0 +1,167 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useCallback, useState } from 'react';
+import { Button, Card, Heading, Text } from '@/components/commons';
+import { Dialog, DialogContent } from '@/components/ui';
+import { cancelPurchaseRecord } from '@/services';
+import type {
+  PurchaseItemOption,
+  PurchaseRecordListPage,
+  PurchaseRecordView,
+  SupplierView,
+} from '@/types';
+import { formatDate, formatMoney } from '@/utils';
+import { PurchaseRecordForm } from './PurchaseRecordForm';
+
+type PurchaseRecordsProps = {
+  /** The purchase records and the main supplier of each item, loaded on the server. */
+  page: PurchaseRecordListPage;
+  /** The active suppliers the form can choose. */
+  suppliers: SupplierView[];
+  /** The active items the form can choose. Empty when the User cannot add purchases. */
+  items: PurchaseItemOption[];
+  /** True for the Admin, who adds, edits and cancels; a User only views. */
+  canEdit: boolean;
+};
+
+type DialogState = { isOpen: boolean; record: PurchaseRecordView | null };
+
+// The Purchase records section of the Suppliers tab (T-77). It lists each record with its
+// supplier, dates, deposit and total. The Admin adds a purchase, and edits or cancels one
+// that is still waiting for delivery. Saves reload the page from the server.
+export const PurchaseRecords = ({
+  page,
+  suppliers,
+  items,
+  canEdit,
+}: PurchaseRecordsProps) => {
+  const t = useTranslations('PurchaseRecords');
+  const locale = useLocale() as 'en' | 'vi';
+  const router = useRouter();
+  const [dialog, setDialog] = useState<DialogState>({
+    isOpen: false,
+    record: null,
+  });
+  const [isCancelFailed, setIsCancelFailed] = useState(false);
+
+  const handleAddClick = useCallback(
+    () => setDialog({ isOpen: true, record: null }),
+    [],
+  );
+  const handleEditRecord = useCallback(
+    (record: PurchaseRecordView) => setDialog({ isOpen: true, record }),
+    [],
+  );
+  const handleDialogOpenChange = useCallback(
+    (isOpen: boolean) => setDialog(current => ({ ...current, isOpen })),
+    [],
+  );
+  const handleSaved = useCallback(() => {
+    setDialog({ isOpen: false, record: null });
+    router.refresh();
+  }, [router]);
+  const handleCancelRecord = async (record: PurchaseRecordView) => {
+    setIsCancelFailed(false);
+    try {
+      await cancelPurchaseRecord(record.id);
+      router.refresh();
+    } catch {
+      setIsCancelFailed(true);
+    }
+  };
+
+  return (
+    <section className="flex flex-col gap-xl">
+      <div className="flex flex-wrap items-start justify-between gap-md">
+        <div className="flex flex-col gap-sm">
+          <Heading level={2}>{t('title')}</Heading>
+          <Text size="sm" variant="muted">
+            {t('description')}
+          </Text>
+        </div>
+        {canEdit && <Button onClick={handleAddClick}>{t('add')}</Button>}
+      </div>
+
+      {isCancelFailed && (
+        <Text variant="error" size="sm" role="alert">
+          {t('cancelFailed')}
+        </Text>
+      )}
+
+      {page.records.length === 0 ? (
+        <Card className="flex flex-col items-center p-2xl text-center">
+          <Text variant="muted">{t('empty')}</Text>
+        </Card>
+      ) : (
+        <ul className="flex flex-col gap-md">
+          {page.records.map(record => (
+            <li key={record.id}>
+              <Card className="flex flex-wrap items-center justify-between gap-md p-lg">
+                <div className="flex flex-col gap-xs">
+                  <Text className="font-medium">{record.number}</Text>
+                  <Text size="sm" variant="muted">
+                    {record.supplierName} ·{' '}
+                    {formatDate(record.orderDate, locale)}
+                  </Text>
+                  <Text size="sm" variant="muted">
+                    {record.dueDate
+                      ? formatDate(record.dueDate, locale)
+                      : t('notEntered')}
+                  </Text>
+                </div>
+                <div className="flex flex-col items-end gap-xs">
+                  <Text className="font-medium">
+                    {formatMoney(record.total, locale)}
+                  </Text>
+                  <Text size="sm" variant="muted">
+                    {record.status === 'waiting'
+                      ? t('status.waiting')
+                      : t('status.cancelled')}
+                  </Text>
+                  {canEdit && record.status === 'waiting' && (
+                    <div className="flex gap-sm">
+                      <Button
+                        variant="secondary"
+                        fill="outline"
+                        onClick={() => handleEditRecord(record)}
+                      >
+                        {t('edit')}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        fill="ghost"
+                        onClick={() => handleCancelRecord(record)}
+                      >
+                        {t('cancel')}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Dialog open={dialog.isOpen} onOpenChange={handleDialogOpenChange}>
+        <DialogContent
+          closeLabel={t('dialog.close')}
+          className="top-md bottom-md translate-y-0 overflow-y-auto md:max-w-3xl"
+        >
+          {dialog.isOpen && (
+            <PurchaseRecordForm
+              record={dialog.record}
+              suppliers={suppliers}
+              items={items}
+              mainSuppliers={page.mainSuppliers}
+              onCancel={() => handleDialogOpenChange(false)}
+              onSaved={handleSaved}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+};
