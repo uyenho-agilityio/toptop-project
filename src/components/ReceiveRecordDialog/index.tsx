@@ -110,58 +110,83 @@ export const ReceiveRecordForm = ({
         </Text>
       </div>
 
-      {lines.map((line, index) => {
-        const arrivedId = `${idPrefix}-arrived-${index}`;
-        const lotId = `${idPrefix}-lot-${index}`;
-        const expiryId = `${idPrefix}-expiry-${index}`;
-        return (
-          <div
-            key={line.lineId}
-            className="grid grid-cols-1 gap-xl md:grid-cols-3"
-          >
-            <div className="flex flex-col gap-sm">
-              <label htmlFor={arrivedId} className="text-md font-medium">
-                {t('receive.arrivedFor', { code: line.itemCode })}
-              </label>
-              <Input
-                id={arrivedId}
-                name={`arrived:${line.lineId}`}
-                inputMode="numeric"
-                value={line.arrived}
-                onChange={handleChange}
-              />
-              <Text size="sm" variant="muted">
-                {t('receive.ordered', { quantity: line.quantity })}
-              </Text>
-            </div>
+      <div className="flex flex-col gap-md">
+        <div className="hidden gap-md md:grid md:grid-cols-[minmax(0,1.4fr)_1fr_1fr_1fr]">
+          <Text size="sm" variant="muted">
+            {t('receive.item')}
+          </Text>
+          <Text size="sm" variant="muted">
+            {t('receive.arrivedHeader')}
+          </Text>
+          <Text size="sm" variant="muted">
+            {t('receive.lotCode')}
+          </Text>
+          <Text size="sm" variant="muted">
+            {t('receive.expiry')}
+          </Text>
+        </div>
 
-            <div className="flex flex-col gap-sm">
-              <label htmlFor={lotId} className="text-md font-medium">
-                {t('receive.lotCode')}
-              </label>
-              <Input
-                id={lotId}
-                name={`lotCode:${line.lineId}`}
-                value={line.lotCode}
-                onChange={handleChange}
-              />
-            </div>
+        {lines.map((line, index) => {
+          const arrivedId = `${idPrefix}-arrived-${index}`;
+          const lotId = `${idPrefix}-lot-${index}`;
+          const expiryId = `${idPrefix}-expiry-${index}`;
+          return (
+            <div
+              key={line.lineId}
+              className="grid grid-cols-1 gap-sm md:grid-cols-[minmax(0,1.4fr)_1fr_1fr_1fr] md:items-center md:gap-md"
+            >
+              <div className="flex flex-col">
+                <Text className="font-medium">{line.itemCode}</Text>
+                <Text size="sm" variant="muted">
+                  {t('receive.ordered', { quantity: line.quantity })}
+                </Text>
+              </div>
 
-            <div className="flex flex-col gap-sm">
-              <label htmlFor={expiryId} className="text-md font-medium">
-                {t('receive.expiry')}
-              </label>
-              <Input
-                id={expiryId}
-                name={`expiry:${line.lineId}`}
-                type="date"
-                value={line.expiryDate}
-                onChange={handleChange}
-              />
+              <div className="flex flex-col gap-xs">
+                <label htmlFor={arrivedId} className="text-sm md:hidden">
+                  {t('receive.arrivedHeader')}
+                </label>
+                <Input
+                  id={arrivedId}
+                  name={`arrived:${line.lineId}`}
+                  aria-label={t('receive.arrivedFor', { code: line.itemCode })}
+                  inputMode="numeric"
+                  value={line.arrived}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="flex flex-col gap-xs">
+                <label htmlFor={lotId} className="text-sm md:hidden">
+                  {t('receive.lotCode')}
+                </label>
+                <Input
+                  id={lotId}
+                  name={`lotCode:${line.lineId}`}
+                  aria-label={t('receive.lotCode')}
+                  placeholder={t('receive.lotPlaceholder')}
+                  value={line.lotCode}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="flex flex-col gap-xs">
+                <label htmlFor={expiryId} className="text-sm md:hidden">
+                  {t('receive.expiry')}
+                </label>
+                <Input
+                  id={expiryId}
+                  name={`expiry:${line.lineId}`}
+                  aria-label={t('receive.expiry')}
+                  type="date"
+                  value={line.expiryDate}
+                  onChange={handleChange}
+                />
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
 
       {failure === 'invalid' && (
         <Text variant="error" size="sm" role="alert">

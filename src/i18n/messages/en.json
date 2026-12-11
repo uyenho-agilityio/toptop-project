@@ -1006,12 +1006,15 @@
       "intro": "Correct each quantity to what arrived. Confirming adds the stock, records the cost and creates the payable. A received record is not edited: fix a mistake with an adjustment.",
       "ordered": "Ordered: {quantity}",
       "arrivedFor": "Arrived: {code}",
-      "lotCode": "Lot code (blank to generate)",
-      "expiry": "Expiry date (lot items)",
+      "lotCode": "Lot code",
+      "expiry": "Expiry date",
       "save": "Confirm receipt",
       "back": "Back",
       "invalid": "Check the quantities: whole numbers, 0 or more.",
-      "failed": "The receipt could not be confirmed. Try again."
+      "failed": "The receipt could not be confirmed. Try again.",
+      "item": "Item",
+      "arrivedHeader": "Arrived",
+      "lotPlaceholder": "Auto if blank"
     },
     "payment": {
       "recordTitle": "Record payment",

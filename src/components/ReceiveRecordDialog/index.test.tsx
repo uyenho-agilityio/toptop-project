@@ -107,11 +107,8 @@ describe('ReceiveRecordForm', () => {
       />,
     );
 
-    await userEvent.type(
-      screen.getByLabelText('Lot code (blank to generate)'),
-      'LOT-A1',
-    );
-    fireEvent.change(screen.getByLabelText('Expiry date (lot items)'), {
+    await userEvent.type(screen.getByLabelText('Lot code'), 'LOT-A1');
+    fireEvent.change(screen.getByLabelText('Expiry date'), {
       target: { value: '2027-06-30' },
     });
     await userEvent.click(
