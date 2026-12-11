@@ -5,7 +5,11 @@ import { APP_TIME_ZONE } from '@/constants';
 import type { BusinessScope } from '@/types';
 import { calculatePayables, type PayablesSummary } from '@/utils';
 import { withBusiness, type TenantDatabase } from './database';
-import { purchasePayment, purchaseRecord } from './database/tables';
+import {
+  purchasePayment,
+  purchaseRecord,
+  purchaseRecordLine,
+} from './database/tables';
 import { canOpenModule, ModuleAccessError } from './module-access';
 
 // Payables and payments due (T-80, spec m3-suppliers, Q-PAY-3, Q-PERM-2). Only received records
@@ -61,10 +65,34 @@ export const readPayables = (
               ),
             );
 
+    // A received record is billed at the quantity that arrived (the same rule as the record
+    // view), not at the ordered total.
+    const lines =
+      recordIds.length === 0
+        ? []
+        : await context.tx
+            .select({
+              recordId: purchaseRecordLine.recordId,
+              unitPrice: purchaseRecordLine.unitPrice,
+              receivedQuantity: purchaseRecordLine.receivedQuantity,
+            })
+            .from(purchaseRecordLine)
+            .where(
+              and(
+                eq(purchaseRecordLine.businessId, context.businessId),
+                inArray(purchaseRecordLine.recordId, recordIds),
+              ),
+            );
+
     return calculatePayables(
       records.map(record => ({
         status: 'received',
-        total: record.total,
+        total: lines
+          .filter(line => line.recordId === record.id)
+          .reduce(
+            (sum, line) => sum + (line.receivedQuantity ?? 0) * line.unitPrice,
+            0,
+          ),
         depositAmount: record.depositAmount,
         dueDate: record.dueDate,
         payments: payments

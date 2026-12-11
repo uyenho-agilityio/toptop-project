@@ -7,8 +7,11 @@ import {
 } from '../database/__tests__/test-db';
 import {
   member,
+  product,
   purchasePayment,
   purchaseRecord,
+  purchaseRecordLine,
+  sku,
   supplier,
   user,
 } from '../database/tables';
@@ -26,6 +29,10 @@ const userNoAccess = { businessId: 'biz-a', userId: 'user-e' }; // no Suppliers 
 
 const SUPPLIER_A = '30000000-0000-4000-8000-00000000000a';
 const SUPPLIER_B = '30000000-0000-4000-8000-00000000000b';
+const PRODUCT_ID = '50000000-0000-4000-8000-000000000001';
+const SKU_A = '40000000-0000-4000-8000-00000000000a';
+const SKU_B = '40000000-0000-4000-8000-00000000000b';
+const PRODUCT_B = '50000000-0000-4000-8000-000000000002';
 const NOW = new Date('2026-12-10T05:00:00Z');
 
 // Writes as the superuser (no Business set on this connection), then returns to the app role.
@@ -46,9 +53,15 @@ type RecordSeed = {
   total: number;
 };
 
-const seedRecord = (seed: RecordSeed) =>
-  asSuperuser(() =>
-    testDb.db.insert(purchaseRecord).values({
+type LineSeed = {
+  quantity: number;
+  unitPrice: number;
+  receivedQuantity: number | null;
+};
+
+const seedRecord = (seed: RecordSeed, lines?: LineSeed[]) =>
+  asSuperuser(async () => {
+    await testDb.db.insert(purchaseRecord).values({
       id: seed.id,
       businessId: seed.businessId ?? 'biz-a',
       supplierId: seed.supplierId ?? SUPPLIER_A,
@@ -58,8 +71,27 @@ const seedRecord = (seed: RecordSeed) =>
       dueDate: seed.dueDate ?? null,
       depositAmount: seed.depositAmount ?? 0,
       total: seed.total,
-    }),
-  );
+    });
+    // A received record always has its lines; by default one line worth the whole total.
+    const received = lines ?? [
+      { quantity: 1, unitPrice: seed.total, receivedQuantity: 1 },
+    ];
+    await testDb.db.insert(purchaseRecordLine).values(
+      received.map((line, index) => ({
+        businessId: seed.businessId ?? 'biz-a',
+        recordId: seed.id,
+        lineNo: index + 1,
+        skuId: seed.businessId === 'biz-b' ? SKU_B : SKU_A,
+        unitKind: 'stock',
+        conversionFactor: 1,
+        quantity: line.quantity,
+        stockQuantity: line.quantity,
+        unitPrice: line.unitPrice,
+        receivedQuantity: line.receivedQuantity,
+        lineTotal: line.quantity * line.unitPrice,
+      })),
+    );
+  });
 
 const seedPayment = (recordId: string, amount: number, cancelled = false) =>
   asSuperuser(() =>
@@ -106,6 +138,28 @@ beforeEach(async () => {
     { id: SUPPLIER_A, businessId: 'biz-a', name: 'Xuong May Minh' },
     { id: SUPPLIER_B, businessId: 'biz-b', name: 'Xuong Khac' },
   ]);
+  await testDb.db
+    .insert(product)
+    .values({ id: PRODUCT_ID, businessId: 'biz-a', name: 'Ao so mi' });
+  await testDb.db.insert(sku).values({
+    id: SKU_A,
+    businessId: 'biz-a',
+    productId: PRODUCT_ID,
+    code: 'AO-01',
+    unit: 'cai',
+    status: 'active',
+  });
+  await testDb.db
+    .insert(product)
+    .values({ id: PRODUCT_B, businessId: 'biz-b', name: 'Ao khac' });
+  await testDb.db.insert(sku).values({
+    id: SKU_B,
+    businessId: 'biz-b',
+    productId: PRODUCT_B,
+    code: 'AO-B1',
+    unit: 'cai',
+    status: 'active',
+  });
   await testDb.actAsApp();
 });
 
@@ -175,6 +229,22 @@ describe('readPayables', () => {
     expect(result.dueSoon).toEqual({ amount: 30000, count: 1 });
     expect(result.overdue).toEqual({ amount: 20000, count: 1 });
     expect(result.owed).toEqual({ amount: 60000, count: 3 });
+  });
+
+  it('should bill a received record at the quantity that arrived, not the ordered total', async () => {
+    // Ordered 10 at 50,000 (500,000); only 8 arrived, so the bill is 8 x 50,000 = 400,000.
+    await seedRecord(
+      {
+        id: '60000000-0000-4000-8000-00000000000b',
+        number: 'PR-000B',
+        total: 500000,
+      },
+      [{ quantity: 10, unitPrice: 50000, receivedQuantity: 8 }],
+    );
+
+    const result = await readPayables(testDb.db, adminA, NOW);
+
+    expect(result.owed).toEqual({ amount: 400000, count: 1 });
   });
 
   it('should leave out cancelled purchase records', async () => {
