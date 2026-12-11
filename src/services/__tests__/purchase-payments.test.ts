@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CancelPaymentInput, RecordPaymentInput } from '@/schemas';
-import { cancelPurchaseRecordPayment, recordPurchasePayment } from '../purchase-payments';
+import {
+  cancelPurchaseRecordPayment,
+  recordPurchasePayment,
+} from '../purchase-payments';
 
 const mockFetch = (response: Response) => {
   const fetchMock = vi.fn().mockResolvedValue(response);
@@ -28,7 +31,9 @@ describe('recordPurchasePayment', () => {
   it('should post the payment to the record and return the updated record', async () => {
     const fetchMock = mockFetch(Response.json(recordView, { status: 201 }));
 
-    await expect(recordPurchasePayment(RECORD_ID, payment)).resolves.toEqual(recordView);
+    await expect(recordPurchasePayment(RECORD_ID, payment)).resolves.toEqual(
+      recordView,
+    );
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`/api/purchase-records/${RECORD_ID}/payments`);

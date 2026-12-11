@@ -276,7 +276,9 @@ describe('PurchaseRecords payments', () => {
     );
 
     expect(screen.getByText('300,000 ₫')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Cancel payment' })).toHaveLength(1);
+    expect(
+      screen.getAllByRole('button', { name: 'Cancel payment' }),
+    ).toHaveLength(1);
   });
 
   it('should show the reason of a cancelled payment and no cancel button for it', () => {

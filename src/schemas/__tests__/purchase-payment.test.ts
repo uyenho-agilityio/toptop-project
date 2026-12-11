@@ -34,7 +34,9 @@ describe('recordPaymentInputSchema', () => {
   });
 
   it('should refuse an amount of 0 or less', () => {
-    expect(() => recordPaymentInputSchema.parse(payment({ amount: 0 }))).toThrow();
+    expect(() =>
+      recordPaymentInputSchema.parse(payment({ amount: 0 })),
+    ).toThrow();
     expect(() =>
       recordPaymentInputSchema.parse(payment({ amount: -1000 })),
     ).toThrow();

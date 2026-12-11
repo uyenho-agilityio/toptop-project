@@ -56,12 +56,9 @@ export const PurchaseRecords = ({
   const [isCancelFailed, setIsCancelFailed] = useState(false);
   const [paymentDialog, setPaymentDialog] = useState<PaymentDialogState>(null);
 
-  const handlePaymentDialogOpenChange = useCallback(
-    (isOpen: boolean) => {
-      if (!isOpen) setPaymentDialog(null);
-    },
-    [],
-  );
+  const handlePaymentDialogOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) setPaymentDialog(null);
+  }, []);
   const handlePaymentSaved = useCallback(() => {
     setPaymentDialog(null);
     router.refresh();
@@ -220,9 +217,7 @@ export const PurchaseRecords = ({
                         <Button
                           variant="secondary"
                           fill="ghost"
-                          onClick={() =>
-                            setPaymentDialog({ record, payment })
-                          }
+                          onClick={() => setPaymentDialog({ record, payment })}
                         >
                           {t('payment.cancel')}
                         </Button>

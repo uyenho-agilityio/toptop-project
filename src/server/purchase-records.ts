@@ -138,9 +138,7 @@ const readRecords = async (
     .where(
       and(
         eq(purchasePayment.businessId, context.businessId),
-        recordIds
-          ? inArray(purchasePayment.recordId, recordIds)
-          : undefined,
+        recordIds ? inArray(purchasePayment.recordId, recordIds) : undefined,
       ),
     )
     .orderBy(asc(purchasePayment.createdAt));

@@ -57,11 +57,15 @@ describe('usePurchasePayments', () => {
     const { result } = renderHook(() => usePurchasePayments());
 
     await act(async () => {
-      await result.current.cancelPayment(RECORD_ID, PAYMENT_ID, { reason: 'Wrong amount' });
+      await result.current.cancelPayment(RECORD_ID, PAYMENT_ID, {
+        reason: 'Wrong amount',
+      });
     });
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe(`/api/purchase-records/${RECORD_ID}/payments/${PAYMENT_ID}/cancel`);
+    expect(url).toBe(
+      `/api/purchase-records/${RECORD_ID}/payments/${PAYMENT_ID}/cancel`,
+    );
     expect(JSON.parse(init.body)).toEqual({ reason: 'Wrong amount' });
   });
 });

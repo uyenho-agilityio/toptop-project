@@ -11,21 +11,18 @@ export const usePurchasePayments = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isFailed, setIsFailed] = useState(false);
 
-  const run = useCallback(
-    async (save: () => Promise<PurchaseRecordView>) => {
-      setIsSaving(true);
-      setIsFailed(false);
-      try {
-        return await save();
-      } catch {
-        setIsFailed(true);
-        return null;
-      } finally {
-        setIsSaving(false);
-      }
-    },
-    [],
-  );
+  const run = useCallback(async (save: () => Promise<PurchaseRecordView>) => {
+    setIsSaving(true);
+    setIsFailed(false);
+    try {
+      return await save();
+    } catch {
+      setIsFailed(true);
+      return null;
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
 
   const recordPayment = useCallback(
     (recordId: string, input: RecordPaymentInput) =>
