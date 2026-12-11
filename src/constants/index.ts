@@ -34,3 +34,4 @@ export * from './lot';
 export * from './tracking-mode';
 export * from './purchase-record';
 export * from './purchase-payment';
+export * from './payables';
