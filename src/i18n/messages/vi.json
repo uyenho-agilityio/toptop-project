@@ -631,7 +631,8 @@
     },
     "stockNotEntered": "Chưa nhập tồn đầu",
     "enterStock": "Nhập tồn",
-    "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê"
+    "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê",
+    "zeroStock": "Hết hàng, kiểm tra kiểm kê"
   },
   "Suppliers": {
     "title": "Nhà cung cấp",

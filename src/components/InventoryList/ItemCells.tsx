@@ -94,6 +94,11 @@ export const ItemStock = ({
           {t('beyondStock', { count: item.beyondStock ?? 0 })}
         </Text>
       )}
+      {item.stock === 0 && (item.beyondStock ?? 0) === 0 && (
+        <Text as="span" size="xs" variant="warning">
+          {t('zeroStock')}
+        </Text>
+      )}
     </div>
   );
 };
