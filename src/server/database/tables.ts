@@ -1437,5 +1437,5 @@ export const purchaseRecordCounter = pgTable(
       .references(() => organization.id, { onDelete: 'restrict' }),
     lastNumber: integer().notNull().default(0),
   },
-  table => [businessIsolation('purchase_record_counter_business_isolation')],
+  () => [businessIsolation('purchase_record_counter_business_isolation')],
 );
