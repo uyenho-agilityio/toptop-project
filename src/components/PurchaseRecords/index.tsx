@@ -49,6 +49,17 @@ export const PurchaseRecords = ({
 }: PurchaseRecordsProps) => {
   const t = useTranslations('PurchaseRecords');
   const locale = useLocale() as 'en' | 'vi';
+  // The label of a record's status: waiting, received or cancelled (T-79).
+  const statusLabelOf = (status: PurchaseRecordView['status']) => {
+    switch (status) {
+      case 'waiting':
+        return t('status.waiting');
+      case 'received':
+        return t('status.received');
+      default:
+        return t('status.cancelled');
+    }
+  };
   const router = useRouter();
   const [dialog, setDialog] = useState<DialogState>({
     isOpen: false,
@@ -171,9 +182,7 @@ export const PurchaseRecords = ({
                     {formatMoney(record.total, locale)}
                   </Text>
                   <Text size="sm" variant="muted">
-                    {record.status === 'waiting'
-                      ? t('status.waiting')
-                      : t('status.cancelled')}
+                    {statusLabelOf(record.status)}
                   </Text>
                   <Text size="sm" className="font-medium">
                     {t(`payment.status.${record.paymentStatus}`)}

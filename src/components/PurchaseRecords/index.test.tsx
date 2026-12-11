@@ -242,6 +242,31 @@ const paidPage: PurchaseRecordListPage = {
 };
 
 describe('PurchaseRecords payments', () => {
+  it('should show a received record as received, not as cancelled (T-79)', () => {
+    const received: PurchaseRecordListPage = {
+      ...page,
+      records: [
+        {
+          ...page.records[0],
+          status: 'received',
+          paymentStatus: 'not_paid',
+          amountOwed: 800000,
+        },
+      ],
+    };
+    renderWithIntl(
+      <PurchaseRecords
+        page={received}
+        suppliers={[minh, kho]}
+        items={[shirt, pants]}
+        canEdit={true}
+      />,
+    );
+
+    expect(screen.getByText('Received')).toBeInTheDocument();
+    expect(screen.queryByText('Cancelled')).not.toBeInTheDocument();
+  });
+
   it('should show the payment status and the amount still owed on each record', () => {
     renderSection(true);
 

@@ -972,6 +972,7 @@
     },
     "status": {
       "waiting": "Waiting for delivery",
+      "received": "Received",
       "cancelled": "Cancelled"
     },
     "notEntered": "Not entered",
