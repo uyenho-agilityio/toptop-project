@@ -239,6 +239,13 @@
       "when": 1796953902202,
       "tag": "0033_purchase_records",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796959938451,
+      "tag": "0034_purchase_payments",
+      "breakpoints": true
     }
   ]
 }

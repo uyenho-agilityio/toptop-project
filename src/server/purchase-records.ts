@@ -2,6 +2,7 @@ import 'server-only';
 
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import {
+  type PaymentSource,
   PURCHASE_RECORD_NUMBER_DIGITS,
   PURCHASE_RECORD_NUMBER_PREFIX,
   PURCHASE_RECORD_RECORD_TYPE,
@@ -9,6 +10,7 @@ import {
   type PurchaseUnitKind,
 } from '@/constants';
 import type { CreatePurchaseRecordInput } from '@/schemas';
+import { amountOwed, paymentStatus } from '@/utils';
 import type {
   BusinessScope,
   PurchaseRecordListPage,
@@ -21,6 +23,7 @@ import {
   type TenantDatabase,
 } from './database';
 import {
+  purchasePayment,
   purchaseRecord,
   purchaseRecordCounter,
   purchaseRecordLine,
@@ -62,6 +65,36 @@ type ResolvedLine = CreatePurchaseRecordInput['lines'][number] & {
 const numberOf = (value: number) =>
   `${PURCHASE_RECORD_NUMBER_PREFIX}-${String(value).padStart(PURCHASE_RECORD_NUMBER_DIGITS, '0')}`;
 
+// The payment fields of a record (T-78): the status and the amount still owed, calculated
+// from the deposit and the payments not cancelled, and every payment with its cancellation.
+const paymentFieldsOf = (
+  record: typeof purchaseRecord.$inferSelect,
+  payments: (typeof purchasePayment.$inferSelect)[],
+) => {
+  const own = payments.filter(payment => payment.recordId === record.id);
+  const calculation = {
+    total: record.total,
+    depositAmount: record.depositAmount,
+    payments: own.map(payment => ({
+      amount: payment.amount,
+      cancelledAt: payment.cancelledAt?.toISOString() ?? null,
+    })),
+  };
+  return {
+    paymentStatus: paymentStatus(calculation),
+    amountOwed: amountOwed(calculation),
+    payments: own.map(payment => ({
+      id: payment.id,
+      amount: payment.amount,
+      paidOn: payment.paidOn,
+      source: payment.source as PaymentSource,
+      note: payment.note,
+      cancelledAt: payment.cancelledAt?.toISOString() ?? null,
+      cancelReason: payment.cancelReason,
+    })),
+  };
+};
+
 // The records of the Business (or the given ones) with their supplier name and lines in
 // line order, ordered by number.
 const readRecords = async (
@@ -99,6 +132,19 @@ const readRecords = async (
     .where(eq(purchaseRecordLine.businessId, context.businessId))
     .orderBy(asc(purchaseRecordLine.lineNo));
 
+  const payments = await context.tx
+    .select()
+    .from(purchasePayment)
+    .where(
+      and(
+        eq(purchasePayment.businessId, context.businessId),
+        recordIds
+          ? inArray(purchasePayment.recordId, recordIds)
+          : undefined,
+      ),
+    )
+    .orderBy(asc(purchasePayment.createdAt));
+
   return records.map(({ record, supplierName }): PurchaseRecordView => ({
     id: record.id,
     number: record.number,
@@ -122,10 +168,13 @@ const readRecords = async (
         unitPrice: line.unitPrice,
         lineTotal: line.lineTotal,
       })),
+    ...paymentFieldsOf(record, payments),
   }));
 };
 
-const readRecord = async (context: Context, recordId: string) => {
+// One record of the Business, with its payments (T-78). Not found when it is not the
+// Business's own.
+export const readRecord = async (context: Context, recordId: string) => {
   const [view] = await readRecords(context, [recordId]);
   if (!view) throw new PurchaseRecordError(404, NOT_FOUND);
   return view;

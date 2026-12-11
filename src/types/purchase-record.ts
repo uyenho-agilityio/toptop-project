@@ -1,4 +1,9 @@
-import type { PurchaseRecordStatus, PurchaseUnitKind } from '@/constants';
+import type {
+  PaymentStatus,
+  PurchaseRecordStatus,
+  PurchaseUnitKind,
+} from '@/constants';
+import type { PurchasePaymentView } from './purchase-payment';
 
 // A purchase record as the Suppliers section and the API show it (T-77). Money is whole
 // VND. A line keeps the purchase unit and factor from the time it was saved (Q-PUR-3).
@@ -25,6 +30,10 @@ export type PurchaseRecordView = {
   depositAmount: number;
   total: number;
   lines: PurchaseRecordLineView[];
+  /** Calculated (T-78): the payment status and the amount still owed. */
+  paymentStatus: PaymentStatus;
+  amountOwed: number;
+  payments: PurchasePaymentView[];
 };
 
 // The purchase records of the Business, ordered by number.
