@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
 import { PurchasePaymentForm } from '@/components/PurchasePaymentDialog';
+import { ReceiveRecordForm } from '@/components/ReceiveRecordDialog';
 import { Dialog, DialogContent } from '@/components/ui';
 import { cancelPurchaseRecord } from '@/services';
 import type {
@@ -55,6 +56,9 @@ export const PurchaseRecords = ({
   });
   const [isCancelFailed, setIsCancelFailed] = useState(false);
   const [paymentDialog, setPaymentDialog] = useState<PaymentDialogState>(null);
+  // The waiting record whose delivery is being confirmed (T-79); null when closed.
+  const [receivingRecord, setReceivingRecord] =
+    useState<PurchaseRecordView | null>(null);
   // The answers of saved payments, kept with the page they came from: a page loaded again
   // from the server has its own records, so the saved answers no longer apply to it.
   const [saved, setSaved] = useState<{
@@ -87,6 +91,15 @@ export const PurchaseRecords = ({
     () => setPaymentDialog(null),
     [],
   );
+  const handleReceiveDialogOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) setReceivingRecord(null);
+  }, []);
+  // A confirmed delivery reloads the page: the record now shows as received.
+  const handleReceiveSaved = useCallback(() => {
+    setReceivingRecord(null);
+    router.refresh();
+  }, [router]);
+  const handleReceiveCancel = useCallback(() => setReceivingRecord(null), []);
 
   const handleAddClick = useCallback(
     () => setDialog({ isOpen: true, record: null }),
@@ -170,6 +183,11 @@ export const PurchaseRecords = ({
                       amount: formatMoney(record.amountOwed, locale),
                     })}
                   </Text>
+                  {canEdit && record.status === 'waiting' && (
+                    <Button onClick={() => setReceivingRecord(record)}>
+                      {t('receive.title')}
+                    </Button>
+                  )}
                   {canEdit && record.status === 'waiting' && (
                     <Button
                       variant="secondary"
@@ -273,6 +291,21 @@ export const PurchaseRecords = ({
               paidOn={paymentDialog.payment.paidOn}
               onCancel={handlePaymentDialogCancel}
               onSaved={handlePaymentSaved}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={receivingRecord !== null}
+        onOpenChange={handleReceiveDialogOpenChange}
+      >
+        <DialogContent closeLabel={t('dialog.close')}>
+          {receivingRecord && (
+            <ReceiveRecordForm
+              record={receivingRecord}
+              onCancel={handleReceiveCancel}
+              onSaved={handleReceiveSaved}
             />
           )}
         </DialogContent>

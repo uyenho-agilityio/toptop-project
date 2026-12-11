@@ -67,13 +67,29 @@ const numberOf = (value: number) =>
 
 // The payment fields of a record (T-78): the status and the amount still owed, calculated
 // from the deposit and the payments not cancelled, and every payment with its cancellation.
+// What the record bills: the ordered total while waiting; once received, the lines' received
+// quantities at their prices (T-79, Q-PUR-1), so a short delivery owes less.
+const billedTotalOf = (
+  record: typeof purchaseRecord.$inferSelect,
+  lines: (typeof purchaseRecordLine.$inferSelect)[],
+) => {
+  if (record.status !== 'received') return record.total;
+  return lines
+    .filter(line => line.recordId === record.id)
+    .reduce(
+      (sum, line) => sum + (line.receivedQuantity ?? 0) * line.unitPrice,
+      0,
+    );
+};
+
 const paymentFieldsOf = (
   record: typeof purchaseRecord.$inferSelect,
   payments: (typeof purchasePayment.$inferSelect)[],
+  lines: (typeof purchaseRecordLine.$inferSelect)[],
 ) => {
   const own = payments.filter(payment => payment.recordId === record.id);
   const calculation = {
-    total: record.total,
+    total: billedTotalOf(record, lines),
     depositAmount: record.depositAmount,
     payments: own.map(payment => ({
       amount: payment.amount,
@@ -156,6 +172,7 @@ const readRecords = async (
     lines: lines
       .filter(row => row.line.recordId === record.id)
       .map(({ line, itemCode }) => ({
+        lineId: line.id,
         skuId: line.skuId,
         itemCode,
         quantity: line.quantity,
@@ -166,7 +183,11 @@ const readRecords = async (
         unitPrice: line.unitPrice,
         lineTotal: line.lineTotal,
       })),
-    ...paymentFieldsOf(record, payments),
+    ...paymentFieldsOf(
+      record,
+      payments,
+      lines.map(row => row.line),
+    ),
   }));
 };
 

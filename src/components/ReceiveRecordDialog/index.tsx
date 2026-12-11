@@ -1,0 +1,187 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import {
+  useCallback,
+  useId,
+  useState,
+  type ChangeEvent,
+  type SyntheticEvent,
+} from 'react';
+import { Button, Heading, Input, Text } from '@/components/commons';
+import { usePurchaseReceive } from '@/hooks';
+import { receiveRecordInputSchema } from '@/schemas';
+import type { PurchaseRecordView } from '@/types';
+
+type ReceiveRecordFormProps = {
+  record: PurchaseRecordView;
+  onCancel: () => void;
+  onSaved: (record: PurchaseRecordView) => void;
+};
+
+// One line of the form: what arrived, and the lot fields for a lot item.
+type LineDraft = {
+  lineId: string;
+  itemCode: string;
+  quantity: number;
+  arrived: string;
+  lotCode: string;
+  expiryDate: string;
+};
+
+// The text under the form: the Admin fixes the input and confirms again.
+type FormFailure = 'invalid' | null;
+
+// The field name carries the line id: "arrived:<lineId>", "lotCode:<lineId>", "expiry:<lineId>".
+const splitFieldName = (name: string) => {
+  const [field, lineId] = name.split(':');
+  return { field, lineId };
+};
+
+// The "Received" step of a purchase record (T-79, Q-PUR-1). The Admin corrects each quantity
+// to what arrived and confirms. Nothing is sent before the Admin confirms.
+export const ReceiveRecordForm = ({
+  record,
+  onCancel,
+  onSaved,
+}: ReceiveRecordFormProps) => {
+  const t = useTranslations('PurchaseRecords');
+  const idPrefix = useId();
+  const { receiveRecord, isSaving, isFailed } = usePurchaseReceive();
+
+  const [lines, setLines] = useState<LineDraft[]>(() =>
+    record.lines.map(line => ({
+      lineId: line.lineId,
+      itemCode: line.itemCode,
+      quantity: line.quantity,
+      arrived: String(line.quantity),
+      lotCode: '',
+      expiryDate: '',
+    })),
+  );
+  const [failure, setFailure] = useState<FormFailure>(null);
+
+  const recordId = record.id;
+
+  const handleChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    const { field, lineId } = splitFieldName(event.target.name);
+    const value = event.target.value;
+    setLines(current =>
+      current.map(line => {
+        if (line.lineId !== lineId) return line;
+        if (field === 'arrived') return { ...line, arrived: value };
+        if (field === 'lotCode') return { ...line, lotCode: value };
+        return { ...line, expiryDate: value };
+      }),
+    );
+  }, []);
+
+  const handleSubmit = useCallback(
+    async (event: SyntheticEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setFailure(null);
+
+      const parsed = receiveRecordInputSchema.safeParse({
+        lines: lines.map(line => ({
+          lineId: line.lineId,
+          receivedQuantity: /^\d+$/.test(line.arrived)
+            ? Number(line.arrived)
+            : Number.NaN,
+          lotCode: line.lotCode.trim() === '' ? null : line.lotCode.trim(),
+          expiryDate: line.expiryDate === '' ? null : line.expiryDate,
+        })),
+      });
+      if (!parsed.success) {
+        setFailure('invalid');
+        return;
+      }
+      const saved = await receiveRecord(recordId, parsed.data);
+      if (saved) onSaved(saved);
+    },
+    [lines, recordId, receiveRecord, onSaved],
+  );
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-xl">
+      <div className="flex flex-col gap-sm">
+        <Heading level={3}>{t('receive.title')}</Heading>
+        <Text size="sm" variant="muted">
+          {t('receive.intro')}
+        </Text>
+      </div>
+
+      {lines.map((line, index) => {
+        const arrivedId = `${idPrefix}-arrived-${index}`;
+        const lotId = `${idPrefix}-lot-${index}`;
+        const expiryId = `${idPrefix}-expiry-${index}`;
+        return (
+          <div
+            key={line.lineId}
+            className="grid grid-cols-1 gap-xl md:grid-cols-3"
+          >
+            <div className="flex flex-col gap-sm">
+              <label htmlFor={arrivedId} className="text-md font-medium">
+                {t('receive.arrivedFor', { code: line.itemCode })}
+              </label>
+              <Input
+                id={arrivedId}
+                name={`arrived:${line.lineId}`}
+                inputMode="numeric"
+                value={line.arrived}
+                onChange={handleChange}
+              />
+              <Text size="sm" variant="muted">
+                {t('receive.ordered', { quantity: line.quantity })}
+              </Text>
+            </div>
+
+            <div className="flex flex-col gap-sm">
+              <label htmlFor={lotId} className="text-md font-medium">
+                {t('receive.lotCode')}
+              </label>
+              <Input
+                id={lotId}
+                name={`lotCode:${line.lineId}`}
+                value={line.lotCode}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="flex flex-col gap-sm">
+              <label htmlFor={expiryId} className="text-md font-medium">
+                {t('receive.expiry')}
+              </label>
+              <Input
+                id={expiryId}
+                name={`expiry:${line.lineId}`}
+                type="date"
+                value={line.expiryDate}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+        );
+      })}
+
+      {failure === 'invalid' && (
+        <Text variant="error" size="sm" role="alert">
+          {t('receive.invalid')}
+        </Text>
+      )}
+      {isFailed && (
+        <Text variant="error" size="sm" role="alert">
+          {t('receive.failed')}
+        </Text>
+      )}
+
+      <div className="flex justify-end gap-sm">
+        <Button variant="secondary" fill="ghost" onClick={onCancel}>
+          {t('receive.back')}
+        </Button>
+        <Button type="submit" disabled={isSaving}>
+          {t('receive.save')}
+        </Button>
+      </div>
+    </form>
+  );
+};

@@ -948,6 +948,12 @@ export const sku = pgTable(
     leadTimeDays: integer(),
     // Safety stock in whole units; 0 by default (Q-ROP-1).
     safetyStock: integer().notNull().default(0),
+    // Value of the priced stock in whole VND (T-79, R4). The average is this value over the
+    // priced quantity; no unit price is stored.
+    stockValue: bigint({ mode: 'number' }).notNull().default(0),
+    // Units on hand that have no cost yet (opening stock, P-VAL-3). The first receipt gives
+    // them a cost.
+    unpricedQuantity: integer().notNull().default(0),
     status: text().notNull().default('active'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -1204,6 +1210,9 @@ export const stockMovement = pgTable(
     reversesMovementId: uuid(),
     // The lot a receipt or a split line belongs to (T-67); null for quantity-only stock.
     lotId: uuid(),
+    // Signed value in whole VND of the stock that moves (T-79, D1). Null when the cost is not
+    // known yet (opening stock with no cost).
+    value: bigint({ mode: 'number' }),
     createdBy: text().notNull(),
     createdAt: createdAt(),
   },
@@ -1316,7 +1325,7 @@ export const purchaseRecord = pgTable(
     ),
     check(
       'purchase_record_status_check',
-      sql`${table.status} in ('waiting', 'cancelled')`,
+      sql`${table.status} in ('waiting', 'received', 'cancelled')`,
     ),
     check(
       'purchase_record_deposit_check',
@@ -1348,6 +1357,8 @@ export const purchaseRecordLine = pgTable(
     quantity: integer().notNull(),
     stockQuantity: integer().notNull(),
     unitPrice: bigint({ mode: 'number' }).notNull(),
+    // The quantity that arrived, in purchase units; set when the record is received (T-79).
+    receivedQuantity: integer(),
     lineTotal: bigint({ mode: 'number' }).notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

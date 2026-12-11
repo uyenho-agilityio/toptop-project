@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createTestDb,
@@ -14,6 +15,7 @@ import {
   shop,
   sku,
   stockLocation,
+  stockMovement,
   stockReturn,
   user,
 } from '../database/tables';
@@ -137,6 +139,42 @@ describe('resolveReturn', () => {
     await resolveReturn(testDb.db, adminA, id, { choice: 'sellable' });
 
     expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(0);
+  });
+
+  it('should give a sellable return back at the cost the units left at (P-VAL-1)', async () => {
+    // 2 priced units worth 40 are sold: the sale takes all 40 out; returning them gives 40 back.
+    await testDb.client.exec('reset role;');
+    const [location] = await testDb.db
+      .select({ id: stockLocation.id })
+      .from(stockLocation)
+      .where(eq(stockLocation.businessId, 'biz-a'));
+    await testDb.db.insert(stockMovement).values({
+      businessId: 'biz-a',
+      skuId: SKU_ID,
+      locationId: location.id,
+      movementType: 'receipt',
+      quantity: 2,
+      effectiveDate: '2026-12-01',
+      createdBy: 'user-a',
+      value: 40,
+    });
+    await testDb.db
+      .update(sku)
+      .set({ stockValue: 40 })
+      .where(eq(sku.id, SKU_ID));
+    await testDb.actAsApp();
+    const id = await soldAndWaiting('FAKE-4010');
+
+    await resolveReturn(testDb.db, adminA, id, { choice: 'sellable' });
+
+    await testDb.client.exec('reset role;');
+    const [row] = await testDb.db
+      .select({ stockValue: sku.stockValue })
+      .from(sku)
+      .where(eq(sku.id, SKU_ID));
+    await testDb.actAsApp();
+    expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(2);
+    expect(row.stockValue).toBe(40);
   });
 
   it('should add nothing back when the Admin chooses Damaged with a listed reason', async () => {

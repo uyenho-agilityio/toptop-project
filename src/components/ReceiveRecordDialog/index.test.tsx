@@ -1,0 +1,156 @@
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { PurchaseRecordView } from '@/types';
+import { renderWithIntl } from '../__tests__/intl';
+import { ReceiveRecordForm } from '.';
+
+// The "Received" step of a purchase record (T-79). The Admin corrects each quantity to what
+// arrived and confirms; nothing is sent before the confirm. A received record is not edited.
+
+const mockFetch = (response: Response) => {
+  const fetchMock = vi.fn().mockResolvedValue(response);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const RECORD_ID = '30000000-0000-4000-8000-000000000021';
+const LINE_ID = '30000000-0000-4000-8000-000000000022';
+
+const record = {
+  id: RECORD_ID,
+  number: 'PO-0001',
+  status: 'waiting',
+  supplierId: '30000000-0000-4000-8000-000000000023',
+  supplierName: 'Xuong May Minh',
+  orderDate: '2026-12-01',
+  dueDate: null,
+  depositAmount: 0,
+  total: 250000,
+  lines: [
+    {
+      lineId: LINE_ID,
+      skuId: '30000000-0000-4000-8000-000000000024',
+      itemCode: 'AO-01',
+      quantity: 10,
+      unitKind: 'stock',
+      purchaseUnitName: null,
+      conversionFactor: 1,
+      stockQuantity: 10,
+      unitPrice: 25000,
+      lineTotal: 250000,
+    },
+  ],
+  paymentStatus: 'not_paid',
+  amountOwed: 250000,
+  payments: [],
+} as PurchaseRecordView;
+
+describe('ReceiveRecordForm', () => {
+  it('should start each arrived quantity at the quantity ordered', () => {
+    renderWithIntl(
+      <ReceiveRecordForm
+        record={record}
+        onCancel={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText('Arrived: AO-01')).toHaveValue('10');
+  });
+
+  it('should confirm the arrived quantity and report the record saved', async () => {
+    const onSaved = vi.fn();
+    const fetchMock = mockFetch(Response.json({ id: RECORD_ID }));
+    renderWithIntl(
+      <ReceiveRecordForm
+        record={record}
+        onCancel={vi.fn()}
+        onSaved={onSaved}
+      />,
+    );
+
+    const arrived = screen.getByLabelText('Arrived: AO-01');
+    await userEvent.clear(arrived);
+    await userEvent.type(arrived, '8');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm receipt' }),
+    );
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`/api/purchase-records/${RECORD_ID}/receive`);
+    expect(JSON.parse(init.body)).toEqual({
+      lines: [
+        {
+          lineId: LINE_ID,
+          receivedQuantity: 8,
+          lotCode: null,
+          expiryDate: null,
+        },
+      ],
+    });
+    expect(onSaved).toHaveBeenCalledWith({ id: RECORD_ID });
+  });
+
+  it('should send the lot code and expiry date entered for a lot item', async () => {
+    const fetchMock = mockFetch(Response.json({ id: RECORD_ID }));
+    renderWithIntl(
+      <ReceiveRecordForm
+        record={record}
+        onCancel={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    await userEvent.type(
+      screen.getByLabelText('Lot code (blank to generate)'),
+      'LOT-A1',
+    );
+    fireEvent.change(screen.getByLabelText('Expiry date (lot items)'), {
+      target: { value: '2027-06-30' },
+    });
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm receipt' }),
+    );
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body)).toEqual({
+      lines: [
+        {
+          lineId: LINE_ID,
+          receivedQuantity: 10,
+          lotCode: 'LOT-A1',
+          expiryDate: '2027-06-30',
+        },
+      ],
+    });
+  });
+
+  it('should refuse a quantity that is not a whole number and send nothing', async () => {
+    const fetchMock = mockFetch(Response.json({ id: RECORD_ID }));
+    renderWithIntl(
+      <ReceiveRecordForm
+        record={record}
+        onCancel={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    const arrived = screen.getByLabelText('Arrived: AO-01');
+    await userEvent.clear(arrived);
+    await userEvent.type(arrived, '1.5');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm receipt' }),
+    );
+
+    expect(
+      screen.getByText('Check the quantities: whole numbers, 0 or more.'),
+    ).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

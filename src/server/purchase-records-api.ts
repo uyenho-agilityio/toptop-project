@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   cancelPaymentInputSchema,
   createPurchaseRecordInputSchema,
+  receiveRecordInputSchema,
   recordPaymentInputSchema,
 } from '@/schemas';
 import type { PurchaseItemOption, PurchaseRecordListPage } from '@/types';
@@ -20,6 +21,7 @@ import { invitationScopeFor } from './invitations';
 import { listInventoryItems } from './inventory-items';
 import { ModuleAccessError } from './module-access';
 import { cancelPayment, recordPayment } from './purchase-payments';
+import { receiveRecord } from './purchase-receive';
 
 // The purchase record API (T-77). Each function runs for an account that has passed its
 // route's permission check (Admin); it resolves the caller's Business, runs the service
@@ -84,6 +86,32 @@ export const updatePurchaseRecordRoute = (
 
     const record = await withDb(async db =>
       updatePurchaseRecord(
+        db,
+        await invitationScopeFor(db, userId),
+        recordId,
+        parsed.data,
+      ),
+    );
+    return json(record);
+  });
+
+// Confirms the delivery of a waiting record (T-79, Admin only). The body is validated with
+// the schema of the form; the server checks the quantities, lots and the record status.
+export const receiveRecordRoute = (
+  userId: string,
+  recordId: string,
+  request: Request,
+) =>
+  answer(async () => {
+    if (!z.uuid().safeParse(recordId).success)
+      return json({ error: NOT_FOUND }, 404);
+    const parsed = receiveRecordInputSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success) return json({ error: INVALID }, 400);
+
+    const record = await withDb(async db =>
+      receiveRecord(
         db,
         await invitationScopeFor(db, userId),
         recordId,
