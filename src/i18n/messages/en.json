@@ -683,6 +683,10 @@
       "saving": "Saving…",
       "cancel": "Cancel",
       "close": "Close"
+    },
+    "tabs": {
+      "suppliers": "Suppliers",
+      "purchases": "Purchase records"
     }
   },
   "ImportTemplates": {

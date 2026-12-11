@@ -683,6 +683,10 @@
       "saving": "Đang lưu…",
       "cancel": "Hủy",
       "close": "Đóng"
+    },
+    "tabs": {
+      "suppliers": "Nhà cung cấp",
+      "purchases": "Đơn mua hàng"
     }
   },
   "ImportTemplates": {

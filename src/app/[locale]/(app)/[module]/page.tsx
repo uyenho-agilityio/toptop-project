@@ -17,6 +17,7 @@ import {
   StockReturns,
   PurchaseRecords,
   SupplierList,
+  SupplierTabs,
 } from '@/components';
 import {
   APP_MODULES,
@@ -242,24 +243,33 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
   }
 
   if (module === 'supplier') {
-    // The Suppliers tab: a User sees it only with the Suppliers permission (the module
-    // check above); only the Admin edits.
+    // The Suppliers module: a User sees it only with the Suppliers permission (the module
+    // check above); only the Admin edits. Two tabs: the suppliers, then the purchase records.
     const userId = access.session.user.id;
     const canEdit = await hasPermission(access, 'admin');
     const page = await loadSupplierPage(userId);
-    const purchases = await loadPurchaseRecordPage(userId);
-    const items = canEdit ? await loadPurchaseItemOptions(userId) : [];
+    const activeTab = query.view === 'purchases' ? 'purchases' : 'suppliers';
+    if (activeTab === 'purchases') {
+      const purchases = await loadPurchaseRecordPage(userId);
+      const items = canEdit ? await loadPurchaseItemOptions(userId) : [];
+      return (
+        <>
+          <SupplierTabs active="purchases" />
+          <PurchaseRecords
+            page={purchases}
+            suppliers={page.suppliers.filter(
+              supplier => supplier.status === 'active',
+            )}
+            items={items}
+            canEdit={canEdit}
+          />
+        </>
+      );
+    }
     return (
       <>
+        <SupplierTabs active="suppliers" />
         <SupplierList page={page} canEdit={canEdit} />
-        <PurchaseRecords
-          page={purchases}
-          suppliers={page.suppliers.filter(
-            supplier => supplier.status === 'active',
-          )}
-          items={items}
-          canEdit={canEdit}
-        />
       </>
     );
   }
