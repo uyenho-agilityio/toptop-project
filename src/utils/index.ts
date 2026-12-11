@@ -47,3 +47,4 @@ export * from './order-stock-plan';
 export * from './stock-return';
 export * from './lot-code';
 export * from './payment-status';
+export * from './money-input';
