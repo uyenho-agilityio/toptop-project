@@ -23,6 +23,8 @@ export type ReorderListRow = {
 
 export type ReorderListPage = {
   rows: ReorderListRow[];
+  /** False for a User with Inventory but not Suppliers: supplier names are left out (Q-PERM-2). */
+  canSeeSuppliers: boolean;
   /** Counted items left out of the check for lack of a lead time or a level (Q-ROP-4). */
   uncheckedCount: number;
 };

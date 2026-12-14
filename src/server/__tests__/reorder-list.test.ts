@@ -11,6 +11,7 @@ import {
   listing,
   listingComponent,
   member,
+  memberPermission,
   user,
   orderLine,
   product,
@@ -398,5 +399,70 @@ describe('listReorderItems: access and negative stock', () => {
       stock: 0,
       isOutOfStock: true,
     });
+  });
+});
+
+describe('listReorderItems: supplier names', () => {
+  const inventoryOnly = { businessId: 'biz-a', userId: 'user-e' };
+
+  beforeEach(async () => {
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(user).values({
+      id: 'user-e',
+      name: 'User E',
+      email: 'user-e@example.com',
+    });
+    await testDb.db.insert(member).values({
+      id: 'member-e',
+      organizationId: 'biz-a',
+      userId: 'user-e',
+      role: 'user',
+    });
+    await testDb.db.insert(memberPermission).values({
+      businessId: 'biz-a',
+      memberId: 'member-e',
+      moduleCode: 'inventory',
+      levelCode: 'view',
+    });
+    await testDb.actAsApp();
+  });
+
+  it('should hide the supplier name from a User who has Inventory but not Suppliers', async () => {
+    const item = await seedItem('AO-14');
+    await withBusiness(testDb.db, adminA, async ctx => {
+      await ctx.tx.insert(skuSupplier).values({
+        businessId: 'biz-a',
+        skuId: item.skuId,
+        supplierId: supplierA,
+        isMain: true,
+      });
+    });
+    await setStock(item.skuId, 0);
+
+    const page = await listReorderItems(testDb.db, inventoryOnly);
+
+    expect(page.canSeeSuppliers).toBe(false);
+    expect(page.rows[0]).toMatchObject({
+      supplierId: null,
+      supplierName: null,
+    });
+  });
+
+  it('should show the supplier name to the Admin', async () => {
+    const item = await seedItem('AO-15');
+    await withBusiness(testDb.db, adminA, async ctx => {
+      await ctx.tx.insert(skuSupplier).values({
+        businessId: 'biz-a',
+        skuId: item.skuId,
+        supplierId: supplierA,
+        isMain: true,
+      });
+    });
+    await setStock(item.skuId, 0);
+
+    const page = await listReorderItems(testDb.db, adminA);
+
+    expect(page.canSeeSuppliers).toBe(true);
+    expect(page.rows[0]).toMatchObject({ supplierName: 'Supplier A' });
   });
 });

@@ -60,6 +60,7 @@ const row = (overrides: Partial<ReorderListRow> = {}): ReorderListRow => ({
 const page = (rows: ReorderListRow[], uncheckedCount = 0): ReorderListPage => ({
   rows,
   uncheckedCount,
+  canSeeSuppliers: true,
 });
 
 const renderList = (listPage: ReorderListPage, canEdit: boolean) =>
@@ -192,5 +193,23 @@ describe('ReorderList', () => {
     );
 
     expect(screen.queryByText(/Reorder point:/)).not.toBeInTheDocument();
+  });
+
+  it('should leave out the supplier line when the person cannot see suppliers', () => {
+    renderWithIntl(
+      <ReorderList
+        page={{
+          rows: [row()],
+          uncheckedCount: 0,
+          canSeeSuppliers: false,
+        }}
+        suppliers={[]}
+        items={[]}
+        canEdit={false}
+      />,
+    );
+
+    expect(screen.queryByText('Supplier A')).not.toBeInTheDocument();
+    expect(screen.queryByText('No main supplier')).not.toBeInTheDocument();
   });
 });

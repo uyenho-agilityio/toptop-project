@@ -84,6 +84,7 @@ export const ReorderList = ({
               key={row.skuId}
               row={row}
               canEdit={canEdit}
+              canSeeSuppliers={page.canSeeSuppliers}
               onCreate={handleCreate}
             />
           ))}

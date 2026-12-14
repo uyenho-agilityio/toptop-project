@@ -9,12 +9,19 @@ type ReorderRowProps = {
   row: ReorderListRow;
   /** Only the Admin may start a purchase; a User reads the row. */
   canEdit: boolean;
+  /** False for a User without the Suppliers permission: the supplier line is left out. */
+  canSeeSuppliers: boolean;
   onCreate: (row: ReorderListRow) => void;
 };
 
 // One item of the Products-to-reorder list (T-71): its figures, the reminder and, for the
 // Admin, the button that starts a purchase. No money figure is shown.
-export const ReorderRow = ({ row, canEdit, onCreate }: ReorderRowProps) => {
+export const ReorderRow = ({
+  row,
+  canEdit,
+  canSeeSuppliers,
+  onCreate,
+}: ReorderRowProps) => {
   const t = useTranslations('ReorderList');
   const handleCreate = useCallback(() => onCreate(row), [onCreate, row]);
   const reminderText =
@@ -42,9 +49,11 @@ export const ReorderRow = ({ row, canEdit, onCreate }: ReorderRowProps) => {
         <Text variant="muted" size="sm">
           {t('onOrder', { value: row.onOrder })}
         </Text>
-        <Text variant="muted" size="sm">
-          {row.supplierName ?? t('noSupplier')}
-        </Text>
+        {canSeeSuppliers && (
+          <Text variant="muted" size="sm">
+            {row.supplierName ?? t('noSupplier')}
+          </Text>
+        )}
         {reminderText && (
           <Text variant={row.isOutOfStock ? 'error' : 'default'}>
             {reminderText}

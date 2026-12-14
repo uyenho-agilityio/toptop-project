@@ -72,6 +72,8 @@ export const listReorderItems = (
     if (!(await canOpenModule(context, 'inventory')))
       throw new InventoryItemError(403, NO_ACCESS);
 
+    // Supplier names need the Suppliers permission (spec Q-PERM-2); the Admin has it.
+    const canSeeSuppliers = await canOpenModule(context, 'supplier');
     const now = options.now ?? new Date();
     const [setting] = await context.tx
       .select({ windowDays: reorderSetting.windowDays })
@@ -165,13 +167,13 @@ export const listReorderItems = (
         onOrder: onOrder.get(item.skuId) ?? 0,
         suggestedQuantity: state.suggestedQuantity,
         leadTimeDays,
-        supplierId: item.supplierId ?? null,
-        supplierName: item.supplierName ?? null,
+        supplierId: canSeeSuppliers ? (item.supplierId ?? null) : null,
+        supplierName: canSeeSuppliers ? (item.supplierName ?? null) : null,
         isOutOfStock: state.isOutOfStock,
         reminder: state.reminder,
       });
     }
 
     rows.sort(compareForReorder);
-    return { rows, uncheckedCount };
+    return { rows, uncheckedCount, canSeeSuppliers };
   });
