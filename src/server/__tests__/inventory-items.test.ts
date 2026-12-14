@@ -503,3 +503,25 @@ describe('updateInventoryItem tracking mode by a User (T-67)', () => {
     expect(stored.items[0].trackingMode).toBe('quantity');
   });
 });
+
+describe('listInventoryItems category flag', () => {
+  it('should report no categories when no item has one', async () => {
+    await createInventoryItem(testDb.db, adminA, newItem({ code: 'AO-01' }));
+
+    const page = await listInventoryItems(testDb.db, adminA);
+
+    expect(page.hasCategories).toBe(false);
+  });
+
+  it('should report categories once an item has one', async () => {
+    await createInventoryItem(
+      testDb.db,
+      adminA,
+      newItem({ code: 'AO-01', category: 'Ao' }),
+    );
+
+    const page = await listInventoryItems(testDb.db, adminA);
+
+    expect(page.hasCategories).toBe(true);
+  });
+});

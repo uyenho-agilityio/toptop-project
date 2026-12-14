@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Button, Text } from '@/components/commons';
+import { cn } from '@/utils';
 import type { InventoryItemView } from '@/types';
 import { ItemActions } from './ItemActions';
 import {
@@ -24,6 +25,8 @@ type InventoryRowProps = {
   onAdjustStock: (item: InventoryItemView) => void;
   /** Opens the read-only lots of a lot-tracked item (T-68); anyone with inventory access. */
   onViewLots: (item: InventoryItemView) => void;
+  /** False when no item has a category, so the column is left out. */
+  showCategory?: boolean;
 };
 
 // One item in the table (md and wider): the nine columns of T-64, then the Admin's
@@ -36,10 +39,16 @@ export const InventoryRow = ({
   onEnterStock,
   onAdjustStock,
   onViewLots,
+  showCategory = true,
 }: InventoryRowProps) => {
   const t = useTranslations('Inventory');
   return (
-    <tr className="border-border align-top border-b last:border-b-0">
+    <tr
+      className={cn(
+        'border-border align-top border-b last:border-b-0',
+        item.hasExpiringLot && 'bg-error-soft text-error',
+      )}
+    >
       <td className="px-lg py-md font-medium">
         {item.name}
         {item.trackingMode === 'lot' && (
@@ -61,9 +70,11 @@ export const InventoryRow = ({
           {item.code}
         </Text>
       </td>
-      <td className="px-md py-md">
-        <ItemCategory item={item} />
-      </td>
+      {showCategory && (
+        <td className="px-md py-md">
+          <ItemCategory item={item} />
+        </td>
+      )}
       <td className="px-md py-md">
         <ItemPrice item={item} />
       </td>

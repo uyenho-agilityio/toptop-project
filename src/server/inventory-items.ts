@@ -6,6 +6,7 @@ import {
   eq,
   ilike,
   inArray,
+  isNotNull,
   isNull,
   lt,
   ne,
@@ -53,7 +54,8 @@ import {
   stockLot,
   stockMovement,
 } from './database/tables';
-import { appToday } from './lot-stock';
+import { appToday, expiringSkuIdsIn } from './lot-stock';
+import { readIn } from './expiry-setting';
 import { assertAdmin, canOpenModule } from './module-access';
 
 // Inventory items (T-64, spec m3-catalog, Q-CAT-1 to Q-CAT-6, Q-PERM-1). Every function
@@ -135,12 +137,16 @@ type ItemRow = Awaited<ReturnType<typeof selectItems>>[number];
 // (T-72, Q-STK-2, Q-STK-7).
 // `expired` is the balance of lots that have passed their expiry date: it is not sellable and is
 // taken off the figure shown (T-68, Q-TRK-3), even before the lot is written off.
-type LedgerFigure = { total: number; counted: boolean; expired: number };
+export type LedgerFigure = { total: number; counted: boolean; expired: number };
 
 // The view the list and the API send. The main supplier is not known yet (T-76), so it is
 // null. Stock comes from the ledger: null until the opening stock is entered, and never
 // negative (P-STK-1). No purchase money is ever part of it (Q-PERM-1).
-const toView = (row: ItemRow, ledger?: LedgerFigure): InventoryItemView => {
+const toView = (
+  row: ItemRow,
+  ledger?: LedgerFigure,
+  hasExpiringLot = false,
+): InventoryItemView => {
   const counted = ledger?.counted ?? false;
   const displayed = displayStock((ledger?.total ?? 0) - (ledger?.expired ?? 0));
   return {
@@ -168,12 +174,13 @@ const toView = (row: ItemRow, ledger?: LedgerFigure): InventoryItemView => {
         : null,
     leadTimeDays: row.leadTimeDays ?? null,
     safetyStock: row.safetyStock,
+    hasExpiringLot,
   };
 };
 
 // The ledger figures of the given items, read in one query (T-72). An item with no line has
 // no entry in the map.
-const ledgerOf = async (
+export const ledgerOf = async (
   context: BusinessContext,
   skuIds: string[],
 ): Promise<Map<string, LedgerFigure>> => {
@@ -672,8 +679,10 @@ export const listInventoryItems = (
       context,
       rows.map(row => row.id),
     );
+    const { warnDays } = await readIn(context);
+    const expiring = await expiringSkuIdsIn(context, appToday(), warnDays);
     const items = rows
-      .map(row => toView(row, ledger.get(row.id)))
+      .map(row => toView(row, ledger.get(row.id), expiring.has(row.id)))
       .filter(item => !filter.noStock || !item.openingStockEntered);
 
     const categories = await context.tx
@@ -681,6 +690,17 @@ export const listInventoryItems = (
       .from(productCategory)
       .where(eq(productCategory.businessId, context.businessId))
       .orderBy(asc(productCategory.name));
+    const [categorised] = await context.tx
+      .select({ id: product.id })
+      .from(product)
+      .where(
+        and(
+          eq(product.businessId, context.businessId),
+          isNotNull(product.categoryId),
+        ),
+      )
+      .limit(1);
+    const hasCategories = Boolean(filter.category) || Boolean(categorised);
 
-    return { items, categories };
+    return { items, categories, hasCategories };
   });

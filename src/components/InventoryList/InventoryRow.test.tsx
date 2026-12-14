@@ -103,3 +103,17 @@ describe('InventoryRow reorder level', () => {
     expect(screen.queryByText('Set manually')).toBeNull();
   });
 });
+
+describe('InventoryRow expiring lot', () => {
+  it('should mark the whole row red when the item has an expiring lot', () => {
+    renderRow(item({ hasExpiringLot: true }), false);
+
+    expect(screen.getByRole('row')).toHaveClass('bg-error-soft');
+  });
+
+  it('should leave the row plain when no lot is expiring', () => {
+    renderRow(item({ hasExpiringLot: false }), false);
+
+    expect(screen.getByRole('row')).not.toHaveClass('bg-error-soft');
+  });
+});

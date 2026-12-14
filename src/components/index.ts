@@ -43,3 +43,4 @@ export * from './PlatformProductConfirm';
 export * from './InventoryTabs';
 export * from './ReorderPoint';
 export * from './StockReturns';
+export * from './ReorderList';

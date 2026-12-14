@@ -29,8 +29,19 @@ type PurchaseRecordFormProps = {
   items: PurchaseItemOption[];
   /** The main supplier of each item (Q-SUP-1), by item id. */
   mainSuppliers: Record<string, string>;
+  /**
+   * A new purchase started from the Products-to-reorder list (T-71): one line with the item
+   * and the suggested quantity, and the supplier when the item has a main one.
+   */
+  prefill?: PurchasePrefill | null;
   onCancel: () => void;
   onSaved: () => void;
+};
+
+export type PurchasePrefill = {
+  skuId: string;
+  quantity: number;
+  supplierId: string | null;
 };
 
 // One line as the form holds it: text until the Admin confirms.
@@ -105,6 +116,7 @@ export const PurchaseRecordForm = ({
   suppliers,
   items,
   mainSuppliers,
+  prefill,
   onCancel,
   onSaved,
 }: PurchaseRecordFormProps) => {
@@ -115,7 +127,7 @@ export const PurchaseRecordForm = ({
   const dueId = useId();
   const depositId = useId();
   const [chosenSupplier, setChosenSupplier] = useState(
-    record?.supplierId ?? '',
+    record?.supplierId ?? prefill?.supplierId ?? '',
   );
   const [orderDate, setOrderDate] = useState(
     record?.orderDate ?? vietnamToday(new Date()),
@@ -124,9 +136,20 @@ export const PurchaseRecordForm = ({
   const [deposit, setDeposit] = useState(
     record ? groupMoneyInput(String(record.depositAmount), locale) : '',
   );
-  const [lines, setLines] = useState<LineDraft[]>(
-    record ? draftFromRecord(record, locale) : [blankLine(0)],
-  );
+  const [lines, setLines] = useState<LineDraft[]>(() => {
+    if (record) return draftFromRecord(record, locale);
+    if (prefill)
+      return [
+        {
+          key: 0,
+          skuId: prefill.skuId,
+          quantity: String(prefill.quantity),
+          unitKind: 'stock',
+          unitPrice: '',
+        },
+      ];
+    return [blankLine(0)];
+  });
   const [nextKey, setNextKey] = useState(record ? record.lines.length : 1);
   const [step, setStep] = useState<Step>('edit');
   const [failure, setFailure] = useState<FormFailure | null>(null);
@@ -348,7 +371,7 @@ export const PurchaseRecordForm = ({
           return (
             <div
               key={line.key}
-              className="grid grid-cols-1 gap-md md:grid-cols-[2fr_1fr_1fr_1.5fr_auto]"
+              className="grid grid-cols-1 gap-md md:grid-cols-[3fr_0.6fr_0.8fr_1.2fr_auto]"
             >
               <Select
                 aria-label={t('dialog.item', { n })}
@@ -361,6 +384,7 @@ export const PurchaseRecordForm = ({
               />
               <Input
                 aria-label={t('dialog.quantity', { n })}
+                size="sm"
                 inputMode="numeric"
                 value={line.quantity}
                 onChange={event =>
@@ -379,6 +403,7 @@ export const PurchaseRecordForm = ({
               />
               <Input
                 aria-label={t('dialog.unitPrice', { n })}
+                size="sm"
                 inputMode="numeric"
                 value={line.unitPrice}
                 onChange={event =>

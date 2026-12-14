@@ -37,6 +37,8 @@ export type InventoryItemView = {
   /** Own lead time in days; null means the main supplier's applies. */
   leadTimeDays: number | null;
   safetyStock: number;
+  /** True when the item holds stock in a lot that expires within the warning window or has expired (T-68). */
+  hasExpiringLot: boolean;
 };
 
 export type InventoryCategoryOption = { id: string; name: string };
@@ -54,6 +56,8 @@ export type InventoryListFilter = {
 export type InventoryListPage = {
   items: InventoryItemView[];
   categories: InventoryCategoryOption[];
+  /** False when no item of the Business has a category and no category filter is set: the column and the filter are then hidden. */
+  hasCategories: boolean;
 };
 
 // A lot of a lot-tracked item and the quantity it holds (T-67).

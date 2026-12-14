@@ -12,8 +12,10 @@ import { listLots, splitStockIntoLots } from '../lots';
 import {
   allocateOutflow,
   expiringItemCount,
+  expiringSkuIds,
   writeOffExpiredLots,
 } from '../lot-stock';
+import { listInventoryItems } from '../inventory-items';
 import { postManualMovement, stockFor } from '../stock-movements';
 
 // Expired lots are written off once (T-68, spec m3-inventory Q-TRK-3). The write-off is a
@@ -261,5 +263,21 @@ describe('expiringItemCount', () => {
     // LOT-NEW expires 201 days after 11 December 2026: outside a 200-day window, inside 210.
     expect(await expiringItemCount(testDb.db, adminA, TODAY, 200)).toBe(0);
     expect(await expiringItemCount(testDb.db, adminA, TODAY, 210)).toBe(1);
+  });
+});
+
+describe('expiringSkuIds', () => {
+  it('should flag an item holding stock in a lot that has already expired', async () => {
+    const flagged = await expiringSkuIds(testDb.db, adminA, TODAY, 200);
+
+    expect(flagged).toEqual([SKU_ID]);
+  });
+});
+
+describe('listInventoryItems expiring lot flag', () => {
+  it('should mark the item whose lot is expiring or expired', async () => {
+    const page = await listInventoryItems(testDb.db, adminA);
+
+    expect(page.items[0]).toMatchObject({ id: SKU_ID, hasExpiringLot: true });
   });
 });
