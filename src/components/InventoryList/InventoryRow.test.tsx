@@ -88,3 +88,18 @@ describe('InventoryRow lots button', () => {
     expect(screen.queryByRole('button', { name: 'Adjust stock' })).toBeNull();
   });
 });
+
+describe('InventoryRow reorder level', () => {
+  it('should label a manual reorder level as set manually', () => {
+    renderRow(item({ reorderLevel: 40 }), false);
+
+    expect(screen.getByText('40')).toBeInTheDocument();
+    expect(screen.getByText('Set manually')).toBeInTheDocument();
+  });
+
+  it('should not label a row with no manual reorder level', () => {
+    renderRow(item({ reorderLevel: null }), false);
+
+    expect(screen.queryByText('Set manually')).toBeNull();
+  });
+});

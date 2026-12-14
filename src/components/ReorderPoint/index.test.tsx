@@ -133,10 +133,10 @@ describe('ReorderPoint', () => {
     renderWithIntl(<ReorderPoint itemId="sku-1" canChangeWindow />);
     await screen.findByText('Reorder at 19 units');
 
-    await user.selectOptions(
+    await user.click(
       screen.getByRole('combobox', { name: 'Days to average over' }),
-      '60',
     );
+    await user.click(screen.getByRole('option', { name: '60' }));
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
@@ -147,6 +147,32 @@ describe('ReorderPoint', () => {
         }),
       ),
     );
+  });
+
+  it('should use the shared select for the window, not a native select', async () => {
+    mockApi(view());
+
+    const { container } = renderWithIntl(
+      <ReorderPoint itemId="sku-1" canChangeWindow />,
+    );
+    await screen.findByText('Reorder at 19 units');
+
+    expect(container.querySelector('select')).toBeNull();
+    expect(
+      screen.getByRole('combobox', { name: 'Days to average over' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should show no missing input when a manual level is set', async () => {
+    mockApi(
+      view({ value: 40, manual: true, calculated: null, leadTimeDays: null }),
+    );
+
+    renderWithIntl(<ReorderPoint itemId="sku-1" canChangeWindow={false} />);
+
+    expect(await screen.findByText('Reorder at 40 units')).toBeInTheDocument();
+    expect(screen.getByText('Set manually')).toBeInTheDocument();
+    expect(screen.queryByText(/^Missing:/)).not.toBeInTheDocument();
   });
 
   it('should not offer the window to a User who is not an Admin', async () => {

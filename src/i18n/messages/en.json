@@ -545,6 +545,7 @@
     },
     "uncategorised": "Uncategorised",
     "notAvailable": "Not available yet",
+    "setManually": "Set manually",
     "notEntered": "Not entered",
     "status": {
       "draft": "Pending confirmation",

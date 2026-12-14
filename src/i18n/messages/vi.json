@@ -545,6 +545,7 @@
     },
     "uncategorised": "Chưa phân loại",
     "notAvailable": "Chưa có",
+    "setManually": "Đặt thủ công",
     "notEntered": "Chưa nhập",
     "status": {
       "draft": "Chờ xác nhận",
