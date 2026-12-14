@@ -25,6 +25,8 @@ type InventoryCardProps = {
   onAdjustStock: (item: InventoryItemView) => void;
   /** Opens the read-only lots of a lot-tracked item (T-68). */
   onViewLots: (item: InventoryItemView) => void;
+  /** False when no item has a category, so the line is left out. */
+  showCategory?: boolean;
 };
 
 // One item on a phone (below md): the same values as the table row, stacked with their
@@ -37,6 +39,7 @@ export const InventoryCard = ({
   onEnterStock,
   onAdjustStock,
   onViewLots,
+  showCategory = true,
 }: InventoryCardProps) => {
   const t = useTranslations('Inventory.columns');
   const tInventory = useTranslations('Inventory');
@@ -61,10 +64,14 @@ export const InventoryCard = ({
         </dd>
         <dt className="text-muted-foreground">{t('code')}</dt>
         <dd className="tabular-nums">{item.code}</dd>
-        <dt className="text-muted-foreground">{t('category')}</dt>
-        <dd>
-          <ItemCategory item={item} />
-        </dd>
+        {showCategory && (
+          <>
+            <dt className="text-muted-foreground">{t('category')}</dt>
+            <dd>
+              <ItemCategory item={item} />
+            </dd>
+          </>
+        )}
         <dt className="text-muted-foreground">{t('sellingPrice')}</dt>
         <dd>
           <ItemPrice item={item} />

@@ -57,6 +57,7 @@ const jeans: InventoryItemView = {
 const pageOf = (items: InventoryItemView[]): InventoryListPage => ({
   items,
   categories: [{ id: 'category-1', name: 'Ao' }],
+  hasCategories: true,
 });
 
 const renderList = (
@@ -278,5 +279,18 @@ describe('InventoryList', () => {
         body: expect.stringContaining('"status":"active"'),
       }),
     );
+  });
+});
+
+describe('InventoryList category column', () => {
+  it('should hide the category column and filter when no item has a category', () => {
+    renderList({
+      page: { ...pageOf([jeans]), hasCategories: false },
+    });
+
+    expect(
+      screen.queryByRole('columnheader', { name: 'Category' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Category')).not.toBeInTheDocument();
   });
 });

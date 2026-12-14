@@ -56,6 +56,8 @@ export type InventoryListFilter = {
 export type InventoryListPage = {
   items: InventoryItemView[];
   categories: InventoryCategoryOption[];
+  /** False when no item of the Business has a category and no category filter is set: the column and the filter are then hidden. */
+  hasCategories: boolean;
 };
 
 // A lot of a lot-tracked item and the quantity it holds (T-67).

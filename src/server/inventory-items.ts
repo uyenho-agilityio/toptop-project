@@ -6,6 +6,7 @@ import {
   eq,
   ilike,
   inArray,
+  isNotNull,
   isNull,
   lt,
   ne,
@@ -689,6 +690,17 @@ export const listInventoryItems = (
       .from(productCategory)
       .where(eq(productCategory.businessId, context.businessId))
       .orderBy(asc(productCategory.name));
+    const [categorised] = await context.tx
+      .select({ id: product.id })
+      .from(product)
+      .where(
+        and(
+          eq(product.businessId, context.businessId),
+          isNotNull(product.categoryId),
+        ),
+      )
+      .limit(1);
+    const hasCategories = Boolean(filter.category) || Boolean(categorised);
 
-    return { items, categories };
+    return { items, categories, hasCategories };
   });

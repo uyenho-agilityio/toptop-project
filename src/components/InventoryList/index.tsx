@@ -120,7 +120,11 @@ export const InventoryList = ({
       </header>
 
       <ExpirySettingForm canChange={canEdit} />
-      <InventoryFilters categories={page.categories} filter={filter} />
+      <InventoryFilters
+        categories={page.categories}
+        filter={filter}
+        showCategory={page.hasCategories}
+      />
 
       {isToggleFailed && (
         <Text variant="error" size="sm" role="alert">
@@ -147,9 +151,11 @@ export const InventoryList = ({
                   <th scope="col" className="px-md py-md font-medium">
                     {t('columns.code')}
                   </th>
-                  <th scope="col" className="px-md py-md font-medium">
-                    {t('columns.category')}
-                  </th>
+                  {page.hasCategories && (
+                    <th scope="col" className="px-md py-md font-medium">
+                      {t('columns.category')}
+                    </th>
+                  )}
                   <th scope="col" className="px-md py-md font-medium">
                     {t('columns.sellingPrice')}
                   </th>
@@ -183,6 +189,7 @@ export const InventoryList = ({
                     onEnterStock={handleEnterStock}
                     onAdjustStock={handleAdjustStock}
                     onViewLots={handleViewLots}
+                    showCategory={page.hasCategories}
                   />
                 ))}
               </tbody>
@@ -200,6 +207,7 @@ export const InventoryList = ({
                   onEnterStock={handleEnterStock}
                   onAdjustStock={handleAdjustStock}
                   onViewLots={handleViewLots}
+                  showCategory={page.hasCategories}
                 />
               </li>
             ))}

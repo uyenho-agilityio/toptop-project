@@ -12,6 +12,8 @@ type InventoryFiltersProps = {
   categories: readonly InventoryCategoryOption[];
   /** The filter the page was loaded with, so the form keeps it. */
   filter: InventoryListFilter;
+  /** False when no item has a category, so the category select is left out. */
+  showCategory?: boolean;
 };
 
 // The search and the filters of the Inventory list (T-64). It is a plain GET form, so
@@ -20,6 +22,7 @@ type InventoryFiltersProps = {
 export const InventoryFilters = ({
   categories,
   filter,
+  showCategory = true,
 }: InventoryFiltersProps) => {
   const t = useTranslations('Inventory');
   const searchId = useId();
@@ -62,20 +65,22 @@ export const InventoryFilters = ({
           />
         </div>
 
-        <div className="flex flex-col gap-xs">
-          <label htmlFor={categoryId} className="text-sm font-medium">
-            {t('categoryFilter')}
-          </label>
-          <Select
-            id={categoryId}
-            aria-label={t('categoryFilter')}
-            value={category}
-            onChange={setCategory}
-            options={categoryOptions}
-            className="w-48"
-          />
-          <input type="hidden" name="category" value={category} />
-        </div>
+        {showCategory && (
+          <div className="flex flex-col gap-xs">
+            <label htmlFor={categoryId} className="text-sm font-medium">
+              {t('categoryFilter')}
+            </label>
+            <Select
+              id={categoryId}
+              aria-label={t('categoryFilter')}
+              value={category}
+              onChange={setCategory}
+              options={categoryOptions}
+              className="w-48"
+            />
+            <input type="hidden" name="category" value={category} />
+          </div>
+        )}
 
         <div className="flex flex-col gap-xs">
           <label htmlFor={statusId} className="text-sm font-medium">
