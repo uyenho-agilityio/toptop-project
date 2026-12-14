@@ -133,8 +133,13 @@ export const ItemReorderLevel = ({ item }: ItemValueProps) => {
       {t('notAvailable')}
     </Text>
   ) : (
-    <Text as="span" size="sm" className="tabular-nums">
-      {item.reorderLevel}
-    </Text>
+    <span className="flex flex-col">
+      <Text as="span" size="sm" className="tabular-nums">
+        {item.reorderLevel}
+      </Text>
+      <Text as="span" size="xs" variant="muted">
+        {t('setManually')}
+      </Text>
+    </span>
   );
 };

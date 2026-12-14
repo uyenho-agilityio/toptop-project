@@ -115,7 +115,8 @@ export const getReorderPoint = (
       calculated: result.value,
       manual,
       value: manual ? item.manualReorderLevel : result.value,
-      missing: result.missing,
+      // A manual level needs no inputs, so nothing is reported missing (T-70, Q-ROP-4).
+      missing: manual ? [] : result.missing,
     };
   });
 

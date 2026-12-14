@@ -53,3 +53,21 @@ describe('InventoryCard lots button', () => {
     );
   });
 });
+
+describe('InventoryCard reorder level', () => {
+  it('should label a manual reorder level as set manually', () => {
+    renderWithIntl(
+      <InventoryCard
+        item={item({ reorderLevel: 40 })}
+        canEdit={false}
+        onEdit={() => {}}
+        onToggle={() => {}}
+        onEnterStock={() => {}}
+        onAdjustStock={() => {}}
+        onViewLots={() => {}}
+      />,
+    );
+
+    expect(screen.getByText('Set manually')).toBeInTheDocument();
+  });
+});

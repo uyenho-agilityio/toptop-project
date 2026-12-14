@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { REORDER_WINDOW_DAYS } from '@/constants';
+import { Select } from '@/components/commons';
 import {
   getReorderPoint,
   getReorderWindow,
@@ -48,8 +49,8 @@ export const ReorderPoint = ({
   }, [itemId]);
 
   const handleWindowChange = useCallback(
-    async (event: ChangeEvent<HTMLSelectElement>) => {
-      const days = Number(event.target.value);
+    async (value: string) => {
+      const days = Number(value);
       try {
         await setReorderWindow(days);
         setWindowDays(days);
@@ -109,7 +110,7 @@ export const ReorderPoint = ({
         </p>
       )}
 
-      {figure.missing.length > 0 && (
+      {figure.missing.length > 0 && !figure.manual && (
         <p className="text-sm">
           {t('missing', {
             inputs: figure.missing
@@ -149,17 +150,16 @@ export const ReorderPoint = ({
       {canChangeWindow ? (
         <label className="flex items-center justify-between gap-2 text-sm">
           <span>{t('windowLabel')}</span>
-          <select
-            value={windowDays}
+          <Select
+            aria-label={t('windowLabel')}
+            value={String(windowDays)}
             onChange={handleWindowChange}
-            className="rounded-md border px-2 py-1"
-          >
-            {REORDER_WINDOW_DAYS.map(days => (
-              <option key={days} value={days}>
-                {days}
-              </option>
-            ))}
-          </select>
+            options={REORDER_WINDOW_DAYS.map(days => ({
+              value: String(days),
+              label: String(days),
+            }))}
+            className="w-24"
+          />
         </label>
       ) : (
         <>

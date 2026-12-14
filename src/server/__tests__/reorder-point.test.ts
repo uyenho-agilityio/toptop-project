@@ -205,6 +205,27 @@ describe('getReorderPoint: manual level and missing inputs', () => {
     expect(view.value).toBeNull();
     expect(view.missing).toEqual(['leadTime']);
   });
+
+  it('should bring back the calculated point when the manual level is cleared', async () => {
+    await addOrder('ORDER-1', 'completed', new Date(), 90);
+    await setItem({ manualReorderLevel: 40 });
+    await setItem({ manualReorderLevel: null });
+
+    const view = await figure();
+
+    expect(view.manual).toBe(false);
+    expect(view.value).toBe(19);
+    expect(view.calculated).toBe(19);
+  });
+
+  it('should name no missing input when a manual level is set, even without a lead time', async () => {
+    await setItem({ leadTimeDays: null, manualReorderLevel: 40 });
+
+    const view = await figure();
+
+    expect(view.value).toBe(40);
+    expect(view.missing).toEqual([]);
+  });
 });
 
 describe('getReorderPoint: another Business', () => {
