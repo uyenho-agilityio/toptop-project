@@ -53,11 +53,9 @@ export const InventoryFilters = ({
         className="flex flex-wrap items-end gap-md"
       >
         <div className="flex min-w-0 flex-col gap-xs sm:w-72">
-          <label htmlFor={searchId} className="text-sm font-medium">
-            {t('search')}
-          </label>
           <Input
             id={searchId}
+            aria-label={t('search')}
             name="q"
             type="search"
             defaultValue={filter.q ?? ''}
@@ -67,15 +65,13 @@ export const InventoryFilters = ({
 
         {showCategory && (
           <div className="flex flex-col gap-xs">
-            <label htmlFor={categoryId} className="text-sm font-medium">
-              {t('categoryFilter')}
-            </label>
             <Select
               id={categoryId}
               aria-label={t('categoryFilter')}
               value={category}
               onChange={setCategory}
               options={categoryOptions}
+              size="md"
               className="w-48"
             />
             <input type="hidden" name="category" value={category} />
@@ -83,54 +79,61 @@ export const InventoryFilters = ({
         )}
 
         <div className="flex flex-col gap-xs">
-          <label htmlFor={statusId} className="text-sm font-medium">
-            {t('statusFilter')}
-          </label>
           <Select
             id={statusId}
             aria-label={t('statusFilter')}
             value={status}
             onChange={setStatus}
             options={statusOptions}
+            size="md"
             className="w-48"
           />
           <input type="hidden" name="status" value={status} />
         </div>
 
-        <label htmlFor={pendingId} className="text-sm flex items-center gap-sm">
-          <input
-            id={pendingId}
-            type="checkbox"
-            name="pending"
-            value="1"
-            defaultChecked={filter.pending}
-            className="size-4 accent-primary"
-          />
-          {t('pendingFilter')}
-        </label>
+        <div className="flex flex-1 items-center gap-sm">
+          <div className="flex items-center gap-md">
+            <label
+              htmlFor={pendingId}
+              className="flex h-control-md items-center gap-sm text-sm"
+            >
+              <input
+                id={pendingId}
+                type="checkbox"
+                name="pending"
+                value="1"
+                defaultChecked={filter.pending}
+                className="size-4 accent-primary"
+              />
+              {t('pendingFilter')}
+            </label>
 
-        <label htmlFor={noStockId} className="text-sm flex items-center gap-sm">
-          <input
-            id={noStockId}
-            type="checkbox"
-            name="noStock"
-            value="1"
-            defaultChecked={filter.noStock}
-            className="size-4 accent-primary"
-          />
-          {t('noStockFilter')}
-        </label>
-
-        <div className="flex items-center gap-sm">
-          <Button type="submit">{t('apply')}</Button>
-          <Link
-            href={INVENTORY_PATH}
-            className={cn(
-              'inline-flex h-control-md items-center rounded-md border border-border px-md text-sm',
-            )}
-          >
-            {t('reset')}
-          </Link>
+            <label
+              htmlFor={noStockId}
+              className="flex h-control-md items-center gap-sm text-sm"
+            >
+              <input
+                id={noStockId}
+                type="checkbox"
+                name="noStock"
+                value="1"
+                defaultChecked={filter.noStock}
+                className="size-4 accent-primary"
+              />
+              {t('noStockFilter')}
+            </label>
+          </div>
+          <div className="ml-auto flex items-center gap-xs">
+            <Button type="submit">{t('apply')}</Button>
+            <Link
+              href={INVENTORY_PATH}
+              className={cn(
+                'inline-flex h-control-md items-center rounded-md border border-border px-md text-sm',
+              )}
+            >
+              {t('reset')}
+            </Link>
+          </div>
         </div>
       </form>
     </Card>

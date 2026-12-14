@@ -16,6 +16,8 @@ type SelectProps = {
   onChange: (value: string) => void;
   onBlur?: () => void;
   options: readonly SelectOption[];
+  /** The height: sm by default, md to match a text field of the same size. */
+  size?: 'sm' | 'md';
   disabled?: boolean;
   /** Set when the value is invalid; the trigger then says so to screen readers. */
   'aria-invalid'?: boolean;
@@ -43,6 +45,7 @@ export const Select = ({
   onChange,
   onBlur,
   options,
+  size = 'sm',
   disabled,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
@@ -63,7 +66,10 @@ export const Select = ({
       aria-describedby={ariaDescribedBy}
       onBlur={onBlur}
       className={cn(
-        'relative inline-flex h-control-sm min-h-control-sm w-full min-w-0 max-w-full items-center justify-between gap-sm overflow-hidden rounded-full border border-border bg-surface pr-9 pl-md text-sm font-semibold text-foreground shadow-xs transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-60',
+        'relative inline-flex w-full min-w-0 max-w-full items-center justify-between gap-sm overflow-hidden rounded-full border border-border bg-surface pr-9 pl-md text-sm font-semibold text-foreground shadow-xs transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-60',
+        size === 'md'
+          ? 'h-control-md min-h-control-md'
+          : 'h-control-sm min-h-control-sm',
         className,
       )}
     >
