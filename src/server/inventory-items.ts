@@ -135,7 +135,7 @@ type ItemRow = Awaited<ReturnType<typeof selectItems>>[number];
 // (T-72, Q-STK-2, Q-STK-7).
 // `expired` is the balance of lots that have passed their expiry date: it is not sellable and is
 // taken off the figure shown (T-68, Q-TRK-3), even before the lot is written off.
-type LedgerFigure = { total: number; counted: boolean; expired: number };
+export type LedgerFigure = { total: number; counted: boolean; expired: number };
 
 // The view the list and the API send. The main supplier is not known yet (T-76), so it is
 // null. Stock comes from the ledger: null until the opening stock is entered, and never
@@ -173,7 +173,7 @@ const toView = (row: ItemRow, ledger?: LedgerFigure): InventoryItemView => {
 
 // The ledger figures of the given items, read in one query (T-72). An item with no line has
 // no entry in the map.
-const ledgerOf = async (
+export const ledgerOf = async (
   context: BusinessContext,
   skuIds: string[],
 ): Promise<Map<string, LedgerFigure>> => {

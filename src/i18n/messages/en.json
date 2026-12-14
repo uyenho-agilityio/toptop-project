@@ -54,7 +54,9 @@
     "profit": "Profit",
     "profitHint": "Revenue minus every cost, once costs are entered.",
     "cost": "Cost",
-    "costHint": "Fees, shipping, packaging and goods, once entered."
+    "costHint": "Fees, shipping, packaging and goods, once entered.",
+    "reorder": "Products to reorder",
+    "reorderHint": "Items out of stock or at their reorder point."
   },
   "SignIn": {
     "title": "Sign in to TopTop",
@@ -628,7 +630,8 @@
     "tabs": {
       "items": "Items",
       "platform": "Platform products",
-      "returns": "Returns awaiting receipt"
+      "returns": "Returns awaiting receipt",
+      "reorder": "To reorder"
     },
     "stockNotEntered": "Opening stock not entered",
     "enterStock": "Enter stock",
@@ -818,6 +821,22 @@
     "needItem": "Choose an item and a quantity of at least 1 for every line.",
     "failed": "Could not save. Check the lines and try again.",
     "bulkTitle": "Confirm {n} products as single items"
+  },
+  "ReorderList": {
+    "title": "Products to reorder",
+    "unchecked": "{count} items could not be checked: no lead time.",
+    "empty": "No items to reorder.",
+    "stock": "Stock: {value}",
+    "reorderPoint": "Reorder point: {value}",
+    "onOrder": "On order: {value}",
+    "noSupplier": "No main supplier",
+    "reminder": {
+      "orderNow": "Order now: the supplier delivers in {days} days",
+      "orderToday": "Order today: the supplier delivers in {days} days",
+      "leadTimeMissing": "Set the lead time to get a reminder"
+    },
+    "createPurchase": "Create purchase",
+    "dialogClose": "Close"
   },
   "ReorderPoint": {
     "title": "Reorder point",

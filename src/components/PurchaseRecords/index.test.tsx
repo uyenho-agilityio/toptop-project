@@ -8,6 +8,8 @@ import type {
 } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
 import { PurchaseRecords } from '.';
+import { Dialog, DialogContent } from '@/components/ui';
+import { PurchaseRecordForm } from './PurchaseRecordForm';
 
 // The Purchase records section of the Suppliers tab (T-77). The Admin adds, edits and
 // cancels; a User with the Suppliers permission only sees the list. Nothing is sent
@@ -467,5 +469,57 @@ describe('PurchaseRecords after a payment is saved', () => {
       expect(screen.getByText('Still owed: 500,000 ₫')).toBeInTheDocument(),
     );
     expect(screen.getByText('300,000 ₫')).toBeInTheDocument();
+  });
+});
+
+// The form opened from the Products-to-reorder list (T-71): one line is filled in with the
+// item and the suggested quantity, and the supplier is the main one when there is one.
+const renderPrefilledForm = (prefill: {
+  skuId: string;
+  quantity: number;
+  supplierId: string | null;
+}) =>
+  renderWithIntl(
+    <Dialog open>
+      <DialogContent closeLabel="Close">
+        <PurchaseRecordForm
+          record={null}
+          suppliers={[minh, kho]}
+          items={[shirt]}
+          mainSuppliers={{}}
+          prefill={prefill}
+          onCancel={vi.fn()}
+          onSaved={vi.fn()}
+        />
+      </DialogContent>
+    </Dialog>,
+  );
+
+describe('PurchaseRecordForm prefill', () => {
+  it('should open with the item line, its quantity and the given supplier filled in', () => {
+    renderPrefilledForm({
+      skuId: shirt.skuId,
+      quantity: 6,
+      supplierId: kho.id,
+    });
+
+    expect(screen.getByRole('combobox', { name: 'Item 1' })).toHaveTextContent(
+      'AO-01 · Ao so mi',
+    );
+    expect(screen.getByDisplayValue('6')).toBeInTheDocument();
+    expect(
+      screen.getByRole('combobox', { name: 'Supplier' }),
+    ).toHaveTextContent('Kho Bac');
+  });
+
+  it('should leave the supplier empty when the prefill gives none', () => {
+    renderPrefilledForm({ skuId: shirt.skuId, quantity: 6, supplierId: null });
+
+    expect(
+      screen.getByRole('combobox', { name: 'Supplier' }),
+    ).not.toHaveTextContent('Kho Bac');
+    expect(screen.getByRole('combobox', { name: 'Item 1' })).toHaveTextContent(
+      'AO-01 · Ao so mi',
+    );
   });
 });

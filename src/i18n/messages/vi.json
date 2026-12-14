@@ -54,7 +54,9 @@
     "profit": "Lợi nhuận",
     "profitHint": "Doanh thu trừ mọi chi phí, khi đã nhập chi phí.",
     "cost": "Chi phí",
-    "costHint": "Phí sàn, vận chuyển, đóng gói và giá vốn, khi đã nhập."
+    "costHint": "Phí sàn, vận chuyển, đóng gói và giá vốn, khi đã nhập.",
+    "reorder": "Sản phẩm cần đặt",
+    "reorderHint": "Mặt hàng hết hàng hoặc đã tới điểm đặt hàng lại."
   },
   "SignIn": {
     "title": "Đăng nhập TopTop",
@@ -628,7 +630,8 @@
     "tabs": {
       "items": "Hàng hóa",
       "platform": "Sản phẩm sàn",
-      "returns": "Hàng hoàn chờ nhận"
+      "returns": "Hàng hoàn chờ nhận",
+      "reorder": "Cần đặt"
     },
     "stockNotEntered": "Chưa nhập tồn đầu",
     "enterStock": "Nhập tồn",
@@ -818,6 +821,22 @@
     "needItem": "Chọn mục và số lượng tối thiểu 1 cho mỗi dòng.",
     "failed": "Không lưu được. Kiểm tra các dòng và thử lại.",
     "bulkTitle": "Xác nhận {n} sản phẩm là hàng đơn lẻ"
+  },
+  "ReorderList": {
+    "title": "Sản phẩm cần đặt",
+    "unchecked": "{count} mặt hàng chưa kiểm tra được: chưa có thời gian giao hàng.",
+    "empty": "Không có mặt hàng nào cần đặt.",
+    "stock": "Tồn: {value}",
+    "reorderPoint": "Điểm đặt hàng lại: {value}",
+    "onOrder": "Đang đặt: {value}",
+    "noSupplier": "Chưa có NCC chính",
+    "reminder": {
+      "orderNow": "Đặt ngay: NCC giao trong {days} ngày",
+      "orderToday": "Đặt hôm nay: NCC giao trong {days} ngày",
+      "leadTimeMissing": "Nhập thời gian giao hàng để nhận nhắc nhở"
+    },
+    "createPurchase": "Tạo đơn mua",
+    "dialogClose": "Đóng"
   },
   "ReorderPoint": {
     "title": "Điểm đặt hàng lại",

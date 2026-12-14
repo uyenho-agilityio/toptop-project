@@ -1,4 +1,5 @@
 import {
+  Boxes,
   FileChartColumn,
   Package,
   ShoppingCart,
@@ -14,6 +15,7 @@ import {
   InventoryTabs,
   MetricCard,
   PlatformProducts,
+  ReorderList,
   StockReturns,
   PurchaseRecords,
   Payables,
@@ -34,6 +36,7 @@ import {
   loadPlatformListings,
   loadPurchaseItemOptions,
   loadPurchaseRecordPage,
+  loadReorderList,
   loadWaitingReturns,
   loadOverviewForUser,
   loadSupplierPage,
@@ -142,6 +145,11 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
     previous: range.previous,
     shopIds,
   });
+  // The products-to-reorder count (T-71) is read only with Inventory access; it shows no money.
+  const isReorderOpen = modules.includes('inventory');
+  const reorderCount = isReorderOpen
+    ? (await loadReorderList(userId)).rows.length
+    : null;
 
   return (
     <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-4">
@@ -170,6 +178,16 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
           />
         );
       })}
+      <MetricCard
+        label={t('reorder')}
+        icon={Boxes}
+        value={reorderCount}
+        missingReason="noAccess"
+        format={(value: number) => formatNumber(value, locale)}
+        explanation={t('reorderHint')}
+        href="/inventory?view=reorder"
+        isOpen={isReorderOpen}
+      />
     </div>
   );
 };
@@ -229,6 +247,28 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           <PlatformProducts
             rows={rows}
             status={status}
+            items={items}
+            canEdit={canEdit}
+          />
+        </>
+      );
+    }
+    // Products to reorder (T-71): the Admin starts a purchase from a row; a User reads it.
+    if (query.view === 'reorder') {
+      const userId = access.session.user.id;
+      const reorder = await loadReorderList(userId);
+      const suppliers = canEdit
+        ? (await loadSupplierPage(userId)).suppliers.filter(
+            supplier => supplier.status === 'active',
+          )
+        : [];
+      const items = canEdit ? await loadPurchaseItemOptions(userId) : [];
+      return (
+        <>
+          <InventoryTabs active="reorder" />
+          <ReorderList
+            page={reorder}
+            suppliers={suppliers}
             items={items}
             canEdit={canEdit}
           />

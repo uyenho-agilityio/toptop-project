@@ -41,4 +41,17 @@ describe('InventoryTabs', () => {
       screen.getByRole('link', { name: 'Returns awaiting receipt' }),
     ).toHaveAttribute('aria-current', 'page');
   });
+
+  it('should link to the products to reorder and mark it when open', () => {
+    renderWithIntl(<InventoryTabs active="reorder" />);
+
+    expect(screen.getByRole('link', { name: 'To reorder' })).toHaveAttribute(
+      'href',
+      '/inventory?view=reorder',
+    );
+    expect(screen.getByRole('link', { name: 'To reorder' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
 });

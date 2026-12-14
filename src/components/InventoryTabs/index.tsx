@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 type InventoryTabsProps = {
-  /** The tab that is open: the items list or the platform products. */
-  active: 'items' | 'platform' | 'returns';
+  /** The tab that is open: the items list, the platform products, the returns or the reorder list. */
+  active: 'items' | 'platform' | 'returns' | 'reorder';
 };
 
 // The two tabs of the Inventory module (T-65): the items and the platform products that
@@ -39,6 +39,13 @@ export const InventoryTabs = ({ active }: InventoryTabsProps) => {
         className={tabClass(active === 'returns')}
       >
         {t('returns')}
+      </Link>
+      <Link
+        href="/inventory?view=reorder"
+        aria-current={active === 'reorder' ? 'page' : undefined}
+        className={tabClass(active === 'reorder')}
+      >
+        {t('reorder')}
       </Link>
     </nav>
   );
