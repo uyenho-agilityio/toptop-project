@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { INVENTORY_PAGE_SIZE_DEFAULT } from '@/constants';
 import { reportPagingSchema, resolveReturnInputSchema } from '@/schemas';
 import type { PageRequest, WaitingReturnPage } from '@/types';
-import { paginate } from '@/utils';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
@@ -43,14 +42,9 @@ export const loadWaitingReturns = (
   userId: string,
   request: PageRequest,
 ): Promise<WaitingReturnPage> =>
-  withDb(async db => {
-    const all = await listWaitingReturns(
-      db,
-      await invitationScopeFor(db, userId),
-    );
-    const listed = paginate(all, request.page, request.pageSize);
-    return { returns: listed.rows, paging: listed.paging };
-  });
+  withDb(async db =>
+    listWaitingReturns(db, await invitationScopeFor(db, userId), request),
+  );
 
 // The page asked for in the URL (`page`, `pageSize`); a bad value gives the first page.
 export const listStockReturnsRoute = (userId: string, request: Request) =>

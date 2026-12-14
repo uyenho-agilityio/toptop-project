@@ -16,6 +16,8 @@ import {
   sku,
 } from '../database/tables';
 
+const PAGE = { page: 1, pageSize: 15 };
+
 // Row-level security and composite foreign keys on the platform link tables (T-65, spec
 // m3-catalog, Q-FND-2). A Business sees and writes only its own listings, and a link
 // line can point only at an inventory item of its own Business.
@@ -100,8 +102,18 @@ describe('listing row-level security', () => {
   });
 
   it('should not list another Business platform products in the list service', async () => {
-    const seenByA = await listPlatformListings(testDb.db, adminA, 'pending');
-    const seenByB = await listPlatformListings(testDb.db, adminB, 'pending');
+    const { rows: seenByA } = await listPlatformListings(
+      testDb.db,
+      adminA,
+      'pending',
+      PAGE,
+    );
+    const { rows: seenByB } = await listPlatformListings(
+      testDb.db,
+      adminB,
+      'pending',
+      PAGE,
+    );
 
     expect(seenByA.map(row => row.id)).not.toContain(listingB);
     expect(seenByB.map(row => row.id)).toEqual([listingB]);

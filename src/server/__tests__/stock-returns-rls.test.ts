@@ -21,6 +21,8 @@ import { importTiktokOrders } from '../import-orders';
 import { withBusiness } from '../database/scope';
 import { listWaitingReturns } from '../stock-returns';
 
+const PAGE = { page: 1, pageSize: 15 };
+
 // Row-level security on returns awaiting receipt (T-73, spec m3-inventory Q-FND-2).
 // A Business sees only its own returns, and the app role cannot remove a return.
 
@@ -129,8 +131,12 @@ describe('returns awaiting receipt: row-level security', () => {
   it('should show a Business no return of another Business', async () => {
     await soldAndWaiting('FAKE-5001');
 
-    expect(await listWaitingReturns(testDb.db, adminA)).toHaveLength(1);
-    expect(await listWaitingReturns(testDb.db, adminB)).toHaveLength(0);
+    expect(
+      (await listWaitingReturns(testDb.db, adminA, PAGE)).returns,
+    ).toHaveLength(1);
+    expect(
+      (await listWaitingReturns(testDb.db, adminB, PAGE)).returns,
+    ).toHaveLength(0);
   });
 
   it('should refuse the app role a delete of a return', async () => {
