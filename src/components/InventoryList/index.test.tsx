@@ -118,7 +118,7 @@ describe('InventoryList', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('should reload the list from the server after a stock entry is saved', async () => {
+  it('should reload the list from the server after an opening stock count is saved', async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
@@ -132,10 +132,9 @@ describe('InventoryList', () => {
     renderList({ canEdit: true });
 
     await user.click(screen.getAllByRole('button', { name: 'Enter stock' })[0]);
-    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '5');
-    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
-    await user.click(
-      screen.getByRole('option', { name: 'Supplier short delivery' }),
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'Counted quantity' }),
+      '5',
     );
     await user.click(screen.getByRole('button', { name: 'Save' }));
 

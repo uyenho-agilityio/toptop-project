@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { splitStockIntoLots } from '../lots';
+import { listLots, splitStockIntoLots } from '../lots';
 
 // Client call to split the stock on hand of an item into lots (T-67). The lots must add up
 // to the stock on hand; the server checks that, this call only sends the lots.
@@ -32,5 +32,22 @@ describe('splitStockIntoLots', () => {
     expect(fetchMock.mock.calls[0][1].method).toBe('POST');
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ lots });
     expect(saved[0].lotCode).toBe('LOT-A');
+  });
+});
+
+describe('listLots', () => {
+  it('should read the lots of an item from its lot route', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await listLots('sku-1');
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/inventory-items/sku-1/lots');
+    vi.unstubAllGlobals();
   });
 });

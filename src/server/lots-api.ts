@@ -6,7 +6,7 @@ import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { InvitationError, invitationScopeFor } from './invitations';
 import { ModuleAccessError } from './module-access';
-import { LotError, splitStockIntoLots } from './lots';
+import { LotError, listLots, splitStockIntoLots } from './lots';
 
 // The lot API (T-67). Each function runs for an account that has passed its route's
 // permission check; it resolves the caller's Business, runs the service and turns its
@@ -59,4 +59,16 @@ export const splitStockIntoLotsRoute = (
       ),
     );
     return json(saved, 201);
+  });
+
+// The lots of one item with their balances, soonest expiry first (T-68). Reading is open to
+// anyone with inventory access.
+export const listLotsRoute = (userId: string, skuId: string) =>
+  answer(async () => {
+    if (!z.uuid().safeParse(skuId).success)
+      return json({ error: 'Item not found' }, 404);
+    const lots = await withDb(async db =>
+      listLots(db, await invitationScopeFor(db, userId), skuId),
+    );
+    return json(lots);
   });

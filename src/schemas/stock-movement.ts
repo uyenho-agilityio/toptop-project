@@ -24,6 +24,8 @@ export const manualMovementInputSchema = z
     note: z.string().trim().optional(),
     // The lot a receipt goes into, for a product tracked by lot (T-67).
     lot: lotDetailsSchema.optional(),
+    // The lot a count or adjustment of a lot-tracked product changes (T-68, design C4).
+    lotId: z.uuid().optional(),
     effectiveDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)

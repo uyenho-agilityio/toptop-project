@@ -1127,6 +1127,26 @@ export const reorderSetting = pgTable(
   ],
 );
 
+// The expiry warning window of a Business, in days (T-68, spec Q-TRK-3). One row per Business.
+export const expirySetting = pgTable(
+  'expiry_setting',
+  {
+    businessId: text()
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    warnDays: integer().notNull().default(30),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    check(
+      'expiry_setting_warn_days_check',
+      sql`${table.warnDays} between 1 and 365`,
+    ),
+    businessIsolation('expiry_setting_business_isolation'),
+  ],
+);
+
 // The stock location (T-72, spec m3-inventory Q-STK-1). Each Business has one default
 // location, hidden from the UI; every stock movement points at it.
 export const stockLocation = pgTable(

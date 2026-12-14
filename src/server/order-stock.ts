@@ -18,6 +18,7 @@ import {
   valueOfReturnedUnits,
   valueOutflow,
 } from './stock-movements';
+import { appToday, outflowPiecesIn, restockPiecesIn } from './lot-stock';
 
 // Stock from platform orders (T-73, spec m3-inventory Q-STK-3, Q-STK-5; design Q2, Q4).
 // Runs inside the caller's transaction: the import writes its lines and this posts the
@@ -231,35 +232,55 @@ export const applyOrderStock = async (
         createdBy: userId,
       };
       if (movement.sale !== 0) {
-        // Sold units leave at the average cost (T-79, P-VAL-1).
-        const value = await valueOutflow(
+        // Sold units leave the lots soonest to expire first (T-68), at the average cost (T-79).
+        const pieces = await outflowPiecesIn(
           context,
           movement.skuId,
           -movement.sale,
+          appToday(),
         );
-        await tx.insert(stockMovement).values({
-          ...base,
-          movementType: 'sale',
-          quantity: movement.sale,
-          value,
-        });
-        await addStockValue(context, movement.skuId, value);
+        for (const piece of pieces) {
+          const value = await valueOutflow(
+            context,
+            movement.skuId,
+            piece.quantity,
+          );
+          await tx.insert(stockMovement).values({
+            ...base,
+            movementType: 'sale',
+            quantity: -piece.quantity,
+            lotId: piece.lotId,
+            value,
+          });
+          await addStockValue(context, movement.skuId, value);
+        }
       }
       if (movement.cancelRestock > 0) {
-        // Cancelled units come back at the cost they left at (P-VAL-1).
-        const value = await valueOfReturnedUnits(
+        // Cancelled units go back to the lot they left from while it is in date (T-68), at
+        // the cost they left at (P-VAL-1).
+        const pieces = await restockPiecesIn(
           context,
           line.orderLineId,
           movement.skuId,
           movement.cancelRestock,
+          appToday(),
         );
-        await tx.insert(stockMovement).values({
-          ...base,
-          movementType: 'cancel_restock',
-          quantity: movement.cancelRestock,
-          value,
-        });
-        await addStockValue(context, movement.skuId, value);
+        for (const piece of pieces) {
+          const value = await valueOfReturnedUnits(
+            context,
+            line.orderLineId,
+            movement.skuId,
+            piece.quantity,
+          );
+          await tx.insert(stockMovement).values({
+            ...base,
+            movementType: 'cancel_restock',
+            quantity: piece.quantity,
+            lotId: piece.lotId,
+            value,
+          });
+          await addStockValue(context, movement.skuId, value);
+        }
       }
       if (movement.waiting > 0)
         await recordWaiting(

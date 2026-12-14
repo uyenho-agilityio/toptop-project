@@ -1,5 +1,7 @@
 'use client';
 
+import { ExpiryNotice } from '@/components/ExpiryNotice';
+import { ExpirySettingForm } from '@/components/ExpirySettingForm';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
@@ -16,6 +18,7 @@ import { StockEntryDialog } from '@/components/StockEntryDialog';
 import { InventoryCard } from './InventoryCard';
 import { InventoryFilters } from './InventoryFilters';
 import { InventoryRow } from './InventoryRow';
+import { ItemLotsDialog } from '@/components/ItemLotsDialog';
 
 type InventoryListProps = {
   /** The items and categories, loaded on the server for the filter in the URL. */
@@ -46,6 +49,8 @@ export const InventoryList = ({
   const [isToggleFailed, setIsToggleFailed] = useState(false);
   // The item whose opening stock or count the Admin is entering (T-72); null when closed.
   const [stockItem, setStockItem] = useState<InventoryItemView | null>(null);
+  // The lot-tracked item whose lots are shown read-only (T-68); null when closed.
+  const [lotsItem, setLotsItem] = useState<InventoryItemView | null>(null);
 
   const handleAddClick = useCallback(
     () => setDialog({ isOpen: true, item: null }),
@@ -67,10 +72,21 @@ export const InventoryList = ({
     (item: InventoryItemView) => setStockItem(item),
     [],
   );
+  const handleAdjustStock = useCallback(
+    (item: InventoryItemView) => setStockItem(item),
+    [],
+  );
   const handleStockDialogOpenChange = useCallback((isOpen: boolean) => {
     if (!isOpen) setStockItem(null);
   }, []);
   const handleStockSaved = useCallback(() => router.refresh(), [router]);
+  const handleViewLots = useCallback(
+    (item: InventoryItemView) => setLotsItem(item),
+    [],
+  );
+  const handleLotsDialogOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) setLotsItem(null);
+  }, []);
   const handleToggleItem = useCallback(
     async (item: InventoryItemView) => {
       setIsToggleFailed(false);
@@ -104,6 +120,8 @@ export const InventoryList = ({
         {canEdit && <Button onClick={handleAddClick}>{t('add')}</Button>}
       </header>
 
+      <ExpiryNotice />
+      <ExpirySettingForm canChange={canEdit} />
       <InventoryFilters categories={page.categories} filter={filter} />
 
       {isToggleFailed && (
@@ -165,6 +183,8 @@ export const InventoryList = ({
                     onEdit={handleEditItem}
                     onToggle={handleToggle}
                     onEnterStock={handleEnterStock}
+                    onAdjustStock={handleAdjustStock}
+                    onViewLots={handleViewLots}
                   />
                 ))}
               </tbody>
@@ -180,6 +200,8 @@ export const InventoryList = ({
                   onEdit={handleEditItem}
                   onToggle={handleToggle}
                   onEnterStock={handleEnterStock}
+                  onAdjustStock={handleAdjustStock}
+                  onViewLots={handleViewLots}
                 />
               </li>
             ))}
@@ -198,11 +220,20 @@ export const InventoryList = ({
         />
       )}
 
+      <ItemLotsDialog
+        isOpen={lotsItem !== null}
+        item={lotsItem}
+        onOpenChange={handleLotsDialogOpenChange}
+      />
       {canEdit && stockItem && (
         <StockEntryDialog
           isOpen
           skuId={stockItem.id}
           isLotTracked={stockItem.trackingMode === 'lot'}
+          isCounted={stockItem.openingStockEntered}
+          initialMovement={
+            stockItem.openingStockEntered ? 'adjustment' : undefined
+          }
           onOpenChange={handleStockDialogOpenChange}
           onSaved={handleStockSaved}
         />
