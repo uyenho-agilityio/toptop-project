@@ -1105,5 +1105,42 @@
   },
   "ItemLots": {
     "description": "Lots of this item: quantity and expiry date of each lot. Sold soonest-expiring first."
+  },
+  "InventoryOverview": {
+    "title": "Overview",
+    "products": "Products",
+    "items": "Items",
+    "quantity": "Total quantity",
+    "lowStock": "Low stock",
+    "outOfStock": "Out of stock",
+    "slowMoving": "Slow-moving",
+    "stockValue": "Stock value",
+    "beyondStock": "Items sold beyond stock",
+    "resolveBeyond": "Resolve",
+    "windowDays": "{days} days",
+    "notCounted": "{count, plural, one {# item} other {# items}}: Opening stock not entered",
+    "bulkEntry": "Bulk entry",
+    "about": "About {name}",
+    "explain": {
+      "products": "Active products in the Business.",
+      "items": "Active inventory items. Each variant counts as an item.",
+      "quantity": "Total stock on hand. An item sold beyond stock counts as 0.",
+      "lowStock": "Items in stock at or below their reorder point. Items never counted are left out.",
+      "outOfStock": "Counted items with no stock left.",
+      "slowMoving": "In stock, with no sale in the chosen number of days.",
+      "stockValue": "Value of the stock on hand at cost. An item sold beyond stock counts as 0.",
+      "beyondStock": "Items sold more than their stock. Check the count, then resolve them."
+    }
+  },
+  "InventoryBulkEntry": {
+    "title": "Enter opening stock",
+    "hint": "Enter the counted quantity for each item. Leave a field empty to skip that item.",
+    "countLabel": "Count of {name}",
+    "save": "Save counts",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "invalid": "Check the counts: whole numbers of 0 or more",
+    "saveFailed": "The counts could not be saved. Try again."
   }
 }

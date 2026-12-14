@@ -51,6 +51,8 @@ export type InventoryListFilter = {
   status?: 'active' | 'inactive';
   pending?: boolean;
   noStock?: boolean;
+  /** Only the items sold beyond their stock (T-74, P-STK-1). */
+  beyond?: boolean;
 };
 
 export type InventoryListPage = {

@@ -1105,5 +1105,42 @@
   },
   "ItemLots": {
     "description": "Các lô của sản phẩm này: số lượng và hạn sử dụng. Bán lô sắp hết hạn trước."
+  },
+  "InventoryOverview": {
+    "title": "Tổng quan",
+    "products": "Sản phẩm",
+    "items": "Mặt hàng",
+    "quantity": "Tổng số lượng",
+    "lowStock": "Sắp hết hàng",
+    "outOfStock": "Hết hàng",
+    "slowMoving": "Tồn chậm bán",
+    "stockValue": "Giá trị tồn kho",
+    "beyondStock": "Mặt hàng bán vượt tồn kho",
+    "resolveBeyond": "Xử lý",
+    "windowDays": "{days} ngày",
+    "notCounted": "{count} mặt hàng: Chưa nhập tồn đầu",
+    "bulkEntry": "Nhập hàng loạt",
+    "about": "Giải thích: {name}",
+    "explain": {
+      "products": "Số sản phẩm đang hoạt động.",
+      "items": "Số mặt hàng đang hoạt động. Mỗi biến thể được tính là một mặt hàng.",
+      "quantity": "Tổng tồn kho hiện có. Mặt hàng bán vượt tồn kho được tính bằng 0.",
+      "lowStock": "Mặt hàng còn hàng và ở mức đặt lại hoặc thấp hơn. Mặt hàng chưa nhập tồn đầu không được tính.",
+      "outOfStock": "Mặt hàng đã nhập tồn đầu nhưng không còn hàng.",
+      "slowMoving": "Còn hàng nhưng không bán được trong số ngày đã chọn.",
+      "stockValue": "Giá trị tồn kho theo giá vốn. Mặt hàng bán vượt tồn kho được tính bằng 0.",
+      "beyondStock": "Mặt hàng bán nhiều hơn tồn kho. Kiểm tra lại số đếm rồi xử lý."
+    }
+  },
+  "InventoryBulkEntry": {
+    "title": "Nhập tồn đầu",
+    "hint": "Nhập số lượng đã đếm cho từng mặt hàng. Để trống để bỏ qua mặt hàng đó.",
+    "countLabel": "Số đếm của {name}",
+    "save": "Lưu số đếm",
+    "saving": "Đang lưu…",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "invalid": "Kiểm tra số đếm: nhập số nguyên từ 0 trở lên",
+    "saveFailed": "Không lưu được số đếm. Thử lại."
   }
 }

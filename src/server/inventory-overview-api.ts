@@ -1,0 +1,70 @@
+import 'server-only';
+
+import type { SlowMovingWindowDays } from '@/constants';
+import { bulkOpeningCountInputSchema } from '@/schemas';
+import type { InventoryOverview } from '@/types';
+import { createDb, type TenantDatabase } from './database';
+import { getServerEnv } from './env';
+import { invitationScopeFor } from './invitations';
+import { InventoryItemError } from './inventory-items';
+import { postBulkOpeningCount } from './inventory-bulk-count';
+import { listInventoryOverview } from './inventory-overview';
+import { ModuleAccessError } from './module-access';
+import { StockMovementError } from './stock-movements';
+
+// The Inventory overview for the page and the bulk entry route (T-74). Each function runs
+// for an account that has passed its route's permission check; the services check the rest.
+
+const json = (body: unknown, status = 200) => Response.json(body, { status });
+
+const answer = async (run: () => Promise<Response>): Promise<Response> => {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof InventoryItemError)
+      return json({ error: error.message, reason: error.reason }, error.status);
+    if (error instanceof ModuleAccessError)
+      return json({ error: error.message }, error.status);
+    if (error instanceof StockMovementError)
+      return json({ error: error.message }, error.status);
+    throw error;
+  }
+};
+
+const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
+  const env = getServerEnv();
+  return run(createDb(env.DATABASE_URL));
+};
+
+// The overview figures for the page (T-74). The caller passed the module check.
+export const loadInventoryOverview = (
+  userId: string,
+  windowDays: SlowMovingWindowDays,
+): Promise<InventoryOverview> =>
+  withDb(async db =>
+    listInventoryOverview(db, await invitationScopeFor(db, userId), {
+      windowDays,
+    }),
+  );
+
+// Enters the opening stock of items never counted (Admin only; T-74, Q-STK-7).
+export const postBulkOpeningCountRoute = (userId: string, request: Request) =>
+  answer(async () => {
+    const parsed = bulkOpeningCountInputSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success)
+      return json(
+        { error: 'Check the counts: whole numbers of 0 or more' },
+        400,
+      );
+
+    const result = await withDb(async db =>
+      postBulkOpeningCount(
+        db,
+        await invitationScopeFor(db, userId),
+        parsed.data,
+      ),
+    );
+    return json(result, 201);
+  });

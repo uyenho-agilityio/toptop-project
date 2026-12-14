@@ -7,6 +7,8 @@ import {
   INVENTORY_NAME_MAX_LENGTH,
   INVENTORY_PRICE_MAX,
   INVENTORY_UNIT_MAX_LENGTH,
+  SLOW_MOVING_WINDOW_DAYS,
+  SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
 import {
   inventoryAttributesShape,
@@ -122,4 +124,26 @@ export const inventoryListSearchSchema = z.object({
       .optional()
       .transform(value => (value === '1' ? true : undefined)),
   ),
+  beyond: z.preprocess(
+    blankAsMissing,
+    z
+      .literal('1')
+      .optional()
+      .transform(value => (value === '1' ? true : undefined)),
+  ),
 });
+
+// The slow-moving window of the overview (T-74, Q-ANL-2): 30, 60 or 90 days; missing means the default.
+export const slowMovingWindowSchema = z.preprocess(
+  value =>
+    value === undefined || value === ''
+      ? SLOW_MOVING_WINDOW_DEFAULT
+      : Number(value),
+  z.union(
+    SLOW_MOVING_WINDOW_DAYS.map(days => z.literal(days)) as [
+      z.ZodLiteral<30>,
+      z.ZodLiteral<60>,
+      z.ZodLiteral<90>,
+    ],
+  ),
+);

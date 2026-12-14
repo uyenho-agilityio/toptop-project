@@ -12,6 +12,7 @@ import { notFound, redirect } from 'next/navigation';
 import {
   ComingSoon,
   InventoryList,
+  InventoryOverview,
   InventoryTabs,
   MetricCard,
   PlatformProducts,
@@ -27,11 +28,13 @@ import {
   CUSTOM_PERIOD,
   DEFAULT_LOCALE,
   LOCALES,
+  SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
-import { inventoryListSearchSchema } from '@/schemas';
+import { inventoryListSearchSchema, slowMovingWindowSchema } from '@/schemas';
 import {
   hasPermission,
   loadFilterShopsForUser,
+  loadInventoryOverview,
   loadInventoryPage,
   loadPlatformListings,
   loadPurchaseItemOptions,
@@ -64,6 +67,7 @@ type OverviewQuery = {
   shop?: string;
   view?: string;
   status?: string;
+  slow?: string;
 };
 
 type ModulePageProps = {
@@ -275,9 +279,16 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         </>
       );
     }
+    // The overview at the top of the items tab (T-74): the figures are read on the server.
+    const slow = slowMovingWindowSchema.safeParse(query.slow);
+    const overview = await loadInventoryOverview(
+      access.session.user.id,
+      slow.success ? slow.data : SLOW_MOVING_WINDOW_DEFAULT,
+    );
     return (
       <>
         <InventoryTabs active="items" />
+        <InventoryOverview overview={overview} canEdit={canEdit} />
         <InventoryList page={page} filter={filter} canEdit={canEdit} />
       </>
     );

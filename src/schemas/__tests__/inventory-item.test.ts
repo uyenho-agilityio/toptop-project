@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createInventoryItemInputSchema,
   inventoryListSearchSchema,
+  slowMovingWindowSchema,
   updateInventoryItemInputSchema,
 } from '../inventory-item';
 
@@ -161,5 +162,27 @@ describe('inventoryListSearchSchema', () => {
     expect(
       inventoryListSearchSchema.safeParse({ status: 'draft' }).success,
     ).toBe(false);
+  });
+});
+
+describe('inventoryListSearchSchema beyond filter', () => {
+  it('should read the beyond-stock filter from the URL', () => {
+    expect(inventoryListSearchSchema.parse({ beyond: '1' }).beyond).toBe(true);
+    expect(inventoryListSearchSchema.parse({ beyond: '' }).beyond).toBe(
+      undefined,
+    );
+  });
+});
+
+describe('slowMovingWindowSchema', () => {
+  it('should accept 30, 60 or 90 days and default to 30 when missing', () => {
+    expect(slowMovingWindowSchema.parse(undefined)).toBe(30);
+    expect(slowMovingWindowSchema.parse('60')).toBe(60);
+    expect(slowMovingWindowSchema.parse('90')).toBe(90);
+  });
+
+  it('should refuse any other number of days', () => {
+    expect(slowMovingWindowSchema.safeParse('45').success).toBe(false);
+    expect(slowMovingWindowSchema.safeParse('abc').success).toBe(false);
   });
 });

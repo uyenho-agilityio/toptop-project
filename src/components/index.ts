@@ -33,6 +33,8 @@ export * from './ImportHistory';
 export * from './ImportTemplates';
 export * from './InventoryList';
 export * from './InventoryItemDialog';
+export * from './InventoryOverview';
+export * from './InventoryBulkEntry';
 export * from './SupplierList';
 export * from './PurchaseRecords';
 export * from './SupplierTabs';

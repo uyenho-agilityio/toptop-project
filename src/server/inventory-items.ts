@@ -683,7 +683,8 @@ export const listInventoryItems = (
     const expiring = await expiringSkuIdsIn(context, appToday(), warnDays);
     const items = rows
       .map(row => toView(row, ledger.get(row.id), expiring.has(row.id)))
-      .filter(item => !filter.noStock || !item.openingStockEntered);
+      .filter(item => !filter.noStock || !item.openingStockEntered)
+      .filter(item => !filter.beyond || (item.beyondStock ?? 0) > 0);
 
     const categories = await context.tx
       .select({ id: productCategory.id, name: productCategory.name })
