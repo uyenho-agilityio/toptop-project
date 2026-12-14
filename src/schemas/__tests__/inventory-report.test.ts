@@ -27,6 +27,7 @@ describe('movementFilterSchema', () => {
       to: undefined,
       q: undefined,
       page: 1,
+      pageSize: 15,
     });
   });
 

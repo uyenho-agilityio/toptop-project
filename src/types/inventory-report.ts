@@ -1,5 +1,6 @@
 import type { StockAge } from '@/utils';
 import type { StockMovementType } from '@/constants';
+import type { InventoryPaging } from './inventory';
 
 // The stock-age report (T-75, spec m3-inventory Q-ANL-2): one row per active item that still
 // holds stock, and the totals of all rows. Counts are whole stock units.
@@ -13,8 +14,11 @@ export type StockAgeRow = {
 };
 
 export type InventoryStockAge = {
+  /** The rows of the page. */
   rows: StockAgeRow[];
+  /** The totals of all rows, not only the page. */
   totals: StockAge;
+  paging: InventoryPaging;
 };
 
 // The sections that list items (the low, out and slow-moving reports, T-75 AC1, AC2).
@@ -39,6 +43,7 @@ export type MovementFilter = {
   to?: string;
   q?: string;
   page: number;
+  pageSize: number;
 };
 
 // One movement of the history, with the item it belongs to.
@@ -58,7 +63,11 @@ export type MovementRow = {
 
 export type MovementPage = {
   rows: MovementRow[];
-  total: number;
-  page: number;
-  pageSize: number;
+  paging: InventoryPaging;
+};
+
+// One page of a stock list (low, out or slow-moving).
+export type StockListPage = {
+  rows: StockListRow[];
+  paging: InventoryPaging;
 };

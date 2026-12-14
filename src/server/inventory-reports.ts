@@ -1,14 +1,13 @@
 import 'server-only';
 
 import { and, asc, desc, eq, gte, ilike, lte, or, sql } from 'drizzle-orm';
-import { MOVEMENT_PAGE_SIZE } from '@/constants';
 import type { SlowMovingWindowDays, StockMovementType } from '@/constants';
 import type {
   BusinessScope,
   MovementFilter,
   MovementPage,
   MovementRow,
-  StockListRow,
+  StockListPage,
   StockListSection,
 } from '@/types';
 import {
@@ -16,6 +15,8 @@ import {
   isOutOfStock,
   isSlowMoving,
   itemVariantText,
+  paginate,
+  pagingFor,
 } from '@/utils';
 import {
   withBusiness,
@@ -48,13 +49,15 @@ export const listStockReport = (
   options: {
     section: StockListSection;
     windowDays: SlowMovingWindowDays;
+    page: number;
+    pageSize: number;
     now?: Date;
   },
-): Promise<StockListRow[]> =>
+): Promise<StockListPage> =>
   withBusiness(db, scope, async context => {
     const { rows, slowBefore } = await overviewRowsIn(context, options);
     const rule = LIST_RULES[options.section];
-    return rows
+    const listed = rows
       .filter(row => row.status === 'active' && rule(row, slowBefore))
       .map(row => ({
         skuId: row.skuId,
@@ -67,6 +70,7 @@ export const listStockReport = (
         lastSaleDate: row.lastSaleDate,
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
+    return paginate(listed, options.page, options.pageSize);
   });
 
 // Escapes the LIKE wildcards so a typed `%` or `_` is searched as text.
@@ -118,6 +122,7 @@ export const listMovementHistory = (
       )
       .where(where);
 
+    const paging = pagingFor(total, filter.page, filter.pageSize);
     const rows = await context.tx
       .select({
         id: stockMovement.id,
@@ -153,8 +158,8 @@ export const listMovementHistory = (
         desc(stockMovement.createdAt),
         asc(stockMovement.id),
       )
-      .limit(MOVEMENT_PAGE_SIZE)
-      .offset((filter.page - 1) * MOVEMENT_PAGE_SIZE);
+      .limit(paging.pageSize)
+      .offset((paging.page - 1) * paging.pageSize);
 
     const mapped: MovementRow[] = rows.map(row => ({
       id: row.id,
@@ -170,10 +175,5 @@ export const listMovementHistory = (
       effectiveDate: row.effectiveDate,
     }));
 
-    return {
-      rows: mapped,
-      total,
-      page: filter.page,
-      pageSize: MOVEMENT_PAGE_SIZE,
-    };
+    return { rows: mapped, paging };
   });

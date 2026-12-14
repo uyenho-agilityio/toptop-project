@@ -5,6 +5,7 @@ import type { BusinessScope, InventoryStockAge, StockAgeRow } from '@/types';
 import {
   ageStock,
   itemVariantText,
+  paginate,
   type StockAge,
   type StockEvent,
 } from '@/utils';
@@ -64,7 +65,7 @@ const sumAge = (bands: StockAge[]): StockAge =>
 export const listStockAge = (
   db: TenantDatabase,
   scope: BusinessScope,
-  options: { now?: Date } = {},
+  options: { page: number; pageSize: number; now?: Date },
 ): Promise<InventoryStockAge> =>
   withBusiness(db, scope, async context => {
     if (!(await canOpenModule(context, 'inventory')))
@@ -108,8 +109,10 @@ export const listStockAge = (
       .filter(row => row.age.under30 + row.age.from30to90 + row.age.over90 > 0)
       .sort((a, b) => a.name.localeCompare(b.name));
 
+    const listed = paginate(rows, options.page, options.pageSize);
     return {
-      rows,
+      rows: listed.rows,
       totals: sumAge(rows.map(row => row.age)),
+      paging: listed.paging,
     };
   });

@@ -1163,7 +1163,7 @@
     },
     "slowHint": "In stock, with no sale in the last {days} days.",
     "columns": {
-      "item": "Item",
+      "item": "Name",
       "stock": "Stock",
       "reorderPoint": "Reorder point",
       "lastSale": "Last sale",
@@ -1174,7 +1174,9 @@
       "date": "Date",
       "type": "Type",
       "quantity": "Quantity",
-      "reason": "Reason"
+      "reason": "Reason",
+      "variant": "Variant",
+      "code": "SKU code"
     },
     "neverSold": "Never sold",
     "notSet": "Not set",
@@ -1193,7 +1195,8 @@
       "return_restock": "Return added back",
       "damage": "Damage",
       "other_issue": "Other issue",
-      "adjustment": "Adjustment"
+      "adjustment": "Adjustment",
+      "lot_split": "Lot split"
     },
     "filters": {
       "item": "Item name or code",
@@ -1207,6 +1210,19 @@
       "previous": "Previous",
       "next": "Next",
       "pageOf": "Page {page} of {pages}"
+    },
+    "titles": {
+      "low": "Low stock items",
+      "out": "Out-of-stock items",
+      "slow": "Slow-moving items",
+      "age": "Stock age",
+      "movements": "Stock movements"
+    },
+    "descriptions": {
+      "low": "Items in stock at or below their reorder point.",
+      "out": "Counted items with no stock left.",
+      "age": "How long the stock on hand has been in the warehouse. Older stock is counted as sold first.",
+      "movements": "Every stock change, newest first. Filter by type, date or item."
     }
   }
 }

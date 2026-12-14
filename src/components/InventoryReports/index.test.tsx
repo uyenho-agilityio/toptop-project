@@ -1,19 +1,48 @@
 import { cleanup, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   InventoryStockAge,
   MovementFilter,
   MovementPage,
+  StockListPage,
   StockListRow,
 } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
 import { InventoryReports } from '.';
 
+// The footer needs the app router; the rows are what these tests check, so the footer shows
+// only its range here.
+vi.mock('@/components/InventoryPagination', () => ({
+  InventoryPagination: ({
+    paging,
+  }: {
+    paging: { from: number; to: number; total: number };
+  }) => (
+    <div>
+      {paging.from}-{paging.to} of {paging.total}
+    </div>
+  ),
+}));
+
 afterEach(() => {
   cleanup();
 });
 
-const noFilter: MovementFilter = { page: 1 };
+const noFilter: MovementFilter = { page: 1, pageSize: 15 };
+
+const onePage = (total: number) => ({
+  page: 1,
+  pageSize: 15,
+  pageCount: 1,
+  total,
+  from: total === 0 ? 0 : 1,
+  to: total,
+});
+
+const listPageOf = (rows: StockListRow[]) => ({
+  rows,
+  paging: onePage(rows.length),
+});
 
 const listRow = (overrides: Partial<StockListRow> = {}): StockListRow => ({
   skuId: 'sku-1',
@@ -29,14 +58,12 @@ const listRow = (overrides: Partial<StockListRow> = {}): StockListRow => ({
 
 const movementPage = (rows: MovementPage['rows']): MovementPage => ({
   rows,
-  total: rows.length,
-  page: 1,
-  pageSize: 20,
+  paging: onePage(rows.length),
 });
 
 const baseProps = {
   windowDays: 30 as const,
-  rows: [] as StockListRow[],
+  listPage: null as StockListPage | null,
   stockAge: null as InventoryStockAge | null,
   movements: null as MovementPage | null,
   filter: noFilter,
@@ -60,7 +87,7 @@ describe('InventoryReports', () => {
       <InventoryReports
         {...baseProps}
         section="low"
-        rows={[listRow({ stock: 3, reorderPoint: 5 })]}
+        listPage={listPageOf([listRow({ stock: 3, reorderPoint: 5 })])}
       />,
     );
 
@@ -70,7 +97,13 @@ describe('InventoryReports', () => {
   });
 
   it('should show the empty message when a stock list has no item', () => {
-    renderWithIntl(<InventoryReports {...baseProps} section="out" rows={[]} />);
+    renderWithIntl(
+      <InventoryReports
+        {...baseProps}
+        section="out"
+        listPage={listPageOf([])}
+      />,
+    );
 
     expect(screen.getByText('No item is out of stock.')).toBeInTheDocument();
   });
@@ -80,7 +113,7 @@ describe('InventoryReports', () => {
       <InventoryReports
         {...baseProps}
         section="slow"
-        rows={[listRow({ lastSaleDate: null })]}
+        listPage={listPageOf([listRow({ lastSaleDate: null })])}
       />,
     );
 
@@ -95,6 +128,7 @@ describe('InventoryReports', () => {
         stockAge={{
           rows: [],
           totals: { under30: 10, from30to90: 4, over90: 2 },
+          paging: onePage(0),
         }}
       />,
     );
@@ -148,7 +182,13 @@ describe('InventoryReports', () => {
   });
 
   it('should not show the movement filter fields in a stock list', () => {
-    renderWithIntl(<InventoryReports {...baseProps} section="low" rows={[]} />);
+    renderWithIntl(
+      <InventoryReports
+        {...baseProps}
+        section="low"
+        listPage={listPageOf([])}
+      />,
+    );
 
     expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
   });

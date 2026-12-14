@@ -1,16 +1,19 @@
 import { useTranslations } from 'next-intl';
 import { Heading, Text } from '@/components/commons';
-import type { WaitingReturn } from '@/types';
+import { InventoryPagination } from '@/components/InventoryPagination';
+import type { InventoryPaging, WaitingReturn } from '@/types';
 import { ReturnRow } from './ReturnRow';
 
 type StockReturnsProps = {
   rows: WaitingReturn[];
+  /** The paging footer of the page of rows (list-pagination rule). */
+  paging: InventoryPaging;
   /** The Admin chooses; a User reads the list only. */
   canEdit: boolean;
 };
 
 // The "Returns awaiting receipt" list (T-73, spec m3-inventory Q-STK-5, P-STK-2).
-export const StockReturns = ({ rows, canEdit }: StockReturnsProps) => {
+export const StockReturns = ({ rows, paging, canEdit }: StockReturnsProps) => {
   const t = useTranslations('StockReturns');
   return (
     <section>
@@ -24,6 +27,7 @@ export const StockReturns = ({ rows, canEdit }: StockReturnsProps) => {
           ))}
         </ul>
       )}
+      {rows.length > 0 && <InventoryPagination paging={paging} />}
     </section>
   );
 };

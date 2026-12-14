@@ -10,6 +10,18 @@ import type {
 import { renderWithIntl } from '../__tests__/intl';
 import { ReorderList } from '.';
 
+const onePage = (total: number) => ({
+  page: 1,
+  pageSize: 15,
+  pageCount: 1,
+  total,
+  from: total === 0 ? 0 : 1,
+  to: total,
+});
+vi.mock('@/components/InventoryPagination', () => ({
+  InventoryPagination: () => null,
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }));
@@ -61,6 +73,7 @@ const page = (rows: ReorderListRow[], uncheckedCount = 0): ReorderListPage => ({
   rows,
   uncheckedCount,
   canSeeSuppliers: true,
+  paging: onePage(rows.length),
 });
 
 const renderList = (listPage: ReorderListPage, canEdit: boolean) =>
@@ -202,6 +215,7 @@ describe('ReorderList', () => {
           rows: [row()],
           uncheckedCount: 0,
           canSeeSuppliers: false,
+          paging: onePage(1),
         }}
         suppliers={[]}
         items={[]}

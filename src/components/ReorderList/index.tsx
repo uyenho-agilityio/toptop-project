@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Heading, Text } from '@/components/commons';
+import { InventoryPagination } from '@/components/InventoryPagination';
 import {
   PurchaseRecordForm,
   type PurchasePrefill,
@@ -90,6 +91,7 @@ export const ReorderList = ({
           ))}
         </ul>
       )}
+      {page.rows.length > 0 && <InventoryPagination paging={page.paging} />}
 
       <Dialog open={prefill !== null} onOpenChange={handleDialogOpenChange}>
         <DialogContent

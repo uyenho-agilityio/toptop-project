@@ -1163,9 +1163,9 @@
     },
     "slowHint": "Còn hàng, không bán trong {days} ngày gần đây.",
     "columns": {
-      "item": "Mặt hàng",
-      "stock": "Tồn",
-      "reorderPoint": "Mức đặt lại",
+      "item": "Tên",
+      "stock": "Tồn kho",
+      "reorderPoint": "Điểm đặt lại",
       "lastSale": "Bán gần nhất",
       "under30": "Dưới 30 ngày",
       "from30to90": "30 đến 90 ngày",
@@ -1174,7 +1174,9 @@
       "date": "Ngày",
       "type": "Loại",
       "quantity": "Số lượng",
-      "reason": "Lý do"
+      "reason": "Lý do",
+      "variant": "Biến thể",
+      "code": "Mã SKU"
     },
     "neverSold": "Chưa bán",
     "notSet": "Chưa đặt",
@@ -1193,7 +1195,8 @@
       "return_restock": "Hoàn lại do trả hàng",
       "damage": "Hư hỏng",
       "other_issue": "Xuất khác",
-      "adjustment": "Điều chỉnh"
+      "adjustment": "Điều chỉnh",
+      "lot_split": "Tách lô"
     },
     "filters": {
       "item": "Tên hoặc mã mặt hàng",
@@ -1207,6 +1210,19 @@
       "previous": "Trước",
       "next": "Sau",
       "pageOf": "Trang {page} / {pages}"
+    },
+    "titles": {
+      "low": "Mặt hàng sắp hết",
+      "out": "Mặt hàng hết hàng",
+      "slow": "Mặt hàng bán chậm",
+      "age": "Tuổi tồn kho",
+      "movements": "Lịch sử nhập xuất"
+    },
+    "descriptions": {
+      "low": "Mặt hàng còn hàng, ở mức điểm đặt lại hoặc thấp hơn.",
+      "out": "Mặt hàng đã kiểm đếm nhưng không còn tồn.",
+      "age": "Hàng tồn đã nằm trong kho bao lâu. Hàng cũ hơn được tính là bán trước.",
+      "movements": "Mọi thay đổi tồn kho, mới nhất trước. Lọc theo loại, ngày hoặc mặt hàng."
     }
   }
 }

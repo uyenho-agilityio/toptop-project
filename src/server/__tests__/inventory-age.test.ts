@@ -25,6 +25,7 @@ let testDb: TestDb;
 const adminA = { businessId: 'biz-a', userId: 'user-a' };
 const userE = { businessId: 'biz-a', userId: 'user-e' };
 const userD = { businessId: 'biz-a', userId: 'user-d' };
+const PAGE = { page: 1, pageSize: 15 };
 const DAY_MS = 24 * 60 * 60 * 1000;
 const dayOffset = (days: number) =>
   new Date(Date.now() - days * DAY_MS).toISOString().slice(0, 10);
@@ -116,7 +117,7 @@ describe('listStockAge', () => {
     await addLine(a, 'receipt', 4, 60);
     await addLine(a, 'receipt', 2, 120);
 
-    const report = await listStockAge(testDb.db, adminA);
+    const report = await listStockAge(testDb.db, adminA, PAGE);
 
     expect(report.rows).toEqual([
       expect.objectContaining({
@@ -133,7 +134,7 @@ describe('listStockAge', () => {
     await addLine(a, 'receipt', 6, 5);
     await addLine(a, 'sale', -4, 2);
 
-    const report = await listStockAge(testDb.db, adminA);
+    const report = await listStockAge(testDb.db, adminA, PAGE);
 
     expect(report.totals).toEqual({ under30: 6, from30to90: 0, over90: 0 });
   });
@@ -143,7 +144,7 @@ describe('listStockAge', () => {
     await addLine(a, 'receipt', 3, 40);
     await addLine(a, 'sale', -3, 1);
 
-    const report = await listStockAge(testDb.db, adminA);
+    const report = await listStockAge(testDb.db, adminA, PAGE);
 
     expect(report.rows).toEqual([]);
   });
@@ -154,14 +155,14 @@ describe('listStockAge', () => {
     const other = await seedItem('B-01', 'biz-b');
     await addLine(other, 'receipt', 9, 5, 'biz-b');
 
-    const report = await listStockAge(testDb.db, adminA);
+    const report = await listStockAge(testDb.db, adminA, PAGE);
 
     expect(report.totals.under30).toBe(5);
     expect(report.rows.map(row => row.skuId)).toEqual([a]);
   });
 
   it('should refuse a member without the inventory permission', async () => {
-    await expect(listStockAge(testDb.db, userD)).rejects.toBeInstanceOf(
+    await expect(listStockAge(testDb.db, userD, PAGE)).rejects.toBeInstanceOf(
       InventoryItemError,
     );
   });
@@ -170,7 +171,7 @@ describe('listStockAge', () => {
     const a = await seedItem('AO-05');
     await addLine(a, 'receipt', 1, 5);
 
-    const report = await listStockAge(testDb.db, userE);
+    const report = await listStockAge(testDb.db, userE, PAGE);
 
     expect(report.totals.under30).toBe(1);
   });

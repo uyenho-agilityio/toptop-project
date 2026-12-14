@@ -28,12 +28,14 @@ import {
   APP_MODULES,
   CUSTOM_PERIOD,
   DEFAULT_LOCALE,
+  INVENTORY_PAGE_SIZE_DEFAULT,
   LOCALES,
   SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
 import {
   inventoryListSearchSchema,
   movementFilterSchema,
+  reportPagingSchema,
   reportSectionSchema,
   slowMovingWindowSchema,
 } from '@/schemas';
@@ -162,7 +164,12 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
   // The products-to-reorder count (T-71) is read only with Inventory access; it shows no money.
   const isReorderOpen = modules.includes('inventory');
   const reorderCount = isReorderOpen
-    ? (await loadReorderList(userId)).rows.length
+    ? (
+        await loadReorderList(userId, {
+          page: 1,
+          pageSize: INVENTORY_PAGE_SIZE_DEFAULT,
+        })
+      ).paging.total
     : null;
 
   return (
@@ -239,6 +246,15 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const parsed = inventoryListSearchSchema.safeParse(query);
     const filter = parsed.success ? parsed.data : {};
     const page = await loadInventoryPage(access.session.user.id, filter);
+    // The rows per page and the page of the list tables below (list-pagination rule).
+    // Read on its own: a status such as `pending` must not drop the page from the URL.
+    const pagingParsed = reportPagingSchema.safeParse(query);
+    const listPaging = {
+      page: pagingParsed.success ? (pagingParsed.data.page ?? 1) : 1,
+      pageSize: pagingParsed.success
+        ? (pagingParsed.data.pageSize ?? INVENTORY_PAGE_SIZE_DEFAULT)
+        : INVENTORY_PAGE_SIZE_DEFAULT,
+    };
     const canEdit = await hasPermission(access, 'admin');
     // The Overview tab (T-74 review): the figures of the Inventory, read on the server. Each
     // figure links to the tab it counts; the stock value is left out without the Suppliers permission.
@@ -263,16 +279,20 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
       const windowDays = windowParsed.success
         ? windowParsed.data
         : SLOW_MOVING_WINDOW_DEFAULT;
+      const pagingParsed = reportPagingSchema.safeParse(query);
+      const paging = pagingParsed.success
+        ? pagingParsed.data
+        : { page: 1, pageSize: INVENTORY_PAGE_SIZE_DEFAULT };
       const filterParsed = movementFilterSchema.safeParse(query);
-      const filter = filterParsed.success ? filterParsed.data : { page: 1 };
+      const filter = filterParsed.success ? filterParsed.data : paging;
       const userId = access.session.user.id;
       const isList =
         section === 'low' || section === 'out' || section === 'slow';
-      const rows = isList
-        ? await loadStockReport(userId, section, windowDays)
-        : [];
+      const listPage = isList
+        ? await loadStockReport(userId, section, windowDays, paging)
+        : null;
       const stockAge =
-        section === 'age' ? await loadStockAgeReport(userId) : null;
+        section === 'age' ? await loadStockAgeReport(userId, paging) : null;
       const movements =
         section === 'movements'
           ? await loadMovementHistory(userId, filter)
@@ -283,7 +303,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           <InventoryReports
             section={section}
             windowDays={windowDays}
-            rows={rows}
+            listPage={listPage}
             stockAge={stockAge}
             movements={movements}
             filter={filter}
@@ -293,24 +313,36 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     }
     // Returns awaiting receipt (T-73): the Admin chooses; a User reads the list.
     if (query.view === 'returns') {
-      const returns = await loadWaitingReturns(access.session.user.id);
+      const returns = await loadWaitingReturns(
+        access.session.user.id,
+        listPaging,
+      );
       return (
         <>
           <InventoryTabs active="returns" />
-          <StockReturns rows={returns} canEdit={canEdit} />
+          <StockReturns
+            rows={returns.returns}
+            paging={returns.paging}
+            canEdit={canEdit}
+          />
         </>
       );
     }
     // The Platform products view (T-65): the links of platform products to items.
     if (query.view === 'platform') {
       const status = query.status === 'linked' ? 'linked' : 'pending';
-      const rows = await loadPlatformListings(access.session.user.id, status);
+      const listed = await loadPlatformListings(
+        access.session.user.id,
+        status,
+        listPaging,
+      );
       const items = page.items.filter(item => item.status === 'active');
       return (
         <>
           <InventoryTabs active="platform" />
           <PlatformProducts
-            rows={rows}
+            rows={listed.rows}
+            paging={listed.paging}
             status={status}
             items={items}
             canEdit={canEdit}
@@ -321,7 +353,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     // Products to reorder (T-71): the Admin starts a purchase from a row; a User reads it.
     if (query.view === 'reorder') {
       const userId = access.session.user.id;
-      const reorder = await loadReorderList(userId);
+      const reorder = await loadReorderList(userId, listPaging);
       const suppliers = canEdit
         ? (await loadSupplierPage(userId)).suppliers.filter(
             supplier => supplier.status === 'active',

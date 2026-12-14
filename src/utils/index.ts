@@ -54,3 +54,4 @@ export * from './expiry-status';
 export * from './reorder-list';
 export * from './inventory-overview';
 export * from './stock-age';
+export * from './paginate';

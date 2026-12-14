@@ -1,3 +1,11 @@
+import type { InventoryPaging } from './inventory';
+
+// One page of the returns waiting for receipt (list-pagination rule).
+export type WaitingReturnPage = {
+  returns: WaitingReturn[];
+  paging: InventoryPaging;
+};
+
 export type WaitingReturn = {
   id: string;
   skuId: string;

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
 import { PlatformProductConfirm } from '@/components/PlatformProductConfirm';
-import type { PlatformListingRow } from '@/types';
+import type { InventoryPaging, PlatformListingRow } from '@/types';
+import { InventoryPagination } from '@/components/InventoryPagination';
 import { PlatformProductRow } from './PlatformProductRow';
 
 type ItemOption = { id: string; code: string; name: string };
@@ -13,6 +14,8 @@ type ItemOption = { id: string; code: string; name: string };
 type PlatformProductsProps = {
   /** The platform products of the status shown. */
   rows: PlatformListingRow[];
+  /** The paging footer of the page of rows (list-pagination rule). */
+  paging: InventoryPaging;
   status: 'pending' | 'linked';
   /** The Business's inventory items, offered when a link is confirmed or changed. */
   items: readonly ItemOption[];
@@ -24,6 +27,7 @@ type PlatformProductsProps = {
 // products show the items they use. A save reloads the page from the server.
 export const PlatformProducts = ({
   rows,
+  paging,
   status,
   items,
   canEdit,
@@ -113,6 +117,7 @@ export const PlatformProducts = ({
           ))}
         </ul>
       )}
+      {rows.length > 0 && <InventoryPagination paging={paging} />}
       <PlatformProductConfirm
         isOpen={selected !== null || isBulkOpen}
         row={selected}

@@ -13,6 +13,3 @@ export const REPORT_SECTION_DEFAULT: ReportSection = 'low';
 // Stock age bands in days (Q-ANL-2): under 30, 30 to 90, over 90. The upper limit of each band
 // is exclusive for the first and inclusive for the second.
 export const STOCK_AGE_BAND_DAYS = [30, 90] as const;
-
-// Rows per page of the movement history.
-export const MOVEMENT_PAGE_SIZE = 20;

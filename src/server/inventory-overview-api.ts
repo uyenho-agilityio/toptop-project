@@ -7,7 +7,7 @@ import type {
   InventoryStockAge,
   MovementFilter,
   MovementPage,
-  StockListRow,
+  StockListPage,
   StockListSection,
 } from '@/types';
 import { createDb, type TenantDatabase } from './database';
@@ -64,18 +64,23 @@ export const loadStockReport = (
   userId: string,
   section: StockListSection,
   windowDays: SlowMovingWindowDays,
-): Promise<StockListRow[]> =>
+  paging: { page: number; pageSize: number },
+): Promise<StockListPage> =>
   withDb(async db =>
     listStockReport(db, await invitationScopeFor(db, userId), {
       section,
       windowDays,
+      ...paging,
     }),
   );
 
 export const loadStockAgeReport = (
   userId: string,
+  paging: { page: number; pageSize: number },
 ): Promise<InventoryStockAge> =>
-  withDb(async db => listStockAge(db, await invitationScopeFor(db, userId)));
+  withDb(async db =>
+    listStockAge(db, await invitationScopeFor(db, userId), paging),
+  );
 
 export const loadMovementHistory = (
   userId: string,

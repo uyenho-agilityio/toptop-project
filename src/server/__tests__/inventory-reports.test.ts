@@ -120,9 +120,11 @@ describe('listStockReport: low, out and slow-moving lists', () => {
     const fine = await seedItem('LO-02', { manualReorderLevel: 4 });
     await addLine(fine, 'count', 9, 60);
 
-    const rows = await listStockReport(testDb.db, adminA, {
+    const { rows } = await listStockReport(testDb.db, adminA, {
       section: 'low',
       windowDays: 30,
+      page: 1,
+      pageSize: 15,
     });
 
     expect(rows.map(row => row.skuId)).toEqual([low]);
@@ -134,9 +136,11 @@ describe('listStockReport: low, out and slow-moving lists', () => {
     await addLine(out, 'count', 0, 60);
     const notCounted = await seedItem('OU-02');
 
-    const rows = await listStockReport(testDb.db, adminA, {
+    const { rows } = await listStockReport(testDb.db, adminA, {
       section: 'out',
       windowDays: 30,
+      page: 1,
+      pageSize: 15,
     });
 
     expect(rows.map(row => row.skuId)).toEqual([out]);
@@ -150,9 +154,11 @@ describe('listStockReport: low, out and slow-moving lists', () => {
     await addLine(selling, 'count', 5, 90);
     await addLine(selling, 'sale', -1, 2);
 
-    const rows = await listStockReport(testDb.db, adminA, {
+    const { rows } = await listStockReport(testDb.db, adminA, {
       section: 'slow',
       windowDays: 30,
+      page: 1,
+      pageSize: 15,
     });
 
     expect(rows.map(row => row.skuId)).toEqual([slow]);
@@ -161,7 +167,12 @@ describe('listStockReport: low, out and slow-moving lists', () => {
 
   it('should refuse a member without the inventory permission', async () => {
     await expect(
-      listStockReport(testDb.db, userD, { section: 'low', windowDays: 30 }),
+      listStockReport(testDb.db, userD, {
+        section: 'low',
+        windowDays: 30,
+        page: 1,
+        pageSize: 15,
+      }),
     ).rejects.toBeInstanceOf(InventoryItemError);
   });
 
@@ -169,9 +180,11 @@ describe('listStockReport: low, out and slow-moving lists', () => {
     const out = await seedItem('OU-03');
     await addLine(out, 'count', 0, 60);
 
-    const rows = await listStockReport(testDb.db, userE, {
+    const { rows } = await listStockReport(testDb.db, userE, {
       section: 'out',
       windowDays: 30,
+      page: 1,
+      pageSize: 15,
     });
 
     expect(rows).toHaveLength(1);
@@ -185,9 +198,12 @@ describe('listMovementHistory', () => {
     await addLine(a, 'receipt', 5, 10);
     await addLine(b, 'receipt', 7, 1);
 
-    const history = await listMovementHistory(testDb.db, adminA, { page: 1 });
+    const history = await listMovementHistory(testDb.db, adminA, {
+      pageSize: 15,
+      page: 1,
+    });
 
-    expect(history.total).toBe(2);
+    expect(history.paging.total).toBe(2);
     expect(history.rows.map(row => row.quantity)).toEqual([7, 5]);
   });
 
@@ -198,6 +214,7 @@ describe('listMovementHistory', () => {
 
     const history = await listMovementHistory(testDb.db, adminA, {
       page: 1,
+      pageSize: 15,
       type: 'sale',
     });
 
@@ -212,6 +229,7 @@ describe('listMovementHistory', () => {
 
     const history = await listMovementHistory(testDb.db, adminA, {
       page: 1,
+      pageSize: 15,
       from: dayOffset(12),
       to: dayOffset(5),
     });
@@ -227,6 +245,7 @@ describe('listMovementHistory', () => {
 
     const history = await listMovementHistory(testDb.db, adminA, {
       page: 1,
+      pageSize: 15,
       q: 'so-mi',
     });
 
@@ -239,11 +258,14 @@ describe('listMovementHistory', () => {
       await addLine(a, 'receipt', 1, day);
     }
 
-    const second = await listMovementHistory(testDb.db, adminA, { page: 2 });
+    const second = await listMovementHistory(testDb.db, adminA, {
+      pageSize: 20,
+      page: 2,
+    });
 
-    expect(second.total).toBe(21);
+    expect(second.paging.total).toBe(21);
     expect(second.rows).toHaveLength(1);
-    expect(second.page).toBe(2);
+    expect(second.paging.page).toBe(2);
   });
 
   it('should not include another Business movements', async () => {
@@ -252,14 +274,17 @@ describe('listMovementHistory', () => {
     const other = await seedItem('B-02', {}, 'biz-b');
     await addLine(other, 'receipt', 9, 3, 'biz-b');
 
-    const history = await listMovementHistory(testDb.db, adminA, { page: 1 });
+    const history = await listMovementHistory(testDb.db, adminA, {
+      pageSize: 15,
+      page: 1,
+    });
 
-    expect(history.total).toBe(1);
+    expect(history.paging.total).toBe(1);
   });
 
   it('should refuse a member without the inventory permission', async () => {
     await expect(
-      listMovementHistory(testDb.db, userD, { page: 1 }),
+      listMovementHistory(testDb.db, userD, { pageSize: 15, page: 1 }),
     ).rejects.toBeInstanceOf(InventoryItemError);
   });
 });

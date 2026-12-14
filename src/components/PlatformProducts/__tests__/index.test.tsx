@@ -5,6 +5,18 @@ import type { PlatformListingRow } from '@/types';
 import { renderWithIntl } from '../../__tests__/intl';
 import { PlatformProducts } from '..';
 
+const onePage = (total: number) => ({
+  page: 1,
+  pageSize: 15,
+  pageCount: 1,
+  total,
+  from: total === 0 ? 0 : 1,
+  to: total,
+});
+vi.mock('@/components/InventoryPagination', () => ({
+  InventoryPagination: () => null,
+}));
+
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
@@ -47,6 +59,7 @@ describe('PlatformProducts', () => {
   it('should list the pending products with a confirm action for the Admin', () => {
     renderWithIntl(
       <PlatformProducts
+        paging={onePage(1)}
         rows={[pending]}
         status="pending"
         items={items}
@@ -62,6 +75,7 @@ describe('PlatformProducts', () => {
   it('should show the items and quantities of a linked product with a change action', () => {
     renderWithIntl(
       <PlatformProducts
+        paging={onePage(1)}
         rows={[linked]}
         status="linked"
         items={items}
@@ -78,6 +92,7 @@ describe('PlatformProducts', () => {
   it('should show no action to a User, who only reads the list', () => {
     renderWithIntl(
       <PlatformProducts
+        paging={onePage(1)}
         rows={[pending]}
         status="pending"
         items={items}
@@ -96,6 +111,7 @@ describe('PlatformProducts', () => {
     const user = userEvent.setup();
     renderWithIntl(
       <PlatformProducts
+        paging={onePage(1)}
         rows={[pending, second]}
         status="pending"
         items={items}
