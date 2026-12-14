@@ -15,7 +15,6 @@ import {
 } from '../database/tables';
 import { postBulkOpeningCount } from '../inventory-bulk-count';
 import { InventoryItemError, ledgerOf } from '../inventory-items';
-import { StockMovementError } from '../stock-movements';
 
 // Bulk entry of opening stock for items never counted (T-74, spec m3-inventory Q-STK-7).
 
@@ -137,12 +136,51 @@ describe('postBulkOpeningCount', () => {
       postBulkOpeningCount(testDb.db, adminA, {
         lines: [{ skuId: theirs, quantity: 1 }],
       }),
-    ).rejects.toBeInstanceOf(StockMovementError);
+    ).rejects.toBeInstanceOf(InventoryItemError);
     const ledger = await withBusiness(
       testDb.db,
       { businessId: 'biz-b', userId: 'user-b' },
       ctx => ledgerOf(ctx, [theirs]),
     );
     expect(ledger.get(theirs)?.counted ?? false).toBe(false);
+  });
+
+  it('should save no line when one item of the entry is another Business', async () => {
+    const mine = await seedItem('BK-06');
+    const theirs = await seedItem('BK-07', {}, 'biz-b');
+
+    await expect(
+      postBulkOpeningCount(testDb.db, adminA, {
+        lines: [
+          { skuId: mine, quantity: 4 },
+          { skuId: theirs, quantity: 1 },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(InventoryItemError);
+    const ledger = await withBusiness(testDb.db, adminA, ctx =>
+      ledgerOf(ctx, [mine]),
+    );
+    expect(ledger.get(mine)?.counted ?? false).toBe(false);
+  });
+
+  it('should count an item once when two entries for it run at the same time', async () => {
+    const item = await seedItem('BK-08');
+
+    const [first, second] = await Promise.all([
+      postBulkOpeningCount(testDb.db, adminA, {
+        lines: [{ skuId: item, quantity: 4 }],
+      }),
+      postBulkOpeningCount(testDb.db, adminA, {
+        lines: [{ skuId: item, quantity: 9 }],
+      }),
+    ]);
+
+    expect(first.posted + second.posted).toBe(1);
+    expect(first.skipped + second.skipped).toBe(1);
+    const ledger = await withBusiness(testDb.db, adminA, ctx =>
+      ledgerOf(ctx, [item]),
+    );
+    expect([4, 9]).toContain(ledger.get(item)?.total);
+    expect(ledger.get(item)?.counted).toBe(true);
   });
 });

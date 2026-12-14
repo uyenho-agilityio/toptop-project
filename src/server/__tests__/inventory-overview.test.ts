@@ -290,3 +290,69 @@ describe('listInventoryItems: the items sold beyond stock filter', () => {
     expect(page.items.map(item => item.id)).toEqual([over]);
   });
 });
+
+describe('listInventoryItems: paging', () => {
+  it('should return only the chosen page and the total of the whole list', async () => {
+    for (let index = 0; index < 7; index++) {
+      await seedItem(`PG-${index}`);
+    }
+
+    const page = await listInventoryItems(testDb.db, adminA, {
+      page: 2,
+      pageSize: 5,
+    });
+
+    expect(page.items).toHaveLength(2);
+    expect(page.paging).toEqual({
+      page: 2,
+      pageSize: 5,
+      pageCount: 2,
+      total: 7,
+      from: 6,
+      to: 7,
+    });
+  });
+
+  it('should default to the first page of 15 rows', async () => {
+    await seedItem('PG-A');
+
+    const page = await listInventoryItems(testDb.db, adminA, {});
+
+    expect(page.paging).toMatchObject({ page: 1, pageSize: 15, total: 1 });
+  });
+
+  it('should count and page the never-counted items in SQL, across pages', async () => {
+    for (let index = 0; index < 5; index++) {
+      await seedItem(`NC-${index}`);
+    }
+    const counted = await seedItem('NC-COUNTED');
+    await setStock(counted, 2);
+
+    const page = await listInventoryItems(testDb.db, adminA, {
+      noStock: true,
+      pageSize: 2,
+      page: 3,
+    });
+
+    expect(page.paging).toMatchObject({
+      total: 5,
+      page: 3,
+      pageCount: 3,
+      from: 5,
+      to: 5,
+    });
+    expect(page.items).toHaveLength(1);
+  });
+
+  it('should show the first page when the page asked for is past the last one', async () => {
+    await seedItem('PG-B');
+
+    const page = await listInventoryItems(testDb.db, adminA, {
+      page: 9,
+      pageSize: 5,
+    });
+
+    expect(page.paging).toMatchObject({ page: 1, total: 1, from: 1, to: 1 });
+    expect(page.items).toHaveLength(1);
+  });
+});

@@ -628,6 +628,7 @@
       "splitStock": "Tách tồn kho thành lô"
     },
     "tabs": {
+      "overview": "Tổng quan",
       "items": "Hàng hóa",
       "platform": "Sản phẩm sàn",
       "returns": "Hàng hoàn chờ nhận",
@@ -1142,5 +1143,11 @@
     "close": "Đóng",
     "invalid": "Kiểm tra số đếm: nhập số nguyên từ 0 trở lên",
     "saveFailed": "Không lưu được số đếm. Thử lại."
+  },
+  "InventoryPagination": {
+    "rowsPerPage": "Số dòng mỗi trang",
+    "range": "{from}–{to} trên {total}",
+    "previousPage": "Trang trước",
+    "nextPage": "Trang sau"
   }
 }

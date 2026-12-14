@@ -25,7 +25,7 @@ export const InventoryOverview = ({
 
   return (
     <section aria-label={t('title')} className="mb-lg flex flex-col gap-lg">
-      <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <FigureTile
           label={t('products')}
           value={formatNumber(summary.products)}
@@ -62,7 +62,7 @@ export const InventoryOverview = ({
             {SLOW_MOVING_WINDOW_DAYS.map(days => (
               <Link
                 key={days}
-                href={`/inventory?slow=${days}`}
+                href={`/inventory?view=overview&slow=${days}`}
                 aria-current={days === windowDays ? 'page' : undefined}
                 className={
                   days === windowDays

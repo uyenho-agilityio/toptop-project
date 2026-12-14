@@ -230,6 +230,21 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const filter = parsed.success ? parsed.data : {};
     const page = await loadInventoryPage(access.session.user.id, filter);
     const canEdit = await hasPermission(access, 'admin');
+    // The Overview tab (T-74 review): the figures of the Inventory, read on the server. Each
+    // figure links to the tab it counts; the stock value is left out without the Suppliers permission.
+    if (query.view === 'overview') {
+      const slow = slowMovingWindowSchema.safeParse(query.slow);
+      const overview = await loadInventoryOverview(
+        access.session.user.id,
+        slow.success ? slow.data : SLOW_MOVING_WINDOW_DEFAULT,
+      );
+      return (
+        <>
+          <InventoryTabs active="overview" />
+          <InventoryOverview overview={overview} canEdit={canEdit} />
+        </>
+      );
+    }
     // Returns awaiting receipt (T-73): the Admin chooses; a User reads the list.
     if (query.view === 'returns') {
       const returns = await loadWaitingReturns(access.session.user.id);
@@ -279,16 +294,9 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         </>
       );
     }
-    // The overview at the top of the items tab (T-74): the figures are read on the server.
-    const slow = slowMovingWindowSchema.safeParse(query.slow);
-    const overview = await loadInventoryOverview(
-      access.session.user.id,
-      slow.success ? slow.data : SLOW_MOVING_WINDOW_DEFAULT,
-    );
     return (
       <>
         <InventoryTabs active="items" />
-        <InventoryOverview overview={overview} canEdit={canEdit} />
         <InventoryList page={page} filter={filter} canEdit={canEdit} />
       </>
     );

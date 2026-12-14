@@ -10,6 +10,7 @@ const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', async importOriginal => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => ({ refresh, push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 afterEach(() => {
@@ -56,6 +57,14 @@ const jeans: InventoryItemView = {
 
 const pageOf = (items: InventoryItemView[]): InventoryListPage => ({
   items,
+  paging: {
+    page: 1,
+    pageSize: 15,
+    pageCount: 1,
+    total: items.length,
+    from: items.length ? 1 : 0,
+    to: items.length,
+  },
   categories: [{ id: 'category-1', name: 'Ao' }],
   hasCategories: true,
 });

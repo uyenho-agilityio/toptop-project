@@ -186,3 +186,34 @@ describe('slowMovingWindowSchema', () => {
     expect(slowMovingWindowSchema.safeParse('abc').success).toBe(false);
   });
 });
+
+describe('inventoryListSearchSchema paging', () => {
+  it('should read the page and the rows per page from the URL', () => {
+    const parsed = inventoryListSearchSchema.parse({
+      page: '3',
+      pageSize: '20',
+    });
+
+    expect(parsed.page).toBe(3);
+    expect(parsed.pageSize).toBe(20);
+  });
+
+  it('should leave the paging out when it is blank', () => {
+    const parsed = inventoryListSearchSchema.parse({ page: '', pageSize: '' });
+
+    expect(parsed.page).toBeUndefined();
+    expect(parsed.pageSize).toBeUndefined();
+  });
+
+  it('should refuse a page size that is not 5, 10, 15 or 20', () => {
+    expect(inventoryListSearchSchema.safeParse({ pageSize: '7' }).success).toBe(
+      false,
+    );
+  });
+
+  it('should refuse a page below 1', () => {
+    expect(inventoryListSearchSchema.safeParse({ page: '0' }).success).toBe(
+      false,
+    );
+  });
+});

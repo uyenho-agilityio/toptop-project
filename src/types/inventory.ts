@@ -53,10 +53,25 @@ export type InventoryListFilter = {
   noStock?: boolean;
   /** Only the items sold beyond their stock (T-74, P-STK-1). */
   beyond?: boolean;
+  /** The page shown, from 1, and the rows per page (T-74 review). */
+  page?: number;
+  pageSize?: number;
+};
+
+// The paging of the Inventory table: the rows of this page and where they sit in the list.
+export type InventoryPaging = {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  total: number;
+  /** First and last row shown, counted from 1; both 0 when the list is empty. */
+  from: number;
+  to: number;
 };
 
 export type InventoryListPage = {
   items: InventoryItemView[];
+  paging: InventoryPaging;
   categories: InventoryCategoryOption[];
   /** False when no item of the Business has a category and no category filter is set: the column and the filter are then hidden. */
   hasCategories: boolean;

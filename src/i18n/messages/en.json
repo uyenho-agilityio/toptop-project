@@ -628,6 +628,7 @@
       "splitStock": "Split stock into lots"
     },
     "tabs": {
+      "overview": "Overview",
       "items": "Items",
       "platform": "Platform products",
       "returns": "Returns awaiting receipt",
@@ -1142,5 +1143,11 @@
     "close": "Close",
     "invalid": "Check the counts: whole numbers of 0 or more",
     "saveFailed": "The counts could not be saved. Try again."
+  },
+  "InventoryPagination": {
+    "rowsPerPage": "Rows per page",
+    "range": "{from}–{to} of {total}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
   }
 }

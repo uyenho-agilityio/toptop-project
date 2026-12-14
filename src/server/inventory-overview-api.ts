@@ -5,7 +5,7 @@ import { bulkOpeningCountInputSchema } from '@/schemas';
 import type { InventoryOverview } from '@/types';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
-import { invitationScopeFor } from './invitations';
+import { InvitationError, invitationScopeFor } from './invitations';
 import { InventoryItemError } from './inventory-items';
 import { postBulkOpeningCount } from './inventory-bulk-count';
 import { listInventoryOverview } from './inventory-overview';
@@ -26,6 +26,8 @@ const answer = async (run: () => Promise<Response>): Promise<Response> => {
     if (error instanceof ModuleAccessError)
       return json({ error: error.message }, error.status);
     if (error instanceof StockMovementError)
+      return json({ error: error.message }, error.status);
+    if (error instanceof InvitationError)
       return json({ error: error.message }, error.status);
     throw error;
   }
