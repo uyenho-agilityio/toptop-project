@@ -15,6 +15,7 @@ import type {
 import { cn } from '@/utils';
 import { StockEntryDialog } from '@/components/StockEntryDialog';
 import { InventoryCard } from './InventoryCard';
+import { InventoryPagination } from '@/components/InventoryPagination';
 import { InventoryFilters } from './InventoryFilters';
 import { InventoryRow } from './InventoryRow';
 import { ItemLotsDialog } from '@/components/ItemLotsDialog';
@@ -212,6 +213,7 @@ export const InventoryList = ({
               </li>
             ))}
           </ul>
+          <InventoryPagination paging={page.paging} />
         </>
       )}
 

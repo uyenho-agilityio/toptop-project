@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createInventoryItemInputSchema,
   inventoryListSearchSchema,
+  slowMovingWindowSchema,
   updateInventoryItemInputSchema,
 } from '../inventory-item';
 
@@ -161,5 +162,58 @@ describe('inventoryListSearchSchema', () => {
     expect(
       inventoryListSearchSchema.safeParse({ status: 'draft' }).success,
     ).toBe(false);
+  });
+});
+
+describe('inventoryListSearchSchema beyond filter', () => {
+  it('should read the beyond-stock filter from the URL', () => {
+    expect(inventoryListSearchSchema.parse({ beyond: '1' }).beyond).toBe(true);
+    expect(inventoryListSearchSchema.parse({ beyond: '' }).beyond).toBe(
+      undefined,
+    );
+  });
+});
+
+describe('slowMovingWindowSchema', () => {
+  it('should accept 30, 60 or 90 days and default to 30 when missing', () => {
+    expect(slowMovingWindowSchema.parse(undefined)).toBe(30);
+    expect(slowMovingWindowSchema.parse('60')).toBe(60);
+    expect(slowMovingWindowSchema.parse('90')).toBe(90);
+  });
+
+  it('should refuse any other number of days', () => {
+    expect(slowMovingWindowSchema.safeParse('45').success).toBe(false);
+    expect(slowMovingWindowSchema.safeParse('abc').success).toBe(false);
+  });
+});
+
+describe('inventoryListSearchSchema paging', () => {
+  it('should read the page and the rows per page from the URL', () => {
+    const parsed = inventoryListSearchSchema.parse({
+      page: '3',
+      pageSize: '20',
+    });
+
+    expect(parsed.page).toBe(3);
+    expect(parsed.pageSize).toBe(20);
+  });
+
+  it('should leave the paging out when it is blank', () => {
+    const parsed = inventoryListSearchSchema.parse({ page: '', pageSize: '' });
+
+    expect(parsed.page).toBeUndefined();
+    expect(parsed.pageSize).toBeUndefined();
+  });
+
+  it('should refuse a page size that is not 5, 10, 15 or 20', () => {
+    expect(inventoryListSearchSchema.safeParse({ pageSize: '7' }).success).toBe(
+      false,
+    );
+  });
+
+  it('should refuse a page below 1', () => {
+    expect(inventoryListSearchSchema.safeParse({ page: '0' }).success).toBe(
+      false,
+    );
   });
 });

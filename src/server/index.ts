@@ -36,3 +36,4 @@ export * from './stock-returns-api';
 export * from './payables-api';
 export * from './payables';
 export * from './reorder-list-api';
+export * from './inventory-overview-api';

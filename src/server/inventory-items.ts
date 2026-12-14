@@ -20,6 +20,7 @@ import {
   OPTION_NAMES_IN_USE_REASON,
   type InventoryItemStatus,
   type TrackingMode,
+  INVENTORY_PAGE_SIZE_DEFAULT,
 } from '@/constants';
 import type {
   CreateInventoryItemInput,
@@ -85,7 +86,60 @@ const NO_ACCESS = 'No access to the inventory';
 type Context = BusinessContext;
 
 // The columns of one item row: the item, its product and the product's category.
-const selectItems = (context: Context, conditions: (SQL | undefined)[]) =>
+// The ledger of each item as a subquery (T-72): its sum, whether a count was posted (T-74
+// Q-STK-7), and the quantity in lots that have expired (Q-TRK-3). Filters and paging run on
+// these in SQL, so the list is cut by the database, not in memory.
+const ledgerSubquery = (context: Context) =>
+  context.tx
+    .select({
+      skuId: stockMovement.skuId,
+      total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`.as(
+        'total',
+      ),
+      counted:
+        sql<boolean>`bool_or(${stockMovement.movementType} = 'count')`.as(
+          'counted',
+        ),
+    })
+    .from(stockMovement)
+    .where(eq(stockMovement.businessId, context.businessId))
+    .groupBy(stockMovement.skuId)
+    .as('item_ledger');
+
+const expiredSubquery = (context: Context) =>
+  context.tx
+    .select({
+      skuId: stockLot.skuId,
+      expired: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`.as(
+        'expired',
+      ),
+    })
+    .from(stockLot)
+    .leftJoin(
+      stockMovement,
+      and(
+        eq(stockMovement.businessId, stockLot.businessId),
+        eq(stockMovement.lotId, stockLot.id),
+      ),
+    )
+    .where(
+      and(
+        eq(stockLot.businessId, context.businessId),
+        lt(stockLot.expiresOn, appToday()),
+      ),
+    )
+    .groupBy(stockLot.skuId)
+    .as('item_expired');
+
+type LedgerJoin = ReturnType<typeof ledgerSubquery>;
+type ExpiredJoin = ReturnType<typeof expiredSubquery>;
+
+const selectItems = (
+  context: Context,
+  conditions: (SQL | undefined)[],
+  ledger: LedgerJoin,
+  expired: ExpiredJoin,
+) =>
   context.tx
     .select({
       id: sku.id,
@@ -105,8 +159,15 @@ const selectItems = (context: Context, conditions: (SQL | undefined)[]) =>
       leadTimeDays: sku.leadTimeDays,
       purchaseUnitName: skuPurchaseUnit.name,
       purchaseUnitFactor: skuPurchaseUnit.factor,
+      ledgerTotal: sql<number>`coalesce(${ledger.total}, 0)`,
+      ledgerCounted: sql<boolean>`coalesce(${ledger.counted}, false)`,
+      expiredTotal: sql<number>`coalesce(${expired.expired}, 0)`,
+      // The number of items that match the filter, on every row (for the total and the paging).
+      matchedCount: sql<number>`count(*) over ()::int`,
     })
     .from(sku)
+    .leftJoin(ledger, eq(ledger.skuId, sku.id))
+    .leftJoin(expired, eq(expired.skuId, sku.id))
     .innerJoin(
       product,
       and(
@@ -281,7 +342,12 @@ const writePurchaseUnit = async (
 
 // One item of the caller's Business by id. Another Business's item is not found.
 const findItem = async (context: Context, skuId: string) => {
-  const [row] = await selectItems(context, [eq(sku.id, skuId)]).limit(1);
+  const [row] = await selectItems(
+    context,
+    [eq(sku.id, skuId)],
+    ledgerSubquery(context),
+    expiredSubquery(context),
+  ).limit(1);
   if (!row) throw new InventoryItemError(404, NOT_FOUND);
   return toView(row);
 };
@@ -674,16 +740,53 @@ export const listInventoryItems = (
     if (filter.status) conditions.push(eq(sku.status, filter.status));
     if (filter.pending) conditions.push(eq(sku.status, 'draft'));
 
-    const rows = await selectItems(context, conditions);
-    const ledger = await ledgerOf(
-      context,
-      rows.map(row => row.id),
-    );
+    // The ledger figures and the lots that expired, as subqueries, so the filters and the paging run in SQL.
+    const ledger = ledgerSubquery(context);
+    const expired = expiredSubquery(context);
+    if (filter.noStock)
+      conditions.push(sql`not coalesce(${ledger.counted}, false)`);
+    if (filter.beyond)
+      conditions.push(
+        sql`coalesce(${ledger.counted}, false) and coalesce(${ledger.total}, 0) - coalesce(${expired.expired}, 0) < 0`,
+      );
+
+    const pageSize = filter.pageSize ?? INVENTORY_PAGE_SIZE_DEFAULT;
+    const requested = Math.max(1, filter.page ?? 1);
+    const pageRows = (page: number) =>
+      selectItems(context, conditions, ledger, expired)
+        .limit(pageSize)
+        .offset((page - 1) * pageSize);
+    let current = requested;
+    let rows = await pageRows(current);
+    // A page past the last one shows the first page, as the paging footer then reads.
+    if (rows.length === 0 && requested > 1) {
+      current = 1;
+      rows = await pageRows(current);
+    }
+    const total = rows[0]?.matchedCount ?? 0;
+    const offset = (current - 1) * pageSize;
+
     const { warnDays } = await readIn(context);
     const expiring = await expiringSkuIdsIn(context, appToday(), warnDays);
-    const items = rows
-      .map(row => toView(row, ledger.get(row.id), expiring.has(row.id)))
-      .filter(item => !filter.noStock || !item.openingStockEntered);
+    const items = rows.map(row =>
+      toView(
+        row,
+        {
+          total: row.ledgerTotal,
+          counted: row.ledgerCounted,
+          expired: row.expiredTotal,
+        },
+        expiring.has(row.id),
+      ),
+    );
+    const paged = {
+      items,
+      total,
+      page: current,
+      pageCount: Math.max(1, Math.ceil(total / pageSize)),
+      from: total === 0 ? 0 : offset + 1,
+      to: Math.min(total, offset + rows.length),
+    };
 
     const categories = await context.tx
       .select({ id: productCategory.id, name: productCategory.name })
@@ -702,5 +805,18 @@ export const listInventoryItems = (
       .limit(1);
     const hasCategories = Boolean(filter.category) || Boolean(categorised);
 
-    return { items, categories, hasCategories };
+    const { page: pageNumber, pageCount, from, to } = paged;
+    return {
+      items,
+      paging: {
+        page: pageNumber,
+        pageSize,
+        pageCount,
+        total,
+        from,
+        to,
+      },
+      categories,
+      hasCategories,
+    };
   });

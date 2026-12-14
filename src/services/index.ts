@@ -18,3 +18,4 @@ export * from './stock-returns';
 export * from './lots';
 export * from './payables';
 export * from './expiry-setting';
+export * from './inventory-overview';

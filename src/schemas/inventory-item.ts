@@ -6,7 +6,10 @@ import {
   INVENTORY_EDIT_STATUSES,
   INVENTORY_NAME_MAX_LENGTH,
   INVENTORY_PRICE_MAX,
+  INVENTORY_PAGE_SIZES,
   INVENTORY_UNIT_MAX_LENGTH,
+  SLOW_MOVING_WINDOW_DAYS,
+  SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
 import {
   inventoryAttributesShape,
@@ -122,4 +125,53 @@ export const inventoryListSearchSchema = z.object({
       .optional()
       .transform(value => (value === '1' ? true : undefined)),
   ),
+  beyond: z.preprocess(
+    blankAsMissing,
+    z
+      .literal('1')
+      .optional()
+      .transform(value => (value === '1' ? true : undefined)),
+  ),
+  // The page (from 1) and the rows per page of the table (5, 10, 15 or 20); blank means the default.
+  page: z.preprocess(
+    blankAsMissing,
+    z
+      .string()
+      .regex(/^\d+$/)
+      .transform(Number)
+      .pipe(z.number().int().min(1).max(10_000))
+      .optional(),
+  ),
+  pageSize: z.preprocess(
+    blankAsMissing,
+    z
+      .string()
+      .transform(Number)
+      .pipe(
+        z.union(
+          INVENTORY_PAGE_SIZES.map(size => z.literal(size)) as [
+            z.ZodLiteral<5>,
+            z.ZodLiteral<10>,
+            z.ZodLiteral<15>,
+            z.ZodLiteral<20>,
+          ],
+        ),
+      )
+      .optional(),
+  ),
 });
+
+// The slow-moving window of the overview (T-74, Q-ANL-2): 30, 60 or 90 days; missing means the default.
+export const slowMovingWindowSchema = z.preprocess(
+  value =>
+    value === undefined || value === ''
+      ? SLOW_MOVING_WINDOW_DEFAULT
+      : Number(value),
+  z.union(
+    SLOW_MOVING_WINDOW_DAYS.map(days => z.literal(days)) as [
+      z.ZodLiteral<30>,
+      z.ZodLiteral<60>,
+      z.ZodLiteral<90>,
+    ],
+  ),
+);

@@ -33,7 +33,7 @@ const NOT_FOUND = 'Item not found';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The calendar day (YYYY-MM-DD) of a moment, in the app's time zone (Asia/Ho_Chi_Minh).
-const dayInZone = (moment: Date) =>
+export const dayInZone = (moment: Date) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: APP_TIME_ZONE }).format(moment);
 
 // Units sold per item over the window ending today (T-71 reuses it for the whole list).

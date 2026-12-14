@@ -422,84 +422,88 @@ const postLotCorrection = async (
 
 // The Admin posts a movement entered by hand. A count is stored as the difference to the
 // figure on hand, so the stock figure stays the plain sum of its lines (Q-STK-2, Q-STK-4).
+// The manual movement inside a transaction the caller already holds (bulk entry, T-74), so a
+// batch of counts is one transaction and can lock its items first.
+export const postManualMovementIn = async (
+  context: BusinessContext,
+  input: ManualMovementInput,
+): Promise<StockMovementView> => {
+  await requireAdmin(context);
+  const parsed = manualMovementInputSchema.parse(input);
+  await requireSku(context, parsed.skuId);
+  const lotTracked = await isLotTracked(context, parsed.skuId);
+  if (parsed.lot && !lotTracked)
+    throw new StockMovementError(400, 'This product is not tracked by lot');
+  if (lotTracked && parsed.movementType === 'receipt' && !parsed.lot)
+    throw new StockMovementError(400, 'Enter the lot and its expiry date');
+
+  if (
+    lotTracked &&
+    (parsed.movementType === 'count' || parsed.movementType === 'adjustment')
+  ) {
+    // A count may enter a lot that does not exist yet: the lot is created first, and its
+    // balance is zero, so the count posts the whole figure counted (T-68).
+    if (parsed.movementType === 'count' && parsed.lot && !parsed.lotId) {
+      const lotId = await receiveIntoLot(
+        context,
+        parsed.skuId,
+        parsed.lot,
+        parsed.effectiveDate,
+      );
+      return postLotCorrection(context, { ...parsed, lotId });
+    }
+    return postLotCorrection(context, parsed);
+  }
+
+  const quantity =
+    parsed.movementType === 'count'
+      ? parsed.quantity -
+        (await openOrderUnits(context, parsed.skuId)) -
+        (await stockIn(context, parsed.skuId))
+      : parsed.quantity;
+  const lotId = parsed.lot
+    ? await receiveIntoLot(
+        context,
+        parsed.skuId,
+        parsed.lot,
+        parsed.effectiveDate,
+      )
+    : null;
+
+  if (
+    lotTracked &&
+    quantity < 0 &&
+    (parsed.movementType === 'damage' || parsed.movementType === 'other_issue')
+  )
+    return postLotOutflow(context, parsed.skuId, parsed.movementType, {
+      quantity: -quantity,
+      reasonCode: parsed.reasonCode ?? null,
+      note: parsed.note ?? null,
+    });
+
+  const value =
+    quantity < 0 ? await valueOutflow(context, parsed.skuId, -quantity) : null;
+  const line = await insertLine(context, {
+    skuId: parsed.skuId,
+    movementType: parsed.movementType,
+    quantity,
+    reasonCode: parsed.reasonCode ?? null,
+    note: parsed.note ?? null,
+    effectiveDate: parsed.effectiveDate,
+    reversesMovementId: null,
+    lotId,
+    value,
+  });
+  await postLineValue(context, parsed.skuId, quantity, value);
+  return line;
+};
+
 export const postManualMovement = (
   db: TenantDatabase,
   scope: BusinessScope,
   input: ManualMovementInput,
 ): Promise<StockMovementView> =>
-  withBusiness(db, scope, async context => {
-    await requireAdmin(context);
-    const parsed = manualMovementInputSchema.parse(input);
-    await requireSku(context, parsed.skuId);
-    const lotTracked = await isLotTracked(context, parsed.skuId);
-    if (parsed.lot && !lotTracked)
-      throw new StockMovementError(400, 'This product is not tracked by lot');
-    if (lotTracked && parsed.movementType === 'receipt' && !parsed.lot)
-      throw new StockMovementError(400, 'Enter the lot and its expiry date');
-
-    if (
-      lotTracked &&
-      (parsed.movementType === 'count' || parsed.movementType === 'adjustment')
-    ) {
-      // A count may enter a lot that does not exist yet: the lot is created first, and its
-      // balance is zero, so the count posts the whole figure counted (T-68).
-      if (parsed.movementType === 'count' && parsed.lot && !parsed.lotId) {
-        const lotId = await receiveIntoLot(
-          context,
-          parsed.skuId,
-          parsed.lot,
-          parsed.effectiveDate,
-        );
-        return postLotCorrection(context, { ...parsed, lotId });
-      }
-      return postLotCorrection(context, parsed);
-    }
-
-    const quantity =
-      parsed.movementType === 'count'
-        ? parsed.quantity -
-          (await openOrderUnits(context, parsed.skuId)) -
-          (await stockIn(context, parsed.skuId))
-        : parsed.quantity;
-    const lotId = parsed.lot
-      ? await receiveIntoLot(
-          context,
-          parsed.skuId,
-          parsed.lot,
-          parsed.effectiveDate,
-        )
-      : null;
-
-    if (
-      lotTracked &&
-      quantity < 0 &&
-      (parsed.movementType === 'damage' ||
-        parsed.movementType === 'other_issue')
-    )
-      return postLotOutflow(context, parsed.skuId, parsed.movementType, {
-        quantity: -quantity,
-        reasonCode: parsed.reasonCode ?? null,
-        note: parsed.note ?? null,
-      });
-
-    const value =
-      quantity < 0
-        ? await valueOutflow(context, parsed.skuId, -quantity)
-        : null;
-    const line = await insertLine(context, {
-      skuId: parsed.skuId,
-      movementType: parsed.movementType,
-      quantity,
-      reasonCode: parsed.reasonCode ?? null,
-      note: parsed.note ?? null,
-      effectiveDate: parsed.effectiveDate,
-      reversesMovementId: null,
-      lotId,
-      value,
-    });
-    await postLineValue(context, parsed.skuId, quantity, value);
-    return line;
-  });
+  withBusiness(db, scope, context => postManualMovementIn(context, input));
 
 // A mistake is fixed with an opposite line that points at the original (Q-STK-2). A line
 // can be reversed once, and a reversal line cannot be reversed.

@@ -12,6 +12,7 @@ import { notFound, redirect } from 'next/navigation';
 import {
   ComingSoon,
   InventoryList,
+  InventoryOverview,
   InventoryTabs,
   MetricCard,
   PlatformProducts,
@@ -27,11 +28,13 @@ import {
   CUSTOM_PERIOD,
   DEFAULT_LOCALE,
   LOCALES,
+  SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
-import { inventoryListSearchSchema } from '@/schemas';
+import { inventoryListSearchSchema, slowMovingWindowSchema } from '@/schemas';
 import {
   hasPermission,
   loadFilterShopsForUser,
+  loadInventoryOverview,
   loadInventoryPage,
   loadPlatformListings,
   loadPurchaseItemOptions,
@@ -64,6 +67,7 @@ type OverviewQuery = {
   shop?: string;
   view?: string;
   status?: string;
+  slow?: string;
 };
 
 type ModulePageProps = {
@@ -226,6 +230,21 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const filter = parsed.success ? parsed.data : {};
     const page = await loadInventoryPage(access.session.user.id, filter);
     const canEdit = await hasPermission(access, 'admin');
+    // The Overview tab (T-74 review): the figures of the Inventory, read on the server. Each
+    // figure links to the tab it counts; the stock value is left out without the Suppliers permission.
+    if (query.view === 'overview') {
+      const slow = slowMovingWindowSchema.safeParse(query.slow);
+      const overview = await loadInventoryOverview(
+        access.session.user.id,
+        slow.success ? slow.data : SLOW_MOVING_WINDOW_DEFAULT,
+      );
+      return (
+        <>
+          <InventoryTabs active="overview" />
+          <InventoryOverview overview={overview} canEdit={canEdit} />
+        </>
+      );
+    }
     // Returns awaiting receipt (T-73): the Admin chooses; a User reads the list.
     if (query.view === 'returns') {
       const returns = await loadWaitingReturns(access.session.user.id);
