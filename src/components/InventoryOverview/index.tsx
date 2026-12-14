@@ -46,13 +46,27 @@ export const InventoryOverview = ({
           value={formatNumber(summary.lowStock)}
           explanation={t('explain.lowStock')}
           isWarning={summary.lowStock > 0}
-        />
+        >
+          <Link
+            href="/inventory?view=reports&section=low"
+            className="text-primary-text text-sm"
+          >
+            {t('viewList')}
+          </Link>
+        </FigureTile>
         <FigureTile
           label={t('outOfStock')}
           value={formatNumber(summary.outOfStock)}
           explanation={t('explain.outOfStock')}
           isWarning={summary.outOfStock > 0}
-        />
+        >
+          <Link
+            href="/inventory?view=reports&section=out"
+            className="text-primary-text text-sm"
+          >
+            {t('viewList')}
+          </Link>
+        </FigureTile>
         <FigureTile
           label={t('slowMoving')}
           value={formatNumber(summary.slowMoving)}
@@ -74,6 +88,12 @@ export const InventoryOverview = ({
               </Link>
             ))}
           </nav>
+          <Link
+            href={`/inventory?view=reports&section=slow&slow=${windowDays}`}
+            className="text-primary-text text-sm"
+          >
+            {t('viewList')}
+          </Link>
         </FigureTile>
         {summary.stockValue !== null && (
           <FigureTile

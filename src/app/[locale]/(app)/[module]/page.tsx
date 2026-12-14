@@ -13,6 +13,7 @@ import {
   ComingSoon,
   InventoryList,
   InventoryOverview,
+  InventoryReports,
   InventoryTabs,
   MetricCard,
   PlatformProducts,
@@ -30,16 +31,24 @@ import {
   LOCALES,
   SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
-import { inventoryListSearchSchema, slowMovingWindowSchema } from '@/schemas';
+import {
+  inventoryListSearchSchema,
+  movementFilterSchema,
+  reportSectionSchema,
+  slowMovingWindowSchema,
+} from '@/schemas';
 import {
   hasPermission,
   loadFilterShopsForUser,
   loadInventoryOverview,
   loadInventoryPage,
+  loadMovementHistory,
   loadPlatformListings,
   loadPurchaseItemOptions,
   loadPurchaseRecordPage,
   loadReorderList,
+  loadStockAgeReport,
+  loadStockReport,
   loadWaitingReturns,
   loadOverviewForUser,
   loadSupplierPage,
@@ -68,6 +77,7 @@ type OverviewQuery = {
   view?: string;
   status?: string;
   slow?: string;
+  section?: string;
 };
 
 type ModulePageProps = {
@@ -242,6 +252,42 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         <>
           <InventoryTabs active="overview" />
           <InventoryOverview overview={overview} canEdit={canEdit} />
+        </>
+      );
+    }
+    // The Reports tab (T-75): one section at a time; only that section's figures are read.
+    if (query.view === 'reports') {
+      const sectionParsed = reportSectionSchema.safeParse(query.section);
+      const section = sectionParsed.success ? sectionParsed.data : 'low';
+      const windowParsed = slowMovingWindowSchema.safeParse(query.slow);
+      const windowDays = windowParsed.success
+        ? windowParsed.data
+        : SLOW_MOVING_WINDOW_DEFAULT;
+      const filterParsed = movementFilterSchema.safeParse(query);
+      const filter = filterParsed.success ? filterParsed.data : { page: 1 };
+      const userId = access.session.user.id;
+      const isList =
+        section === 'low' || section === 'out' || section === 'slow';
+      const rows = isList
+        ? await loadStockReport(userId, section, windowDays)
+        : [];
+      const stockAge =
+        section === 'age' ? await loadStockAgeReport(userId) : null;
+      const movements =
+        section === 'movements'
+          ? await loadMovementHistory(userId, filter)
+          : null;
+      return (
+        <>
+          <InventoryTabs active="reports" />
+          <InventoryReports
+            section={section}
+            windowDays={windowDays}
+            rows={rows}
+            stockAge={stockAge}
+            movements={movements}
+            filter={filter}
+          />
         </>
       );
     }

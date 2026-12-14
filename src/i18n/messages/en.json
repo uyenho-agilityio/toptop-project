@@ -632,7 +632,8 @@
       "items": "Items",
       "platform": "Platform products",
       "returns": "Returns awaiting receipt",
-      "reorder": "To reorder"
+      "reorder": "To reorder",
+      "reports": "Reports"
     },
     "stockNotEntered": "Opening stock not entered",
     "enterStock": "Enter stock",
@@ -1131,7 +1132,8 @@
       "slowMoving": "In stock, with no sale in the chosen number of days.",
       "stockValue": "Value of the stock on hand at cost. An item sold beyond stock counts as 0.",
       "beyondStock": "Items sold more than their stock. Check the count, then resolve them."
-    }
+    },
+    "viewList": "View list"
   },
   "InventoryBulkEntry": {
     "title": "Enter opening stock",
@@ -1149,5 +1151,62 @@
     "range": "{from}–{to} of {total}",
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "InventoryReports": {
+    "title": "Reports",
+    "sections": {
+      "low": "Low stock",
+      "out": "Out of stock",
+      "slow": "Slow-moving",
+      "age": "Stock age",
+      "movements": "Movements"
+    },
+    "slowHint": "In stock, with no sale in the last {days} days.",
+    "columns": {
+      "item": "Item",
+      "stock": "Stock",
+      "reorderPoint": "Reorder point",
+      "lastSale": "Last sale",
+      "under30": "Under 30 days",
+      "from30to90": "30 to 90 days",
+      "over90": "Over 90 days",
+      "total": "Total",
+      "date": "Date",
+      "type": "Type",
+      "quantity": "Quantity",
+      "reason": "Reason"
+    },
+    "neverSold": "Never sold",
+    "notSet": "Not set",
+    "empty": {
+      "low": "No item is low on stock.",
+      "out": "No item is out of stock.",
+      "slow": "No slow-moving item.",
+      "age": "No stock to age.",
+      "movements": "No movement matches these filters."
+    },
+    "movementType": {
+      "count": "Count",
+      "receipt": "Receipt",
+      "sale": "Sale",
+      "cancel_restock": "Cancellation added back",
+      "return_restock": "Return added back",
+      "damage": "Damage",
+      "other_issue": "Other issue",
+      "adjustment": "Adjustment"
+    },
+    "filters": {
+      "item": "Item name or code",
+      "from": "From",
+      "to": "To",
+      "apply": "Filter",
+      "clear": "Clear filters",
+      "all": "All"
+    },
+    "paging": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}"
+    }
   }
 }

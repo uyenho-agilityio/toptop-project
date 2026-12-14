@@ -53,3 +53,4 @@ export * from './lot-allocation';
 export * from './expiry-status';
 export * from './reorder-list';
 export * from './inventory-overview';
+export * from './stock-age';

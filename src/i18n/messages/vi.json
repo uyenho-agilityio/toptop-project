@@ -632,7 +632,8 @@
       "items": "Hàng hóa",
       "platform": "Sản phẩm sàn",
       "returns": "Hàng hoàn chờ nhận",
-      "reorder": "Cần đặt"
+      "reorder": "Cần đặt",
+      "reports": "Báo cáo"
     },
     "stockNotEntered": "Chưa nhập tồn đầu",
     "enterStock": "Nhập tồn",
@@ -1131,7 +1132,8 @@
       "slowMoving": "Còn hàng nhưng không bán được trong số ngày đã chọn.",
       "stockValue": "Giá trị tồn kho theo giá vốn. Mặt hàng bán vượt tồn kho được tính bằng 0.",
       "beyondStock": "Mặt hàng bán nhiều hơn tồn kho. Kiểm tra lại số đếm rồi xử lý."
-    }
+    },
+    "viewList": "Xem danh sách"
   },
   "InventoryBulkEntry": {
     "title": "Nhập tồn đầu",
@@ -1149,5 +1151,62 @@
     "range": "{from}–{to} trên {total}",
     "previousPage": "Trang trước",
     "nextPage": "Trang sau"
+  },
+  "InventoryReports": {
+    "title": "Báo cáo",
+    "sections": {
+      "low": "Sắp hết hàng",
+      "out": "Hết hàng",
+      "slow": "Bán chậm",
+      "age": "Tuổi tồn kho",
+      "movements": "Lịch sử nhập xuất"
+    },
+    "slowHint": "Còn hàng, không bán trong {days} ngày gần đây.",
+    "columns": {
+      "item": "Mặt hàng",
+      "stock": "Tồn",
+      "reorderPoint": "Mức đặt lại",
+      "lastSale": "Bán gần nhất",
+      "under30": "Dưới 30 ngày",
+      "from30to90": "30 đến 90 ngày",
+      "over90": "Trên 90 ngày",
+      "total": "Tổng",
+      "date": "Ngày",
+      "type": "Loại",
+      "quantity": "Số lượng",
+      "reason": "Lý do"
+    },
+    "neverSold": "Chưa bán",
+    "notSet": "Chưa đặt",
+    "empty": {
+      "low": "Không có mặt hàng nào sắp hết.",
+      "out": "Không có mặt hàng nào hết hàng.",
+      "slow": "Không có mặt hàng bán chậm.",
+      "age": "Không có tồn kho để tính tuổi.",
+      "movements": "Không có dòng nào khớp bộ lọc."
+    },
+    "movementType": {
+      "count": "Kiểm đếm",
+      "receipt": "Nhập hàng",
+      "sale": "Bán",
+      "cancel_restock": "Hoàn lại do hủy",
+      "return_restock": "Hoàn lại do trả hàng",
+      "damage": "Hư hỏng",
+      "other_issue": "Xuất khác",
+      "adjustment": "Điều chỉnh"
+    },
+    "filters": {
+      "item": "Tên hoặc mã mặt hàng",
+      "from": "Từ ngày",
+      "to": "Đến ngày",
+      "apply": "Lọc",
+      "clear": "Xóa bộ lọc",
+      "all": "Tất cả"
+    },
+    "paging": {
+      "previous": "Trước",
+      "next": "Sau",
+      "pageOf": "Trang {page} / {pages}"
+    }
   }
 }
