@@ -51,25 +51,41 @@ export const ExpiryLots = ({ skuId, today = appDate() }: ExpiryLotsProps) => {
   if (lots.length === 0) return <p>{t('empty')}</p>;
 
   return (
-    <table className="w-full text-left text-sm">
-      <thead>
-        <tr>
-          <th scope="col">{t('lotCode')}</th>
-          <th scope="col">{t('expiresOn')}</th>
-          <th scope="col">{t('quantity')}</th>
-          <th scope="col">{t('status.label')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {lots.map(lot => (
-          <tr key={lot.id}>
-            <td>{lot.lotCode}</td>
-            <td>{lot.expiresOn}</td>
-            <td>{lot.quantity}</td>
-            <td>{statusLabel(expiryStatus(lot.expiresOn, today, warnDays))}</td>
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr>
+            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+              {t('lotCode')}
+            </th>
+            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+              {t('expiresOn')}
+            </th>
+            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+              {t('quantity')}
+            </th>
+            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+              {t('status.label')}
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {lots.map(lot => (
+            <tr key={lot.id}>
+              <td className="px-sm py-xs whitespace-nowrap">{lot.lotCode}</td>
+              <td className="px-sm py-xs whitespace-nowrap tabular-nums">
+                {lot.expiresOn}
+              </td>
+              <td className="px-sm py-xs whitespace-nowrap tabular-nums">
+                {lot.quantity}
+              </td>
+              <td className="px-sm py-xs whitespace-nowrap">
+                {statusLabel(expiryStatus(lot.expiresOn, today, warnDays))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 };
