@@ -1,6 +1,5 @@
 'use client';
 
-import { ExpiryNotice } from '@/components/ExpiryNotice';
 import { ExpirySettingForm } from '@/components/ExpirySettingForm';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -120,7 +119,6 @@ export const InventoryList = ({
         {canEdit && <Button onClick={handleAddClick}>{t('add')}</Button>}
       </header>
 
-      <ExpiryNotice />
       <ExpirySettingForm canChange={canEdit} />
       <InventoryFilters categories={page.categories} filter={filter} />
 

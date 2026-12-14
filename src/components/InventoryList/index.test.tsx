@@ -38,6 +38,7 @@ const shirt: InventoryItemView = {
   purchaseUnit: null,
   leadTimeDays: null,
   safetyStock: 0,
+  hasExpiringLot: false,
 };
 
 const jeans: InventoryItemView = {

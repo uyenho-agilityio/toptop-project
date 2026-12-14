@@ -37,6 +37,8 @@ export type InventoryItemView = {
   /** Own lead time in days; null means the main supplier's applies. */
   leadTimeDays: number | null;
   safetyStock: number;
+  /** True when the item holds stock in a lot that expires within the warning window or has expired (T-68). */
+  hasExpiringLot: boolean;
 };
 
 export type InventoryCategoryOption = { id: string; name: string };

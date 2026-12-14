@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Button, Text } from '@/components/commons';
+import { cn } from '@/utils';
 import type { InventoryItemView } from '@/types';
 import { ItemActions } from './ItemActions';
 import {
@@ -39,7 +40,12 @@ export const InventoryRow = ({
 }: InventoryRowProps) => {
   const t = useTranslations('Inventory');
   return (
-    <tr className="border-border align-top border-b last:border-b-0">
+    <tr
+      className={cn(
+        'border-border align-top border-b last:border-b-0',
+        item.hasExpiringLot && 'bg-error-soft text-error',
+      )}
+    >
       <td className="px-lg py-md font-medium">
         {item.name}
         {item.trackingMode === 'lot' && (

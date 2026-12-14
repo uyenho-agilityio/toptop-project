@@ -1103,9 +1103,6 @@
       "save": "Không lưu được. Thử lại."
     }
   },
-  "ExpiryNotice": {
-    "message": "{count} sản phẩm có lô sắp hết hạn trong {days} ngày"
-  },
   "ItemLots": {
     "description": "Các lô của sản phẩm này: số lượng và hạn sử dụng. Bán lô sắp hết hạn trước."
   }

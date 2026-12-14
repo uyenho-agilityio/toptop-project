@@ -71,3 +71,21 @@ describe('InventoryCard reorder level', () => {
     expect(screen.getByText('Set manually')).toBeInTheDocument();
   });
 });
+
+describe('InventoryCard expiring lot', () => {
+  it('should mark the card red when the item has an expiring lot', () => {
+    const { container } = renderWithIntl(
+      <InventoryCard
+        item={item({ hasExpiringLot: true })}
+        canEdit={false}
+        onEdit={() => {}}
+        onToggle={() => {}}
+        onEnterStock={() => {}}
+        onAdjustStock={() => {}}
+        onViewLots={() => {}}
+      />,
+    );
+
+    expect(container.firstChild).toHaveClass('bg-error-soft');
+  });
+});

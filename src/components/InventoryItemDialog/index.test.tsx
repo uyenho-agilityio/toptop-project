@@ -20,6 +20,7 @@ const reorderFigure = {
   averagePerDay: 0,
   leadTimeDays: null,
   safetyStock: 0,
+  hasExpiringLot: false,
   calculated: null,
   manual: false,
   value: null,
@@ -69,6 +70,7 @@ const savedItem: InventoryItemView = {
   purchaseUnit: null,
   leadTimeDays: null,
   safetyStock: 0,
+  hasExpiringLot: false,
 };
 
 type DialogProps = ComponentProps<typeof InventoryItemDialog>;

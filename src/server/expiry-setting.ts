@@ -26,7 +26,9 @@ export class ExpirySettingError extends Error {
   }
 }
 
-const readIn = async (context: BusinessContext): Promise<ExpirySetting> => {
+export const readIn = async (
+  context: BusinessContext,
+): Promise<ExpirySetting> => {
   const [row] = await context.tx
     .select({ warnDays: expirySetting.warnDays })
     .from(expirySetting)

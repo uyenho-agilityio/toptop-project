@@ -236,14 +236,14 @@ const lotTotalsOf = async (
   return totals;
 };
 
-// The number of items that hold stock in a lot expiring from today up to `warnDays` ahead
-// (T-68, Q-TRK-3). Expired lots are not counted: they are written off on their next read.
-export const expiringItemCountIn = async (
+// The items that hold stock in a lot dated on or before `until` and, unless `from` is null, on or
+// after `from` (T-68, Q-TRK-3). Expired lots are not counted from `from`: they are written off on
+// their next read.
+const skusHoldingLotsIn = async (
   context: BusinessContext,
-  today: string,
-  warnDays: number,
-): Promise<number> => {
-  const until = addDays(today, warnDays);
+  from: string | null,
+  until: string,
+): Promise<Set<string>> => {
   const rows = await context.tx
     .select({
       skuId: stockLot.skuId,
@@ -260,16 +260,42 @@ export const expiringItemCountIn = async (
     .where(
       and(
         eq(stockLot.businessId, context.businessId),
-        gte(stockLot.expiresOn, today),
+        from ? gte(stockLot.expiresOn, from) : undefined,
         lte(stockLot.expiresOn, until),
       ),
     )
     .groupBy(stockLot.id, stockLot.skuId);
-  const items = new Set(
+  return new Set(
     rows.filter(row => Number(row.balance) > 0).map(row => row.skuId),
   );
-  return items.size;
 };
+
+// The number of items with stock in a lot expiring from today up to `warnDays` ahead (T-68).
+export const expiringItemCountIn = async (
+  context: BusinessContext,
+  today: string,
+  warnDays: number,
+): Promise<number> =>
+  (await skusHoldingLotsIn(context, today, addDays(today, warnDays))).size;
+
+// The items with stock in a lot that expires within `warnDays` or has already expired (T-68).
+// The inventory list marks their rows.
+export const expiringSkuIdsIn = async (
+  context: BusinessContext,
+  today: string,
+  warnDays: number,
+): Promise<Set<string>> =>
+  skusHoldingLotsIn(context, null, addDays(today, warnDays));
+
+export const expiringSkuIds = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  today: string,
+  warnDays: number,
+): Promise<string[]> =>
+  withBusiness(db, scope, async context => [
+    ...(await expiringSkuIdsIn(context, today, warnDays)),
+  ]);
 
 export const expiringItemCount = (
   db: TenantDatabase,

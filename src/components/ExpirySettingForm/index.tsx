@@ -49,7 +49,7 @@ export const ExpirySettingForm = ({ canChange }: ExpirySettingFormProps) => {
   return (
     <div className="flex flex-wrap items-end gap-sm">
       <label className="flex items-center gap-sm text-sm">
-        <span className="text-primary-text">{t('label')}</span>
+        <span className="text-primary">{t('label')}</span>
         <input
           type="number"
           min={1}

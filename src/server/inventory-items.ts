@@ -53,7 +53,8 @@ import {
   stockLot,
   stockMovement,
 } from './database/tables';
-import { appToday } from './lot-stock';
+import { appToday, expiringSkuIdsIn } from './lot-stock';
+import { readIn } from './expiry-setting';
 import { assertAdmin, canOpenModule } from './module-access';
 
 // Inventory items (T-64, spec m3-catalog, Q-CAT-1 to Q-CAT-6, Q-PERM-1). Every function
@@ -140,7 +141,11 @@ export type LedgerFigure = { total: number; counted: boolean; expired: number };
 // The view the list and the API send. The main supplier is not known yet (T-76), so it is
 // null. Stock comes from the ledger: null until the opening stock is entered, and never
 // negative (P-STK-1). No purchase money is ever part of it (Q-PERM-1).
-const toView = (row: ItemRow, ledger?: LedgerFigure): InventoryItemView => {
+const toView = (
+  row: ItemRow,
+  ledger?: LedgerFigure,
+  hasExpiringLot = false,
+): InventoryItemView => {
   const counted = ledger?.counted ?? false;
   const displayed = displayStock((ledger?.total ?? 0) - (ledger?.expired ?? 0));
   return {
@@ -168,6 +173,7 @@ const toView = (row: ItemRow, ledger?: LedgerFigure): InventoryItemView => {
         : null,
     leadTimeDays: row.leadTimeDays ?? null,
     safetyStock: row.safetyStock,
+    hasExpiringLot,
   };
 };
 
@@ -672,8 +678,10 @@ export const listInventoryItems = (
       context,
       rows.map(row => row.id),
     );
+    const { warnDays } = await readIn(context);
+    const expiring = await expiringSkuIdsIn(context, appToday(), warnDays);
     const items = rows
-      .map(row => toView(row, ledger.get(row.id)))
+      .map(row => toView(row, ledger.get(row.id), expiring.has(row.id)))
       .filter(item => !filter.noStock || !item.openingStockEntered);
 
     const categories = await context.tx

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Button, Card, Heading } from '@/components/commons';
+import { cn } from '@/utils';
 import type { InventoryItemView } from '@/types';
 import { ItemActions } from './ItemActions';
 import {
@@ -40,7 +41,13 @@ export const InventoryCard = ({
   const t = useTranslations('Inventory.columns');
   const tInventory = useTranslations('Inventory');
   return (
-    <Card size="sm" className="flex flex-col gap-md">
+    <Card
+      size="sm"
+      className={cn(
+        'flex flex-col gap-md',
+        item.hasExpiringLot && 'bg-error-soft text-error',
+      )}
+    >
       <div className="flex flex-wrap items-start justify-between gap-sm">
         <Heading level={3} size="sm">
           {item.name}

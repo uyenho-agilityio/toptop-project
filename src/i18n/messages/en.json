@@ -1103,9 +1103,6 @@
       "save": "Could not save the window. Try again."
     }
   },
-  "ExpiryNotice": {
-    "message": "{count, plural, one {# item has} other {# items have}} lots expiring within {days} days"
-  },
   "ItemLots": {
     "description": "Lots of this item: quantity and expiry date of each lot. Sold soonest-expiring first."
   }
