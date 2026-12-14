@@ -16,7 +16,7 @@ import {
   type BusinessContext,
   type TenantDatabase,
 } from './database';
-import { assertAdmin } from './module-access';
+import { assertAdmin, canOpenModule } from './module-access';
 import { listing, listingComponent, product, sku } from './database/tables';
 import { applyPendingForListing } from './order-stock';
 import { freeGeneratedCode } from './inventory-items';
@@ -348,7 +348,11 @@ export const listPlatformListings = (
   scope: BusinessScope,
   status: 'pending' | 'linked',
 ): Promise<PlatformListingRow[]> =>
-  withBusiness(db, scope, async ({ tx, businessId }) => {
+  withBusiness(db, scope, async context => {
+    const { tx, businessId } = context;
+    if (!(await canOpenModule(context, 'inventory')))
+      throw new ListingError(403, 'No access to the inventory');
+
     const rows = await tx
       .select({
         id: listing.id,

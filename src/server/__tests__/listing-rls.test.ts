@@ -7,6 +7,7 @@ import {
   type TestDb,
 } from '../database/__tests__/test-db';
 import { withBusiness } from '../database/scope';
+import { listPlatformListings } from '../listings';
 import {
   listing,
   listingComponent,
@@ -96,6 +97,14 @@ describe('listing row-level security', () => {
     );
 
     expect(rows.map(row => row.businessId)).toEqual(['biz-b']);
+  });
+
+  it('should not list another Business platform products in the list service', async () => {
+    const seenByA = await listPlatformListings(testDb.db, adminA, 'pending');
+    const seenByB = await listPlatformListings(testDb.db, adminB, 'pending');
+
+    expect(seenByA.map(row => row.id)).not.toContain(listingB);
+    expect(seenByB.map(row => row.id)).toEqual([listingB]);
   });
 
   it('should reject a listing written into another Business', async () => {

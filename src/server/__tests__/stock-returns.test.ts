@@ -10,6 +10,7 @@ import {
   listing,
   listingComponent,
   member,
+  memberPermission,
   orderLine,
   product,
   shop,
@@ -95,6 +96,12 @@ beforeEach(async () => {
     organizationId: 'biz-a',
     userId: 'user-c',
     role: 'user',
+  });
+  await testDb.db.insert(memberPermission).values({
+    businessId: 'biz-a',
+    memberId: 'member-c',
+    moduleCode: 'inventory',
+    levelCode: 'view',
   });
   const shops = await testDb.db.select().from(shop);
   shopA = shops.find(row => row.name === 'A TikTok')!.id;

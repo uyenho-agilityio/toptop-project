@@ -17,7 +17,7 @@ import {
   stockMovement,
   stockReturn,
 } from './database/tables';
-import { isAdmin } from './module-access';
+import { canOpenModule, isAdmin } from './module-access';
 import { addStockValue, valueOfReturnedUnits } from './stock-movements';
 
 // Returns awaiting receipt (T-73, spec m3-inventory Q-STK-5, P-STK-2). Sellable posts a
@@ -48,7 +48,11 @@ export const listWaitingReturns = (
   db: TenantDatabase,
   scope: BusinessScope,
 ): Promise<WaitingReturn[]> =>
-  withBusiness(db, scope, async ({ tx, businessId }) => {
+  withBusiness(db, scope, async context => {
+    const { tx, businessId } = context;
+    if (!(await canOpenModule(context, 'inventory')))
+      throw new StockReturnError(403, 'No access to the inventory');
+
     const rows = await tx
       .select({
         id: stockReturn.id,
