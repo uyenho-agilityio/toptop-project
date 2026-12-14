@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import {
   Button,
   Input,
@@ -22,13 +22,18 @@ import {
   type StockMovementReason,
 } from '@/constants';
 import { manualMovementInputSchema } from '@/schemas';
-import { HttpError, postStockMovement } from '@/services';
+import { HttpError, listLots, postStockMovement } from '@/services';
+import type { StockLotView } from '@/types';
 
 type StockEntryDialogProps = {
   isOpen: boolean;
   skuId: string;
   /** The product is tracked by lot: a receipt asks for its lot (T-67). */
   isLotTracked?: boolean;
+  /** Whether the item's stock has been counted; until then the dialog starts at the count (T-68). */
+  isCounted?: boolean;
+  /** The movement the form opens at, such as an adjustment; by default it follows isCounted. */
+  initialMovement?: ManualMovementType;
   onOpenChange: (isOpen: boolean) => void;
   /** Called after a save, so the list and the history reload from the server. */
   onSaved: () => void;
@@ -42,6 +47,7 @@ type FieldErrors = Partial<
     | 'note'
     | 'effectiveDate'
     | 'lot'
+    | 'lotChoice'
     | 'lotManufacturedOn',
     string
   >
@@ -74,6 +80,8 @@ export const StockEntryDialog = ({
   isOpen,
   skuId,
   isLotTracked = false,
+  isCounted = true,
+  initialMovement,
   onOpenChange,
   onSaved,
 }: StockEntryDialogProps) => {
@@ -88,6 +96,8 @@ export const StockEntryDialog = ({
             ids={ids}
             skuId={skuId}
             isLotTracked={isLotTracked}
+            isCounted={isCounted}
+            initialMovement={initialMovement}
             onCancel={() => onOpenChange(false)}
             onSaved={() => {
               onSaved();
@@ -104,6 +114,8 @@ type StockEntryFormProps = {
   ids: string;
   skuId: string;
   isLotTracked: boolean;
+  isCounted: boolean;
+  initialMovement?: ManualMovementType;
   onCancel: () => void;
   onSaved: () => void;
 };
@@ -112,12 +124,20 @@ const StockEntryForm = ({
   ids,
   skuId,
   isLotTracked,
+  isCounted,
+  initialMovement,
   onCancel,
   onSaved,
 }: StockEntryFormProps) => {
   const t = useTranslations('StockEntry');
-  const [movementType, setMovementType] =
-    useState<ManualMovementType>('receipt');
+  // An item with no stock counted yet starts at the count, which records its opening stock.
+  const [movementType, setMovementType] = useState<ManualMovementType>(
+    initialMovement ?? (isCounted ? 'receipt' : 'count'),
+  );
+  const [lots, setLots] = useState<StockLotView[]>([]);
+  // The lot a count or adjustment changes: an existing lot id, "new" for a count that enters
+  // a lot not yet listed, or '' until the Admin picks one.
+  const [lotChoice, setLotChoice] = useState('');
   const [quantityText, setQuantityText] = useState('');
   const [direction, setDirection] = useState<Direction>('increase');
   const [reasonCode, setReasonCode] = useState<StockMovementReason | ''>('');
@@ -131,6 +151,9 @@ const StockEntryForm = ({
   const [isSaving, setIsSaving] = useState(false);
 
   const isCount = movementType === 'count';
+  const isLotCorrection =
+    isLotTracked && (isCount || movementType === 'adjustment');
+  const isNewLot = isLotTracked && isCount && lotChoice === 'new';
   const typeOptions: SelectOption[] = MANUAL_MOVEMENT_TYPES.map(type => ({
     value: type,
     label: t(`types.${type}`),
@@ -139,6 +162,21 @@ const StockEntryForm = ({
     value: reason,
     label: t(`reasons.${reason}`),
   }));
+
+  useEffect(() => {
+    if (!isLotCorrection) return;
+    let isActive = true;
+    listLots(skuId)
+      .then(next => {
+        if (isActive) setLots(next);
+      })
+      .catch(() => {
+        if (isActive) setLots([]);
+      });
+    return () => {
+      isActive = false;
+    };
+  }, [isLotCorrection, skuId]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -154,22 +192,31 @@ const StockEntryForm = ({
       reasonCode: reasonCode || undefined,
       note: note.trim() || undefined,
       effectiveDate,
-      ...(isLotTracked &&
-        movementType === 'receipt' && {
+      ...((movementType === 'receipt' || isNewLot) &&
+        isLotTracked && {
           lot: {
             lotCode: lotCode.trim() || undefined,
             expiresOn: lotExpiresOn,
             manufacturedOn: lotManufacturedOn || undefined,
           },
         }),
+      ...(isLotCorrection &&
+        lotChoice !== '' &&
+        !isNewLot && { lotId: lotChoice }),
     });
+    if (isLotCorrection && lotChoice === '') {
+      setErrors({ lotChoice: t('errors.lotChoice') });
+      return;
+    }
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const field =
           issue.path[0] === 'lot' && issue.path[1] === 'manufacturedOn'
             ? 'lotManufacturedOn'
-            : (String(issue.path[0]) as keyof FieldErrors);
+            : issue.path[0] === 'lotId'
+              ? 'lotChoice'
+              : (String(issue.path[0]) as keyof FieldErrors);
         next[field] = t(`errors.${field}`);
       }
       setErrors(next);
@@ -210,9 +257,35 @@ const StockEntryForm = ({
           aria-label={t('movement')}
           value={movementType}
           options={typeOptions}
-          onChange={value => setMovementType(value as ManualMovementType)}
+          onChange={value => {
+            setMovementType(value as ManualMovementType);
+            setLotChoice('');
+          }}
         />
       </div>
+
+      {isLotCorrection && (
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={`${ids}-lot`} className="text-sm font-medium">
+            {t('lot')}
+          </label>
+          <Select
+            id={`${ids}-lot`}
+            aria-label={t('lot')}
+            value={lotChoice}
+            options={[
+              ...(isCount ? [{ value: 'new', label: t('newLot') }] : []),
+              ...lots.map(lot => ({ value: lot.id, label: lot.lotCode })),
+            ]}
+            onChange={value => setLotChoice(value)}
+          />
+          {errors.lotChoice && (
+            <Text variant="error" size="sm">
+              {errors.lotChoice}
+            </Text>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col gap-xs">
         <label htmlFor={`${ids}-quantity`} className="text-sm font-medium">
@@ -316,7 +389,7 @@ const StockEntryForm = ({
         </Text>
       )}
 
-      {isLotTracked && movementType === 'receipt' && (
+      {isLotTracked && (movementType === 'receipt' || isNewLot) && (
         <div className="flex flex-col gap-xs">
           <label htmlFor={`${ids}-lot-code`} className="text-sm font-medium">
             {t('lotCode')}

@@ -17,6 +17,7 @@ import {
 import { product, sku, stockLot, stockMovement } from './database/tables';
 import { isAdmin } from './module-access';
 import { defaultLocationId, stockIn } from './stock-movements';
+import { appToday, writeOffExpiredIn } from './lot-stock';
 
 // Lots of a lot-tracked product (T-67, spec m3-inventory Q-TRK-2, Q-TRK-4, P-STK-3). Every
 // function runs inside `withBusiness`, so it only sees the caller's Business. Splitting and
@@ -95,7 +96,11 @@ export const listLots = (
   scope: BusinessScope,
   skuId: string,
 ): Promise<LotView[]> =>
-  withBusiness(db, scope, context => listLotsIn(context, skuId));
+  withBusiness(db, scope, async context => {
+    await requireSku(context, skuId);
+    await writeOffExpiredIn(context, skuId, appToday());
+    return listLotsIn(context, skuId);
+  });
 
 const insertLine = async (
   context: BusinessContext,

@@ -61,9 +61,12 @@ export const ItemStock = ({
   item,
   canEnter,
   onEnter,
+  onAdjust,
 }: ItemValueProps & {
   canEnter: boolean;
   onEnter: (item: InventoryItemView) => void;
+  /** Opens the adjustment of a counted item (T-68); the Admin only. */
+  onAdjust: (item: InventoryItemView) => void;
 }) => {
   const t = useTranslations('Inventory');
   if (!item.openingStockEntered)
@@ -98,6 +101,16 @@ export const ItemStock = ({
         <Text as="span" size="xs" variant="warning">
           {t('zeroStock')}
         </Text>
+      )}
+      {canEnter && (
+        <Button
+          size="sm"
+          variant="secondary"
+          fill="outline"
+          onClick={() => onAdjust(item)}
+        >
+          {t('adjustStock')}
+        </Button>
       )}
     </div>
   );

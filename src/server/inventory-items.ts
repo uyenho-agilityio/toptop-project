@@ -7,6 +7,7 @@ import {
   ilike,
   inArray,
   isNull,
+  lt,
   ne,
   or,
   sql,
@@ -49,8 +50,10 @@ import {
   productCategory,
   sku,
   skuPurchaseUnit,
+  stockLot,
   stockMovement,
 } from './database/tables';
+import { appToday } from './lot-stock';
 import { assertAdmin, canOpenModule } from './module-access';
 
 // Inventory items (T-64, spec m3-catalog, Q-CAT-1 to Q-CAT-6, Q-PERM-1). Every function
@@ -130,14 +133,16 @@ type ItemRow = Awaited<ReturnType<typeof selectItems>>[number];
 
 // The ledger of one item: its sum, and whether a stock count (its opening stock) was posted
 // (T-72, Q-STK-2, Q-STK-7).
-type LedgerFigure = { total: number; counted: boolean };
+// `expired` is the balance of lots that have passed their expiry date: it is not sellable and is
+// taken off the figure shown (T-68, Q-TRK-3), even before the lot is written off.
+type LedgerFigure = { total: number; counted: boolean; expired: number };
 
 // The view the list and the API send. The main supplier is not known yet (T-76), so it is
 // null. Stock comes from the ledger: null until the opening stock is entered, and never
 // negative (P-STK-1). No purchase money is ever part of it (Q-PERM-1).
 const toView = (row: ItemRow, ledger?: LedgerFigure): InventoryItemView => {
   const counted = ledger?.counted ?? false;
-  const displayed = displayStock(ledger?.total ?? 0);
+  const displayed = displayStock((ledger?.total ?? 0) - (ledger?.expired ?? 0));
   return {
     id: row.id,
     productId: row.productId,
@@ -187,10 +192,38 @@ const ledgerOf = async (
       ),
     )
     .groupBy(stockMovement.skuId);
+  const expiredRows = await context.tx
+    .select({
+      skuId: stockLot.skuId,
+      expired: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+    })
+    .from(stockLot)
+    .leftJoin(
+      stockMovement,
+      and(
+        eq(stockMovement.businessId, stockLot.businessId),
+        eq(stockMovement.lotId, stockLot.id),
+      ),
+    )
+    .where(
+      and(
+        eq(stockLot.businessId, context.businessId),
+        inArray(stockLot.skuId, skuIds),
+        lt(stockLot.expiresOn, appToday()),
+      ),
+    )
+    .groupBy(stockLot.skuId);
+  const expiredBySku = new Map(
+    expiredRows.map(row => [row.skuId, Number(row.expired)]),
+  );
   return new Map(
     rows.map(row => [
       row.skuId,
-      { total: Number(row.total), counted: Boolean(row.counted) },
+      {
+        total: Number(row.total),
+        counted: Boolean(row.counted),
+        expired: expiredBySku.get(row.skuId) ?? 0,
+      },
     ]),
   );
 };

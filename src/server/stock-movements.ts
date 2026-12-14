@@ -28,6 +28,7 @@ import {
   stockMovement,
 } from './database/tables';
 import { isAdmin } from './module-access';
+import { allocateOutflowIn, appToday } from './lot-stock';
 
 // Stock movements (T-72, spec m3-inventory Q-STK-1, Q-STK-2, Q-STK-4). Every function runs
 // inside `withBusiness`, so it only sees the caller's Business. Posting and reversing are
@@ -247,7 +248,7 @@ export const valueOfReturnedUnits = async (
 
 // Books the units a line adds to the item: its value, or units with no cost yet when the
 // value is null (opening stock and manual gains, P-VAL-3).
-const postLineValue = async (
+export const postLineValue = async (
   context: BusinessContext,
   skuId: string,
   quantity: number,
@@ -321,6 +322,104 @@ export const receiveIntoLot = async (
   return created.id;
 };
 
+// Posts an outflow of a lot-tracked item from the lots it leaves from, soonest expiry first
+// (T-68, Q-TRK-3). One line per lot; a part no unexpired lot covers is posted without a lot.
+// Returns the first line posted.
+const postLotOutflow = async (
+  context: BusinessContext,
+  skuId: string,
+  movementType: StockMovementType,
+  outflow: {
+    quantity: number;
+    reasonCode: StockMovementReason | null;
+    note: string | null;
+  },
+): Promise<StockMovementView> => {
+  const plan = await allocateOutflowIn(
+    context,
+    skuId,
+    outflow.quantity,
+    appToday(),
+  );
+  const pieces: { lotId: string | null; quantity: number }[] = [
+    ...plan.allocations,
+    ...(plan.shortfall > 0 ? [{ lotId: null, quantity: plan.shortfall }] : []),
+  ];
+  let first: StockMovementView | undefined;
+  for (const piece of pieces) {
+    const value = await valueOutflow(context, skuId, piece.quantity);
+    const line = await insertLine(context, {
+      skuId,
+      movementType,
+      quantity: -piece.quantity,
+      reasonCode: outflow.reasonCode,
+      note: outflow.note,
+      effectiveDate: appToday(),
+      reversesMovementId: null,
+      lotId: piece.lotId,
+      value,
+    });
+    await postLineValue(context, skuId, -piece.quantity, value);
+    first ??= line;
+  }
+  if (!first) throw new StockMovementError(400, 'Nothing to post');
+  return first;
+};
+
+// A count or an adjustment of one lot of a lot-tracked item (T-68, design C4). The Admin names
+// the lot; a count posts the difference between the figure counted and that lot's balance, and an
+// adjustment posts its signed quantity. Only that lot changes.
+const postLotCorrection = async (
+  context: BusinessContext,
+  parsed: ManualMovementInput,
+): Promise<StockMovementView> => {
+  if (!parsed.lotId) throw new StockMovementError(400, 'Choose the lot');
+  const [lot] = await context.tx
+    .select({ id: stockLot.id })
+    .from(stockLot)
+    .where(
+      and(
+        eq(stockLot.businessId, context.businessId),
+        eq(stockLot.skuId, parsed.skuId),
+        eq(stockLot.id, parsed.lotId),
+      ),
+    )
+    .limit(1);
+  if (!lot) throw new StockMovementError(404, 'Lot not found');
+
+  const [row] = await context.tx
+    .select({
+      balance: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+    })
+    .from(stockMovement)
+    .where(
+      and(
+        eq(stockMovement.businessId, context.businessId),
+        eq(stockMovement.lotId, parsed.lotId),
+      ),
+    );
+  const balance = Number(row?.balance ?? 0);
+  const quantity =
+    parsed.movementType === 'count'
+      ? parsed.quantity - balance
+      : parsed.quantity;
+  const value =
+    quantity < 0 ? await valueOutflow(context, parsed.skuId, -quantity) : null;
+  const line = await insertLine(context, {
+    skuId: parsed.skuId,
+    movementType: parsed.movementType,
+    quantity,
+    reasonCode: parsed.reasonCode ?? null,
+    note: parsed.note ?? null,
+    effectiveDate: parsed.effectiveDate,
+    reversesMovementId: null,
+    lotId: parsed.lotId,
+    value,
+  });
+  await postLineValue(context, parsed.skuId, quantity, value);
+  return line;
+};
+
 // The Admin posts a movement entered by hand. A count is stored as the difference to the
 // figure on hand, so the stock figure stays the plain sum of its lines (Q-STK-2, Q-STK-4).
 export const postManualMovement = (
@@ -338,6 +437,24 @@ export const postManualMovement = (
     if (lotTracked && parsed.movementType === 'receipt' && !parsed.lot)
       throw new StockMovementError(400, 'Enter the lot and its expiry date');
 
+    if (
+      lotTracked &&
+      (parsed.movementType === 'count' || parsed.movementType === 'adjustment')
+    ) {
+      // A count may enter a lot that does not exist yet: the lot is created first, and its
+      // balance is zero, so the count posts the whole figure counted (T-68).
+      if (parsed.movementType === 'count' && parsed.lot && !parsed.lotId) {
+        const lotId = await receiveIntoLot(
+          context,
+          parsed.skuId,
+          parsed.lot,
+          parsed.effectiveDate,
+        );
+        return postLotCorrection(context, { ...parsed, lotId });
+      }
+      return postLotCorrection(context, parsed);
+    }
+
     const quantity =
       parsed.movementType === 'count'
         ? parsed.quantity -
@@ -352,6 +469,18 @@ export const postManualMovement = (
           parsed.effectiveDate,
         )
       : null;
+
+    if (
+      lotTracked &&
+      quantity < 0 &&
+      (parsed.movementType === 'damage' ||
+        parsed.movementType === 'other_issue')
+    )
+      return postLotOutflow(context, parsed.skuId, parsed.movementType, {
+        quantity: -quantity,
+        reasonCode: parsed.reasonCode ?? null,
+        note: parsed.note ?? null,
+      });
 
     const value =
       quantity < 0

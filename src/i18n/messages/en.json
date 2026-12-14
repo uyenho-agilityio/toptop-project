@@ -632,7 +632,9 @@
     "stockNotEntered": "Opening stock not entered",
     "enterStock": "Enter stock",
     "beyondStock": "Sold {count} beyond stock, check the count",
-    "zeroStock": "Out of stock, check the count"
+    "zeroStock": "Out of stock, check the count",
+    "viewLots": "Lots",
+    "adjustStock": "Adjust stock"
   },
   "Suppliers": {
     "title": "Suppliers",
@@ -879,11 +881,14 @@
       "effectiveDate": "The date cannot be in the future.",
       "save": "Could not save. Try again.",
       "lot": "Enter the lot and its expiry date.",
-      "lotManufacturedOn": "Manufacturing date must not be after the expiry date."
+      "lotManufacturedOn": "Manufacturing date must not be after the expiry date.",
+      "lotChoice": "Choose the lot."
     },
     "lotCode": "Lot code",
     "expiresOn": "Expiry date",
-    "manufacturedOn": "Manufacturing date"
+    "manufacturedOn": "Manufacturing date",
+    "lot": "Lot",
+    "newLot": "New lot"
   },
   "StockHistory": {
     "stock": "Stock: {value}",
@@ -1058,5 +1063,30 @@
     "dueSoon": "Due within 7 days",
     "overdue": "Overdue",
     "records": "{count, plural, one {# record} other {# records}}"
+  },
+  "ExpiryLots": {
+    "lotCode": "Lot code",
+    "expiresOn": "Expiry date",
+    "quantity": "Quantity",
+    "empty": "No lots yet",
+    "status": {
+      "label": "Status",
+      "expired": "Expired",
+      "expiring": "Expires soon",
+      "ok": "In date"
+    }
+  },
+  "ExpirySetting": {
+    "label": "Warn before expiry (days)",
+    "save": "Save",
+    "errors": {
+      "save": "Could not save the window. Try again."
+    }
+  },
+  "ExpiryNotice": {
+    "message": "{count, plural, one {# item has} other {# items have}} lots expiring within {days} days"
+  },
+  "ItemLots": {
+    "description": "Lots of this item: quantity and expiry date of each lot. Sold soonest-expiring first."
   }
 }

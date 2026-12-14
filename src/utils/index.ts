@@ -49,3 +49,5 @@ export * from './lot-code';
 export * from './payment-status';
 export * from './money-input';
 export * from './payables';
+export * from './lot-allocation';
+export * from './expiry-status';

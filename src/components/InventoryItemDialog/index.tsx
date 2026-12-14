@@ -1,5 +1,6 @@
 'use client';
 
+import { ExpiryLots } from '@/components/ExpiryLots';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { ReorderPoint } from '@/components/ReorderPoint';
@@ -50,6 +51,9 @@ export const InventoryItemDialog = ({
         )}
         {isOpen && item && (
           <ReorderPoint itemId={item.id} canChangeWindow={canChangeWindow} />
+        )}
+        {isOpen && item && item.trackingMode === 'lot' && (
+          <ExpiryLots skuId={item.id} />
         )}
       </DialogContent>
     </Dialog>

@@ -22,6 +22,34 @@ const mockPost = (response: Response) => {
   return fetchMock;
 };
 
+const LOT_ID = '11111111-1111-4111-8111-111111111111';
+const postCalls = (fetchMock: ReturnType<typeof vi.fn>) =>
+  fetchMock.mock.calls.filter(call => call[1]?.method === 'POST');
+const postedCallBody = (fetchMock: ReturnType<typeof vi.fn>) =>
+  JSON.parse(String(postCalls(fetchMock)[0][1].body));
+// Answers the lot list with `lots` and the movement post with 201.
+const mockPostWithLots = (lots: unknown[]) => {
+  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+    init?.method === 'POST'
+      ? new Response(null, { status: 201 })
+      : Response.json(lots),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
+const renderLotDialogFor = (props: { isCounted: boolean }) =>
+  renderWithIntl(
+    <StockEntryDialog
+      isOpen
+      skuId="sku-1"
+      isLotTracked
+      isCounted={props.isCounted}
+      onOpenChange={vi.fn()}
+      onSaved={vi.fn()}
+    />,
+  );
+
 const renderDialog = (onSaved = vi.fn()) =>
   renderWithIntl(
     <StockEntryDialog
@@ -33,6 +61,22 @@ const renderDialog = (onSaved = vi.fn()) =>
   );
 
 describe('StockEntryDialog', () => {
+  it('should start at opening stock or count when the item has no stock counted yet', () => {
+    renderWithIntl(
+      <StockEntryDialog
+        isOpen
+        skuId="sku-1"
+        isCounted={false}
+        onOpenChange={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole('combobox', { name: 'Movement' }),
+    ).toHaveTextContent('Opening stock or count');
+  });
+
   it('should ask for a note only when the reason is "Other"', async () => {
     const user = userEvent.setup();
     renderDialog();
@@ -168,5 +212,71 @@ describe('StockEntryDialog for a lot-tracked product', () => {
       quantity: 6,
       lot: { lotCode: 'LOT-N1', expiresOn: '2027-05-31' },
     });
+  });
+
+  it('should post a lot entered at a count as the new lot of the count', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockPostWithLots([]);
+    renderLotDialogFor({ isCounted: false });
+
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'Counted quantity' }),
+      '3',
+    );
+    await user.click(screen.getByRole('combobox', { name: 'Lot' }));
+    await user.click(screen.getByRole('option', { name: 'New lot' }));
+    await user.type(screen.getByLabelText('Lot code'), 'LOT-C1');
+    fireEvent.change(screen.getByLabelText('Expiry date'), {
+      target: { value: '2027-03-31' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(postCalls(fetchMock)).toHaveLength(1));
+    expect(postedCallBody(fetchMock)).toMatchObject({
+      movementType: 'count',
+      quantity: 3,
+      lot: { lotCode: 'LOT-C1', expiresOn: '2027-03-31' },
+    });
+  });
+
+  it('should post an adjustment with the lot the Admin picks', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockPostWithLots([
+      { id: LOT_ID, lotCode: 'LOT-A', expiresOn: '2027-06-30', quantity: 5 },
+    ]);
+    renderLotDialogFor({ isCounted: true });
+
+    await user.click(screen.getByRole('combobox', { name: 'Movement' }));
+    await user.click(screen.getByRole('option', { name: 'Adjustment' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '2');
+    await user.click(screen.getByRole('combobox', { name: 'Lot' }));
+    await user.click(screen.getByRole('option', { name: 'LOT-A' }));
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(screen.getByRole('option', { name: 'Found on recount' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(postCalls(fetchMock)).toHaveLength(1));
+    expect(postedCallBody(fetchMock)).toMatchObject({
+      movementType: 'adjustment',
+      quantity: 2,
+      lotId: LOT_ID,
+    });
+  });
+
+  it('should open at the movement it is given, such as an adjustment', () => {
+    renderWithIntl(
+      <StockEntryDialog
+        isOpen
+        skuId="sku-1"
+        isCounted
+        initialMovement="adjustment"
+        onOpenChange={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole('combobox', { name: 'Movement' }),
+    ).toHaveTextContent('Adjustment');
   });
 });

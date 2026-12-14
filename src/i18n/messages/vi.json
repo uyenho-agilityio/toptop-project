@@ -632,7 +632,9 @@
     "stockNotEntered": "Chưa nhập tồn đầu",
     "enterStock": "Nhập tồn",
     "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê",
-    "zeroStock": "Hết hàng, kiểm tra kiểm kê"
+    "zeroStock": "Hết hàng, kiểm tra kiểm kê",
+    "viewLots": "Lô",
+    "adjustStock": "Điều chỉnh tồn"
   },
   "Suppliers": {
     "title": "Nhà cung cấp",
@@ -879,11 +881,14 @@
       "effectiveDate": "Ngày không được ở tương lai.",
       "save": "Chưa lưu được. Thử lại.",
       "lot": "Nhập lô và hạn sử dụng.",
-      "lotManufacturedOn": "Ngày sản xuất không được sau hạn sử dụng."
+      "lotManufacturedOn": "Ngày sản xuất không được sau hạn sử dụng.",
+      "lotChoice": "Chọn lô."
     },
     "lotCode": "Mã lô",
     "expiresOn": "Hạn sử dụng",
-    "manufacturedOn": "Ngày sản xuất"
+    "manufacturedOn": "Ngày sản xuất",
+    "lot": "Lô",
+    "newLot": "Lô mới"
   },
   "StockHistory": {
     "stock": "Tồn: {value}",
@@ -1058,5 +1063,30 @@
     "dueSoon": "Đến hạn trong 7 ngày",
     "overdue": "Quá hạn",
     "records": "{count, plural, other {# phiếu}}"
+  },
+  "ExpiryLots": {
+    "lotCode": "Mã lô",
+    "expiresOn": "Hạn sử dụng",
+    "quantity": "Số lượng",
+    "empty": "Chưa có lô",
+    "status": {
+      "label": "Trạng thái",
+      "expired": "Đã hết hạn",
+      "expiring": "Sắp hết hạn",
+      "ok": "Còn hạn"
+    }
+  },
+  "ExpirySetting": {
+    "label": "Cảnh báo trước hạn (ngày)",
+    "save": "Lưu",
+    "errors": {
+      "save": "Không lưu được. Thử lại."
+    }
+  },
+  "ExpiryNotice": {
+    "message": "{count} sản phẩm có lô sắp hết hạn trong {days} ngày"
+  },
+  "ItemLots": {
+    "description": "Các lô của sản phẩm này: số lượng và hạn sử dụng. Bán lô sắp hết hạn trước."
   }
 }

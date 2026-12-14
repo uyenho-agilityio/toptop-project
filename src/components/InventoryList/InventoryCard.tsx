@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Card, Heading } from '@/components/commons';
+import { Button, Card, Heading } from '@/components/commons';
 import type { InventoryItemView } from '@/types';
 import { ItemActions } from './ItemActions';
 import {
@@ -20,6 +20,10 @@ type InventoryCardProps = {
   onEdit: (item: InventoryItemView) => void;
   onToggle: (item: InventoryItemView) => void;
   onEnterStock: (item: InventoryItemView) => void;
+  /** Opens the adjustment of a counted item (T-68). */
+  onAdjustStock: (item: InventoryItemView) => void;
+  /** Opens the read-only lots of a lot-tracked item (T-68). */
+  onViewLots: (item: InventoryItemView) => void;
 };
 
 // One item on a phone (below md): the same values as the table row, stacked with their
@@ -30,8 +34,11 @@ export const InventoryCard = ({
   onEdit,
   onToggle,
   onEnterStock,
+  onAdjustStock,
+  onViewLots,
 }: InventoryCardProps) => {
   const t = useTranslations('Inventory.columns');
+  const tInventory = useTranslations('Inventory');
   return (
     <Card size="sm" className="flex flex-col gap-md">
       <div className="flex flex-wrap items-start justify-between gap-sm">
@@ -61,13 +68,27 @@ export const InventoryCard = ({
         </dd>
         <dt className="text-muted-foreground">{t('stock')}</dt>
         <dd>
-          <ItemStock item={item} canEnter={canEdit} onEnter={onEnterStock} />
+          <ItemStock
+            item={item}
+            canEnter={canEdit}
+            onEnter={onEnterStock}
+            onAdjust={onAdjustStock}
+          />
         </dd>
         <dt className="text-muted-foreground">{t('reorderLevel')}</dt>
         <dd>
           <ItemReorderLevel item={item} />
         </dd>
       </dl>
+      {item.trackingMode === 'lot' && (
+        <Button
+          variant="secondary"
+          fill="outline"
+          onClick={() => onViewLots(item)}
+        >
+          {tInventory('viewLots')}
+        </Button>
+      )}
       {canEdit && (
         <ItemActions item={item} onEdit={onEdit} onToggle={onToggle} />
       )}

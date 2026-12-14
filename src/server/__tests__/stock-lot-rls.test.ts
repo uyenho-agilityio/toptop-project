@@ -91,7 +91,9 @@ describe('stock_lot: row-level security', () => {
   });
 
   it('should not let an Admin of one Business read the lots of another', async () => {
-    expect(await listLots(testDb.db, adminA, SKU_B)).toEqual([]);
+    await expect(listLots(testDb.db, adminA, SKU_B)).rejects.toThrow(
+      'Item not found',
+    );
     const seenByA = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx.select().from(stockLot),
     );
