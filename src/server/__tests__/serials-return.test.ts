@@ -207,8 +207,31 @@ describe('resolveReturn with serial units', () => {
     expect(sum(lines)).toBe(2);
   });
 
-  it('should refuse a unit still in stock, since it never left the shelf', async () => {
+  it('should link a unit still in stock when the order has units left to assign', async () => {
     await seedOrderAndReturn(1);
+
+    await settleReturn({
+      choice: 'sellable',
+      serials: ['860000000003'],
+    });
+
+    expect(await unitOf('860000000003')).toEqual({
+      status: 'returned_sellable',
+      orderLineId: ORDER_LINE_A,
+    });
+    const lines = await ledgerStock();
+    expect(lines.some(line => line.type === 'return_restock')).toBe(true);
+  });
+
+  it('should refuse a unit still in stock when the order has no units left to assign', async () => {
+    await seedOrderAndReturn(1);
+    await withBusiness(testDb.db, adminA, ctx =>
+      assignSerials(ctx, {
+        orderLineId: ORDER_LINE_A,
+        skuId: SKU_A,
+        serials: ['860000000001', '860000000002'],
+      }),
+    );
 
     const attempt = settleReturn({
       choice: 'sellable',
@@ -244,29 +267,6 @@ describe('resolveReturn with serial units', () => {
     });
     const lines = await ledgerStock();
     expect(lines.some(line => line.type === 'return_restock')).toBe(false);
-  });
-
-  it('should refuse a serial still in stock, even when the order has units to assign', async () => {
-    await seedOrderAndReturn(1);
-    await withBusiness(testDb.db, adminA, ctx =>
-      assignSerials(ctx, {
-        orderLineId: ORDER_LINE_A,
-        skuId: SKU_A,
-        serials: ['860000000001', '860000000002'],
-      }),
-    );
-
-    const attempt = settleReturn({
-      choice: 'sellable',
-      serials: ['860000000003'],
-    });
-
-    await expect(attempt).rejects.toThrow('serial_not_on_order');
-    // Nothing changed: the return is still awaiting.
-    expect(await unitOf('860000000003')).toEqual({
-      status: 'in_stock',
-      orderLineId: null,
-    });
   });
 
   it('should refuse a return whose serial count differs from the quantity', async () => {

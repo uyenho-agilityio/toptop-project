@@ -465,16 +465,39 @@ export const settleReturnSerials = async (
         inArray(stockSerial.serial, input.serials),
       ),
     );
-  const soldOnThisLine = input.serials.every(serial =>
-    units.some(
-      unit =>
-        unit.serial === serial &&
-        unit.skuId === input.skuId &&
-        unit.status === 'sold' &&
-        unit.orderLineId === input.orderLineId,
-    ),
+  // A unit sold on this line, or a unit still in stock when the line has units left to assign
+  // (the order never got its serials, design T-136 round 4).
+  const unitOfSerial = (serial: string) =>
+    units.find(unit => unit.serial === serial && unit.skuId === input.skuId);
+  const soldOnThisLine = (serial: string) =>
+    unitOfSerial(serial)?.status === 'sold' &&
+    unitOfSerial(serial)?.orderLineId === input.orderLineId;
+  const inStockSerials = input.serials.filter(
+    serial => unitOfSerial(serial)?.status === 'in_stock',
   );
-  if (!soldOnThisLine) throw new SerialError(409, 'serial_not_on_order');
+  const allowed = input.serials.every(
+    serial => soldOnThisLine(serial) || inStockSerials.includes(serial),
+  );
+  if (!allowed) throw new SerialError(409, 'serial_not_on_order');
+  if (inStockSerials.length > 0) {
+    const left = await unassignedUnitsOf(
+      context,
+      input.orderLineId,
+      input.skuId,
+    );
+    if (inStockSerials.length > left)
+      throw new SerialError(409, 'serial_not_on_order');
+    await context.tx
+      .update(stockSerial)
+      .set({ orderLineId: input.orderLineId, updatedAt: new Date() })
+      .where(
+        and(
+          eq(stockSerial.businessId, context.businessId),
+          eq(stockSerial.skuId, input.skuId),
+          inArray(stockSerial.serial, inStockSerials),
+        ),
+      );
+  }
 
   await context.tx
     .update(stockSerial)
