@@ -258,7 +258,8 @@ export const assignSerials = async (
         eq(stockSerial.businessId, context.businessId),
         inArray(stockSerial.serial, input.serials),
       ),
-    );
+    )
+    .for('update');
   const inStock = (serial: string) =>
     units.some(
       unit =>
@@ -484,7 +485,8 @@ export const settleReturnSerials = async (
         eq(stockSerial.businessId, context.businessId),
         inArray(stockSerial.serial, input.serials),
       ),
-    );
+    )
+    .for('update');
   // A unit sold on this line, or a unit still in stock when the line has units left to assign
   // (the order never got its serials, design T-136 round 4).
   const unitOfSerial = (serial: string) =>
