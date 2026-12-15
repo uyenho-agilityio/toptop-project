@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveStockReturn } from '@/services';
 import type { WaitingReturn } from '@/types';
-import { renderWithIntl } from '../../__tests__/intl';
-import { StockReturns } from '..';
+import { renderWithIntl } from '../__tests__/intl';
+import { StockReturns } from '.';
 
 const onePage = (total: number) => ({
   page: 1,
@@ -38,6 +38,7 @@ const row = (overrides: Partial<WaitingReturn>): WaitingReturn => ({
   quantity: 2,
   createdAt: '2026-12-01T02:00:00.000Z',
   isLongWait: false,
+  isSerial: false,
   ...overrides,
 });
 
@@ -107,6 +108,117 @@ describe('StockReturns', () => {
       choice: 'damaged',
       reasonCode: 'expired',
       note: undefined,
+      serials: [],
+    });
+  });
+
+  it('should show the waiting returns as a table on wide screens', () => {
+    renderWithIntl(
+      <StockReturns paging={onePage(1)} rows={[row({})]} canEdit={false} />,
+    );
+
+    expect(
+      screen.getByRole('columnheader', { name: 'Item' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('columnheader', { name: 'Order' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('columnheader', { name: 'Units' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('columnheader', { name: 'Waiting since' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should ask for the serials of a serial item only', () => {
+    const { unmount } = renderWithIntl(
+      <StockReturns
+        paging={onePage(1)}
+        rows={[row({ isSerial: true })]}
+        canEdit
+      />,
+    );
+    expect(screen.getByLabelText('Serials, one per unit')).toBeInTheDocument();
+    unmount();
+
+    renderWithIntl(
+      <StockReturns paging={onePage(1)} rows={[row({})]} canEdit />,
+    );
+    expect(
+      screen.queryByLabelText('Serials, one per unit'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should enable Sellable only when the serials match the units', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(
+      <StockReturns
+        paging={onePage(1)}
+        rows={[row({ isSerial: true, quantity: 2 })]}
+        canEdit
+      />,
+    );
+    const sellable = screen.getByRole('button', { name: 'Sellable' });
+    expect(sellable).toBeDisabled();
+
+    await user.type(
+      screen.getByLabelText('Serials, one per unit'),
+      'SN1{enter}SN1',
+    );
+    expect(sellable).toBeDisabled();
+
+    await user.clear(screen.getByLabelText('Serials, one per unit'));
+    await user.type(
+      screen.getByLabelText('Serials, one per unit'),
+      'SN1{enter}SN2',
+    );
+    expect(sellable).toBeEnabled();
+
+    await user.click(sellable);
+    expect(resolveStockReturn).toHaveBeenCalledWith('return-1', {
+      choice: 'sellable',
+      serials: ['SN1', 'SN2'],
+    });
+  });
+
+  it('should send the serials with a Damaged choice', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(
+      <StockReturns
+        paging={onePage(1)}
+        rows={[row({ isSerial: true, quantity: 1 })]}
+        canEdit
+      />,
+    );
+
+    await user.type(screen.getByLabelText('Serials, one per unit'), 'SN9');
+    await user.click(screen.getByRole('button', { name: 'Damaged' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(resolveStockReturn).toHaveBeenCalledWith(
+      'return-1',
+      expect.objectContaining({ choice: 'damaged', serials: ['SN9'] }),
+    );
+  });
+
+  it('should mark Not received without serials', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(
+      <StockReturns
+        paging={onePage(1)}
+        rows={[row({ isSerial: true, quantity: 2 })]}
+        canEdit
+      />,
+    );
+
+    const notReceived = screen.getByRole('button', { name: 'Not received' });
+    expect(notReceived).toBeEnabled();
+    await user.click(notReceived);
+
+    expect(resolveStockReturn).toHaveBeenCalledWith('return-1', {
+      choice: 'not_received',
+      serials: [],
     });
   });
 

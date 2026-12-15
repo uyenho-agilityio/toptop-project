@@ -243,7 +243,7 @@ export const assignSerials = async (
       unit =>
         unit.serial === serial &&
         unit.skuId === input.skuId &&
-        unit.status === 'in_stock',
+        (unit.status === 'in_stock' || unit.status === 'returned_sellable'),
     );
   if (!input.serials.every(inStock))
     throw new SerialError(409, 'serial_not_in_stock');

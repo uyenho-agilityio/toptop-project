@@ -298,6 +298,47 @@ describe('assignSerials', () => {
 
     await expect(attempt).rejects.toThrow('serial_not_in_stock');
   });
+
+  it('should link a serial that came back to stock as sellable', async () => {
+    await asSuperuser(async () => {
+      await testDb.db
+        .update(stockSerial)
+        .set({ status: 'returned_sellable' })
+        .where(eq(stockSerial.serial, '860000000002'));
+    });
+
+    await withBusiness(testDb.db, adminA, ctx =>
+      assignSerials(ctx, {
+        orderLineId: ORDER_LINE_A,
+        skuId: SKU_A,
+        serials: ['860000000002'],
+      }),
+    );
+
+    expect(await unitStatus('860000000002')).toEqual({
+      status: 'sold',
+      orderLineId: ORDER_LINE_A,
+    });
+  });
+
+  it('should refuse a serial that came back damaged', async () => {
+    await asSuperuser(async () => {
+      await testDb.db
+        .update(stockSerial)
+        .set({ status: 'returned_damaged' })
+        .where(eq(stockSerial.serial, '860000000002'));
+    });
+
+    const attempt = withBusiness(testDb.db, adminA, ctx =>
+      assignSerials(ctx, {
+        orderLineId: ORDER_LINE_A,
+        skuId: SKU_A,
+        serials: ['860000000002'],
+      }),
+    );
+
+    await expect(attempt).rejects.toThrow('serial_not_in_stock');
+  });
 });
 
 describe('lookupSerial', () => {

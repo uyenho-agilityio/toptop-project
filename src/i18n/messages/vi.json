@@ -961,7 +961,12 @@
     "note": "Ghi chú",
     "confirm": "Xác nhận",
     "cancel": "Hủy",
-    "loadError": "Không cập nhật được. Thử lại."
+    "loadError": "Không cập nhật được. Thử lại.",
+    "actions": "Thao tác",
+    "serialsLabel": "Serial, mỗi máy một dòng",
+    "serialsEntered": "Đã nhập: {count} / {max}",
+    "serialsInvalid": "Nhập {max} serial, chỉ gồm chữ, số hoặc dấu gạch ngang, không trùng.",
+    "serialsRequired": "Nhập serial của các máy hoàn để chọn Còn bán được hoặc Hỏng."
   },
   "LotSplit": {
     "title": "Tách tồn kho thành lô",

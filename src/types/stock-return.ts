@@ -15,4 +15,6 @@ export type WaitingReturn = {
   createdAt: string;
   /** More than RETURN_WAIT_DAYS days since the return was recorded (P-STK-2). */
   isLongWait: boolean;
+  /** A serial-tracked item: the Admin enters the exact serials of the returned units (T-136). */
+  isSerial: boolean;
 };

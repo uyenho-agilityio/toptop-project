@@ -961,7 +961,12 @@
     "note": "Note",
     "confirm": "Confirm",
     "cancel": "Cancel",
-    "loadError": "Could not update the return. Try again."
+    "loadError": "Could not update the return. Try again.",
+    "actions": "Action",
+    "serialsLabel": "Serials, one per unit",
+    "serialsEntered": "Entered: {count} of {max}",
+    "serialsInvalid": "{max, plural, one {Enter # serial} other {Enter # serials}}, each a letter, digit or dash, with no repeats.",
+    "serialsRequired": "Enter the serials of the returned units to choose Sellable or Damaged."
   },
   "LotSplit": {
     "title": "Split stock into lots",

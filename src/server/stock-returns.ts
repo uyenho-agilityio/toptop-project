@@ -19,7 +19,7 @@ import {
 } from './database/tables';
 import { canOpenModule, isAdmin } from './module-access';
 import { addStockValue, valueOfReturnedUnits } from './stock-movements';
-import { SerialError, settleReturnSerials } from './serials';
+import { SerialError, serialSkuIdsIn, settleReturnSerials } from './serials';
 
 // Returns awaiting receipt (T-73, spec m3-inventory Q-STK-5, P-STK-2). Sellable posts a
 // return line that adds the units back; Damaged and Not received add nothing. Every
@@ -129,6 +129,10 @@ export const listWaitingReturns = (
       .offset((paging.page - 1) * paging.pageSize);
 
     const now = new Date();
+    const serialSkus = await serialSkuIdsIn(
+      context,
+      rows.map(row => row.skuId),
+    );
     const returns = rows.map(row => ({
       id: row.id,
       skuId: row.skuId,
@@ -137,6 +141,7 @@ export const listWaitingReturns = (
       quantity: row.quantity,
       createdAt: row.createdAt.toISOString(),
       isLongWait: isWaitingTooLong(row.createdAt, now),
+      isSerial: serialSkus.has(row.skuId),
     }));
     return { returns, paging };
   });
