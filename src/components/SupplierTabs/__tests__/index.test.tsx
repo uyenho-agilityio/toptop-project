@@ -30,4 +30,17 @@ describe('SupplierTabs', () => {
       'aria-current',
     );
   });
+
+  it('should link to the analysis as a third tab and mark it as the current page', () => {
+    renderWithIntl(<SupplierTabs active="analysis" />);
+
+    expect(screen.getByRole('link', { name: 'Analysis' })).toHaveAttribute(
+      'href',
+      '/supplier?view=analysis',
+    );
+    expect(screen.getByRole('link', { name: 'Analysis' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
 });

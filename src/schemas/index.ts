@@ -27,3 +27,4 @@ export * from './purchase-receipt';
 export * from './expiry-setting';
 export * from './inventory-overview';
 export * from './inventory-report';
+export * from './supplier-analysis';

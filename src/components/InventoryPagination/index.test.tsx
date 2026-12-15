@@ -81,3 +81,28 @@ describe('InventoryPagination', () => {
     );
   });
 });
+
+describe('InventoryPagination with its own paging keys', () => {
+  it('should page and size the list with the keys it is given, keeping the other params', async () => {
+    renderWithIntl(
+      <InventoryPagination
+        paging={paging()}
+        pageParam="latestPage"
+        pageSizeParam="latestPageSize"
+      />,
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'Next page' }).getAttribute('href'),
+    ).toBe('/inventory?q=ao&view=items&page=2&latestPage=3');
+
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Rows per page' }),
+    );
+    await userEvent.click(screen.getByRole('option', { name: '20' }));
+
+    expect(pushMock).toHaveBeenCalledWith(
+      '/inventory?q=ao&view=items&page=2&latestPageSize=20',
+    );
+  });
+});

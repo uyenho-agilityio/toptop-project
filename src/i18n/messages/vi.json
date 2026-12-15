@@ -695,7 +695,8 @@
     },
     "tabs": {
       "suppliers": "Nhà cung cấp",
-      "purchases": "Đơn mua hàng"
+      "purchases": "Đơn mua hàng",
+      "analysis": "Phân tích"
     }
   },
   "ImportTemplates": {
@@ -1223,6 +1224,49 @@
       "out": "Mặt hàng đã kiểm đếm nhưng không còn tồn.",
       "age": "Hàng tồn đã nằm trong kho bao lâu. Hàng cũ hơn được tính là bán trước.",
       "movements": "Mọi thay đổi tồn kho, mới nhất trước. Lọc theo loại, ngày hoặc mặt hàng."
+    }
+  },
+  "SupplierAnalysis": {
+    "title": "Phân tích",
+    "period": "Kỳ: {range}",
+    "about": "Giải thích {name}",
+    "records": "{count, plural, other {# đơn}}",
+    "figures": {
+      "purchaseValue": "Tổng giá trị mua hàng",
+      "incoming": "Đang về",
+      "owed": "Còn nợ",
+      "dueSoon": "Đến hạn trong 7 ngày",
+      "overdue": "Quá hạn"
+    },
+    "explain": {
+      "purchaseValue": "Các đơn đã nhận trong kỳ, tính theo số lượng đã về nhân với đơn giá.",
+      "incoming": "Các đơn đang chờ giao trong kỳ, theo tổng đặt hàng. Chưa là tồn kho và chưa là nợ.",
+      "owed": "Số tiền còn nợ nhà cung cấp trên các đơn đã nhận, sau khi trừ đặt cọc và thanh toán. Là số hiện tại, không giới hạn theo kỳ.",
+      "dueSoon": "Các đơn còn nợ có hạn thanh toán trong 7 ngày tới hoặc ít hơn.",
+      "overdue": "Các đơn còn nợ đã quá hạn thanh toán."
+    },
+    "suppliers": "Theo nhà cung cấp",
+    "history": "Lịch sử giá",
+    "item": "Mặt hàng",
+    "noItem": "Chọn mặt hàng",
+    "chooseItem": "Chọn một mặt hàng để xem đơn giá đã nhận.",
+    "latest": "Đơn mua gần đây",
+    "noRows": "Không có dữ liệu trong kỳ này.",
+    "columns": {
+      "supplier": "Nhà cung cấp",
+      "value": "Giá trị mua",
+      "owed": "Còn nợ",
+      "lastOrder": "Đơn gần nhất",
+      "record": "Đơn",
+      "unitPrice": "Đơn giá",
+      "unit": "Đơn vị mua",
+      "status": "Trạng thái",
+      "total": "Tổng"
+    },
+    "status": {
+      "waiting": "Đang chờ giao",
+      "received": "Đã nhận",
+      "cancelled": "Đã hủy"
     }
   }
 }
