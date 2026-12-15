@@ -323,7 +323,7 @@ describe('receiveRecord', () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 
-  it('should refuse a serial item until T-136', async () => {
+  it('should refuse a serial item received without its serials (T-136)', async () => {
     await setTrackingMode('serial');
     const record = await createPurchaseRecord(testDb.db, adminA, oneLine());
     const [lineA] = await lineIdsOf(record.id);
@@ -335,7 +335,7 @@ describe('receiveRecord', () => {
         record.id,
         receiveAll([{ lineId: lineA, receivedQuantity: 10 }]),
       ),
-    ).rejects.toMatchObject({ status: 409 });
+    ).rejects.toMatchObject({ status: 400, message: 'serial_count_mismatch' });
   });
 
   it('should give the missing units the latest average when stock is negative (P-VAL-4)', async () => {
