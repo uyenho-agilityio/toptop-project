@@ -18,7 +18,13 @@ const LINE_ID = '7c1f5f0e-1d2a-4b8c-9e3f-000000000031';
 
 const input = {
   lines: [
-    { lineId: LINE_ID, receivedQuantity: 5, lotCode: null, expiryDate: null },
+    {
+      lineId: LINE_ID,
+      receivedQuantity: 5,
+      lotCode: null,
+      expiryDate: null,
+      serials: [],
+    },
   ],
 };
 

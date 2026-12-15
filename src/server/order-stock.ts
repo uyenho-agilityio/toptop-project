@@ -19,6 +19,7 @@ import {
   valueOutflow,
 } from './stock-movements';
 import { appToday, outflowPiecesIn, restockPiecesIn } from './lot-stock';
+import { releaseSerialsOf, serialSkuIdsIn } from './serials';
 
 // Stock from platform orders (T-73, spec m3-inventory Q-STK-3, Q-STK-5; design Q2, Q4).
 // Runs inside the caller's transaction: the import writes its lines and this posts the
@@ -201,6 +202,11 @@ export const applyOrderStock = async (
   if (linkedLines.length === 0) return;
 
   const locationId = await defaultLocationId(context);
+  // A serial item leaves stock only with its serials (T-136): its sales post at assignment, so
+  // the order does not deduct here.
+  const serialSkus = await serialSkuIdsIn(context, [
+    ...new Set([...componentsOf.values()].flat().map(c => c.skuId)),
+  ]);
   const posted = await postedUnitsByLine(
     context,
     allLines.map(line => line.orderLineId),
@@ -231,7 +237,7 @@ export const applyOrderStock = async (
         effectiveDate: orderDate(line.order.orderTime),
         createdBy: userId,
       };
-      if (movement.sale !== 0) {
+      if (movement.sale !== 0 && !serialSkus.has(movement.skuId)) {
         // Sold units leave the lots soonest to expire first (T-68), at the average cost (T-79).
         const pieces = await outflowPiecesIn(
           context,
@@ -255,7 +261,31 @@ export const applyOrderStock = async (
           await addStockValue(context, movement.skuId, value);
         }
       }
-      if (movement.cancelRestock > 0) {
+      if (movement.cancelRestock > 0 && serialSkus.has(movement.skuId)) {
+        // Cancelled serial units are in stock again and unlinked from the line (Q-STK-5).
+        const released = await releaseSerialsOf(
+          context,
+          line.orderLineId,
+          movement.skuId,
+          movement.cancelRestock,
+        );
+        if (released > 0) {
+          const value = await valueOfReturnedUnits(
+            context,
+            line.orderLineId,
+            movement.skuId,
+            released,
+          );
+          await tx.insert(stockMovement).values({
+            ...base,
+            movementType: 'cancel_restock',
+            quantity: released,
+            value,
+          });
+          await addStockValue(context, movement.skuId, value);
+        }
+      }
+      if (movement.cancelRestock > 0 && !serialSkus.has(movement.skuId)) {
         // Cancelled units go back to the lot they left from while it is in date (T-68), at
         // the cost they left at (P-VAL-1).
         const pieces = await restockPiecesIn(

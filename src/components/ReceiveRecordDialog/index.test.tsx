@@ -57,6 +57,16 @@ const lotRecord = {
   lines: record.lines.map(line => ({ ...line, trackingMode: 'lot' as const })),
 } as PurchaseRecordView;
 
+const serialRecord = {
+  ...record,
+  lines: record.lines.map(line => ({
+    ...line,
+    quantity: 2,
+    stockQuantity: 2,
+    trackingMode: 'serial' as const,
+  })),
+} as PurchaseRecordView;
+
 describe('ReceiveRecordForm', () => {
   it('should start each arrived quantity at the quantity ordered', () => {
     renderWithIntl(
@@ -97,6 +107,7 @@ describe('ReceiveRecordForm', () => {
           receivedQuantity: 8,
           lotCode: null,
           expiryDate: null,
+          serials: [],
         },
       ],
     });
@@ -129,6 +140,7 @@ describe('ReceiveRecordForm', () => {
           receivedQuantity: 10,
           lotCode: 'LOT-A1',
           expiryDate: '2027-06-30',
+          serials: [],
         },
       ],
     });
@@ -168,5 +180,64 @@ describe('ReceiveRecordForm', () => {
       screen.getByText('Check the quantities: whole numbers, 0 or more.'),
     ).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it('should send the serials typed and the range for a serial item (T-136)', async () => {
+    const fetchMock = mockFetch(Response.json({ id: RECORD_ID }));
+    renderWithIntl(
+      <ReceiveRecordForm
+        record={serialRecord}
+        onCancel={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    await userEvent.type(
+      screen.getByLabelText('Serials, one per unit'),
+      '860000000001',
+    );
+    await userEvent.type(
+      screen.getByLabelText('First serial in range'),
+      '860000000002',
+    );
+    await userEvent.type(
+      screen.getByLabelText('Last serial in range'),
+      '860000000002',
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm receipt' }),
+    );
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body).lines[0].serials).toEqual([
+      '860000000001',
+      '860000000002',
+    ]);
+  });
+
+  it('should refuse a serial range that is not digits before sending', async () => {
+    const fetchMock = mockFetch(Response.json({ id: RECORD_ID }));
+    renderWithIntl(
+      <ReceiveRecordForm
+        record={serialRecord}
+        onCancel={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    await userEvent.type(
+      screen.getByLabelText('First serial in range'),
+      'SN01',
+    );
+    await userEvent.type(screen.getByLabelText('Last serial in range'), 'SN02');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Confirm receipt' }),
+    );
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText(
+        'Check the serials: letters, digits or dashes; a range of digits with the same length; at most 1,000 serials at once.',
+      ),
+    ).toBeTruthy();
   });
 });

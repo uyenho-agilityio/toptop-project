@@ -15,6 +15,7 @@ export * from './listings';
 export * from './reorder';
 export * from './stock-movements';
 export * from './stock-returns';
+export * from './serials';
 export * from './lots';
 export * from './payables';
 export * from './expiry-setting';

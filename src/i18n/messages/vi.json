@@ -961,7 +961,12 @@
     "note": "Ghi chú",
     "confirm": "Xác nhận",
     "cancel": "Hủy",
-    "loadError": "Không cập nhật được. Thử lại."
+    "loadError": "Không cập nhật được. Thử lại.",
+    "actions": "Thao tác",
+    "serialsLabel": "Serial, mỗi máy một dòng",
+    "serialsEntered": "Đã nhập: {count} / {max}",
+    "serialsInvalid": "Nhập {max} serial, chỉ gồm chữ, số hoặc dấu gạch ngang, không trùng.",
+    "serialsRequired": "Nhập serial của các máy hoàn để chọn Còn bán được hoặc Hỏng."
   },
   "LotSplit": {
     "title": "Tách tồn kho thành lô",
@@ -1044,7 +1049,13 @@
       "failed": "Chưa xác nhận được việc nhận hàng. Thử lại.",
       "item": "Mặt hàng",
       "arrivedHeader": "Đã về",
-      "lotPlaceholder": "Tự tạo nếu để trống"
+      "lotPlaceholder": "Tự tạo nếu để trống",
+      "serialsLabel": "Serial, mỗi máy một cái",
+      "serialsPlaceholder": "Dán hoặc quét mỗi serial một dòng, hoặc dùng dãy bên dưới",
+      "rangeFirst": "Serial đầu của dãy",
+      "rangeLast": "Serial cuối của dãy",
+      "serialCount": "Đã nhập {count} serial trên {quantity} máy",
+      "serialInvalid": "Kiểm tra serial: chỉ chữ, số hoặc dấu gạch; dãy chỉ gồm số và cùng độ dài; tối đa 1.000 serial mỗi lần."
     },
     "payment": {
       "recordTitle": "Ghi thanh toán",
@@ -1269,5 +1280,33 @@
       "received": "Đã nhận",
       "cancelled": "Đã hủy"
     }
+  },
+  "WaitingSerials": {
+    "title": "Đơn chờ serial",
+    "summary": "{count} máy chưa có serial; kho chỉ trừ khi đã nhập đủ serial của từng máy",
+    "missing": "Còn thiếu: {count}",
+    "assign": "Nhập serial",
+    "serialsLabel": "Serial, mỗi máy một dòng",
+    "entered": "Đã nhập: {count} / {max}",
+    "invalid": "Nhập từ 1 đến {max} serial, chỉ gồm chữ, số hoặc dấu gạch ngang, không trùng.",
+    "save": "Lưu serial",
+    "failed": "Không lưu được serial. Kiểm tra lại và thử lại.",
+    "loadFailed": "Không tải được danh sách đơn chờ serial."
+  },
+  "SerialLookup": {
+    "label": "Serial hoặc IMEI",
+    "placeholder": "Gõ hoặc quét serial",
+    "search": "Tra cứu",
+    "notFound": "Không tìm thấy serial này trong Business",
+    "failed": "Tra cứu chưa thành công. Thử lại.",
+    "product": "Sản phẩm",
+    "receivedOn": "Nhập ngày",
+    "status": "Trạng thái",
+    "order": "Đơn đã bán",
+    "notSold": "Chưa bán",
+    "status_in_stock": "Còn hàng",
+    "status_sold": "Đã bán",
+    "status_returned_sellable": "Hàng trả, còn bán được",
+    "status_returned_damaged": "Hàng trả, hỏng"
   }
 }

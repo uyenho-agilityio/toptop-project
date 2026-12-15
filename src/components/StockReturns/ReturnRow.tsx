@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button, Select, Text, Textarea } from '@/components/commons';
@@ -8,6 +8,7 @@ import { RETURN_DAMAGE_REASONS } from '@/constants';
 import type { ResolveReturnInput } from '@/schemas';
 import { resolveStockReturn } from '@/services';
 import type { WaitingReturn } from '@/types';
+import { checkSerialEntry, parseSerialList } from '@/utils';
 
 type ReturnRowProps = {
   row: WaitingReturn;
@@ -17,8 +18,10 @@ type ReturnRowProps = {
 
 type DamageReason = (typeof RETURN_DAMAGE_REASONS)[number];
 
-// One return waiting for receipt, with the Admin's three choices (T-73, spec Q-STK-5).
-// The Damaged choice opens a reason from the list; a note is asked only for "Other".
+// One return waiting for receipt, as a table row (T-73, spec m3-inventory Q-STK-5). On a
+// phone the row stacks into a card (the table's cells become blocks below the md breakpoint).
+// The Admin's three choices sit in the last cell. A serial item asks for the exact serials of
+// the returned units first (T-136, Q-TRK-5); Sellable and Damaged need them, Not received does not.
 export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
   const t = useTranslations('StockReturns');
   const router = useRouter();
@@ -27,8 +30,16 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
     RETURN_DAMAGE_REASONS[0],
   );
   const [note, setNote] = useState('');
+  const [serialText, setSerialText] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [hasError, setHasError] = useState(false);
+
+  const serials = useMemo(
+    () => parseSerialList(serialText).serials,
+    [serialText],
+  );
+  const serialCheck = checkSerialEntry(serials, row.quantity);
+  const isSerialReady = !row.isSerial || serialCheck.ok;
 
   const save = useCallback(
     async (input: ResolveReturnInput) => {
@@ -46,12 +57,17 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
     [router, row.id],
   );
 
+  const handleSerialChange = useCallback(
+    (event: React.ChangeEvent<HTMLTextAreaElement>) =>
+      setSerialText(event.target.value),
+    [],
+  );
   const handleSellable = useCallback(
-    () => save({ choice: 'sellable' }),
-    [save],
+    () => save({ choice: 'sellable', serials }),
+    [save, serials],
   );
   const handleNotReceived = useCallback(
-    () => save({ choice: 'not_received' }),
+    () => save({ choice: 'not_received', serials: [] }),
     [save],
   );
   const handleOpenDamaged = useCallback(() => setIsDamagedOpen(true), []);
@@ -75,85 +91,126 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
         choice: 'damaged',
         reasonCode,
         note: note.trim() || undefined,
+        serials,
       }),
-    [save, reasonCode, note],
+    [save, reasonCode, note, serials],
   );
 
   const needsNote = reasonCode === 'other';
 
   return (
-    <li className="flex flex-col gap-sm border-b border-border py-sm">
-      <div className="flex flex-wrap justify-between gap-sm">
+    <tr className="flex flex-col gap-sm border-border border-b py-md md:table-row md:py-0">
+      <td className="block px-md py-sm md:table-cell md:px-lg md:py-md">
         <Text>{row.skuCode}</Text>
+      </td>
+      <td className="block px-md py-sm md:table-cell md:py-md">
         <Text>{row.platformOrderId}</Text>
+      </td>
+      <td className="block px-md py-sm tabular-nums md:table-cell md:py-md">
         <Text>{row.quantity}</Text>
+      </td>
+      <td className="block px-md py-sm md:table-cell md:py-md">
         <Text>{new Date(row.createdAt).toLocaleDateString()}</Text>
-        {row.isLongWait && <Text>{t('longWait')}</Text>}
-      </div>
+        {row.isLongWait && <Text variant="muted">{t('longWait')}</Text>}
+      </td>
 
       {canEdit && (
-        <div className="flex flex-wrap gap-sm">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isSaving}
-            onClick={handleSellable}
-          >
-            {t('sellable')}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isSaving}
-            onClick={handleOpenDamaged}
-          >
-            {t('damaged')}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={isSaving}
-            onClick={handleNotReceived}
-          >
-            {t('notReceived')}
-          </Button>
-        </div>
-      )}
+        <td className="block px-md py-sm md:table-cell md:px-lg md:py-md">
+          <div className="flex flex-col gap-sm">
+            {row.isSerial && (
+              <div className="flex flex-col gap-xs">
+                <label className="flex w-full flex-col gap-md text-md md:w-96">
+                  {t('serialsLabel')}
+                  <Textarea value={serialText} onChange={handleSerialChange} />
+                </label>
+                <Text variant="muted">
+                  {t('serialsEntered', {
+                    count: serials.length,
+                    max: row.quantity,
+                  })}
+                </Text>
+                {serialText.trim().length > 0 && !serialCheck.ok && (
+                  <Text variant="error">
+                    {t('serialsInvalid', { max: row.quantity })}
+                  </Text>
+                )}
+              </div>
+            )}
 
-      {canEdit && isDamagedOpen && (
-        <div className="flex flex-col gap-sm">
-          <div className="flex flex-col gap-md">
-            <Text>{t('reason')}</Text>
-            <Select
-              aria-label={t('reason')}
-              value={reasonCode}
-              onChange={handleReasonChange}
-              options={reasonOptions}
-              className="w-full sm:w-72"
-            />
-          </div>
-          {needsNote && (
-            <label className="flex w-full flex-col gap-md text-md sm:w-72">
-              {t('note')}
-              <Textarea value={note} onChange={handleNoteChange} />
-            </label>
-          )}
-          <div className="flex gap-sm">
-            <Button
-              size="sm"
-              disabled={isSaving}
-              onClick={handleConfirmDamaged}
-            >
-              {t('confirm')}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={handleCloseDamaged}>
-              {t('cancel')}
-            </Button>
-          </div>
-        </div>
-      )}
+            <div className="flex flex-wrap gap-sm">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={isSaving || !isSerialReady}
+                onClick={handleSellable}
+              >
+                {t('sellable')}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={isSaving || !isSerialReady}
+                onClick={handleOpenDamaged}
+              >
+                {t('damaged')}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={isSaving}
+                onClick={handleNotReceived}
+              >
+                {t('notReceived')}
+              </Button>
+            </div>
 
-      {hasError && <Text>{t('loadError')}</Text>}
-    </li>
+            {row.isSerial &&
+              !isSerialReady &&
+              serialText.trim().length === 0 && (
+                <Text variant="muted">{t('serialsRequired')}</Text>
+              )}
+
+            {isDamagedOpen && (
+              <div className="flex flex-col gap-sm">
+                <div className="flex flex-col gap-md">
+                  <Text>{t('reason')}</Text>
+                  <Select
+                    aria-label={t('reason')}
+                    value={reasonCode}
+                    onChange={handleReasonChange}
+                    options={reasonOptions}
+                    className="w-full sm:w-72"
+                  />
+                </div>
+                {needsNote && (
+                  <label className="flex w-full flex-col gap-md text-md sm:w-72">
+                    {t('note')}
+                    <Textarea value={note} onChange={handleNoteChange} />
+                  </label>
+                )}
+                <div className="flex gap-sm">
+                  <Button
+                    size="sm"
+                    disabled={isSaving}
+                    onClick={handleConfirmDamaged}
+                  >
+                    {t('confirm')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCloseDamaged}
+                  >
+                    {t('cancel')}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {hasError && <Text variant="error">{t('loadError')}</Text>}
+          </div>
+        </td>
+      )}
+    </tr>
   );
 };

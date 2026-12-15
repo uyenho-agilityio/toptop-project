@@ -1311,6 +1311,90 @@ export const stockReturn = pgTable(
   ],
 );
 
+// One unit of a serial-tracked item (T-136, spec m3-inventory Q-TRK-5). The serial (or IMEI)
+// is unique across the Business. Stock figures stay on the ledger; this row only records
+// where the unit is: received on a receipt line, sold on an order line, or returned.
+// The app role may read, insert, and update only the status and order-link columns.
+export const stockSerial = pgTable(
+  'stock_serial',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    skuId: uuid().notNull(),
+    serial: text().notNull(),
+    status: text().notNull().default('in_stock'),
+    receivedMovementId: uuid().notNull(),
+    receivedOn: date({ mode: 'string' }).notNull(),
+    orderLineId: uuid(),
+    soldOn: date({ mode: 'string' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.receivedMovementId],
+      foreignColumns: [stockMovement.businessId, stockMovement.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.orderLineId],
+      foreignColumns: [orderLine.businessId, orderLine.id],
+    }).onDelete('restrict'),
+    unique('stock_serial_business_id_id_key').on(table.businessId, table.id),
+    unique('stock_serial_business_serial_key').on(
+      table.businessId,
+      table.serial,
+    ),
+    check(
+      'stock_serial_status_check',
+      sql`${table.status} in ('in_stock', 'sold', 'returned_sellable', 'returned_damaged')`,
+    ),
+    check(
+      'stock_serial_serial_check',
+      sql`char_length(${table.serial}) between 1 and 40`,
+    ),
+    businessIsolation('stock_serial_business_isolation'),
+  ],
+);
+
+// The order lines a serial was linked to before it was assigned again (T-136, spec m3-inventory
+// Q-TRK-5). A returned unit keeps its last order; assigning it to another order adds one row here,
+// so the earlier order keeps its history. Append-only (no update or delete policy). Tenant table: RLS by Business.
+export const stockSerialHistory = pgTable(
+  'stock_serial_history',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    stockSerialId: uuid().notNull(),
+    fromOrderLineId: uuid().notNull(),
+    toOrderLineId: uuid().notNull(),
+    movedAt: createdAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.stockSerialId],
+      foreignColumns: [stockSerial.businessId, stockSerial.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.fromOrderLineId],
+      foreignColumns: [orderLine.businessId, orderLine.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.toOrderLineId],
+      foreignColumns: [orderLine.businessId, orderLine.id],
+    }).onDelete('restrict'),
+    businessRead('stock_serial_history_business_read'),
+    businessInsert('stock_serial_history_business_insert'),
+  ],
+);
+
 // A purchase record of the Business (T-77, spec m3-suppliers, Q-PUR-1, Q-PAY-4). Waiting
 // records add no stock; a cancelled one is kept. Money is whole VND. Tenant table: RLS by
 // Business.

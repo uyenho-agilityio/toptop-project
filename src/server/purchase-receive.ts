@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { APP_TIME_ZONE, PURCHASE_RECORD_RECORD_TYPE } from '@/constants';
 import type { ReceiveRecordInput } from '@/schemas';
 import type { BusinessScope, PurchaseRecordView } from '@/types';
-import { priceUnits } from '@/utils';
+import { checkSerialEntry, priceUnits } from '@/utils';
 import { recordChange } from './change-log';
 import {
   withBusiness,
@@ -20,6 +20,7 @@ import {
 import { assertAdmin } from './module-access';
 import { PurchaseRecordError, readRecord } from './purchase-records';
 import { insertLine, receiveIntoLot, stockIn } from './stock-movements';
+import { recordReceivedSerials, serialsHeldIn } from './serials';
 
 // Receiving a purchase record (T-79, spec m3-suppliers, Q-PUR-1, Q-PUR-2, Q-ANL-1, P-VAL-3,
 // P-VAL-4). Admin only. Confirming adds the stock and its value in one transaction. A
@@ -32,7 +33,8 @@ const NOT_FOUND = 'Purchase record not found';
 const NOT_WAITING = 'Only a waiting record can be received';
 const LINES_MISMATCH = 'Every line of the record must be given once';
 const EXPIRY_REQUIRED = 'A lot item needs an expiry date';
-const SERIAL_LATER = 'Serial items cannot be received yet';
+const SERIAL_TAKEN = 'serial_taken';
+const SERIALS_NOT_EXPECTED = 'serials_not_expected';
 
 // Today's calendar day in the app's time zone (YYYY-MM-DD), the day the stock takes effect.
 const todayIn = (moment: Date): string =>
@@ -85,14 +87,22 @@ const receiveLine = async (
     receivedQuantity: number;
     lotCode: string | null;
     expiryDate: string | null;
+    serials: string[];
   },
   receivedOn: string,
 ) => {
   const mode = await trackingModeOf(context, line.skuId);
-  if (input.receivedQuantity > 0 && mode === 'serial')
-    throw new PurchaseRecordError(409, SERIAL_LATER);
-
   const stockQuantity = input.receivedQuantity * line.conversionFactor;
+  // A serial item takes one serial per unit (T-136): the count, the repeats and the serials
+  // already held in the Business are checked before anything is written.
+  if (mode === 'serial' && stockQuantity > 0) {
+    const entry = checkSerialEntry(input.serials, stockQuantity);
+    if (!entry.ok) throw new PurchaseRecordError(400, entry.reason);
+    const held = await serialsHeldIn(context, input.serials);
+    if (held.length > 0) throw new PurchaseRecordError(409, SERIAL_TAKEN);
+  } else if (input.serials.length > 0) {
+    throw new PurchaseRecordError(400, SERIALS_NOT_EXPECTED);
+  }
   const value = input.receivedQuantity * line.unitPrice;
   let lotId: string | null = null;
   if (stockQuantity > 0 && mode === 'lot') {
@@ -129,7 +139,7 @@ const receiveLine = async (
         : 0;
     const valueOfEntry = value - costOfShortfall + costOfUnpriced;
 
-    await insertLine(context, {
+    const receipt = await insertLine(context, {
       skuId: line.skuId,
       quantity: stockQuantity,
       movementType: 'receipt',
@@ -140,6 +150,13 @@ const receiveLine = async (
       lotId,
       value: valueOfEntry,
     });
+    if (mode === 'serial')
+      await recordReceivedSerials(context, {
+        skuId: line.skuId,
+        receivedMovementId: receipt.id,
+        receivedOn,
+        serials: input.serials,
+      });
     await context.tx
       .update(sku)
       .set({

@@ -961,7 +961,12 @@
     "note": "Note",
     "confirm": "Confirm",
     "cancel": "Cancel",
-    "loadError": "Could not update the return. Try again."
+    "loadError": "Could not update the return. Try again.",
+    "actions": "Action",
+    "serialsLabel": "Serials, one per unit",
+    "serialsEntered": "Entered: {count} of {max}",
+    "serialsInvalid": "{max, plural, one {Enter # serial} other {Enter # serials}}, each a letter, digit or dash, with no repeats.",
+    "serialsRequired": "Enter the serials of the returned units to choose Sellable or Damaged."
   },
   "LotSplit": {
     "title": "Split stock into lots",
@@ -1044,7 +1049,13 @@
       "failed": "The receipt could not be confirmed. Try again.",
       "item": "Item",
       "arrivedHeader": "Arrived",
-      "lotPlaceholder": "Auto if blank"
+      "lotPlaceholder": "Auto if blank",
+      "serialsLabel": "Serials, one per unit",
+      "serialsPlaceholder": "Paste or scan one serial per line, or use a range below",
+      "rangeFirst": "First serial in range",
+      "rangeLast": "Last serial in range",
+      "serialCount": "Serials entered: {count} of {quantity}",
+      "serialInvalid": "Check the serials: letters, digits or dashes; a range of digits with the same length; at most 1,000 serials at once."
     },
     "payment": {
       "recordTitle": "Record payment",
@@ -1269,5 +1280,33 @@
       "received": "Received",
       "cancelled": "Cancelled"
     }
+  },
+  "WaitingSerials": {
+    "title": "Orders waiting for serials",
+    "summary": "{count, plural, one {# unit} other {# units}} waiting for serials; stock deducts once each serial is entered",
+    "missing": "Missing: {count}",
+    "assign": "Enter serials",
+    "serialsLabel": "Serials, one per unit",
+    "entered": "Entered: {count} of {max}",
+    "invalid": "Enter between 1 and {max} serials, each a letter, digit or dash, with no repeats.",
+    "save": "Save serials",
+    "failed": "Could not save the serials. Check them and try again.",
+    "loadFailed": "Could not load the orders waiting for serials."
+  },
+  "SerialLookup": {
+    "label": "Serial or IMEI",
+    "placeholder": "Type or scan a serial",
+    "search": "Look up",
+    "notFound": "Serial not found in this Business",
+    "failed": "The lookup did not go through. Try again.",
+    "product": "Product",
+    "receivedOn": "Received on",
+    "status": "Status",
+    "order": "Sold on order",
+    "notSold": "Not sold yet",
+    "status_in_stock": "In stock",
+    "status_sold": "Sold",
+    "status_returned_sellable": "Returned, sellable",
+    "status_returned_damaged": "Returned, damaged"
   }
 }
