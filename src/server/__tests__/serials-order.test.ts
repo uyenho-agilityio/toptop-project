@@ -18,6 +18,7 @@ import {
   stockLocation,
   stockMovement,
   stockSerial,
+  stockSerialHistory,
 } from '../database/tables';
 import { applyOrderStock } from '../order-stock';
 import {
@@ -46,6 +47,7 @@ const LOCATION_A = '00000000-0000-4000-8000-0000000000d1';
 const RECEIPT_A = '00000000-0000-4000-8000-0000000000f1';
 const SALES_ORDER_A = '00000000-0000-4000-8000-0000000000c1';
 const ORDER_LINE_A = '00000000-0000-4000-8000-0000000000c2';
+const ORDER_LINE_B = '00000000-0000-4000-8000-0000000000c4';
 const LISTING_A = '00000000-0000-4000-8000-0000000000c3';
 
 const asSuperuser = async <T>(read: () => Promise<T>): Promise<T> => {
@@ -319,6 +321,63 @@ describe('assignSerials', () => {
       status: 'sold',
       orderLineId: ORDER_LINE_A,
     });
+  });
+
+  it('should keep the earlier order of a returned serial in its history when it is assigned again', async () => {
+    await asSuperuser(async () => {
+      await testDb.db
+        .update(stockSerial)
+        .set({
+          status: 'returned_sellable',
+          orderLineId: ORDER_LINE_A,
+        })
+        .where(eq(stockSerial.serial, '860000000002'));
+      await testDb.db.insert(orderLine).values({
+        id: ORDER_LINE_B,
+        businessId: 'biz-a',
+        salesOrderId: SALES_ORDER_A,
+        lineNo: 2,
+        sku: 'PLAT-1',
+        quantity: 1,
+        unitPrice: 4000000,
+        sourceCode: 'manual_entry',
+      });
+    });
+
+    await withBusiness(testDb.db, adminA, ctx =>
+      assignSerials(ctx, {
+        orderLineId: ORDER_LINE_B,
+        skuId: SKU_A,
+        serials: ['860000000002'],
+      }),
+    );
+
+    const history = await asSuperuser(() =>
+      testDb.db
+        .select({
+          fromOrderLineId: stockSerialHistory.fromOrderLineId,
+          toOrderLineId: stockSerialHistory.toOrderLineId,
+        })
+        .from(stockSerialHistory),
+    );
+    expect(history).toEqual([
+      { fromOrderLineId: ORDER_LINE_A, toOrderLineId: ORDER_LINE_B },
+    ]);
+  });
+
+  it('should not write history for a serial taken straight from stock', async () => {
+    await withBusiness(testDb.db, adminA, ctx =>
+      assignSerials(ctx, {
+        orderLineId: ORDER_LINE_A,
+        skuId: SKU_A,
+        serials: ['860000000001'],
+      }),
+    );
+
+    const history = await asSuperuser(() =>
+      testDb.db.select().from(stockSerialHistory),
+    );
+    expect(history).toEqual([]);
   });
 
   it('should refuse a serial that came back damaged', async () => {

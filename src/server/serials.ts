@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, gte, inArray, ne, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import {
   APP_TIME_ZONE,
   LISTING_STATUS_LINKED,
@@ -18,6 +18,7 @@ import {
   listingComponent,
   orderLine,
   product,
+  stockSerialHistory,
   salesOrder,
   sku,
   stockMovement,
@@ -247,6 +248,29 @@ export const assignSerials = async (
     );
   if (!input.serials.every(inStock))
     throw new SerialError(409, 'serial_not_in_stock');
+
+  // A returned unit still carries its last order: keep that order in the history before the
+  // link moves to this one (T-136, spec m3-inventory Q-TRK-5).
+  const previous = await context.tx
+    .select({ id: stockSerial.id, orderLineId: stockSerial.orderLineId })
+    .from(stockSerial)
+    .where(
+      and(
+        eq(stockSerial.businessId, context.businessId),
+        eq(stockSerial.skuId, input.skuId),
+        inArray(stockSerial.serial, input.serials),
+        isNotNull(stockSerial.orderLineId),
+      ),
+    );
+  if (previous.length > 0)
+    await context.tx.insert(stockSerialHistory).values(
+      previous.map(unit => ({
+        businessId: context.businessId,
+        stockSerialId: unit.id,
+        fromOrderLineId: unit.orderLineId as string,
+        toOrderLineId: input.orderLineId,
+      })),
+    );
 
   const effectiveDate = todayIn();
   const locationId = await defaultLocationId(context);

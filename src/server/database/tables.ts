@@ -1362,6 +1362,39 @@ export const stockSerial = pgTable(
   ],
 );
 
+// The order lines a serial was linked to before it was assigned again (T-136, spec m3-inventory
+// Q-TRK-5). A returned unit keeps its last order; assigning it to another order adds one row here,
+// so the earlier order keeps its history. Append-only (no update or delete policy). Tenant table: RLS by Business.
+export const stockSerialHistory = pgTable(
+  'stock_serial_history',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    stockSerialId: uuid().notNull(),
+    fromOrderLineId: uuid().notNull(),
+    toOrderLineId: uuid().notNull(),
+    movedAt: createdAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.stockSerialId],
+      foreignColumns: [stockSerial.businessId, stockSerial.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.fromOrderLineId],
+      foreignColumns: [orderLine.businessId, orderLine.id],
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.businessId, table.toOrderLineId],
+      foreignColumns: [orderLine.businessId, orderLine.id],
+    }).onDelete('restrict'),
+    businessRead('stock_serial_history_business_read'),
+    businessInsert('stock_serial_history_business_insert'),
+  ],
+);
+
 // A purchase record of the Business (T-77, spec m3-suppliers, Q-PUR-1, Q-PAY-4). Waiting
 // records add no stock; a cancelled one is kept. Money is whole VND. Tenant table: RLS by
 // Business.
