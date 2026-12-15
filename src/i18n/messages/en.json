@@ -518,7 +518,8 @@
       "tiktok_shop_orders": "TikTok Shop orders",
       "tiktok_shop_income": "TikTok Shop settlement (income)",
       "tiktok_shop_unsettled": "TikTok Shop unsettled orders",
-      "tiktok_shop_affiliate": "TikTok Shop affiliate orders"
+      "tiktok_shop_affiliate": "TikTok Shop affiliate orders",
+      "tiktok_shop_products": "TikTok Shop product file"
     },
     "counts": "{total} rows: {new} new, {updated} updated, {unchanged} unchanged",
     "previous": "Previous",

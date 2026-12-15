@@ -176,6 +176,7 @@ export const ImportPreviewDialog = ({
             </div>
           )}
           {preview &&
+            (preview.settlementRows ?? preview.rows).length > 0 &&
             preview.counts.total >
               (preview.settlementRows ?? preview.rows).length && (
               <Text size="sm" variant="muted">

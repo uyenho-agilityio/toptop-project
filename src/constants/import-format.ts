@@ -14,6 +14,8 @@ export type FileFormat = {
   descriptionRow: boolean;
   /** The line of the header, counted from 1; the lines above it are not data. Default 1. */
   headerRow?: number;
+  /** Lines under the header that are not data, when more than the one description line. */
+  skipLines?: number;
   columns: readonly FormatColumn[];
 };
 
@@ -171,6 +173,29 @@ export const TIKTOK_AFFILIATE_FORMAT: FileFormat = {
     { name: 'Thời gian giao hàng', required: false },
     { name: 'Thời gian hoa hồng đã thanh toán', required: false },
     { name: 'Platform', required: false },
+  ],
+};
+
+// TikTok Shop product batch-edit file (T-135, spec m3-catalog, Q-MAP-1, Q-MAP-5). The
+// English header is on line 1; lines 2 to 5 are the platform's own rows (a technical
+// row, the Vietnamese header, the required markers and the hints), so data starts on
+// line 6. Only the required columns identify a row; price and stock are kept, never used.
+export const TIKTOK_PRODUCTS_FORMAT: FileFormat = {
+  code: 'tiktok_shop_products',
+  platform: 'tiktok_shop',
+  descriptionRow: false,
+  headerRow: 1,
+  skipLines: 4,
+  columns: [
+    { name: 'product_id', required: true },
+    { name: 'category', required: false },
+    { name: 'product_name', required: true },
+    { name: 'product_status', required: false },
+    { name: 'sku_id', required: true },
+    { name: 'variation_name', required: false },
+    { name: 'variation_value', required: false },
+    { name: 'price', required: false },
+    { name: 'seller_sku', required: false },
   ],
 };
 

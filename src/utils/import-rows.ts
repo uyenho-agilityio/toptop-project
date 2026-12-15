@@ -30,7 +30,8 @@ export const readImportRows = (text: string, format: FileFormat): ReadRows => {
     return { ok: false, errors: [IMPORT_FILE_ERRORS.missingColumns], missing };
   }
 
-  const lastBeforeData = headerRow + (format.descriptionRow ? 1 : 0);
+  const lastBeforeData =
+    headerRow + (format.skipLines ?? (format.descriptionRow ? 1 : 0));
   const rows: ImportFileRow[] = [];
   cells.forEach((line, index) => {
     const number = index + 1;
