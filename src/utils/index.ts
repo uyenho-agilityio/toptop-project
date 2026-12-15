@@ -28,6 +28,7 @@ export * from './stock-cost';
 export * from './import-format';
 export * from './csv-rows';
 export * from './import-duplicates';
+export * from './import-products';
 export * from './import-rows';
 export * from './import-orders';
 export * from './import-buyer';

@@ -102,6 +102,26 @@ describe('importOrdersRoute', () => {
     });
   });
 
+  it('should detect a product file by its header and answer 201 with its counts', async () => {
+    const text = [
+      'product_id,category,product_name,product_status,sku_id,variation_name,variation_value,price,seller_sku',
+      'metric,,,,,,,,',
+      'Mã sản phẩm,,,,,,,,',
+      'Bắt buộc,,,,,,,,',
+      'Gợi ý,,,,,,,,',
+      'FAKE-P1,FAKE category,FAKE product,Trên kệ(1),FAKE-SKU-1,FAKE option,FAKE value,4500000,FAKE-CODE-1',
+    ].join('\n');
+    const response = await importOrdersRoute(
+      'user-a',
+      post({ ...bodyOf(shopA, text), fileName: 'products.csv' }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({
+      counts: { total: 1, new: 1, updated: 0, unchanged: 0 },
+    });
+  });
+
   it('should answer 400 when the body is not valid', async () => {
     const response = await importOrdersRoute(
       'user-a',

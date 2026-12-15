@@ -3,6 +3,7 @@ import 'server-only';
 import {
   TIKTOK_AFFILIATE_FORMAT,
   TIKTOK_INCOME_FORMAT,
+  TIKTOK_PRODUCTS_FORMAT,
   TIKTOK_UNSETTLED_FORMAT,
 } from '@/constants';
 import { importOrdersInputSchema, type ImportOrdersParsed } from '@/schemas';
@@ -16,6 +17,10 @@ import {
   previewTiktokAffiliateImport,
 } from './import-affiliate';
 import { importTiktokIncome, previewTiktokIncomeImport } from './import-income';
+import {
+  importTiktokProducts,
+  previewTiktokProductsImport,
+} from './import-products';
 import {
   importTiktokUnsettled,
   previewTiktokUnsettledImport,
@@ -85,7 +90,7 @@ const readBody = async (
 // The kind of a file, read from its header: the settlement (income) and affiliate files
 // have their header on row 1, the unsettled-orders file on row 5; any other file is an
 // orders file.
-type FileKind = 'income' | 'unsettled' | 'affiliate' | 'orders';
+type FileKind = 'income' | 'unsettled' | 'affiliate' | 'products' | 'orders';
 
 const kindOf = (text: string): FileKind => {
   const rows = readCsvRows(text, detectDelimiter(text));
@@ -105,6 +110,11 @@ const kindOf = (text: string): FileKind => {
     TIKTOK_AFFILIATE_FORMAT.code
   )
     return 'affiliate';
+  if (
+    detectFileFormat(rows[0] ?? [], [TIKTOK_PRODUCTS_FORMAT])?.code ===
+    TIKTOK_PRODUCTS_FORMAT.code
+  )
+    return 'products';
   return 'orders';
 };
 
@@ -146,6 +156,11 @@ const previewFor = (
         ...result,
         rows: [],
       }));
+    case 'products':
+      return previewTiktokProductsImport(db, scope, body).then(result => ({
+        ...result,
+        rows: [],
+      }));
     case 'orders':
       return previewTiktokOrdersImport(db, scope, body);
   }
@@ -167,6 +182,8 @@ export const importOrdersRoute = (userId: string, request: Request) =>
           return importTiktokUnsettled(db, scope, read.body);
         case 'affiliate':
           return importTiktokAffiliate(db, scope, read.body);
+        case 'products':
+          return importTiktokProducts(db, scope, read.body);
         case 'orders':
           return importTiktokOrders(db, scope, read.body);
       }

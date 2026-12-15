@@ -54,6 +54,8 @@ export const IMPORT_INCOME_FILE_KIND = 'tiktok_shop_income';
 export const IMPORT_UNSETTLED_FILE_KIND = 'tiktok_shop_unsettled';
 // What an affiliate orders import writes: its batch kind and the commission rows it keeps.
 export const IMPORT_AFFILIATE_FILE_KIND = 'tiktok_shop_affiliate';
+// What a platform product file import writes: its batch kind (T-135, Q-MAP-3).
+export const IMPORT_PRODUCTS_FILE_KIND = 'tiktok_shop_products';
 export const IMPORT_SOURCE_CODE = 'import_file';
 export const IMPORT_ACTION = 'import.completed';
 
@@ -69,6 +71,7 @@ export const IMPORT_FILE_KINDS = [
   IMPORT_INCOME_FILE_KIND,
   IMPORT_UNSETTLED_FILE_KIND,
   IMPORT_AFFILIATE_FILE_KIND,
+  IMPORT_PRODUCTS_FILE_KIND,
 ] as const;
 export type ImportFileKind = (typeof IMPORT_FILE_KINDS)[number];
 

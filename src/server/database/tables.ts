@@ -560,7 +560,7 @@ export const importBatch = pgTable(
     check('import_batch_status_check', sql`${table.status} in ('completed')`),
     check(
       'import_batch_file_kind_check',
-      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income', 'tiktok_shop_unsettled', 'tiktok_shop_affiliate')`,
+      sql`${table.fileKind} in ('tiktok_shop_orders', 'tiktok_shop_income', 'tiktok_shop_unsettled', 'tiktok_shop_affiliate', 'tiktok_shop_products')`,
     ),
     businessIsolation('import_batch_business_isolation'),
   ],
@@ -1051,6 +1051,8 @@ export const listing = pgTable(
     name: text().notNull(),
     variation: text(),
     status: text().notNull().default('pending'),
+    // The product file's whole row (T-135): price and platform status are read from it; never stock or cost.
+    raw: jsonb(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
