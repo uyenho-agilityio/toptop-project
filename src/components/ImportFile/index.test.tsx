@@ -306,6 +306,39 @@ describe('ImportFile: previewing and importing the file', () => {
     expect(JSON.parse(init.body)).toMatchObject({ confirmShop: true });
   });
 
+  it('should not say how many lines are shown when the preview lists no lines', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        Response.json(
+          {
+            counts: {
+              total: 2,
+              new: 2,
+              updated: 0,
+              unchanged: 0,
+              notInFile: 0,
+            },
+            rows: [],
+          },
+          { status: 200 },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+
+    await user.click(previewButton());
+
+    expect(
+      await screen.findByText(
+        'This import saves 2 lines: 2 new, 0 updated, 0 unchanged, 0 not in this file.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Showing the first 0/)).not.toBeInTheDocument();
+  });
+
   it('should save nothing when the user cancels the preview', async () => {
     const fetchMock = vi
       .fn()
