@@ -10,7 +10,7 @@
 | --- | --- |
 | Q-STK-1 | Each Business has one stock pool. The database has a stock-location table with one default row per Business, hidden from the UI. |
 | Q-STK-2 | Stock is the sum of the **stock ledger** lines. The stock figure is never edited directly. |
-| Q-STK-3 | **An order deducts stock at once.** A platform product not yet confirmed deducts when it is confirmed. The Inventory tab warns "N items awaiting confirmation, M orders not yet deducted". |
+| Q-STK-3 | **An order deducts stock at once.** A platform product not yet confirmed deducts when it is confirmed. The Inventory tab warns "N items awaiting confirmation, M orders not yet deducted". Exception: a serial item deducts only when its serials are assigned (Q-TRK-5). Changed 2026-12-15. |
 | Q-STK-4 | **A stock count is a checkpoint.** Orders older than the checkpoint stay in history but do not change the counted figure. Orders not yet shipped at the count still deduct. Recounting creates a new checkpoint and an adjustment line. |
 | Q-STK-5 | Stock is added back only when a cancellation or return is finished and the goods are back. Cancelled before shipping: added back automatically. Cancelled or returned after shipping: goes to "Returns awaiting receipt"; the Admin chooses **Sellable** (added back), **Damaged** or **Not received** (not added). |
 | Q-STK-6 | There is no switch to turn automatic stock deduction off. |
@@ -19,7 +19,7 @@
 | Q-TRK-2 | Lots: expiry date required; lot code (generated if empty) and manufacturing date optional. |
 | Q-TRK-3 | Stock leaves the lot that expires soonest first. Expired lots are not deducted and do not count as sellable stock. Expiry warning 30 days before, changeable by the Admin. |
 | Q-TRK-4 | Turning on lot tracking when stock exists: the Admin must split the existing stock into lots first. |
-| Q-TRK-5 | Serials: entered on receipt (scan, paste a list, or enter a range); the count must match the quantity and no serial can repeat. An order deducts stock at once; its serials are "Not assigned". Assigning serials at packing is optional, with a count and reminder. A return picks the exact serials. Looking up one serial shows where it came from and which order sold it. |
+| Q-TRK-5 | Serials: entered on receipt (scan, paste a list, or enter a range); the count must match the quantity and no serial can repeat. A serial item cannot leave stock without its serials: an order for it deducts stock only once every unit has its serial assigned (at packing), dated the day of assignment. An order still waiting for serials does not deduct; the Inventory tab counts those units and warns. A return picks the exact serials. Looking up one serial shows where it came from and which order sold it. Changed 2026-12-15 (previously: an order deducted at once with serials "Not assigned"). |
 | Q-ROP-1 | Reorder point = average units sold per day × supplier lead time in days + safety stock. The average is over a number of recent days that the Admin chooses from a list (7, 14, 30, 60, 90), default 30, applied to the whole Business. The list and default are constants in `src/constants`. Cancelled orders are not counted; quantities are counted in inventory items. Lead time comes from the main supplier and can be overridden per product. Safety stock defaults to 0. |
 | Q-ROP-2 | When the Admin sets a **manual reorder level**, it replaces the calculated point, and the label "Set manually" shows. |
 | Q-ROP-3 | An "i" icon explains the formula. The formula sits in one module, so it can be changed per industry later. |
