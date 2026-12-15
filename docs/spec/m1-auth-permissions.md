@@ -70,7 +70,7 @@
 ### Users are view-only (T-15)
 
 - Add, edit, delete and import buttons are hidden or disabled for Users.
-- The API rejects every write from a User. The Plan's Testing section requires a permission-matrix test at API level (Vitest).
+- The API rejects every write from a User, except the serial assignment at packing (T-136, spec m3-inventory Q-TRK-5): a User with the inventory grant may link serials to an order line, because packing and warehouse staff do this daily. No other inventory write is opened to a User. The Plan's Testing section requires a permission-matrix test at API level (Vitest).
 - Users can still export CSV for granted modules (Plan, Roles).
 
 ### Tax tab hidden from Users (T-16)
