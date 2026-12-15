@@ -213,6 +213,26 @@ export const unassignedUnitsOf = async (
 // Links serials to an order line at packing (Q-TRK-5). Each serial must be in stock for this
 // item, and no more serials than the line has unassigned units. Each unit deducts one unit of
 // stock on the day of assignment, at the average cost.
+// The row ids of the given serials of one SKU in the Business. Updates then match rows by id
+// (and Business), not by serial text.
+const unitIdsOf = async (
+  context: Context,
+  skuId: string,
+  serials: readonly string[],
+) =>
+  (
+    await context.tx
+      .select({ id: stockSerial.id })
+      .from(stockSerial)
+      .where(
+        and(
+          eq(stockSerial.businessId, context.businessId),
+          eq(stockSerial.skuId, skuId),
+          inArray(stockSerial.serial, [...serials]),
+        ),
+      )
+  ).map(row => row.id);
+
 export const assignSerials = async (
   context: Context,
   input: { orderLineId: string; skuId: string; serials: string[] },
@@ -290,6 +310,7 @@ export const assignSerials = async (
     await addStockValue(context, input.skuId, value);
   }
 
+  const unitIds = await unitIdsOf(context, input.skuId, input.serials);
   await context.tx
     .update(stockSerial)
     .set({
@@ -301,8 +322,7 @@ export const assignSerials = async (
     .where(
       and(
         eq(stockSerial.businessId, context.businessId),
-        eq(stockSerial.skuId, input.skuId),
-        inArray(stockSerial.serial, input.serials),
+        inArray(stockSerial.id, unitIds),
       ),
     );
 };
@@ -487,18 +507,19 @@ export const settleReturnSerials = async (
     );
     if (inStockSerials.length > left)
       throw new SerialError(409, 'serial_not_on_order');
+    const linkIds = await unitIdsOf(context, input.skuId, inStockSerials);
     await context.tx
       .update(stockSerial)
       .set({ orderLineId: input.orderLineId, updatedAt: new Date() })
       .where(
         and(
           eq(stockSerial.businessId, context.businessId),
-          eq(stockSerial.skuId, input.skuId),
-          inArray(stockSerial.serial, inStockSerials),
+          inArray(stockSerial.id, linkIds),
         ),
       );
   }
 
+  const returnIds = await unitIdsOf(context, input.skuId, input.serials);
   await context.tx
     .update(stockSerial)
     .set({
@@ -509,8 +530,7 @@ export const settleReturnSerials = async (
     .where(
       and(
         eq(stockSerial.businessId, context.businessId),
-        eq(stockSerial.skuId, input.skuId),
-        inArray(stockSerial.serial, input.serials),
+        inArray(stockSerial.id, returnIds),
       ),
     );
 };
