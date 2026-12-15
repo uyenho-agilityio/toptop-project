@@ -182,3 +182,26 @@ describe('SupplierAnalysis', () => {
     expect(screen.queryByText('300,000 ₫')).not.toBeInTheDocument();
   });
 });
+
+describe('SupplierAnalysis figure explanations', () => {
+  it.each([
+    ['Incoming', /Waiting-for-delivery records in the period/],
+    ['Still owed', /What the Business still owes suppliers/],
+    ['Due within 7 days', /due date is 7 days away or less/],
+    ['Overdue', /past their due date/],
+  ])(
+    'should open the explanation of %s behind its "i" button',
+    async (label, explanation) => {
+      mockFetch(analysis);
+      renderWithIntl(<SupplierAnalysis />);
+
+      const button = await screen.findByRole('button', {
+        name: `About ${label}`,
+      });
+      expect(screen.queryByText(explanation)).not.toBeInTheDocument();
+
+      await userEvent.click(button);
+      expect(screen.getByText(explanation)).toBeInTheDocument();
+    },
+  );
+});
