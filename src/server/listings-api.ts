@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { z } from 'zod';
+import type { PageRequest, PlatformListingPage } from '@/types';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
@@ -11,7 +12,6 @@ import {
   ListingError,
 } from './listings';
 import { ModuleAccessError } from './module-access';
-import type { PlatformListingRow } from '@/types';
 
 // The platform link API (T-65). Each function runs for an account that has passed its
 // route's permission check; it resolves the caller's Business, runs the service and turns
@@ -42,9 +42,15 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
 export const loadPlatformListings = (
   userId: string,
   status: 'pending' | 'linked',
-): Promise<PlatformListingRow[]> =>
+  request: PageRequest,
+): Promise<PlatformListingPage> =>
   withDb(async db =>
-    listPlatformListings(db, await invitationScopeFor(db, userId), status),
+    listPlatformListings(
+      db,
+      await invitationScopeFor(db, userId),
+      status,
+      request,
+    ),
   );
 
 // Confirms pending products (Admin only). The body is the confirm input (Q-MAP-4, Q6).

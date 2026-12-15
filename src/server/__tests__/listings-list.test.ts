@@ -9,6 +9,8 @@ import { withBusiness } from '../database/scope';
 import { product, shop, sku } from '../database/tables';
 import { listPlatformListings, recordPlatformListings } from '../listings';
 
+const PAGE = { page: 1, pageSize: 15 };
+
 // The Platform products list (T-65, Q7): the products of a status, each with its items and
 // quantities. A "Linked" product shows the item it is linked to.
 
@@ -70,7 +72,12 @@ beforeEach(async () => {
 
 describe('listPlatformListings', () => {
   it('should list the linked products with the item and quantity they use', async () => {
-    const rows = await listPlatformListings(testDb.db, adminA, 'linked');
+    const { rows } = await listPlatformListings(
+      testDb.db,
+      adminA,
+      'linked',
+      PAGE,
+    );
 
     expect(rows).toEqual([
       {
@@ -85,7 +92,12 @@ describe('listPlatformListings', () => {
   });
 
   it('should list the pending products, which wait for the Admin to confirm them', async () => {
-    const rows = await listPlatformListings(testDb.db, adminA, 'pending');
+    const { rows } = await listPlatformListings(
+      testDb.db,
+      adminA,
+      'pending',
+      PAGE,
+    );
 
     expect(rows.map(row => [row.platformSkuId, row.status])).toEqual([
       ['PLATFORM-41', 'pending'],

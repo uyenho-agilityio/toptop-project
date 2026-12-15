@@ -1,8 +1,9 @@
 import 'server-only';
 
 import { z } from 'zod';
-import { resolveReturnInputSchema } from '@/schemas';
-import type { WaitingReturn } from '@/types';
+import { INVENTORY_PAGE_SIZE_DEFAULT } from '@/constants';
+import { reportPagingSchema, resolveReturnInputSchema } from '@/schemas';
+import type { PageRequest, WaitingReturnPage } from '@/types';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
@@ -37,13 +38,25 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
 };
 
 // The returns still waiting for receipt, for the page (Users read them, read-only).
-export const loadWaitingReturns = (userId: string): Promise<WaitingReturn[]> =>
+export const loadWaitingReturns = (
+  userId: string,
+  request: PageRequest,
+): Promise<WaitingReturnPage> =>
   withDb(async db =>
-    listWaitingReturns(db, await invitationScopeFor(db, userId)),
+    listWaitingReturns(db, await invitationScopeFor(db, userId), request),
   );
 
-export const listStockReturnsRoute = (userId: string) =>
-  answer(async () => json({ returns: await loadWaitingReturns(userId) }));
+// The page asked for in the URL (`page`, `pageSize`); a bad value gives the first page.
+export const listStockReturnsRoute = (userId: string, request: Request) =>
+  answer(async () => {
+    const parsed = reportPagingSchema.safeParse(
+      Object.fromEntries(new URL(request.url).searchParams),
+    );
+    const paging = parsed.success
+      ? parsed.data
+      : { page: 1, pageSize: INVENTORY_PAGE_SIZE_DEFAULT };
+    return json(await loadWaitingReturns(userId, paging));
+  });
 
 // The Admin's choice for one return (Admin only).
 export const resolveStockReturnRoute = (

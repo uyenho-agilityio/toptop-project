@@ -1,22 +1,22 @@
 import 'server-only';
 
-import { and, asc, eq, isNotNull, ne } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import { confirmListingsInputSchema, listingComponentSchema } from '@/schemas';
 import { z } from 'zod';
-import type { BusinessScope, PlatformListingRow } from '@/types';
+import type { BusinessScope, PageRequest, PlatformListingPage } from '@/types';
 import {
   LISTING_DRAFT_UNIT,
   LISTING_NAME_MAX_LENGTH,
   LISTING_STATUS_LINKED,
   LISTING_STATUS_PENDING,
 } from '@/constants';
-import { findAutoLinkItemId } from '@/utils';
+import { findAutoLinkItemId, pagingFor } from '@/utils';
 import {
   withBusiness,
   type BusinessContext,
   type TenantDatabase,
 } from './database';
-import { assertAdmin } from './module-access';
+import { assertAdmin, canOpenModule } from './module-access';
 import { listing, listingComponent, product, sku } from './database/tables';
 import { applyPendingForListing } from './order-stock';
 import { freeGeneratedCode } from './inventory-items';
@@ -204,8 +204,19 @@ export const confirmListings = (
           productId: sku.productId,
         })
         .from(listingComponent)
-        .innerJoin(sku, eq(sku.id, listingComponent.skuId))
-        .where(eq(listingComponent.listingId, listingId));
+        .innerJoin(
+          sku,
+          and(
+            eq(sku.businessId, listingComponent.businessId),
+            eq(sku.id, listingComponent.skuId),
+          ),
+        )
+        .where(
+          and(
+            eq(listingComponent.businessId, businessId),
+            eq(listingComponent.listingId, listingId),
+          ),
+        );
 
       if (input.action === 'single') {
         const unit = input.unit;
@@ -347,8 +358,21 @@ export const listPlatformListings = (
   db: TenantDatabase,
   scope: BusinessScope,
   status: 'pending' | 'linked',
-): Promise<PlatformListingRow[]> =>
-  withBusiness(db, scope, async ({ tx, businessId }) => {
+  request: PageRequest,
+): Promise<PlatformListingPage> =>
+  withBusiness(db, scope, async context => {
+    const { tx, businessId } = context;
+    if (!(await canOpenModule(context, 'inventory')))
+      throw new ListingError(403, 'No access to the inventory');
+
+    const [{ total }] = await tx
+      .select({ total: sql<number>`count(*)::int` })
+      .from(listing)
+      .where(
+        and(eq(listing.businessId, businessId), eq(listing.status, status)),
+      );
+    const paging = pagingFor(total, request.page, request.pageSize);
+
     const rows = await tx
       .select({
         id: listing.id,
@@ -361,18 +385,36 @@ export const listPlatformListings = (
       .where(
         and(eq(listing.businessId, businessId), eq(listing.status, status)),
       )
-      .orderBy(asc(listing.platformSkuId));
-    const lines = await tx
-      .select({
-        listingId: listingComponent.listingId,
-        code: sku.code,
-        quantity: listingComponent.quantity,
-      })
-      .from(listingComponent)
-      .innerJoin(sku, eq(sku.id, listingComponent.skuId))
-      .where(eq(listingComponent.businessId, businessId));
+      .orderBy(asc(listing.platformSkuId), asc(listing.id))
+      .limit(paging.pageSize)
+      .offset((paging.page - 1) * paging.pageSize);
+    // The lines of the listings on this page only.
+    const pageIds = rows.map(row => row.id);
+    const lines =
+      pageIds.length === 0
+        ? []
+        : await tx
+            .select({
+              listingId: listingComponent.listingId,
+              code: sku.code,
+              quantity: listingComponent.quantity,
+            })
+            .from(listingComponent)
+            .innerJoin(
+              sku,
+              and(
+                eq(sku.businessId, listingComponent.businessId),
+                eq(sku.id, listingComponent.skuId),
+              ),
+            )
+            .where(
+              and(
+                eq(listingComponent.businessId, businessId),
+                inArray(listingComponent.listingId, pageIds),
+              ),
+            );
 
-    return rows.map(row => ({
+    const listed = rows.map(row => ({
       id: row.id,
       platformSkuId: row.platformSkuId,
       name: row.name,
@@ -382,6 +424,7 @@ export const listPlatformListings = (
         .filter(line => line.listingId === row.id)
         .map(line => ({ code: line.code, quantity: line.quantity })),
     }));
+    return { rows: listed, paging };
   });
 
 // Hand-entered order lines (T-65, O1): the code the Admin typed is the platform SKU ID. A code

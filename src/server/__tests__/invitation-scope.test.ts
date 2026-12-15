@@ -53,4 +53,12 @@ describe('invitationScopeFor', () => {
 
     expect(scope.businessId).toBe('biz-b');
   });
+
+  it('should refuse an account with no Business membership', async () => {
+    await expect(
+      invitationScopeFor(testDb.db, 'user-with-no-business'),
+    ).rejects.toMatchObject({
+      status: 403,
+    });
+  });
 });

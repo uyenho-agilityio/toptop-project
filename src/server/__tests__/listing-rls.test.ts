@@ -7,6 +7,7 @@ import {
   type TestDb,
 } from '../database/__tests__/test-db';
 import { withBusiness } from '../database/scope';
+import { listPlatformListings } from '../listings';
 import {
   listing,
   listingComponent,
@@ -14,6 +15,8 @@ import {
   shop,
   sku,
 } from '../database/tables';
+
+const PAGE = { page: 1, pageSize: 15 };
 
 // Row-level security and composite foreign keys on the platform link tables (T-65, spec
 // m3-catalog, Q-FND-2). A Business sees and writes only its own listings, and a link
@@ -96,6 +99,24 @@ describe('listing row-level security', () => {
     );
 
     expect(rows.map(row => row.businessId)).toEqual(['biz-b']);
+  });
+
+  it('should not list another Business platform products in the list service', async () => {
+    const { rows: seenByA } = await listPlatformListings(
+      testDb.db,
+      adminA,
+      'pending',
+      PAGE,
+    );
+    const { rows: seenByB } = await listPlatformListings(
+      testDb.db,
+      adminB,
+      'pending',
+      PAGE,
+    );
+
+    expect(seenByA.map(row => row.id)).not.toContain(listingB);
+    expect(seenByB.map(row => row.id)).toEqual([listingB]);
   });
 
   it('should reject a listing written into another Business', async () => {

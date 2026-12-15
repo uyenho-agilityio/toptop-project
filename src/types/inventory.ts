@@ -59,6 +59,9 @@ export type InventoryListFilter = {
 };
 
 // The paging of the Inventory table: the rows of this page and where they sit in the list.
+// The page asked for: the page from 1 and the rows per page (list-pagination rule).
+export type PageRequest = { page: number; pageSize: number };
+
 export type InventoryPaging = {
   page: number;
   pageSize: number;

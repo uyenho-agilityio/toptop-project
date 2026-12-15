@@ -34,6 +34,7 @@ export * from './ImportTemplates';
 export * from './InventoryList';
 export * from './InventoryItemDialog';
 export * from './InventoryOverview';
+export * from './InventoryReports';
 export * from './InventoryBulkEntry';
 export * from './InventoryPagination';
 export * from './SupplierList';

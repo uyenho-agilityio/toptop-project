@@ -25,7 +25,9 @@ describe('listStockReturns', () => {
 
     await listStockReturns();
 
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/stock-returns');
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      '/api/stock-returns?page=1&pageSize=15',
+    );
   });
 });
 

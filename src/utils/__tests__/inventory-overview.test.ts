@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeInventory, type OverviewItem } from '../inventory-overview';
+import {
+  isLowStock,
+  isOutOfStock,
+  isSlowMoving,
+  summarizeInventory,
+  type OverviewItem,
+} from '../inventory-overview';
 
 const item = (overrides: Partial<OverviewItem> = {}): OverviewItem => ({
   productId: 'p1',
@@ -91,5 +97,43 @@ describe('summarizeInventory', () => {
 
     expect(summarizeInventory(items, CUTOFF, true).stockValue).toBe(1250);
     expect(summarizeInventory(items, CUTOFF, false).stockValue).toBeNull();
+  });
+});
+
+describe('report predicates', () => {
+  it('should flag an item at or below its reorder point, but not one at zero stock', () => {
+    expect(isLowStock(item({ stock: 4, reorderPoint: 4 }))).toBe(true);
+    expect(isLowStock(item({ stock: 0, reorderPoint: 4 }))).toBe(false);
+    expect(isLowStock(item({ stock: 5, reorderPoint: 4 }))).toBe(false);
+  });
+
+  it('should not flag low stock for an item without a reorder point', () => {
+    expect(isLowStock(item({ stock: 1, reorderPoint: null }))).toBe(false);
+  });
+
+  it('should flag a counted item with zero shown stock as out of stock', () => {
+    expect(isOutOfStock(item({ stock: 0 }))).toBe(true);
+    expect(isOutOfStock(item({ stock: 0, counted: false }))).toBe(false);
+  });
+
+  it('should flag an item in stock with no sale before the window start as slow-moving', () => {
+    expect(
+      isSlowMoving(
+        item({ stock: 2, lastSaleDate: '2026-10-01' }),
+        '2026-11-14',
+      ),
+    ).toBe(true);
+    expect(
+      isSlowMoving(item({ stock: 2, lastSaleDate: null }), '2026-11-14'),
+    ).toBe(true);
+    expect(
+      isSlowMoving(
+        item({ stock: 2, lastSaleDate: '2026-12-01' }),
+        '2026-11-14',
+      ),
+    ).toBe(false);
+    expect(
+      isSlowMoving(item({ stock: 0, lastSaleDate: null }), '2026-11-14'),
+    ).toBe(false);
   });
 });

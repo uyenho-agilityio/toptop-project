@@ -77,3 +77,4 @@ export * from './stock-return';
 export * from './purchase-payment';
 export * from './reorder-list';
 export * from './inventory-overview';
+export * from './inventory-report';

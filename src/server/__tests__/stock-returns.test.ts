@@ -10,6 +10,7 @@ import {
   listing,
   listingComponent,
   member,
+  memberPermission,
   orderLine,
   product,
   shop,
@@ -26,6 +27,8 @@ import {
   StockReturnError,
 } from '../stock-returns';
 import { stockFor } from '../stock-movements';
+
+const PAGE = { page: 1, pageSize: 15 };
 
 // Returns awaiting receipt (T-73, spec m3-inventory Q-STK-5). Every test runs as the app
 // role, so RLS is in force. A sale of 2 units leaves stock at -2; the figures below follow.
@@ -95,6 +98,12 @@ beforeEach(async () => {
     organizationId: 'biz-a',
     userId: 'user-c',
     role: 'user',
+  });
+  await testDb.db.insert(memberPermission).values({
+    businessId: 'biz-a',
+    memberId: 'member-c',
+    moduleCode: 'inventory',
+    levelCode: 'view',
   });
   const shops = await testDb.db.select().from(shop);
   shopA = shops.find(row => row.name === 'A TikTok')!.id;
@@ -231,7 +240,9 @@ describe('resolveReturn: one restock only', () => {
     await expect(
       resolveReturn(testDb.db, adminB, id, { choice: 'sellable' }),
     ).rejects.toBeInstanceOf(StockReturnError);
-    expect(await listWaitingReturns(testDb.db, adminA)).toHaveLength(1);
+    expect(
+      (await listWaitingReturns(testDb.db, adminA, PAGE)).returns,
+    ).toHaveLength(1);
   });
 });
 
@@ -239,7 +250,7 @@ describe('listWaitingReturns', () => {
   it('should show the waiting return to a User, read-only', async () => {
     await soldAndWaiting('FAKE-4006');
 
-    const rows = await listWaitingReturns(testDb.db, userC);
+    const { returns: rows } = await listWaitingReturns(testDb.db, userC, PAGE);
 
     expect(rows).toHaveLength(1);
     expect(rows[0].quantity).toBe(2);

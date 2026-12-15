@@ -2,8 +2,8 @@ import 'server-only';
 
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { resolveReturnInputSchema } from '@/schemas';
-import type { BusinessScope, WaitingReturn } from '@/types';
-import { isWaitingTooLong } from '@/utils';
+import type { BusinessScope, PageRequest, WaitingReturnPage } from '@/types';
+import { isWaitingTooLong, pagingFor } from '@/utils';
 import {
   withBusiness,
   type BusinessContext,
@@ -17,7 +17,7 @@ import {
   stockMovement,
   stockReturn,
 } from './database/tables';
-import { isAdmin } from './module-access';
+import { canOpenModule, isAdmin } from './module-access';
 import { addStockValue, valueOfReturnedUnits } from './stock-movements';
 
 // Returns awaiting receipt (T-73, spec m3-inventory Q-STK-5, P-STK-2). Sellable posts a
@@ -47,8 +47,45 @@ const requireAdmin = async (context: BusinessContext) => {
 export const listWaitingReturns = (
   db: TenantDatabase,
   scope: BusinessScope,
-): Promise<WaitingReturn[]> =>
-  withBusiness(db, scope, async ({ tx, businessId }) => {
+  request: PageRequest,
+): Promise<WaitingReturnPage> =>
+  withBusiness(db, scope, async context => {
+    const { tx, businessId } = context;
+    if (!(await canOpenModule(context, 'inventory')))
+      throw new StockReturnError(403, 'No access to the inventory');
+
+    const [{ total }] = await tx
+      .select({ total: sql<number>`count(*)::int` })
+      .from(stockReturn)
+      .innerJoin(
+        orderLine,
+        and(
+          eq(orderLine.businessId, stockReturn.businessId),
+          eq(orderLine.id, stockReturn.orderLineId),
+        ),
+      )
+      .innerJoin(
+        salesOrder,
+        and(
+          eq(salesOrder.businessId, orderLine.businessId),
+          eq(salesOrder.id, orderLine.salesOrderId),
+        ),
+      )
+      .innerJoin(
+        sku,
+        and(
+          eq(sku.businessId, stockReturn.businessId),
+          eq(sku.id, stockReturn.skuId),
+        ),
+      )
+      .where(
+        and(
+          eq(stockReturn.businessId, businessId),
+          eq(stockReturn.state, 'awaiting'),
+        ),
+      );
+    const paging = pagingFor(total, request.page, request.pageSize);
+
     const rows = await tx
       .select({
         id: stockReturn.id,
@@ -86,10 +123,12 @@ export const listWaitingReturns = (
           eq(stockReturn.state, 'awaiting'),
         ),
       )
-      .orderBy(asc(stockReturn.createdAt));
+      .orderBy(asc(stockReturn.createdAt), asc(stockReturn.id))
+      .limit(paging.pageSize)
+      .offset((paging.page - 1) * paging.pageSize);
 
     const now = new Date();
-    return rows.map(row => ({
+    const returns = rows.map(row => ({
       id: row.id,
       skuId: row.skuId,
       skuCode: row.skuCode,
@@ -98,6 +137,7 @@ export const listWaitingReturns = (
       createdAt: row.createdAt.toISOString(),
       isLongWait: isWaitingTooLong(row.createdAt, now),
     }));
+    return { returns, paging };
   });
 
 // The Admin's choice for a waiting return (Q-STK-5). Only an awaiting return can be

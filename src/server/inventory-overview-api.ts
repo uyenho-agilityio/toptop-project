@@ -2,13 +2,22 @@ import 'server-only';
 
 import type { SlowMovingWindowDays } from '@/constants';
 import { bulkOpeningCountInputSchema } from '@/schemas';
-import type { InventoryOverview } from '@/types';
+import type {
+  InventoryOverview,
+  InventoryStockAge,
+  MovementFilter,
+  MovementPage,
+  StockListPage,
+  StockListSection,
+} from '@/types';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { InvitationError, invitationScopeFor } from './invitations';
 import { InventoryItemError } from './inventory-items';
 import { postBulkOpeningCount } from './inventory-bulk-count';
 import { listInventoryOverview } from './inventory-overview';
+import { listStockAge } from './inventory-age';
+import { listMovementHistory, listStockReport } from './inventory-reports';
 import { ModuleAccessError } from './module-access';
 import { StockMovementError } from './stock-movements';
 
@@ -47,6 +56,38 @@ export const loadInventoryOverview = (
     listInventoryOverview(db, await invitationScopeFor(db, userId), {
       windowDays,
     }),
+  );
+
+// The Reports tab (T-75): one stock list, the stock age, or the movement history, read for the
+// section the page shows. The caller passed the module check.
+export const loadStockReport = (
+  userId: string,
+  section: StockListSection,
+  windowDays: SlowMovingWindowDays,
+  paging: { page: number; pageSize: number },
+): Promise<StockListPage> =>
+  withDb(async db =>
+    listStockReport(db, await invitationScopeFor(db, userId), {
+      section,
+      windowDays,
+      ...paging,
+    }),
+  );
+
+export const loadStockAgeReport = (
+  userId: string,
+  paging: { page: number; pageSize: number },
+): Promise<InventoryStockAge> =>
+  withDb(async db =>
+    listStockAge(db, await invitationScopeFor(db, userId), paging),
+  );
+
+export const loadMovementHistory = (
+  userId: string,
+  filter: MovementFilter,
+): Promise<MovementPage> =>
+  withDb(async db =>
+    listMovementHistory(db, await invitationScopeFor(db, userId), filter),
   );
 
 // Enters the opening stock of items never counted (Admin only; T-74, Q-STK-7).

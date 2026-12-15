@@ -3,6 +3,9 @@ import 'server-only';
 import { and, eq, sql } from 'drizzle-orm';
 import { REORDER_WINDOW_DEFAULT } from '@/constants';
 import type { BusinessScope, ReorderListPage, ReorderListRow } from '@/types';
+
+// The whole list before it is cut into pages (see reorder-list-api).
+type ReorderListAll = Omit<ReorderListPage, 'paging'>;
 import {
   compareForReorder,
   computeReorderPoint,
@@ -67,7 +70,7 @@ export const listReorderItems = (
   db: TenantDatabase,
   scope: BusinessScope,
   options: { now?: Date } = {},
-): Promise<ReorderListPage> =>
+): Promise<ReorderListAll> =>
   withBusiness(db, scope, async context => {
     if (!(await canOpenModule(context, 'inventory')))
       throw new InventoryItemError(403, NO_ACCESS);

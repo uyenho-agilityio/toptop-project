@@ -112,7 +112,7 @@ These measures are required in M1 (Q-FND-2, Q-SEC-1 to Q-SEC-7). They are not op
 - [ ] Money and dates render correctly in Vietnamese and in English, using Vietnam time.
 - [ ] The shell shows only the modules a User may open, never Tax, and switches to a drawer menu on tablet and phone.
 - [ ] A metric card renders its label, value, sub line, change and explanation, supports the missing-data state, and links to its module.
-- [ ] Tenant tables have row-level security: a query run with no Business context returns no rows, and a query for another Business returns none of its rows, even when the app code forgets the filter.
+- [ ] Tenant tables have row-level security: a query run with no Business context returns no rows, and a query for another Business returns none of its rows, even when the app code forgets the filter. The auth tables (`member`, `invitation`) are the one exception: they are read before a Business is chosen, so they have no row-level security, and code outside the auth layer reads them only through the shared helper (decision D-1 in `docs/design/m1-data-model.md`).
 - [ ] Every API route and server action has an explicit permission check and a validation schema; a route without them is rejected (a test lists the routes and fails on any that lack one).
 - [ ] Rate limits answer HTTP 429 on sign-in and on invitations; cookies are `HttpOnly`, `Secure` and `SameSite=Lax`; the security headers are present on responses.
 - [ ] No secret is in the repository or in the client bundle, and the app refuses to start when a required secret is missing.

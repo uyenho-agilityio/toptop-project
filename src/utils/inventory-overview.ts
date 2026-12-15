@@ -20,7 +20,23 @@ export type OverviewItem = {
   stockValue: number;
 };
 
+// The rules the Overview tiles and the Reports share (T-74, T-75), so both show the same items.
+// A never-counted item is excluded by the caller through `counted`.
+export const isLowStock = (item: OverviewItem) =>
+  item.counted &&
+  item.stock > 0 &&
+  item.reorderPoint !== null &&
+  item.stock <= item.reorderPoint;
+
+export const isOutOfStock = (item: OverviewItem) =>
+  item.counted && item.stock === 0;
+
 // `slowBefore` is the first day that is NOT slow: an item last sold before it is slow-moving.
+export const isSlowMoving = (item: OverviewItem, slowBefore: string) =>
+  item.counted &&
+  item.stock > 0 &&
+  (item.lastSaleDate === null || item.lastSaleDate < slowBefore);
+
 export const summarizeInventory = (
   items: readonly OverviewItem[],
   slowBefore: string,
@@ -30,17 +46,10 @@ export const summarizeInventory = (
   const counted = active.filter(item => item.counted);
   const products = new Set(active.map(item => item.productId)).size;
   const quantity = counted.reduce((sum, item) => sum + item.stock, 0);
-  const lowStock = counted.filter(
-    item =>
-      item.stock > 0 &&
-      item.reorderPoint !== null &&
-      item.stock <= item.reorderPoint,
-  ).length;
-  const outOfStock = counted.filter(item => item.stock === 0).length;
-  const slowMoving = counted.filter(
-    item =>
-      item.stock > 0 &&
-      (item.lastSaleDate === null || item.lastSaleDate < slowBefore),
+  const lowStock = active.filter(isLowStock).length;
+  const outOfStock = active.filter(isOutOfStock).length;
+  const slowMoving = active.filter(item =>
+    isSlowMoving(item, slowBefore),
   ).length;
   const beyondStockItems = active.filter(item => item.beyondStock > 0).length;
   const stockValue = canSeeValue
