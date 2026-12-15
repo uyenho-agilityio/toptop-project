@@ -465,6 +465,41 @@ describe('scoped entry points', () => {
     });
   });
 
+  it('should keep the serial history of one Business out of another', async () => {
+    const serialId = await asSuperuser(async () => {
+      const [unit] = await testDb.db
+        .select({ id: stockSerial.id })
+        .from(stockSerial)
+        .where(eq(stockSerial.serial, '860000000001'));
+      await testDb.db.insert(stockSerialHistory).values({
+        businessId: 'biz-a',
+        stockSerialId: unit.id,
+        fromOrderLineId: ORDER_LINE_A,
+        toOrderLineId: ORDER_LINE_A,
+      });
+      return unit.id;
+    });
+
+    const seenByB = await withBusiness(testDb.db, adminB, ctx =>
+      ctx.tx.select().from(stockSerialHistory),
+    );
+    expect(seenByB).toEqual([]);
+
+    const writeIntoA = withBusiness(testDb.db, adminB, ctx =>
+      ctx.tx.insert(stockSerialHistory).values({
+        businessId: 'biz-a',
+        stockSerialId: serialId,
+        fromOrderLineId: ORDER_LINE_A,
+        toOrderLineId: ORDER_LINE_A,
+      }),
+    );
+    const failure = await writeIntoA.then(
+      () => null,
+      (error: { cause?: { message?: string } }) => error.cause?.message,
+    );
+    expect(failure).toMatch(/row-level security/);
+  });
+
   it('should assign serials through the Business scope', async () => {
     await assignSerialsFor(testDb.db, adminA, ORDER_LINE_A, {
       skuId: SKU_A,
