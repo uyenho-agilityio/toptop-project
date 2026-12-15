@@ -695,7 +695,8 @@
     },
     "tabs": {
       "suppliers": "Suppliers",
-      "purchases": "Purchase records"
+      "purchases": "Purchase records",
+      "analysis": "Analysis"
     }
   },
   "ImportTemplates": {
@@ -1223,6 +1224,49 @@
       "out": "Counted items with no stock left.",
       "age": "How long the stock on hand has been in the warehouse. Older stock is counted as sold first.",
       "movements": "Every stock change, newest first. Filter by type, date or item."
+    }
+  },
+  "SupplierAnalysis": {
+    "title": "Analysis",
+    "period": "Period: {range}",
+    "about": "About {name}",
+    "records": "{count, plural, one {# record} other {# records}}",
+    "figures": {
+      "purchaseValue": "Total purchase value",
+      "incoming": "Incoming",
+      "owed": "Still owed",
+      "dueSoon": "Due within 7 days",
+      "overdue": "Overdue"
+    },
+    "explain": {
+      "purchaseValue": "Received records in the period, valued at the quantity that arrived times the unit price.",
+      "incoming": "Waiting-for-delivery records in the period, at their ordered total. Not yet stock and not yet owed.",
+      "owed": "What the Business still owes suppliers on received records, after deposits and payments. A current figure, not limited to the period.",
+      "dueSoon": "Owed records whose due date is 7 days away or less.",
+      "overdue": "Owed records past their due date."
+    },
+    "suppliers": "By supplier",
+    "history": "Price history",
+    "item": "Item",
+    "noItem": "Choose an item",
+    "chooseItem": "Choose an item to see its received unit prices.",
+    "latest": "Latest purchases",
+    "noRows": "Nothing in this period.",
+    "columns": {
+      "supplier": "Supplier",
+      "value": "Purchase value",
+      "owed": "Still owed",
+      "lastOrder": "Last order",
+      "record": "Record",
+      "unitPrice": "Unit price",
+      "unit": "Purchase unit",
+      "status": "Status",
+      "total": "Total"
+    },
+    "status": {
+      "waiting": "Waiting for delivery",
+      "received": "Received",
+      "cancelled": "Cancelled"
     }
   }
 }

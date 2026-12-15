@@ -48,3 +48,4 @@ export * from './InventoryTabs';
 export * from './ReorderPoint';
 export * from './StockReturns';
 export * from './ReorderList';
+export * from './SupplierAnalysis';

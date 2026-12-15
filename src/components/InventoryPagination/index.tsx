@@ -11,12 +11,20 @@ import type { InventoryPaging } from '@/types';
 
 type InventoryPaginationProps = {
   paging: InventoryPaging;
+  /** The URL param of the page; `page` unless a list on the same page has its own. */
+  pageParam?: string;
+  /** The URL param of the rows per page; `pageSize` unless a list has its own. */
+  pageSizeParam?: string;
 };
 
 // The footer of the Inventory table (T-74 review): rows per page (5, 10, 15 or 20), the range
 // shown and the previous and next page. It is driven by the URL, so the page, the rows per page
 // and the filters all stay in the address and the page loads them from the server.
-export const InventoryPagination = ({ paging }: InventoryPaginationProps) => {
+export const InventoryPagination = ({
+  paging,
+  pageParam = 'page',
+  pageSizeParam = 'pageSize',
+}: InventoryPaginationProps) => {
   const t = useTranslations('InventoryPagination');
   const router = useRouter();
   const pathname = usePathname();
@@ -25,7 +33,7 @@ export const InventoryPagination = ({ paging }: InventoryPaginationProps) => {
 
   const hrefForPage = (page: number) => {
     const next = new URLSearchParams(params.toString());
-    next.set('page', String(page));
+    next.set(pageParam, String(page));
     return `${pathname}?${next.toString()}`;
   };
 
@@ -33,11 +41,11 @@ export const InventoryPagination = ({ paging }: InventoryPaginationProps) => {
     (value: string) => {
       // A new size starts again on the first page, so the range stays inside the list.
       const next = new URLSearchParams(params.toString());
-      next.delete('page');
-      next.set('pageSize', value);
+      next.delete(pageParam);
+      next.set(pageSizeParam, value);
       router.push(`${pathname}?${next.toString()}`);
     },
-    [params, pathname, router],
+    [params, pathname, router, pageParam, pageSizeParam],
   );
 
   const hasPrevious = paging.page > 1;

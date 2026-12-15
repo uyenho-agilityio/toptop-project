@@ -21,6 +21,7 @@ import {
   StockReturns,
   PurchaseRecords,
   Payables,
+  SupplierAnalysis,
   SupplierList,
   SupplierTabs,
 } from '@/components';
@@ -382,7 +383,16 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
 
   if (module === 'supplier') {
     // The Suppliers module: a User sees it only with the Suppliers permission (the module
-    // check above); only the Admin edits. Two tabs: the suppliers, then the purchase records.
+    // check above); only the Admin edits. Three tabs: the suppliers, the purchase records, the analysis.
+    if (query.view === 'analysis') {
+      // The analysis (T-81): its figures and lists load in the client for the URL's filters.
+      return (
+        <>
+          <SupplierTabs active="analysis" />
+          <SupplierAnalysis />
+        </>
+      );
+    }
     const userId = access.session.user.id;
     const canEdit = await hasPermission(access, 'admin');
     const page = await loadSupplierPage(userId);
