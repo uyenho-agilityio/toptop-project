@@ -8,5 +8,7 @@ export * from './useQueryEdit';
 export * from './useShopFilter';
 export * from './usePurchasePayments';
 export * from './usePurchaseReceive';
+export * from './useSerialLookup';
+export * from './useWaitingSerials';
 export * from './usePayables';
 export * from './useSupplierAnalysis';

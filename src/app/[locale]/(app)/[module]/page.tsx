@@ -12,6 +12,8 @@ import { notFound, redirect } from 'next/navigation';
 import {
   ComingSoon,
   InventoryList,
+  SerialLookup,
+  WaitingSerials,
   InventoryOverview,
   InventoryReports,
   InventoryTabs,
@@ -376,6 +378,8 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     return (
       <>
         <InventoryTabs active="items" />
+        <SerialLookup />
+        <WaitingSerials />
         <InventoryList page={page} filter={filter} canEdit={canEdit} />
       </>
     );
