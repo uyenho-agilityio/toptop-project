@@ -670,7 +670,7 @@ function visible(t){
   return true;
 }
 // Every M1 ticket is done, and so is each ticket already merged to main; a saved choice in this browser overrides it.
-const DONE_KEYS = ['shell','kpi','audit','login','pending','profile','period','platshop','delta','shopmanage','tiktok','shopee','syncstatus','import','importdedupe','importtpl','manual','product','attrs','skumap','stockcalc','stockmoves','stockauto','supcrud','i18n','theme'];
+const DONE_KEYS = ['shell','kpi','audit','login','pending','profile','period','platshop','delta','shopmanage','tiktok','shopee','syncstatus','import','importdedupe','importtpl','manual','product','attrs','skumap','stockcalc','stockmoves','stockauto','lottoggle','lotfefo','reorderover','reordermsg','invov','invanalytics','supanalytics','prodimport','serial','supcrud','purchase','purchasepay','purchasestock','payables','i18n','theme'];
 function stOf(k){ const v = (k in DONE) ? DONE[k] : (MOF[k] === 'M1' || MOF[k] === 'M2' || DONE_KEYS.includes(k)) ? 'done' : MOF[k] === 'M3' ? 'ticketed' : 'todo'; return (v === 1 || v === 'done') ? 'done' : v === 'ticketed' ? 'ticketed' : 'todo'; }
 function doneCount(m){ const ks = ORDER[m[0]]; return [ks.filter(k => stOf(k) === 'done').length, ks.length]; }
 function render(){
