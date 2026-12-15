@@ -85,7 +85,15 @@ describe('receivePurchaseRecord', () => {
     const lineId = '7c1f5f0e-1d2a-4b8c-9e3f-000000000011';
     const fetchMock = mockFetch(Response.json({ id: recordId }));
     const input = {
-      lines: [{ lineId, receivedQuantity: 5, lotCode: null, expiryDate: null }],
+      lines: [
+        {
+          lineId,
+          receivedQuantity: 5,
+          lotCode: null,
+          expiryDate: null,
+          serials: [],
+        },
+      ],
     };
 
     await receivePurchaseRecord(recordId, input);

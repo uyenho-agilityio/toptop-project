@@ -274,6 +274,13 @@
       "when": 1797311033322,
       "tag": "0038_t135_product_file",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797316980827,
+      "tag": "0039_t136_stock_serial",
+      "breakpoints": true
     }
   ]
 }

@@ -31,6 +31,7 @@ export * from './reorder';
 export * from './stock-movement';
 export * from './stock-return';
 export * from './lot';
+export * from './serial';
 export * from './tracking-mode';
 export * from './purchase-record';
 export * from './purchase-payment';

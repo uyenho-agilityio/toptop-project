@@ -86,7 +86,12 @@ const oneLine = () => ({
 });
 
 const receiveAll = (lines: { lineId: string; receivedQuantity: number }[]) => ({
-  lines: lines.map(line => ({ ...line, lotCode: null, expiryDate: null })),
+  lines: lines.map(line => ({
+    ...line,
+    lotCode: null,
+    expiryDate: null,
+    serials: [],
+  })),
 });
 
 const asSuperuser = async <T>(read: () => Promise<T>): Promise<T> => {

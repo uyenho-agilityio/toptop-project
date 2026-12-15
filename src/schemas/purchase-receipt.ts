@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { STOCK_QUANTITY_MAX } from '@/constants';
+import {
+  SERIAL_MAX_LENGTH,
+  SERIAL_RANGE_MAX,
+  STOCK_QUANTITY_MAX,
+} from '@/constants';
 
 // Validation of the "Received" step of a purchase record (T-79, spec m3-suppliers, Q-PUR-1).
 // The same rules run in the form and on the server. The server also checks that a lot
@@ -13,6 +17,11 @@ export const receiveLineInputSchema = z.strictObject({
   receivedQuantity: z.number().int().min(0).max(STOCK_QUANTITY_MAX),
   lotCode: z.union([z.string().trim().max(40), z.null()]).default(null),
   expiryDate: z.union([z.iso.date(), z.null()]).default(null),
+  // Serials of a serial item, one per unit received (T-136); empty for other items.
+  serials: z
+    .array(z.string().trim().min(1).max(SERIAL_MAX_LENGTH))
+    .max(SERIAL_RANGE_MAX)
+    .default([]),
 });
 
 export const receiveRecordInputSchema = z.strictObject({
