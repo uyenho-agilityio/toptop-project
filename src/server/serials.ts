@@ -233,11 +233,27 @@ const unitIdsOf = async (
       )
   ).map(row => row.id);
 
+// Locks the order line row, so two requests for one line count and link its units one at a time.
+// Without it, both could pass the unassigned-units check and link more serials than the line has.
+const lockOrderLine = async (context: Context, orderLineId: string) => {
+  await context.tx
+    .select({ id: orderLine.id })
+    .from(orderLine)
+    .where(
+      and(
+        eq(orderLine.businessId, context.businessId),
+        eq(orderLine.id, orderLineId),
+      ),
+    )
+    .for('update');
+};
+
 export const assignSerials = async (
   context: Context,
   input: { orderLineId: string; skuId: string; serials: string[] },
 ) => {
   if (input.serials.length === 0) return;
+  await lockOrderLine(context, input.orderLineId);
   const unassigned = await unassignedUnitsOf(
     context,
     input.orderLineId,
@@ -472,6 +488,8 @@ export const settleReturnSerials = async (
   const entry = checkSerialEntry(input.serials, input.quantity);
   if (!entry.ok) throw new SerialError(422, entry.reason);
 
+  // Same lock order as assignSerials: the order line first, then its serial rows.
+  await lockOrderLine(context, input.orderLineId);
   const units = await context.tx
     .select({
       serial: stockSerial.serial,
