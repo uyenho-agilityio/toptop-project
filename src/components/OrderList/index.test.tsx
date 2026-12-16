@@ -97,7 +97,7 @@ describe('OrderList', () => {
       'Order ID',
       'Shop',
       'Date',
-      'Product and SKU',
+      'Product',
       'Quantity',
       'Price',
       'Discount',
@@ -179,7 +179,7 @@ describe('OrderList', () => {
     );
   });
 
-  it('should offer Edit only on hand-entered orders for the Admin, and say why a file order is locked', () => {
+  it('should offer Edit only on hand-entered orders for the Admin, and leave the file order action cell empty', () => {
     renderWithIntl(
       <OrderList
         page={page()}
@@ -190,7 +190,7 @@ describe('OrderList', () => {
 
     expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
     expect(
-      screen.getByText('From a file: change it through the import'),
-    ).toBeTruthy();
+      screen.queryByText('From a file: change it through the import'),
+    ).toBeNull();
   });
 });

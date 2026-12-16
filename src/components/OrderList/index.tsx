@@ -136,7 +136,7 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
                 </td>
                 {canEdit && (
                   <td>
-                    {row.source === 'manual' ? (
+                    {row.source === 'manual' && (
                       <Button
                         variant="secondary"
                         size="sm"
@@ -144,10 +144,6 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
                       >
                         {t('edit')}
                       </Button>
-                    ) : (
-                      <span className="text-muted-foreground">
-                        {t('locked')}
-                      </span>
                     )}
                   </td>
                 )}
