@@ -12,7 +12,7 @@ The owner also understands **why** the numbers move: whether a cancellation came
 
 **Principle:** code computes every number in the metrics engine. AI never calculates. The M4 shop health summary is rule-based, not AI. The AI Health Report in M7 only reads the numbers M4 has stored.
 
-M4 keeps every rule from M1 to M3: only the Admin enters or changes data, Users are view-only; money is whole VND; missing data is shown as "not available yet" (saying what is missing) instead of 0, with one deliberate exception for ad spend (Q-OV-1); every Admin change goes to the change log; each Business's data stays separate (RLS); the server never sends money figures to someone without the permission (Q-PERM-3).
+M4 keeps every rule from M1 to M3: only the Admin enters or changes data, Users are view-only; money is whole VND; missing data is shown as "not available yet" (saying what is missing) instead of 0, ad spend included (Q-OV-1, Q-PRF-11); every Admin change goes to the change log; each Business's data stays separate (RLS); the server never sends money figures to someone without the permission (Q-PERM-3).
 
 ## Definition of done
 
@@ -49,6 +49,7 @@ M4 keeps every rule from M1 to M3: only the Admin enters or changes data, Users 
 | `setthr` stays in M5, but M4 creates the thresholds table with defaults and reads from it. | Q-THR-1 |
 | Shopee order outcomes wait for a real Shopee order file; M4 builds TikTok Shop first. | Q-OUT-5 |
 | Cost of goods uses the weighted average cost decided in M3 (Q-ANL-1). M4 only reads it. | Q-ANL-1 |
+| Missing ads data is "not available yet", never 0: profit is computed without it and labelled "before ads". Marketing (M5) computes each metric only when its own data exists (affiliate file or ads file). | Q-PRF-11 |
 | `costs`: the Admin enters the platform fee rates per platform in Finance > Cost settings, either as one total rate (for example 21%) or split by fee type; nothing is pre-filled and every rate stays editable. | Q-PRF-3 |
 
 ## UI and UX principles
@@ -58,7 +59,7 @@ As in M3: a first-time reader understands each label; each computed figure has a
 ## Out of scope
 
 - Cash flow, runway and the real figure on the "Cash available" card (M6). The card shows "not available yet" in M4.
-- Ad file import, campaign list, ROAS, POAS and breakeven ROAS (M5). Ad spend shows 0 VND until ads data exists (Q-OV-1).
+- Ad file import, campaign list, ROAS, POAS and breakeven ROAS (M5). Until ads data exists, ad spend shows "not available yet" and profit is labelled "before ads" (Q-PRF-11).
 - The threshold settings screen (`setthr`, M5).
 - The alert engine and notification delivery (M5).
 - The AI Health Report (M7, T-152). M4 only provides the snapshot data.
@@ -90,7 +91,7 @@ The product owner accepted every proposal of the review batch:
 | Q7 | ABC actions and period. | A push, B discount or promote, C stop (C with stock left: clear out). Uses the selected period, at least 30 days. |
 | Q8 | Province names after the 2025 reorganisation. | Map old and new names to the 34 provinces with a table in `src/constants`; unknown names are shown as written. |
 | Q9 | How long to keep the daily snapshot? | Keep everything. |
-| Q10 | "Cash available" and "Ad spend" cards in M4. | Ad spend shows 0 VND with a note when there is no ads data; Cash available shows "not available yet". |
+| Q10 | "Cash available" and "Ad spend" cards in M4. | Ad spend shows "not available yet" when there is no ads data (changed later on 2026-12-16; it was 0 VND with a note), and profit is labelled "before ads"; Cash available shows "not available yet". |
 | Q11 | Claim deadline. | A per-platform setting, prefilled with 24 hours (seller guides say 24 to 48 hours after the return arrives; not confirmed by the platforms), editable by the Admin. |
 | Q12 | Where do actual fees come from? | The imported settlement (income) file; the order file has no fee columns. Unsettled orders are not checked. |
 | Q13 | Settlement reconciliation in M4? | Yes, T-145, after `costs`. |
