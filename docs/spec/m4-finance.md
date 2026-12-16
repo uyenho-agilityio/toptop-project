@@ -63,17 +63,26 @@ Only files already imported are used. Bank payout matching and VAT invoice recon
 | --- | --- | --- |
 | Q-REC-1 | Group settlement transactions by order id (an order can have several rows; M2 keeps every row). For each valid order, compare the **expected amount** (Q-REC-3, or `Số tiền quyết toán ước tính` from the unsettled file) with the **settled amount**. Results: **Matched**, **Discrepancy** (with the difference), **Unsettled** (with days waiting; above the 14-day threshold it is highlighted). Settlement transactions with no matching order are listed too. | Decided 2026-12-16 (Q13) |
 | Q-REC-3 | **Amount the platform owes for an order** = revenue (goods after seller discounts) − platform fees − platform-withheld VAT − platform-withheld personal income tax. The fee and tax lines are the T-26 cost lines (Q-PRF-2): actual once settled, otherwise estimated. | Decided 2026-12-16 |
-| Q-REC-4 | **Overview per shop and period:** three buckets, **Unsettled**, **Settled**, **Discrepancy**, each with order count and revenue. Each shop shows when its settlement file was last imported. | Decided 2026-12-16 |
+| Q-REC-4 | **Overview per shop and period:** four figures, **Amount owed** (all valid orders, Q-REC-3), **Unsettled**, **Settled** and **Discrepancy**, each with an order count and an amount. Each shop shows when its settlement file was last imported. The screen layout follows a reconciliation screen the product owner shared (below). | Decided 2026-12-16 |
 | Q-REC-5 | **Detail list** with three tabs: **Discrepancy**, **Matched**, **Refunded returns**. The app creates no receipts, vouchers or accounting entries and has no 90-day limit; the period follows the period filter. | Decided 2026-12-16 |
 | Q-REC-6 | **Match by order id, not by date.** Orders are filtered by creation date and settlements by settlement date; the two can fall in different periods (an order at the end of a period is often paid in the next). Reconciliation takes every transaction with the same order id, whatever its date: the first settlement, the refund to the buyer, refunded fees. Order ids are always text, never read as numbers (no rounding). In an order file with several product lines per order, an order-level total repeated on each line is counted once. | Decided 2026-12-16 (from the seller guides the product owner shared) |
 | Q-REC-2 | **Out of scope:** matching platform payouts with bank deposits, and VAT invoice reconciliation. | Decided 2026-12-15, product owner |
+
+Screen layout of the overview (from the reference screen the product owner shared on 2026-12-16, adapted to TopTop):
+
+- **Filter bar:** shop multi-select (all shops by default) and the shared period filter (presets and a custom date range, Q-FND period rules). On the right, a help icon that explains how the amounts are computed, and a primary button **Import settlement file** that opens the import page with the settlement file kind picked. The reference screen pulls data from the platform; TopTop has no platform connection, so the button imports a file instead.
+- **Four summary cards in one row:** Amount owed, Unsettled, Settled, Discrepancy. Each card shows its label, the amount and the order count, with a status icon and color from the theme status tokens (info, warning, success, danger); no hard-coded colors (`docs/design/ui-ux.md`).
+- **Table by shop:** columns shop, amount owed, unsettled, settled, discrepancy, last import time. Each money cell shows the amount with the order count in small muted text under it. The shop name links to the detail list (Q-REC-5) filtered to that shop. Settlement transactions with no matching order (Q-REC-1) are shown in their shop's row under a separate line "Transactions without an order", so they are never hidden. On a phone the table becomes one card per shop.
+- The card totals equal the sum of the table rows.
 
 Acceptance criteria:
 
 - [ ] The fee check runs only on settled orders with configured rates; each flag shows expected fees, actual fees and the difference.
 - [ ] Reconciliation sums every settlement row of an order; Matched, Discrepancy and Unsettled together equal the valid orders of the period.
 - [ ] Settlement transactions without an order are listed separately, never dropped.
-- [ ] The overview per shop and period has the Unsettled, Settled and Discrepancy buckets, each with order count and revenue; each shop shows its last settlement import time.
+- [ ] The overview has a shop filter, the period filter, a help icon and an Import settlement file button that opens the import page with the settlement kind picked.
+- [ ] Four summary cards (Amount owed, Unsettled, Settled, Discrepancy) each show an amount and an order count, and equal the sum of the table by shop.
+- [ ] The table by shop shows amount and order count in each money cell, the last settlement import time, and links each shop to its detail list.
 - [ ] The detail list has the Discrepancy, Matched and Refunded returns tabs.
 - [ ] Amount owed = revenue after seller discounts − platform fees − withheld VAT − withheld personal income tax, using the T-26 fee lines; tested on the sample data.
 - [ ] Order ids are compared as text; an order with several lines is not counted more than once.
