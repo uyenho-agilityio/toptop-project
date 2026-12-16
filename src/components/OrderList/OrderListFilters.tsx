@@ -4,26 +4,18 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useId, useState, type FormEvent } from 'react';
 import { Input, Select } from '@/components/commons';
-import {
-  ALL_FILTER_VALUE,
-  ORDER_OUTCOMES,
-  ORDER_STATUSES,
-  SHOP_PLATFORM_LABELS,
-  SHOP_PLATFORMS,
-} from '@/constants';
+import { ALL_FILTER_VALUE, ORDER_OUTCOMES, ORDER_STATUSES } from '@/constants';
 import { usePathname, useRouter } from '@/i18n';
 import type { OrderListSearch } from '@/schemas';
-import type { FilterShop } from '@/types';
 import { orderListHref } from './urlParams';
 
 type OrderListFiltersProps = {
   query: OrderListSearch;
-  shops: FilterShop[];
 };
 
 // The filter bar: search, platform, shop, status, outcome and the day range. Every
 // change goes to the URL, so the server reads the list again with the same filters.
-export const OrderListFilters = ({ query, shops }: OrderListFiltersProps) => {
+export const OrderListFilters = ({ query }: OrderListFiltersProps) => {
   const t = useTranslations('OrderList');
   const router = useRouter();
   const pathname = usePathname();
@@ -42,17 +34,6 @@ export const OrderListFilters = ({ query, shops }: OrderListFiltersProps) => {
     go({ q: text.trim() });
   };
 
-  const platformOptions = [
-    { value: ALL_FILTER_VALUE, label: t('all') },
-    ...SHOP_PLATFORMS.map(platform => ({
-      value: platform,
-      label: SHOP_PLATFORM_LABELS[platform],
-    })),
-  ];
-  const shopOptions = [
-    { value: ALL_FILTER_VALUE, label: t('all') },
-    ...shops.map(shop => ({ value: shop.id, label: shop.name })),
-  ];
   const statusOptions = [
     { value: ALL_FILTER_VALUE, label: t('all') },
     ...ORDER_STATUSES.map(status => ({
@@ -83,20 +64,6 @@ export const OrderListFilters = ({ query, shops }: OrderListFiltersProps) => {
           onChange={event => setText(event.target.value)}
         />
       </form>
-      <Select
-        aria-label={t('platform')}
-        value={query.platform ?? ALL_FILTER_VALUE}
-        onChange={value => go({ platform: value })}
-        options={platformOptions}
-        className="w-40"
-      />
-      <Select
-        aria-label={t('shop')}
-        value={query.shop ?? ALL_FILTER_VALUE}
-        onChange={value => go({ shop: value })}
-        options={shopOptions}
-        className="w-40"
-      />
       <Select
         aria-label={t('status')}
         value={query.status ?? ALL_FILTER_VALUE}

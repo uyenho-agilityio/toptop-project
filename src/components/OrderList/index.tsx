@@ -9,7 +9,6 @@ import { ORDER_LIST_PAGE_SIZES } from '@/constants';
 import { usePathname, useRouter } from '@/i18n';
 import type { OrderListSearch } from '@/schemas';
 import type {
-  FilterShop,
   InventoryPaging,
   Locale,
   OrderListPage,
@@ -24,8 +23,6 @@ type OrderListProps = {
   /** The page of order lines, loaded on the server for the URL's search, filters and sort. */
   page: OrderListPage;
   query: OrderListSearch;
-  /** The active shops for the shop filter. */
-  shops: FilterShop[];
   /** True for the Admin, who may change a hand-entered order from the list. */
   canEdit: boolean;
 };
@@ -46,7 +43,7 @@ const pagingOf = ({
 
 // The order list (T-54, spec m4-sales.md, Q-SAL-10): one row per order line. The
 // server sorts and slices the page; this table shows it and writes the sort to the URL.
-export const OrderList = ({ page, query, shops, canEdit }: OrderListProps) => {
+export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
   const t = useTranslations('OrderList');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -85,9 +82,9 @@ export const OrderList = ({ page, query, shops, canEdit }: OrderListProps) => {
 
   return (
     <Card className="flex flex-col gap-md">
-      <OrderListFilters query={query} shops={shops} />
+      <OrderListFilters query={query} />
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full whitespace-nowrap text-sm [&_td]:px-md [&_td]:py-sm [&_th]:px-md [&_th]:py-sm [&_th]:text-center">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th scope="col">{t('columns.orderId')}</th>
@@ -115,7 +112,7 @@ export const OrderList = ({ page, query, shops, canEdit }: OrderListProps) => {
                 <td>{row.platformOrderId}</td>
                 <td>{row.shopName}</td>
                 <td>{formatDateTime(row.orderTime, locale)}</td>
-                <td>
+                <td className="max-w-64 whitespace-normal">
                   <span className="block">{row.sku}</span>
                   <span className="block text-muted-foreground">
                     {row.productName ?? ''}

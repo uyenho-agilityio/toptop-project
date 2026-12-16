@@ -2,7 +2,7 @@ import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { orderListSearchSchema } from '@/schemas';
-import type { FilterShop, OrderListPage, OrderListRow } from '@/types';
+import type { OrderListPage, OrderListRow } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
 import { OrderList } from '.';
 
@@ -32,14 +32,6 @@ afterEach(() => {
   cleanup();
   pushMock.mockReset();
 });
-
-const SHOP_TIKTOK = '00000000-0000-4000-8000-00000000000a';
-const SHOP_SHOPEE = '00000000-0000-4000-8000-00000000000b';
-
-const shops: FilterShop[] = [
-  { id: SHOP_TIKTOK, name: 'Shop TikTok', platform: 'tiktok_shop' },
-  { id: SHOP_SHOPEE, name: 'Shop Shopee', platform: 'shopee' },
-];
 
 const manualRow: OrderListRow = {
   lineId: 'line-1',
@@ -93,7 +85,6 @@ const renderList = (
     <OrderList
       page={listPage}
       query={orderListSearchSchema.parse(search)}
-      shops={shops}
       canEdit={false}
     />,
   );
@@ -104,7 +95,7 @@ describe('OrderList', () => {
 
     for (const name of [
       'Order ID',
-      'Platform and shop',
+      'Shop',
       'Date',
       'Product and SKU',
       'Quantity',
@@ -193,7 +184,6 @@ describe('OrderList', () => {
       <OrderList
         page={page()}
         query={orderListSearchSchema.parse({})}
-        shops={shops}
         canEdit
       />,
     );

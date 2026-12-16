@@ -252,9 +252,8 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     // read on the server. The Sales module check runs in the read (a 403 without the grant).
     const userId = access.session.user.id;
     const orderQuery = orderListSearchSchema.parse(query);
-    const [page, shops, canEdit] = await Promise.all([
+    const [page, canEdit] = await Promise.all([
       loadOrderListPageForUser(userId, orderQuery),
-      loadFilterShopsForUser(userId),
       hasPermission(access, 'admin'),
     ]);
     return (
@@ -262,7 +261,6 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         key={JSON.stringify(orderQuery)}
         page={page}
         query={orderQuery}
-        shops={shops}
         canEdit={canEdit}
       />
     );

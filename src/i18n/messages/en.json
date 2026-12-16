@@ -1327,7 +1327,7 @@
     "shop": "Shop",
     "columns": {
       "orderId": "Order ID",
-      "platformShop": "Platform and shop",
+      "platformShop": "Shop",
       "date": "Date",
       "productSku": "Product and SKU",
       "quantity": "Quantity",

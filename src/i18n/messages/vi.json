@@ -1327,7 +1327,7 @@
     "shop": "Shop",
     "columns": {
       "orderId": "Mã đơn",
-      "platformShop": "Sàn và shop",
+      "platformShop": "Shop",
       "date": "Ngày",
       "productSku": "Sản phẩm và SKU",
       "quantity": "Số lượng",
