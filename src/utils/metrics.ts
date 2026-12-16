@@ -19,9 +19,15 @@ const PLAIN_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Cost and profit need M4 inputs, so M1 returns them as unavailable, never 0 (Q-ENG-1). */
 const NOT_ENTERED: Unavailable = { value: null, reason: 'notEntered' };
 
+/** A cancelled or returned order ended without a sale (Q-ENG-4). */
+export const isEndedOrder = (status: string) =>
+  status === 'cancelled' || status === 'returned';
+
+/** A returned order, the status the manual and import outcome rules tell apart. */
+export const isReturnedOrder = (status: string) => status === 'returned';
+
 /** A valid order is neither cancelled nor returned; in-progress orders count (Q-ENG-4). */
-export const isValidOrder = (order: OrderRecord) =>
-  order.status !== 'cancelled' && order.status !== 'returned';
+export const isValidOrder = (order: OrderRecord) => !isEndedOrder(order.status);
 
 const assertWholeVnd = (order: OrderRecord) => {
   for (const line of order.lines) {

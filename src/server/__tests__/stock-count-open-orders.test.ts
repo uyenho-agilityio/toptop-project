@@ -35,6 +35,7 @@ const seedSale = async (status: string, platformOrderId: string) => {
   const [order] = await testDb.db
     .insert(salesOrder)
     .values({
+      outcome: 'valid',
       businessId: 'biz-a',
       shopId: shopA,
       platformOrderId,

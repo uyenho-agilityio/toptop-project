@@ -19,6 +19,7 @@ export const ENTRY_ERRORS = {
   invalidTime: 'invalidTime',
   futureTime: 'futureTime',
   invalidStatus: 'invalidStatus',
+  invalidOutcome: 'invalidOutcome',
   lineRequired: 'lineRequired',
   discountTooHigh: 'discountTooHigh',
   orderOrLineRequired: 'orderOrLineRequired',
@@ -44,3 +45,6 @@ export const MANUAL_ENTRY_SOURCE_CODE = 'manual_entry';
 
 // The change-log action of a saved manual entry (Q-LOG-1).
 export const MANUAL_ENTRY_ACTION = 'manual_entry.created';
+
+// The change-log action of an Admin's edit of a hand-entered order (spec T-139 design, Q3, Q6).
+export const MANUAL_ORDER_UPDATE_ACTION = 'manual_order.updated';

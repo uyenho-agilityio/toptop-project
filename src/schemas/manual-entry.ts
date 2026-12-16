@@ -6,9 +6,10 @@ import {
   ENTRY_NOTE_MAX_LENGTH,
   ENTRY_TEXT_MAX_LENGTH,
   FUTURE_TIME_LIMIT_MS,
+  MANUAL_ORDER_OUTCOMES,
   ORDER_STATUSES,
 } from '@/constants';
-import { parseVietnamTimeText } from '@/utils';
+import { isEndedOrder, parseVietnamTimeText } from '@/utils';
 import {
   NON_NEGATIVE,
   dayText,
@@ -71,16 +72,48 @@ export const orderLineSchema = z
   });
 
 // An order with its lines (Q-MAN-1). At least one line; the lines are its rows.
-export const orderEntrySchema = z.object({
-  platformOrderId: requiredText(ENTRY_ID_MAX_LENGTH),
-  orderTime: orderTimeText(),
-  status: z.enum(ORDER_STATUSES, { error: E.invalidStatus }),
-  buyerNote: optionalText(ENTRY_NOTE_MAX_LENGTH),
-  lines: z
-    .array(orderLineSchema, { error: E.lineRequired })
-    .min(1, { error: E.lineRequired })
-    .max(ENTRY_MAX_LINES, { error: E.tooLong }),
-});
+// The outcome is chosen only for a cancelled or returned order (spec m4-sales.md, Q3 of
+// the T-139 design); other orders take their outcome from the status.
+export const orderEntrySchema = z
+  .object({
+    platformOrderId: requiredText(ENTRY_ID_MAX_LENGTH),
+    orderTime: orderTimeText(),
+    status: z.enum(ORDER_STATUSES, { error: E.invalidStatus }),
+    outcome: z
+      .enum(MANUAL_ORDER_OUTCOMES, { error: E.invalidOutcome })
+      .optional(),
+    buyerNote: optionalText(ENTRY_NOTE_MAX_LENGTH),
+    lines: z
+      .array(orderLineSchema, { error: E.lineRequired })
+      .min(1, { error: E.lineRequired })
+      .max(ENTRY_MAX_LINES, { error: E.tooLong }),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.outcome !== undefined && !isEndedOrder(entry.status))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['outcome'],
+        message: E.invalidOutcome,
+      });
+  });
+
+// An Admin's edit of a hand-entered order: its status and, for a cancelled or returned
+// order, the outcome chosen (spec m4-sales.md, Q-OUT-2; the T-139 design, Q3).
+export const manualOrderUpdateSchema = z
+  .object({
+    status: z.enum(ORDER_STATUSES, { error: E.invalidStatus }),
+    outcome: z
+      .enum(MANUAL_ORDER_OUTCOMES, { error: E.invalidOutcome })
+      .optional(),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.outcome !== undefined && !isEndedOrder(entry.status))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['outcome'],
+        message: E.invalidOutcome,
+      });
+  });
 
 // One day of spend on one campaign (Q-MAN-1, Q-DUP-1).
 export const adSpendEntrySchema = z.object({

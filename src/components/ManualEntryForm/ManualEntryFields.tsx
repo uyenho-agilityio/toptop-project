@@ -1,8 +1,12 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { Button, Input, Select, Text } from '@/components/commons';
-import { ORDER_STATUSES, type ManualEntryRecordType } from '@/constants';
-import { formatVndInput } from '@/utils';
+import {
+  MANUAL_ORDER_OUTCOMES,
+  ORDER_STATUSES,
+  type ManualEntryRecordType,
+} from '@/constants';
+import { formatVndInput, isEndedOrder } from '@/utils';
 import {
   AD_SPEND,
   ORDER_HEADER,
@@ -54,7 +58,27 @@ const useHint = () => {
 const isMoneySpec = (spec: FieldSpec) =>
   spec.hint === 'amount' || spec.hint === 'signedAmount';
 
-// One field of the order header: a text box, or the status select.
+// The header fields that are selects: the status, and the outcome of an ended order.
+const SELECT_FIELDS = ['status', 'outcome'];
+
+const selectOptionsOf = (name: string, t: (key: string) => string) =>
+  name === 'outcome'
+    ? [
+        { value: '', label: t('chooseOutcome') },
+        ...MANUAL_ORDER_OUTCOMES.map(outcome => ({
+          value: outcome,
+          label: t(`outcomes.${outcome}`),
+        })),
+      ]
+    : [
+        { value: '', label: t('chooseStatus') },
+        ...ORDER_STATUSES.map(status => ({
+          value: status,
+          label: t(`statuses.${status}`),
+        })),
+      ];
+
+// One field of the order header: a text box, or a select.
 const HeaderField = ({
   spec,
   value,
@@ -84,7 +108,7 @@ const HeaderField = ({
       <label htmlFor={id} className="text-sm font-medium">
         {t(spec.label)}
       </label>
-      {spec.name === 'status' ? (
+      {SELECT_FIELDS.includes(spec.name) ? (
         <Select
           id={id}
           value={value}
@@ -92,13 +116,7 @@ const HeaderField = ({
           aria-describedby={describedBy}
           onChange={onChange}
           onBlur={() => onBlur(spec.name)}
-          options={[
-            { value: '', label: t('chooseStatus') },
-            ...ORDER_STATUSES.map(status => ({
-              value: status,
-              label: t(`statuses.${status}`),
-            })),
-          ]}
+          options={selectOptionsOf(spec.name, t)}
           className="w-full"
         />
       ) : (
@@ -297,7 +315,10 @@ export const ManualEntryFields = ({
     return (
       <div className="flex flex-col gap-lg">
         <div className="grid grid-cols-1 gap-md sm:grid-cols-2 xl:grid-cols-4">
-          {ORDER_HEADER.map(spec => (
+          {ORDER_HEADER.filter(
+            spec =>
+              spec.name !== 'outcome' || isEndedOrder(header.status ?? ''),
+          ).map(spec => (
             <HeaderField
               key={spec.name}
               spec={spec}

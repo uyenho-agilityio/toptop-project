@@ -10,6 +10,7 @@ import {
 import { manualEntryInputSchema, type ManualEntryInputText } from '@/schemas';
 import { createManualEntry, HttpError } from '@/services';
 import type { ShopView } from '@/types';
+import { isEndedOrder } from '@/utils';
 import { ManualEntryConfirm, type ConfirmRow } from './ManualEntryConfirm';
 import {
   ManualEntryFields,
@@ -69,12 +70,17 @@ const initialDraft = (shopId: string): Draft => ({
 
 // The text the form holds, as the API receives it. The schema reads it, so a value
 // valid here is valid on the server.
-const buildOrderInput = (draft: Draft): ManualEntryInputText =>
-  ({
+const buildOrderInput = (draft: Draft): ManualEntryInputText => {
+  // The outcome is sent only for an ended order and only when one is chosen (T-139).
+  const { outcome, ...header } = draft.header;
+  const chosen =
+    outcome && isEndedOrder(header.status ?? '') ? { outcome } : {};
+  return {
     recordType: 'order',
     shopId: draft.shopId,
-    entry: { ...draft.header, lines: draft.lines },
-  }) as ManualEntryInputText;
+    entry: { ...header, ...chosen, lines: draft.lines },
+  } as ManualEntryInputText;
+};
 
 const buildRowInput = (
   recordType: RowRecordType,

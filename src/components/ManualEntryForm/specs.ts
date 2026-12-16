@@ -16,6 +16,8 @@ export const ORDER_HEADER: FieldSpec[] = [
   { name: 'platformOrderId', label: 'fields.platformOrderId' },
   { name: 'orderTime', label: 'fields.orderTime', hint: 'time' },
   { name: 'status', label: 'fields.status' },
+  // Shown only for a cancelled or returned order (T-139).
+  { name: 'outcome', label: 'fields.outcome', optional: true },
   {
     name: 'buyerNote',
     label: 'fields.buyerNote',

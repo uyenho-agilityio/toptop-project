@@ -1,10 +1,16 @@
-import type { ImportLineFields, IncomingLine, IncomingOrder } from '@/types';
+import type {
+  ImportLineFields,
+  IncomingLine,
+  IncomingOrder,
+  OrderOutcomeFields,
+} from '@/types';
 import { storedValuesOf } from './import-buyer';
 import { lineKeyOf } from './import-duplicates';
 import { parseVietnamTimeText } from './entry-date';
 import { mapOrderStatus, type OrderFileRow } from './import-orders';
 import { parseQuantity } from './quantity';
 import { parseVnd } from './vnd';
+import { classifyOrderOutcome, classifyPaymentMethod } from './order-outcome';
 
 // Turns the checked rows of an orders file into incoming orders (spec Q-IMP-3, Q-DUP-2).
 // Only rows that passed `checkOrderRows` reach this: the `?? 0` and `?? ''` fallbacks
@@ -49,6 +55,36 @@ const headerOf = (values: Record<string, string>) => {
   };
 };
 
+const cellOf = (values: Record<string, string>, column: string) => {
+  const text = textOf(values, column);
+  return text === '' ? null : text;
+};
+
+// The outcome fields of an order, from the first row of the order (spec Q-OUT-1, Q-OUT-3,
+// Q-OUT-6). Blank cells count as empty.
+const outcomeOf = (values: Record<string, string>): OrderOutcomeFields => {
+  const status = headerOf(values).status;
+  const cancelReturnType = textOf(values, 'Cancelation/Return Type');
+  const cancelledBy = textOf(values, 'Cancel By');
+  const cancelReason = textOf(values, 'Cancel Reason');
+  const shippedTime = textOf(values, 'Shipped Time');
+  return {
+    substatus: cellOf(values, 'Order Substatus'),
+    cancelReturnType: cellOf(values, 'Cancelation/Return Type'),
+    cancelledBy: cellOf(values, 'Cancel By'),
+    cancelReason: cellOf(values, 'Cancel Reason'),
+    recipientProvince: cellOf(values, 'Province'),
+    paymentMethod: classifyPaymentMethod(textOf(values, 'Payment Method')),
+    outcome: classifyOrderOutcome({
+      status,
+      cancelReturnType,
+      cancelBy: cancelledBy,
+      cancelReason,
+      shippedTime,
+    }),
+  };
+};
+
 export const incomingOrdersOf = (
   rows: readonly OrderFileRow[],
 ): IncomingOrder[] => {
@@ -62,6 +98,7 @@ export const incomingOrdersOf = (
       byOrder.set(platformOrderId, {
         platformOrderId,
         header: headerOf(row.values),
+        outcome: outcomeOf(row.values),
         lines: [line],
       });
   }

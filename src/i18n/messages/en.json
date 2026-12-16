@@ -378,7 +378,8 @@
       "shippingFee": "Shipping fee (VND)",
       "adjustments": "Adjustments (VND)",
       "withheldTax": "Withheld tax (VND)",
-      "netAmount": "Net amount (VND)"
+      "netAmount": "Net amount (VND)",
+      "outcome": "Outcome"
     },
     "hints": {
       "day": "Day, month, year, e.g. 2/12/2026",
@@ -396,6 +397,7 @@
       "invalidTime": "Enter a date and time such as 2/12/2026 10:30.",
       "futureTime": "This time is more than one day ahead.",
       "invalidStatus": "Choose a status.",
+      "invalidOutcome": "Choose an outcome only for a cancelled or returned order.",
       "lineRequired": "Add at least one line.",
       "discountTooHigh": "The discount is more than the line value.",
       "orderOrLineRequired": "Enter a platform order ID or a line reference.",
@@ -423,7 +425,14 @@
       "row": "Row {number}: {message}"
     },
     "openFromSettings": "Import data manually",
-    "settingsDescription": "Enter an order, an ad spend line or a settlement line."
+    "settingsDescription": "Enter an order, an ad spend line or a settlement line.",
+    "chooseOutcome": "Choose an outcome",
+    "outcomes": {
+      "buyer_cancel": "Buyer cancel",
+      "seller_cancel": "Seller cancel",
+      "failed_delivery": "Failed delivery",
+      "return_refund": "Return/refund"
+    }
   },
   "Import": {
     "title": "Import a file",
@@ -465,6 +474,7 @@
       "orderConflict": "Status or created time differs from row {related} of the same order."
     },
     "imported": "Imported {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
+    "unclassifiedOrders": "{count} orders could not be classified and are shown as unclassified.",
     "problemLine": "Row {row}, column {column}: {reason}",
     "importFailed": "The file was not imported. Nothing was saved; fix the file or try again.",
     "previewButton": "Preview",

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   adSpendEntrySchema,
   manualEntryInputSchema,
+  manualOrderUpdateSchema,
   orderEntrySchema,
   settlementLineEntrySchema,
 } from '../manual-entry';
@@ -331,5 +332,84 @@ describe('manualEntryInputSchema', () => {
     });
 
     expect(parsed).not.toHaveProperty('source');
+  });
+});
+
+describe('orderEntrySchema: order outcome', () => {
+  it('should keep an outcome chosen for a cancelled order', () => {
+    const parsed = orderEntrySchema.parse({
+      ...validOrder,
+      status: 'cancelled',
+      outcome: 'seller_cancel',
+    });
+
+    expect(parsed.outcome).toBe('seller_cancel');
+  });
+
+  it('should keep an outcome chosen for a returned order', () => {
+    const parsed = orderEntrySchema.parse({
+      ...validOrder,
+      status: 'returned',
+      outcome: 'return_refund',
+    });
+
+    expect(parsed.outcome).toBe('return_refund');
+  });
+
+  it('should refuse an outcome on an order that is not cancelled or returned', () => {
+    const result = orderEntrySchema.safeParse({
+      ...validOrder,
+      status: 'completed',
+      outcome: 'buyer_cancel',
+    });
+
+    expect(issuesOf(result)).toContainEqual({
+      path: 'outcome',
+      code: 'invalidOutcome',
+    });
+  });
+
+  it('should refuse valid or unclassified as a chosen outcome', () => {
+    for (const outcome of ['valid', 'unclassified']) {
+      const result = orderEntrySchema.safeParse({
+        ...validOrder,
+        status: 'cancelled',
+        outcome,
+      });
+
+      expect(issuesOf(result)).toContainEqual({
+        path: 'outcome',
+        code: 'invalidOutcome',
+      });
+    }
+  });
+});
+
+describe('manualOrderUpdateSchema', () => {
+  it('should accept a status with no outcome for a completed order', () => {
+    expect(manualOrderUpdateSchema.parse({ status: 'completed' })).toEqual({
+      status: 'completed',
+    });
+  });
+
+  it('should keep the outcome chosen for a returned order', () => {
+    expect(
+      manualOrderUpdateSchema.parse({
+        status: 'returned',
+        outcome: 'return_refund',
+      }).outcome,
+    ).toBe('return_refund');
+  });
+
+  it('should refuse an outcome on an order that is not cancelled or returned', () => {
+    const result = manualOrderUpdateSchema.safeParse({
+      status: 'shipping',
+      outcome: 'buyer_cancel',
+    });
+
+    expect(issuesOf(result)).toContainEqual({
+      path: 'outcome',
+      code: 'invalidOutcome',
+    });
   });
 });

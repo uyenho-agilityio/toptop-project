@@ -39,3 +39,4 @@ export * from './payables';
 export * from './expiry-setting';
 export * from './inventory-overview';
 export * from './inventory-report';
+export * from './order-outcome';

@@ -20,7 +20,7 @@ import {
   user,
 } from '../database/tables';
 import { createManualEntry } from '../manual-entry';
-import { product, sku, listing, listingComponent } from '../database/tables';
+import { listing, listingComponent, product, sku } from '../database/tables';
 
 // Manual entry (T-40, spec m2-import-entry, Q-MAN-1, Q-DUP-1, Q-LOG-1). Every
 // test runs as the app role, so RLS is in force, as in production.
@@ -526,5 +526,41 @@ describe('manual entry tables: row-level security (Q-FND-2)', () => {
     expect(
       await rowsOf(tx => tx.select().from(settlementLine), adminA),
     ).toHaveLength(0);
+  });
+});
+
+describe('createManualEntry: order outcome', () => {
+  const outcomeOfOrder = () =>
+    rowsOf(tx =>
+      tx
+        .select({
+          outcome: salesOrder.outcome,
+          paymentMethod: salesOrder.paymentMethod,
+        })
+        .from(salesOrder)
+        .where(eq(salesOrder.platformOrderId, '580123')),
+    );
+
+  it('should store the outcome the Admin chose for a cancelled order', async () => {
+    await save(
+      adminA,
+      orderText({ status: 'cancelled', outcome: 'buyer_cancel' }),
+    );
+
+    expect(await outcomeOfOrder()).toEqual([
+      { outcome: 'buyer_cancel', paymentMethod: null },
+    ]);
+  });
+
+  it('should store a cancelled order with no outcome chosen as unclassified', async () => {
+    await save(adminA, orderText({ status: 'cancelled' }));
+
+    expect((await outcomeOfOrder())[0].outcome).toBe('unclassified');
+  });
+
+  it('should store a completed order as valid', async () => {
+    await save(adminA, orderText({ status: 'completed' }));
+
+    expect((await outcomeOfOrder())[0].outcome).toBe('valid');
   });
 });

@@ -290,3 +290,17 @@ describe('ManualEntryForm: refusals from the server', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('ManualEntryForm: order outcome (T-139)', () => {
+  it('should show the outcome choice only when the status is cancelled or returned', async () => {
+    renderForm();
+    expect(screen.queryByRole('combobox', { name: 'Outcome' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Status' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Cancelled' }));
+
+    expect(
+      screen.getByRole('combobox', { name: 'Outcome' }),
+    ).toBeInTheDocument();
+  });
+});

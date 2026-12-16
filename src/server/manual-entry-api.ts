@@ -1,10 +1,15 @@
 import 'server-only';
 
-import { manualEntryInputSchema } from '@/schemas';
+import { manualEntryInputSchema, manualOrderUpdateSchema } from '@/schemas';
+import { z } from 'zod';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
-import { ManualEntryError, createManualEntry } from './manual-entry';
+import {
+  ManualEntryError,
+  createManualEntry,
+  updateManualOrder,
+} from './manual-entry';
 import { ModuleAccessError } from './module-access';
 import { ShopError } from './shops';
 
@@ -56,4 +61,38 @@ export const createManualEntryRoute = (userId: string, request: Request) =>
       createManualEntry(db, await invitationScopeFor(db, userId), parsed.data),
     );
     return json(saved, 201);
+  });
+
+// Edits the status and outcome of a hand-entered order (Admin only, T-139). The id and the
+// body are checked before the service runs; an order from a file answers 409.
+export const updateManualOrderRoute = (
+  userId: string,
+  orderId: string,
+  request: Request,
+) =>
+  answer(async () => {
+    if (!z.uuid().safeParse(orderId).success)
+      return json({ error: 'This order is not found' }, 404);
+    const parsed = manualOrderUpdateSchema.safeParse(
+      await request.json().catch(() => null),
+    );
+    if (!parsed.success)
+      return json(
+        {
+          error: 'Check the order: a value is not valid',
+          issues: parsed.error.issues.map(issue => ({
+            path: issue.path.map(String).join('.'),
+            code: issue.message,
+          })),
+        },
+        400,
+      );
+
+    const saved = await withDb(async db =>
+      updateManualOrder(db, await invitationScopeFor(db, userId), {
+        orderId,
+        ...parsed.data,
+      }),
+    );
+    return json(saved);
   });

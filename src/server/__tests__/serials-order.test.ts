@@ -102,6 +102,7 @@ const seedSale = () =>
       })),
     );
     await testDb.db.insert(salesOrder).values({
+      outcome: 'valid',
       id: SALES_ORDER_A,
       businessId: 'biz-a',
       shopId: tiktok.id,

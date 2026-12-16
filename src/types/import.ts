@@ -1,4 +1,9 @@
-import type { ENTRY_ERRORS, ImportRowErrorCode } from '@/constants';
+import type {
+  ENTRY_ERRORS,
+  ImportRowErrorCode,
+  OrderOutcome,
+  PaymentMethod,
+} from '@/constants';
 
 // One problem found in one row of a file: the row number in the file, the column
 // (the field of the row), and the stable code of the reason.
@@ -42,9 +47,22 @@ export type IncomingLine = {
   raw: Record<string, string>;
 };
 
+// The order fields a file carries for its outcome (spec m4-sales.md, Q-OUT-1, Q-OUT-6),
+// taken from the first row of the order.
+export type OrderOutcomeFields = {
+  substatus: string | null;
+  cancelReturnType: string | null;
+  cancelledBy: string | null;
+  cancelReason: string | null;
+  recipientProvince: string | null;
+  paymentMethod: PaymentMethod;
+  outcome: OrderOutcome;
+};
+
 export type IncomingOrder = {
   platformOrderId: string;
   header: ImportOrderHeader;
+  outcome: OrderOutcomeFields;
   lines: IncomingLine[];
 };
 
@@ -116,7 +134,12 @@ export type ImportPlan = {
 };
 
 // What the import API answers for a saved batch: its id and the counts of its plan.
-export type ImportSaved = { batchId: string; counts: ImportPlanCounts };
+export type ImportSaved = {
+  batchId: string;
+  counts: ImportPlanCounts;
+  /** Orders stored as unclassified (spec m4-sales.md, Q-OUT-2). */
+  unclassifiedOrders: number;
+};
 
 // One row of a preview: the file row, its order and SKU, and what the import would do.
 export type ImportPreviewRow = {

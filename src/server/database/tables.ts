@@ -584,6 +584,14 @@ export const salesOrder = pgTable(
       .references(() => recordSource.code, { onDelete: 'restrict' }),
     importId: uuid(),
     raw: jsonb(),
+    // Outcome of a cancelled or returned order (spec m4-sales.md, Q-OUT-1, Q-OUT-6).
+    substatus: text(),
+    cancelReturnType: text(),
+    cancelledBy: text(),
+    cancelReason: text(),
+    recipientProvince: text(),
+    paymentMethod: text(),
+    outcome: text().notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -606,6 +614,14 @@ export const salesOrder = pgTable(
     check(
       'sales_order_status_check',
       sql`${table.status} in ('to_ship', 'shipping', 'completed', 'cancelled', 'returned')`,
+    ),
+    check(
+      'sales_order_outcome_check',
+      sql`${table.outcome} in ('buyer_cancel', 'seller_cancel', 'failed_delivery', 'return_refund', 'valid', 'unclassified')`,
+    ),
+    check(
+      'sales_order_payment_method_check',
+      sql`${table.paymentMethod} is null or ${table.paymentMethod} in ('cod', 'prepaid', 'unknown')`,
     ),
     businessIsolation('sales_order_business_isolation'),
   ],
