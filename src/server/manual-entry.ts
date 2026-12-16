@@ -4,14 +4,19 @@ import { and, eq, sql } from 'drizzle-orm';
 import {
   MANUAL_ENTRY_ACTION,
   MANUAL_ENTRY_SOURCE_CODE,
+  MANUAL_ORDER_OUTCOMES,
+  MANUAL_ORDER_UPDATE_ACTION,
   type ManualEntryRecordType,
+  type ManualOrderOutcome,
 } from '@/constants';
+import type { OrderStatus } from '@/types';
 import type {
   AdSpendEntry,
   ManualEntryInput,
   OrderEntry,
   SettlementLineEntry,
 } from '@/schemas';
+import { isEndedOrder } from '@/utils';
 import type { BusinessScope } from '@/types';
 import {
   isUniqueViolation,
@@ -69,6 +74,14 @@ const refuseDuplicate =
     throw error;
   };
 
+// The outcome of a hand-entered order (spec m4-sales.md, Q-OUT-4 and the T-139 design, Q3):
+// a cancelled or returned order keeps the outcome the Admin chose, or is unclassified
+// without one; any other order is valid. A hand-entered order has no file fields.
+const manualOutcomeOf = (entry: OrderEntry) => {
+  if (isEndedOrder(entry.status)) return entry.outcome ?? 'unclassified';
+  return 'valid';
+};
+
 const saveOrder = async (
   context: Context,
   shopId: string,
@@ -98,6 +111,7 @@ const saveOrder = async (
       status: entry.status,
       buyerNote: entry.buyerNote,
       sourceCode: MANUAL_ENTRY_SOURCE_CODE,
+      outcome: manualOutcomeOf(entry),
     })
     .returning({ id: salesOrder.id })
     .catch(refuseDuplicate(ALREADY_EXISTS.order));
@@ -278,4 +292,75 @@ export const createManualEntry = (
       case 'settlement_line':
         return saveSettlementLine(context, input.shopId, input.entry);
     }
+  });
+
+// Edits the status and outcome of a hand-entered order (Admin only). An order that came
+// from a file changes only through its file (409). The outcome follows the status (spec
+// m4-sales.md, Q-OUT-2 and the T-139 design, Q3 and Q6): an order that is not cancelled
+// or returned is valid; a cancelled or returned order takes the outcome the Admin chose,
+// keeps the one it already has if one was chosen, or is unclassified.
+export type ManualOrderUpdateInput = {
+  orderId: string;
+  status: OrderStatus;
+  outcome?: ManualOrderOutcome;
+};
+
+const isChosenOutcome = (value: string) =>
+  (MANUAL_ORDER_OUTCOMES as readonly string[]).includes(value);
+
+const outcomeAfterEdit = (
+  current: string,
+  input: ManualOrderUpdateInput,
+): string => {
+  if (!isEndedOrder(input.status)) return 'valid';
+  if (input.outcome) return input.outcome;
+  return isChosenOutcome(current) ? current : 'unclassified';
+};
+
+export const updateManualOrder = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  input: ManualOrderUpdateInput,
+): Promise<{ id: string; outcome: string }> =>
+  withBusiness(db, scope, async context => {
+    const { tx, businessId } = context;
+    await assertAdmin(context);
+
+    const [current] = await tx
+      .select()
+      .from(salesOrder)
+      .where(
+        and(
+          eq(salesOrder.businessId, businessId),
+          eq(salesOrder.id, input.orderId),
+        ),
+      )
+      .limit(1);
+    if (!current) throw new ManualEntryError(404, 'This order is not found');
+    if (current.sourceCode !== MANUAL_ENTRY_SOURCE_CODE)
+      throw new ManualEntryError(
+        409,
+        'This order came from a file: its status and outcome change only through the file',
+      );
+
+    const outcome = outcomeAfterEdit(current.outcome, input);
+    await tx
+      .update(salesOrder)
+      .set({ status: input.status, outcome, updatedAt: new Date() })
+      .where(
+        and(
+          eq(salesOrder.businessId, businessId),
+          eq(salesOrder.id, input.orderId),
+        ),
+      );
+
+    await recordChange(context, {
+      action: MANUAL_ORDER_UPDATE_ACTION,
+      recordType: 'manual_entry',
+      recordId: input.orderId,
+      before: { status: current.status, outcome: current.outcome },
+      after: { status: input.status, outcome },
+    });
+
+    return { id: input.orderId, outcome };
   });

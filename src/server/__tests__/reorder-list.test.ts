@@ -106,6 +106,7 @@ const addSales = (item: Seeded, quantity: number, status = 'completed') =>
     const [order] = await ctx.tx
       .insert(salesOrder)
       .values({
+        outcome: 'valid',
         businessId: 'biz-a',
         shopId: shopA,
         platformOrderId: `ORDER-${item.platformSku}-${status}-${quantity}`,

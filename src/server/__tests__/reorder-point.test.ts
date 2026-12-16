@@ -82,6 +82,7 @@ const addOrder = (
     const [order] = await tx
       .insert(salesOrder)
       .values({
+        outcome: 'valid',
         businessId,
         shopId: shopA,
         platformOrderId,

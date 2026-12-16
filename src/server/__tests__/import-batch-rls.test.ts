@@ -50,6 +50,7 @@ const orderOf = (
   status: 'completed',
   sourceCode: 'import_file',
   importId,
+  outcome: 'valid',
 });
 
 beforeAll(async () => {

@@ -140,6 +140,7 @@ describe('changeListingLink', () => {
         tx
           .insert(salesOrder)
           .values({
+            outcome: 'valid',
             businessId,
             shopId: shopA,
             platformOrderId: 'ORDER-21',

@@ -43,7 +43,11 @@ type PickedFile = { file: File; name: string; errors: ImportFileErrorCode[] };
 // What the last attempt left on screen: the counts it saved, the row problems the
 // server listed, or a refusal with nothing saved.
 type ImportOutcome =
-  | { kind: 'saved'; counts: ImportPlanCounts }
+  | {
+      kind: 'saved';
+      counts: ImportPlanCounts;
+      unclassifiedOrders: number;
+    }
   | { kind: 'problems'; problems: ImportProblem[] }
   | { kind: 'failed' };
 
@@ -182,7 +186,11 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
         ...(await bodyOf(picked)),
         confirmShop,
       });
-      setOutcome({ kind: 'saved', counts: saved.counts });
+      setOutcome({
+        kind: 'saved',
+        counts: saved.counts,
+        unclassifiedOrders: saved.unclassifiedOrders,
+      });
     } catch (error) {
       setOutcome(outcomeOf(error));
     } finally {
@@ -356,6 +364,8 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
               unchanged: outcome.counts.unchanged,
               notInFile: outcome.counts.notInFile,
             })}
+            {outcome.unclassifiedOrders > 0 &&
+              ` ${t('unclassifiedOrders', { count: outcome.unclassifiedOrders })}`}
           </Alert>
         )}
         {outcome?.kind === 'problems' && (

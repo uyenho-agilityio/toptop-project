@@ -6,6 +6,15 @@ import { planOrderImport } from '../import-orders-plan';
 // each row is new, updated or unchanged; a stored line missing from the file is kept
 // and counted as not in this file.
 const header = { status: 'shipping', orderTime: '2026-12-01T02:00:00.000Z' };
+const outcome = {
+  substatus: null,
+  cancelReturnType: null,
+  cancelledBy: null,
+  cancelReason: null,
+  recipientProvince: null,
+  paymentMethod: 'cod' as const,
+  outcome: 'valid' as const,
+};
 const fields = {
   productName: 'Fake A',
   quantity: 2,
@@ -18,6 +27,7 @@ const incomingOrder = (
 ): IncomingOrder => ({
   platformOrderId: 'FAKE-1001',
   header,
+  outcome,
   lines: [
     {
       row: 3,

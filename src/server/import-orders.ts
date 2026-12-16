@@ -17,6 +17,7 @@ import type {
   ImportPreview,
   ImportProblem,
   IncomingOrder,
+  OrderOutcomeFields,
   StoredOrder,
 } from '@/types';
 import {
@@ -75,7 +76,12 @@ export type ImportOrdersInput = {
   confirmShop?: boolean;
 };
 
-export type ImportResult = { batchId: string; counts: ImportPlanCounts };
+export type ImportResult = {
+  batchId: string;
+  counts: ImportPlanCounts;
+  /** Orders whose outcome could not be placed (spec Q-OUT-2), shown on the import page. */
+  unclassifiedOrders: number;
+};
 
 type Context = BusinessContext;
 
@@ -171,6 +177,17 @@ const loadStoredOrders = async (
 
 // Writes the plan: the batch first (its id marks every row it touches), then each
 // order and line. Stored lines the file no longer has are not touched.
+// The outcome columns of an order, as the table stores them (spec Q-OUT-1).
+const orderOutcomeValues = (outcome: OrderOutcomeFields) => ({
+  substatus: outcome.substatus,
+  cancelReturnType: outcome.cancelReturnType,
+  cancelledBy: outcome.cancelledBy,
+  cancelReason: outcome.cancelReason,
+  recipientProvince: outcome.recipientProvince,
+  paymentMethod: outcome.paymentMethod,
+  outcome: outcome.outcome,
+});
+
 const writePlan = async (
   context: Context,
   input: ImportOrdersInput,
@@ -221,6 +238,7 @@ const writePlan = async (
           buyerNote: null,
           sourceCode: IMPORT_SOURCE_CODE,
           importId: batch.id,
+          ...orderOutcomeValues(order.outcome),
         })
         .returning({ id: salesOrder.id });
       orderId = created.id;
@@ -231,7 +249,23 @@ const writePlan = async (
           status: order.header.status,
           orderTime: new Date(order.header.orderTime),
           importId: batch.id,
+          // Q-DUP-3 (a): a file that updates a manual entry makes it an import record,
+          // so it is no longer edited by hand (T-139).
+          sourceCode: IMPORT_SOURCE_CODE,
         })
+        .where(
+          and(
+            eq(salesOrder.businessId, businessId),
+            eq(salesOrder.id, orderId),
+          ),
+        );
+    }
+    // The outcome is recalculated on every import of a stored order (spec Q-OUT-1 and
+    // the T-139 design, Q5): a later file can change the cancel fields without a status change.
+    if (planned.storedId !== null) {
+      await tx
+        .update(salesOrder)
+        .set(orderOutcomeValues(order.outcome))
         .where(
           and(
             eq(salesOrder.businessId, businessId),
@@ -325,7 +359,13 @@ const writePlan = async (
     },
   });
 
-  return { batchId: batch.id, counts: plan.counts };
+  return {
+    batchId: batch.id,
+    counts: plan.counts,
+    unclassifiedOrders: incoming.filter(
+      order => order.outcome.outcome === 'unclassified',
+    ).length,
+  };
 };
 
 // Imports one TikTok Shop orders file into a shop (Admin only). The shop must belong

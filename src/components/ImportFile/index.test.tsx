@@ -160,6 +160,45 @@ describe('ImportFile: previewing and importing the file', () => {
     ],
   };
 
+  it('should say how many orders are unclassified after a save', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(Response.json(preview, { status: 200 }))
+        .mockResolvedValueOnce(
+          Response.json(
+            {
+              batchId: 'batch-1',
+              counts: {
+                total: 3,
+                new: 2,
+                updated: 1,
+                unchanged: 0,
+                notInFile: 1,
+              },
+              unclassifiedOrders: 2,
+            },
+            { status: 201 },
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+    await user.click(previewButton());
+    await screen.findByText(
+      'This import saves 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file.',
+    );
+    await user.click(confirmButton());
+
+    expect(
+      await screen.findByText(
+        'Imported 3 lines: 2 new, 1 updated, 0 unchanged, 1 not in this file. 2 orders could not be classified and are shown as unclassified.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('should keep the preview open with a loading state until the import finishes', async () => {
     let finish: (response: Response) => void = () => {};
     vi.stubGlobal(
