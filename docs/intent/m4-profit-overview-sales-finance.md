@@ -1,0 +1,95 @@
+# Milestone 4 Intent: Net Profit, Overview, Sales and Finance
+
+**Milestone:** M4, "Net profit, Overview, Sales, Finance" (22 tickets in the Build Plan, plus 13 new tickets (and one new M7 ticket, T-152), see "Changes from the Build Plan")
+**Source:** Build Plan, section 5 (Milestones and tasks); Brief, Module 01 (Overview), 02 (Sales), 05 (Finance); Prototype `calc()`, `perOrder()`, `daily()`, `fixedBetween()`; the product owner's decisions of 2026-12-15 and 2026-12-16
+**Status:** Approved by the product owner on 2026-12-16 (all proposals accepted). One item waits for data: the order-outcome mapping needs a TikTok Shop order file with returns and failed deliveries (Q-OUT-3).
+
+## Goal
+
+The shop owner knows how much they **really earn**: per SKU, per platform, per shop and for the whole Business, down to profit before tax. One metrics engine computes every number from the orders (M2), the platform fees and settlements (M2), the weighted average cost (M3) and the fixed expenses the Admin enters (M4). Overview, Sales and Finance only read from that engine, so their numbers always agree.
+
+The owner also understands **why** the numbers move: whether a cancellation came from the buyer, the seller or a failed delivery; which provinces often fail delivery or return goods; whether revenue fell because of fewer orders, smaller orders, or more cancellations and returns; which products are group A and worth pushing, and which are group C and should be stopped.
+
+**Principle:** code computes every number in the metrics engine. AI never calculates. The M4 shop health summary is rule-based, not AI. The AI Health Report in M7 only reads the numbers M4 has stored.
+
+M4 keeps every rule from M1 to M3: only the Admin enters or changes data, Users are view-only; money is whole VND; missing data is shown as "not available yet" (saying what is missing) instead of 0, with one deliberate exception for ad spend (Q-OV-1); every Admin change goes to the change log; each Business's data stays separate (RLS); the server never sends money figures to someone without the permission (Q-PERM-3).
+
+## Definition of done
+
+- Each SKU shows the correct net profit on the sample data: revenue minus platform fees, cost of goods, shipping and packaging, return costs, and ad spend when it can be attributed to the SKU.
+- The profit-and-loss chain is correct from gross sales to profit before tax, and each line says whether it is actual (from the settlement file) or estimated (from the rates the Admin configured).
+- Each cancelled or returned TikTok Shop order is tagged with one of four outcomes: buyer cancel, seller cancel, failed delivery, return/refund. The recipient province is stored.
+- Overview, Sales and Finance show matching numbers for the same period, platform and shop.
+- The Admin sees which orders need a claim and how long is left, which orders were charged unexpected fees, and which orders are unsettled or settled with a difference, using only the files already imported.
+- Overview shows 3 to 5 rule-based key points on shop health.
+- The daily snapshot table is running, stored per platform, per SKU and per order outcome, so M7 has 30 days of history.
+- Repeat buyers are recognised per platform through a keyed hash of the buyer username, and the owner sees repeat rates, RFM segments and an estimated CLV.
+- Users see only the modules and money figures they are granted.
+
+## Changes from the Build Plan
+
+| Change | Decision |
+| --- | --- |
+| New ticket **`orderoutcome`** (P0, before `salesov`): store substatus, cancel or return type, who cancelled, reason and recipient province; tag each cancelled or returned order with one of four outcomes. Needs a migration; already-imported TikTok Shop orders are filled from `raw`, not re-imported. | Q-OUT-1 to Q-OUT-5 |
+| New ticket **`salesprovince`**: failed-delivery and return rate by province, using the 34 provinces in force since 2025-07-01. | Q-SAL-6 |
+| New ticket **`salesabc`**: ABC product classification (A top 80% of revenue, B next 15%, C last 5%) with a suggested action. | Q-SAL-7 |
+| New ticket **`salesmatrix`** (P2): growth and margin matrix, BCG style. | Q-SAL-8 |
+| New ticket **`claimlist`**: returned and failed-delivery orders to claim, with a deadline countdown (the deadline is a per-platform setting) and a claimed flag. | Q-CLM-1 to Q-CLM-4 |
+| New ticket **`feecheck`**: compare actual fees (from the settlement file) with expected fees from the configured rates. | Q-FEE-1, Q-FEE-2 |
+| New ticket **`settlerecon`**: settlement reconciliation per order (expected versus settled, unsettled list). No bank payout matching, no VAT invoice reconciliation. | Q-REC-1 to Q-REC-6 |
+| New tickets **`importutf8`**, **`importid`**, **`importperiod`**: refuse non-UTF-8 CSV files, refuse ids rounded by a spreadsheet, show each file's period in the import history. They fix M2 import and follow `m2-import-entry.md`. | Tickets `docs/tickets/T-146.md` to `T-148.md` |
+| New tickets **`buyerkey`**, **`custcohort`**, **`custrfm`**: a keyed hash of the buyer username identifies repeat buyers (changes Q-IMP-10); repeat rate at 30/60/90 days, RFM segments and CLV estimate per platform. | Q-CUS-1 to Q-CUS-7 |
+| New ticket **T-152 `aihealth`** in **M7** (not M4): Admin-only AI Health Report, generated once per Business and period, reading the M4 daily snapshot and the M5 breakeven ROAS, ending with an executive summary and 5 priority actions; AI writes, code computes. The Build Plan has no such ticket today (T-101 is `rephist`). No spec in M4. | Decided 2026-12-16 |
+| Conversion rate (orders / visitors) is not built: the order file has no traffic data. | Decided 2026-12-16 |
+| `salesdim`: net profit per SKU also subtracts return costs; adds a platform comparison table. | Q-SAL-4, Q-SAL-5 |
+| `salestrend`: the month view covers up to 12 months. | Q-SAL-2 |
+| `salestrend`: adds a revenue-change decomposition (orders × average order value, cancellations, returns) whose parts add up to the total change. | Q-SAL-3 |
+| `ovtrend`: the daily snapshot table stores per platform, per SKU and per order outcome, so M7 can reuse it. | Q-PRF-8 |
+| `ovhealth`: rule-based, not AI (already a Build Plan decision). | Q-OV-2 |
+| `setthr` stays in M5, but M4 creates the thresholds table with defaults and reads from it. | Q-THR-1 |
+| Shopee order outcomes wait for a real Shopee order file; M4 builds TikTok Shop first. | Q-OUT-5 |
+| Cost of goods uses the weighted average cost decided in M3 (Q-ANL-1). M4 only reads it. | Q-ANL-1 |
+
+## UI and UX principles
+
+As in M3: a first-time reader understands each label; each computed figure has an "i" icon that explains it in plain words; estimated figures carry an "estimated" label and say which rate they use; when data is missing, say what is missing and give a button to fix it (for example "3 SKUs have no cost: enter cost").
+
+## Out of scope
+
+- Cash flow, runway and the real figure on the "Cash available" card (M6). The card shows "not available yet" in M4.
+- Ad file import, campaign list, ROAS, POAS and breakeven ROAS (M5). Ad spend shows 0 VND until ads data exists (Q-OV-1).
+- The threshold settings screen (`setthr`, M5).
+- The alert engine and notification delivery (M5).
+- The AI Health Report (M7, T-101). M4 only provides the snapshot data.
+- Shopee order file format (its own ticket, once a real file is available).
+- Bank payout matching and VAT invoice reconciliation (decided 2026-12-15: no accounting features).
+- Tax: the app calculates no tax; platform-withheld tax is shown exactly as the platform reports it.
+
+## Details
+
+- `docs/spec/m4-profit-engine.md`: per-order fees, cost of goods, fixed-expense allocation, return costs, thresholds table, daily snapshot (T-26, T-27, T-28, T-44 storage part).
+- `docs/spec/m4-finance.md`: fixed expenses, other income and expenses, profit and loss, Finance access, Finance CSV export, fee check, settlement reconciliation (T-84, T-85, T-86, T-89, T-41, T-144, T-145).
+- `docs/spec/m4-overview.md`: six cards, shop health summary, cards by permission, charts, "Show details" fold (T-42, T-43, T-44, T-45, T-47, T-138).
+- Import checks for encoding, rounded ids and file period (T-146 to T-148): ticket files in `docs/tickets/`, against `docs/spec/m2-import-entry.md`.
+- `docs/spec/m4-customers.md`: repeat-buyer key, cohorts, RFM and CLV (T-149 to T-151).
+- `docs/spec/m4-sales.md`: order outcomes, sales overview, trend and decomposition, dimensions, provinces, ABC, matrix, top, slow and problem products, order list and detail, claim list, Sales CSV export (T-48 to T-55, T-139 to T-143, T-41).
+
+## Decisions of 2026-12-16
+
+The product owner accepted every proposal of the review batch:
+
+| # | Question | Decision |
+| --- | --- | --- |
+| Q1 | Do imported TikTok Shop orders need re-importing? | No. A migration fills the new columns from `raw`. Manually entered orders stay "Unclassified". |
+| Q2 | Shopee has no order file format yet. | Later; M4 builds TikTok Shop first. |
+| Q3 | The sample TikTok file has only buyer cancellations. | Waiting: the product owner is asking for a file with returns and failed deliveries. The proposed rules stand until then. |
+| Q4 | What is a return cost? | Two-way shipping (actual from the settlement, otherwise estimated) plus the value of goods that come back damaged; applies to return/refund and failed delivery; a buyer cancel before shipping has none. |
+| Q5 | Pre-fill the estimate rates? | No. The Admin enters them in Finance > Cost settings; until then, estimates are "not available yet". |
+| Q6 | Thresholds live in `setthr` (M5). | M4 creates the thresholds table with defaults and uses it; the settings screen stays in M5. |
+| Q7 | ABC actions and period. | A push, B discount or promote, C stop (C with stock left: clear out). Uses the selected period, at least 30 days. |
+| Q8 | Province names after the 2025 reorganisation. | Map old and new names to the 34 provinces with a table in `src/constants`; unknown names are shown as written. |
+| Q9 | How long to keep the daily snapshot? | Keep everything. |
+| Q10 | "Cash available" and "Ad spend" cards in M4. | Ad spend shows 0 VND with a note when there is no ads data; Cash available shows "not available yet". |
+| Q11 | Claim deadline. | A per-platform setting, prefilled with 24 hours (seller guides say 24 to 48 hours after the return arrives; not confirmed by the platforms), editable by the Admin. |
+| Q12 | Where do actual fees come from? | The imported settlement (income) file; the order file has no fee columns. Unsettled orders are not checked. |
+| Q13 | Settlement reconciliation in M4? | Yes, T-145, after `costs`. |
