@@ -40,3 +40,4 @@ export * from './expiry-setting';
 export * from './inventory-overview';
 export * from './inventory-report';
 export * from './order-outcome';
+export * from './order-list';

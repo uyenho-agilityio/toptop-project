@@ -68,6 +68,23 @@ describe('InventoryPagination', () => {
     expect(screen.queryByRole('link', { name: 'Previous page' })).toBeNull();
   });
 
+  it('should offer the page sizes the caller gives, for a list that is not the Inventory one', async () => {
+    renderWithIntl(
+      <InventoryPagination
+        paging={paging({ pageSize: 20 })}
+        sizes={[20, 50, 100]}
+      />,
+    );
+
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Rows per page' }),
+    );
+
+    expect(screen.getByRole('option', { name: '50' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: '100' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: '5' })).toBeNull();
+  });
+
   it('should go back to the first page when the rows per page change', async () => {
     renderWithIntl(<InventoryPagination paging={paging()} />);
 

@@ -15,6 +15,8 @@ type InventoryPaginationProps = {
   pageParam?: string;
   /** The URL param of the rows per page; `pageSize` unless a list has its own. */
   pageSizeParam?: string;
+  /** The rows per page the select offers; the Inventory sizes by default. */
+  sizes?: readonly number[];
 };
 
 // The footer of the Inventory table (T-74 review): rows per page (5, 10, 15 or 20), the range
@@ -24,6 +26,7 @@ export const InventoryPagination = ({
   paging,
   pageParam = 'page',
   pageSizeParam = 'pageSize',
+  sizes = INVENTORY_PAGE_SIZES,
 }: InventoryPaginationProps) => {
   const t = useTranslations('InventoryPagination');
   const router = useRouter();
@@ -50,7 +53,7 @@ export const InventoryPagination = ({
 
   const hasPrevious = paging.page > 1;
   const hasNext = paging.page < paging.pageCount;
-  const sizeOptions = INVENTORY_PAGE_SIZES.map(size => ({
+  const sizeOptions = sizes.map(size => ({
     value: String(size),
     label: String(size),
   }));

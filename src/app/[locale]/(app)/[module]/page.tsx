@@ -18,6 +18,7 @@ import {
   InventoryReports,
   InventoryTabs,
   MetricCard,
+  OrderList,
   PlatformProducts,
   ReorderList,
   StockReturns,
@@ -36,6 +37,7 @@ import {
   SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
 import {
+  orderListSearchSchema,
   inventoryListSearchSchema,
   movementFilterSchema,
   reportPagingSchema,
@@ -46,6 +48,7 @@ import {
   hasPermission,
   loadFilterShopsForUser,
   loadInventoryOverview,
+  loadOrderListPageForUser,
   loadInventoryPage,
   loadMovementHistory,
   loadPlatformListings,
@@ -240,6 +243,27 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         userId={access.session.user.id}
         modules={modules}
         query={query}
+      />
+    );
+  }
+
+  if (module === 'sales') {
+    // The order list (T-54): the search, filters, sort and page come from the URL and are
+    // read on the server. The Sales module check runs in the read (a 403 without the grant).
+    const userId = access.session.user.id;
+    const orderQuery = orderListSearchSchema.parse(query);
+    const [page, shops, canEdit] = await Promise.all([
+      loadOrderListPageForUser(userId, orderQuery),
+      loadFilterShopsForUser(userId),
+      hasPermission(access, 'admin'),
+    ]);
+    return (
+      <OrderList
+        key={JSON.stringify(orderQuery)}
+        page={page}
+        query={orderQuery}
+        shops={shops}
+        canEdit={canEdit}
       />
     );
   }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../httpClient';
-import { createManualEntry } from '../manual-entry';
+import { createManualEntry, updateManualOrder } from '../manual-entry';
 
 const mockFetch = (response: Response) => {
   const fetchMock = vi.fn().mockResolvedValue(response);
@@ -50,5 +50,37 @@ describe('createManualEntry', () => {
     await expect(createManualEntry(adSpendInput)).rejects.toBeInstanceOf(
       HttpError,
     );
+  });
+});
+
+describe('updateManualOrder', () => {
+  const ORDER_ID = '7d1b0f5e-2c3a-4b8e-9f10-5a6b7c8d9e01';
+
+  it('should patch the status and outcome of a hand-entered order to the manual order API', async () => {
+    const saved = { id: ORDER_ID, outcome: 'buyer_cancel' };
+    const fetchMock = mockFetch(Response.json(saved));
+
+    await expect(
+      updateManualOrder(ORDER_ID, {
+        status: 'cancelled',
+        outcome: 'buyer_cancel',
+      }),
+    ).resolves.toEqual(saved);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`/api/manual-orders/${ORDER_ID}`);
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body)).toEqual({
+      status: 'cancelled',
+      outcome: 'buyer_cancel',
+    });
+  });
+
+  it('should reject with 409 when the order came from a file and cannot be changed here', async () => {
+    mockFetch(new Response('{}', { status: 409 }));
+
+    await expect(
+      updateManualOrder(ORDER_ID, { status: 'to_ship' }),
+    ).rejects.toMatchObject({ status: 409 });
   });
 });
