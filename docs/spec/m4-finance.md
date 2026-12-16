@@ -64,7 +64,9 @@ Only files already imported are used. Bank payout matching and VAT invoice recon
 | Q-REC-1 | Group settlement transactions by order id (an order can have several rows; M2 keeps every row). For each valid order, compare the **expected amount** (Q-REC-3, or `Số tiền quyết toán ước tính` from the unsettled file) with the **settled amount**. Results: **Matched**, **Discrepancy** (with the difference), **Unsettled** (with days waiting; above the 14-day threshold it is highlighted). Settlement transactions with no matching order are listed too. | Decided 2026-12-16 (Q13) |
 | Q-REC-3 | **Amount the platform owes for an order** = revenue (goods after seller discounts) − platform fees − platform-withheld VAT − platform-withheld personal income tax. The fee and tax lines are the T-26 cost lines (Q-PRF-2): actual once settled, otherwise estimated. | Decided 2026-12-16 |
 | Q-REC-4 | **Overview per shop and period:** four figures, **Amount owed**, **Unsettled**, **Settled** and **Discrepancy**, each with an order count and an amount, defined in the card formulas below (from the reference definitions the product owner shared). Each shop shows when its settlement file was last imported. The screen layout follows a reconciliation screen the product owner shared (below). | Decided 2026-12-16 |
-| Q-REC-5 | **Detail list** with three tabs: **Discrepancy**, **Matched**, **Refunded returns**. The app creates no receipts, vouchers or accounting entries and has no 90-day limit; the period follows the period filter. | Decided 2026-12-16 |
+| Q-REC-5 | **Detail list** with two top tabs, **Settled** and **Unsettled**; under Settled, three sub-tabs **Discrepancy**, **Matched**, **Refunded returns**. Layout and columns below. The app creates no receipts, vouchers or accounting entries, has no 90-day limit and no "reconciling / reconciled" status; the period follows the period filter. | Decided 2026-12-16 |
+| Q-REC-7 | **Platform-withheld taxes are shown per order.** The settlement file and the unsettled file both have `Thuế GTGT do TikTok Shop khấu trừ` (VAT) and `Thuế TNCN do TikTok Shop khấu trừ` (personal income tax) columns (checked on the real files 2026-12-16, column names only). `Tổng phí` in the file already includes these two taxes, so the platform fee shown is `Tổng phí` minus the two tax columns, and the taxes are shown in their own columns. They are the T-26 cost lines "withheld VAT" and "withheld personal income tax" (Q-PRF-2): actual from the settlement file, estimated otherwise. The file stores fees and taxes as negative numbers; the screen shows them as positive amounts deducted. | Decided 2026-12-16 |
+| Q-REC-8 | **A missing tax column** (the platform changes its export, or a shop is not withheld): the import still accepts the file (the tax columns are optional), the tax cells show "—", the platform fee is `Tổng phí` as a whole, and a note on the screen says taxes are not separated for those orders. Amount owed is unchanged, because `Tổng phí` already includes the taxes. | Decided 2026-12-16 |
 | Q-REC-6 | **Match by order id, not by date.** Orders are filtered by creation date and settlements by settlement date; the two can fall in different periods (an order at the end of a period is often paid in the next). Reconciliation takes every transaction with the same order id, whatever its date: the first settlement, the refund to the buyer, refunded fees. Order ids are always text, never read as numbers (no rounding). In an order file with several product lines per order, an order-level total repeated on each line is counted once. | Decided 2026-12-16 (from the seller guides the product owner shared) |
 | Q-REC-2 | **Out of scope:** matching platform payouts with bank deposits, and VAT invoice reconciliation. | Decided 2026-12-15, product owner |
 
@@ -75,7 +77,28 @@ Screen layout of the overview (from the reference screen the product owner share
 - **Table by shop:** columns shop, amount owed, unsettled, settled, discrepancy, last import time. Each money cell shows the amount with the order count in small muted text under it. The shop name links to the detail list (Q-REC-5) filtered to that shop. Settlement transactions with no matching order (Q-REC-1) are shown in their shop's row under a separate line "Transactions without an order", so they are never hidden. On a phone the table becomes one card per shop.
 - The card totals equal the sum of the table rows.
 
-Card formulas. For each valid order of the period, `expected` is the amount owed (Q-REC-3) and `settled` is the sum of its settlement rows (Q-REC-1). An order is **unsettled** when it has no settlement row, and **settled** when it has at least one. A settled order **has a difference** when `expected − settled` is not 0 (Q-REC-1 result Discrepancy). So a difference order is also a settled order; Matched and Discrepancy orders together make up the settled orders.
+Detail view (from the reference screens the product owner shared on 2026-12-16, adapted to TopTop):
+
+- **Opened from the table by shop:** the shop name, or a "View detail" button on its row, opens a wide dialog "Reconciliation detail" (full screen on a phone). Its header has the shop picker and the period filter, prefilled from the overview, and the same four cards for that shop and period.
+- **Tabs:** Settled (sub-tabs Discrepancy, Matched, Refunded returns) and Unsettled. A search box finds an order by order id.
+- **Table columns**, one row per order (Q-REC-6), amounts in VND:
+
+| Column | Source |
+| --- | --- |
+| Order ID | `ID đơn hàng/điều chỉnh` (text); TopTop has no second system id |
+| Revenue | `Tổng doanh thu`: goods after seller discounts, minus refunds |
+| Buyer paid | `Khách thanh toán` |
+| Platform fees | `Tổng phí` minus the two tax columns (Q-REC-7) |
+| VAT withheld | `Thuế GTGT do TikTok Shop khấu trừ` |
+| Personal income tax withheld | `Thuế TNCN do TikTok Shop khấu trừ` |
+| Amount owed | `expected` = Revenue − Platform fees − VAT withheld − Personal income tax withheld (Q-REC-3) |
+| Platform paid | sum of `Tổng số tiền quyết toán` over the order's settlement rows; "—" on the Unsettled tab |
+| Difference | Amount owed − Platform paid; Discrepancy tab only |
+
+  On the Unsettled tab the fee and tax columns come from the unsettled file when it was imported, otherwise from the T-26 estimates, marked "estimated".
+- **Empty state:** "No data for this period". **Footer:** a Close button and Export CSV (T-41). There is no voucher or accounting action.
+
+Card formulas. For each valid order of the period, `expected` is the amount owed (Q-REC-3, as estimated before settlement: the unsettled file's `Số tiền quyết toán ước tính` when it was imported, otherwise the order revenue minus the estimated fees and taxes from the T-26 rates) and `settled` is the sum of its settlement rows (Q-REC-1). An order is **unsettled** when it has no settlement row, and **settled** when it has at least one. A settled order **has a difference** when `expected − settled` is not 0 (Q-REC-1 result Discrepancy). So a difference order is also a settled order; Matched and Discrepancy orders together make up the settled orders.
 
 | Card | Orders | Amount |
 | --- | --- | --- |
@@ -84,7 +107,7 @@ Card formulas. For each valid order of the period, `expected` is the amount owed
 | Settled | settled orders (Matched and Discrepancy) | sum of `settled` over settled orders |
 | Discrepancy | settled orders with a difference | sum of `expected − settled` over those orders: positive when the platform paid less, negative when it paid more |
 
-The same formulas give each row of the table by shop, so each card equals the sum of its column. Settlement transactions without an order are not in the four cards; they are listed on their own line (Q-REC-1).
+Inside the settlement file, `Tổng doanh thu` + `Tổng phí` always equals `Tổng số tiền quyết toán` (true on every row of the real file), so the file cannot disagree with itself; a discrepancy is the gap between what was expected before settlement and what the platform paid. The same formulas give each row of the table by shop, so each card equals the sum of its column. Settlement transactions without an order are not in the four cards; they are listed on their own line (Q-REC-1).
 
 Acceptance criteria:
 
@@ -95,7 +118,9 @@ Acceptance criteria:
 - [ ] Four summary cards (Amount owed, Unsettled, Settled, Discrepancy) each show an amount and an order count, and equal the sum of the table by shop.
 - [ ] Card formulas, tested on sample data with matched, discrepancy and unsettled orders: Amount owed orders = unsettled + settled orders, amount = Unsettled + Settled + Discrepancy amounts = sum of `expected`; Unsettled = count and sum of `expected` of unsettled orders; Settled = count of settled orders (Matched and Discrepancy) and sum of `settled`; Discrepancy = count of settled orders with `expected − settled` not 0 and sum of `expected − settled`.
 - [ ] The table by shop shows amount and order count in each money cell, the last settlement import time, and links each shop to its detail list.
-- [ ] The detail list has the Discrepancy, Matched and Refunded returns tabs.
+- [ ] The detail dialog opens from a shop row with that shop and period, shows the four cards, the Settled tab (Discrepancy, Matched, Refunded returns) and the Unsettled tab, an order id search and the empty state.
+- [ ] The detail table has the columns Order ID, Revenue, Buyer paid, Platform fees, VAT withheld, Personal income tax withheld, Amount owed, Platform paid and (Discrepancy tab) Difference, read from the columns listed in the spec.
+- [ ] Platform fees = `Tổng phí` minus the two withheld tax columns; taxes are shown as positive amounts; a file without a tax column still imports, shows "—" for the tax and keeps Amount owed unchanged.
 - [ ] Amount owed = revenue after seller discounts − platform fees − withheld VAT − withheld personal income tax, using the T-26 fee lines; tested on the sample data.
 - [ ] Order ids are compared as text; an order with several lines is not counted more than once.
 - [ ] No receipt, voucher or accounting entry is created.
