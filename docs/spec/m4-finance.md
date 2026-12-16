@@ -98,6 +98,8 @@ Detail view (from the reference screens the product owner shared on 2026-12-16, 
   On the Unsettled tab the fee and tax columns come from the unsettled file when it was imported, otherwise from the T-26 estimates, marked "estimated".
 - **Empty state:** "No data for this period". **Footer:** a Close button and Export CSV (T-41). There is no voucher or accounting action.
 
+Data needed: the order file of the period (which orders exist and which are valid) and the settlement file (what was paid). The unsettled file is optional: when imported it gives the platform's own expected amount for each unsettled order. All three are TikTok Shop files that M2 already imports; Shopee follows its own format ticket.
+
 Card formulas. For each valid order of the period, `expected` is the amount owed (Q-REC-3, as estimated before settlement: the unsettled file's `Số tiền quyết toán ước tính` when it was imported, otherwise the order revenue minus the estimated fees and taxes from the T-26 rates) and `settled` is the sum of its settlement rows (Q-REC-1). An order is **unsettled** when it has no settlement row, and **settled** when it has at least one. A settled order **has a difference** when `expected − settled` is not 0 (Q-REC-1 result Discrepancy). So a difference order is also a settled order; Matched and Discrepancy orders together make up the settled orders.
 
 | Card | Orders | Amount |
