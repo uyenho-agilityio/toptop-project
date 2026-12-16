@@ -243,14 +243,14 @@ const T = [
 // E06
 ['ovcards','E06','Sáu thẻ chỉ số','Doanh thu thuần, Đơn hàng (kèm tỷ lệ hủy, hoàn), Lợi nhuận trước thuế (kèm biên), Tiền khả dụng, Chi quảng cáo (kèm ROAS), Hàng cần nhập|Mỗi thẻ có câu giải thích và so với kỳ trước','All','P0','L','kpi,engine,period',''],
 ['ovperm','E06','Thẻ ẩn theo quyền, bấm để mở module','Thẻ ẩn khi User không mở được module tương ứng|Bấm thẻ mở module','User','P0','S','ovcards,enforce',''],
-['ovtrend','E06','Biểu đồ xu hướng','Doanh thu, lợi nhuận, đơn hàng: kỳ này so với kỳ trước|Lưu chỉ số hằng ngày vào bảng snapshot, giữ đủ 30 ngày (cần cho AI Health Report ở M7)','All','P0','M','ovcards',''],
+['ovtrend','E06','Biểu đồ xu hướng','Doanh thu, lợi nhuận, đơn hàng: kỳ này so với kỳ trước|Lưu chỉ số hằng ngày vào bảng snapshot theo shop (suy ra sàn), theo SKU và theo kết quả đơn; giữ toàn bộ, tối thiểu 30 ngày (cần cho AI Health Report T-152 ở M7)|Tổng từ snapshot bằng đúng số bộ máy tính','All','P0','M','ovcards',''],
 ['ovsplit','E06','Biểu đồ theo sàn, shop, sản phẩm, chi phí','Doanh thu theo sàn và shop (chỉ khi có nhiều hơn một)|Sản phẩm bán chạy|Cơ cấu chi phí','All','P0','M','ovcards',''],
 ['ovattn','E06','Danh sách việc cần chú ý','Tạo theo quy tắc, không dùng AI|Mỗi mục có mô tả, chỉ số, mức độ, liên kết module|Chỉ hiện mục thuộc module được phép','All','P0','M','ovcards,alertengine',''],
 ['ovfold','E06','Mục “Xem thêm” mặc định đóng','Bảng sản phẩm, kiểm tra nhanh, báo cáo mới nhất nằm trong mục đóng','All','P1','S','ovcards',''],
 // E07
 ['salesov','E07','Tổng quan bán hàng','Doanh thu gộp và thuần, tổng đơn, đơn hoàn tất, hủy, hoàn|Giá trị đơn trung bình, tỷ lệ hoàn tất, hủy, hoàn','All','P0','M','kpi,engine,period',''],
-['salestrend','E07','Xu hướng doanh thu và đơn hàng','Biểu đồ theo ngày, tuần hoặc tháng, kèm kỳ trước','All','P0','M','salesov',''],
-['salesdim','E07','Doanh thu theo sàn, shop, sản phẩm','Bảng và biểu đồ, bấm để lọc|Bảng theo SKU có cột lãi ròng và biên: doanh thu, phí sàn, giá vốn, chi phí ads quy gán (ads theo SKU khi file ads có sản phẩm đẩy; chưa có thì hiện “chưa có”)','All','P0','M','salesov',''],
+['salestrend','E07','Xu hướng doanh thu và đơn hàng','Biểu đồ theo ngày, tuần hoặc tháng, kèm kỳ trước; chế độ tháng xem được tới 12 tháng|Phân rã thay đổi doanh thu thuần thành số đơn, giá trị đơn trung bình, huỷ và hoàn; các phần cộng lại đúng bằng tổng thay đổi','All','P0','M','salesov',''],
+['salesdim','E07','Doanh thu theo sàn, shop, sản phẩm','Bảng và biểu đồ, bấm để lọc|Bảng theo SKU có cột lãi ròng và biên: doanh thu, phí sàn, giá vốn, chi phí hoàn hàng, quảng cáo gán được cho SKU (khi file quảng cáo có sản phẩm; chưa có dữ liệu quảng cáo thì là 0)|Bảng so sánh các sàn (khi có từ hai sàn): doanh thu, số đơn, giá trị đơn trung bình, tỷ lệ huỷ, hoàn, giao thất bại, phí và giá vốn trên doanh thu, lãi đóng góp','All','P0','M','salesov',''],
 ['salestop','E07','Sản phẩm bán chạy và shop hiệu quả nhất','Top N theo doanh thu và số lượng','All','P0','S','salesdim',''],
 ['salesslow','E07','Sản phẩm bán chậm','Bán chậm = dưới 3 đơn trong 30 ngày, hoặc giảm từ 30% so với 30 ngày trước, hoặc tồn đủ bán trên 90 ngày (Admin chỉnh được)|Hiện lý do (ít đơn, giảm so với kỳ trước, tồn lâu)','All','P0','M','salesdim',''],
 ['salesprob','E07','Sản phẩm có vấn đề','Gắn cờ: tỷ lệ hủy hoặc hoàn cao, doanh số giảm mạnh, đang bán khi hết hoặc gần hết hàng|Hiện lý do bên cạnh mỗi sản phẩm','All','P0','M','salesdim,stockcalc',''],
@@ -349,6 +349,21 @@ const T = [
 ['a11y','E17','Truy cập được bằng bàn phím và đọc màn hình','Tiêu điểm thấy được, nhãn cho nút và biểu đồ, tương phản đạt','All','P2','M','shell',''],
 ['e2e','E17','Kiểm thử đầu cuối và ma trận quyền','Playwright chạy 4 luồng: nhận lời mời và đăng nhập, User không thấy Thuế và Ask AI, nhập CSV, Admin Business A không thấy Business B|Test ma trận quyền ở tầng API (Vitest) cho 5 kịch bản: Admin, User kho, User bán hàng có Tài chính, User chỉ bán hàng và báo cáo, System Admin|Mỗi vai trò thấy đúng, không thấy sai','Hệ thống','P0','M','enforce',''],
 ['ovhealth','E06','Tóm tắt sức khỏe shop','Khối đầu trang Tổng quan: 3 đến 5 điểm chính để chủ shop đọc là hiểu shop đang khỏe hay không|Mỗi điểm có một câu, chỉ số, mức độ (tốt, cần chú ý, nguy cấp) và liên kết module|Tạo theo quy tắc từ bộ máy tính chỉ số, không dùng AI|Chỉ gồm điểm thuộc module được phép; User xem được phần được cấp|Dữ liệu chưa có thì nói “chưa có” thay vì đoán','All','P0','M','ovcards,pnl',''],
+// Added 2026-12-16 (M4 spec): T-139 to T-152
+['orderoutcome','E07','Kết quả đơn huỷ và hoàn','Lưu substatus, loại huỷ hoặc hoàn, người huỷ, lý do và tỉnh nhận hàng (migration mới)|Mỗi đơn huỷ hoặc hoàn được gắn: người mua huỷ, shop huỷ, giao thất bại, trả hàng/hoàn tiền; không xếp được thì “Chưa phân loại”|Đơn TikTok Shop đã nhập được điền từ dữ liệu gốc đã lưu, không cần nhập lại|Shopee làm sau khi có file đơn thật','Hệ thống','P0','M','import',''],
+['salesprovince','E07','Giao thất bại và hoàn hàng theo tỉnh','Mỗi tỉnh: số đơn, tỷ lệ giao thất bại, tỷ lệ hoàn, chi phí hoàn|Tên tỉnh gộp về 34 tỉnh, thành từ 1/7/2025|Tỉnh dưới 20 đơn ghi “ít dữ liệu” và không xếp hạng','All','P1','M','orderoutcome',''],
+['salesabc','E07','Phân loại sản phẩm ABC','A: 80% doanh thu đầu, B: 15% tiếp, C: 5% cuối (ngưỡng trong bảng ngưỡng, chỉnh ở setthr)|Gợi ý: A đẩy, B giảm giá hoặc khuyến mãi, C ngừng hoặc xả hàng|Kỳ tối thiểu 30 ngày','All','P1','M','salesdim',''],
+['salesmatrix','E07','Ma trận tăng trưởng và biên lợi nhuận','Mỗi SKU một điểm: tăng trưởng doanh thu và biên lãi ròng, kích thước theo doanh thu|Bốn ô: Ngôi sao, Bò sữa, Dấu hỏi, Cần xem lại|SKU chưa có giá vốn liệt kê riêng','All','P2','M','salesdim',''],
+['claimlist','E07','Danh sách khiếu nại hàng hoàn và giao thất bại','Đơn trả hàng/hoàn tiền và giao thất bại, đếm ngược hạn khiếu nại|Hạn là thiết lập theo sàn, mặc định 24 giờ, Admin sửa được|Admin đánh dấu đã khiếu nại, ghi nhật ký','Admin','P1','M','orderoutcome',''],
+['feecheck','E11','Kiểm tra phí bất thường','So phí thực trong file quyết toán với phí dự kiến theo tỷ lệ cấu hình|Gắn cờ khi lệch trên 2 điểm % và trên 5.000đ|Đơn chưa quyết toán không kiểm','Admin','P1','M','costs',''],
+['settlerecon','E11','Đối soát quyết toán theo đơn','Ghép mọi giao dịch quyết toán theo mã đơn, không theo ngày|Tổng quan theo shop và kỳ: chưa quyết toán, đã quyết toán, lệch (số đơn và doanh thu), lần nhập gần nhất|Tab Lệch, Khớp, Trả hàng/hoàn tiền|Sàn cần trả = doanh thu sau giảm giá − phí sàn − thuế GTGT và TNCN sàn khấu trừ|Không tạo chứng từ kế toán','All','P1','L','costs,finperm',''],
+['importutf8','E05','Từ chối file CSV không phải UTF-8','File CSV không đúng UTF-8 bị từ chối với hướng dẫn lưu lại|Thông báo rõ khi có dòng thừa phía trên tiêu đề cột','Admin','P0','S','import',''],
+['importid','E05','Giữ mã đơn và mã SKU đúng dạng chữ','Mã bị Excel làm tròn (ví dụ 5.77E+17) bị báo lỗi theo dòng|Mã luôn lưu dạng chữ','Admin','P0','M','import',''],
+['importperiod','E05','Hiện kỳ của mỗi file đã nhập','Lịch sử nhập hiện ngày đầu và ngày cuối của dữ liệu trong file|Xem trước cũng hiện kỳ để bắt file sai tháng','Admin','P1','M','importdedupe',''],
+['buyerkey','E05','Mã khách mua lại','Khi nhập file đơn, lưu mã băm có khoá của username người mua, không lưu username, tên, số điện thoại|Mã không bao giờ hiện, xuất file hay gửi cho AI|Đơn đã nhập trước đó cần nhập lại để có mã','Hệ thống','P1','M','import',''],
+['custcohort','E07','Tỷ lệ khách mua lại theo nhóm','% khách mua lại trong 30, 60, 90 ngày theo tháng mua đầu|Chia theo sàn và theo sản phẩm mua đầu tiên','All','P1','M','buyerkey',''],
+['custrfm','E07','Phân nhóm khách RFM và CLV','Nhóm Champions, Loyal, At risk, Lost theo từng sàn|CLV ước tính theo sàn, hiện số đầu vào|Gợi ý giữ chân khách theo quy tắc','All','P1','M','custcohort',''],
+['aihealth','E13','Báo cáo sức khỏe shop bằng AI','Chỉ Admin|Tạo một lần cho mỗi Business và kỳ, hai phiên bản|Đọc snapshot hằng ngày (30 ngày) của M4 và ROAS hòa vốn của M5; AI không tự tính số|Kết thúc bằng tóm tắt và 5 hành động ưu tiên','Admin','P1','L','ovtrend,poas,aictx','']
 ];
 
 const EPICS_EN = {
@@ -432,13 +447,13 @@ manual:['Standard manual entry form','Form with validation, using the same schem
 export:['Export CSV','Export each module’s data as CSV, built with the module screens (Sales and Finance in M4)|Only data of granted modules, checked by the API|Respects the selected period, platform and shop'],
 ovcards:['Six metric cards','Net revenue, Orders (with cancel and return rate), Profit before tax (with margin), Cash available, Ad spend (with ROAS), Products to reorder|Each card has an explanation and compares with the previous period'],
 ovperm:['Cards hidden by permission, click to open the module','A card is hidden when the User cannot open its module|Click a card to open the module'],
-ovtrend:['Trend charts','Revenue, profit, orders: current versus previous period|Store daily metrics in a snapshot table, keeping at least 30 days (needed by the AI Health Report in M7)'],
+ovtrend:['Trend charts','Revenue, profit, orders: current versus previous period|Store daily metrics in a snapshot table per shop (platform follows), per SKU and per order outcome; keep every row, at least 30 days (needed by the AI Health Report, T-152 in M7)|Totals from the snapshot equal the engine exactly'],
 ovsplit:['Charts by platform, shop, product and cost','Revenue by platform and shop (only when more than one)|Top-selling products|Expense breakdown'],
 ovattn:['Needs-attention list','Rule-based, not AI|Each item has a description, metric, severity and module link|Shows only items from permitted modules'],
 ovfold:['“Show details” fold, closed by default','Products table, quick checks and latest report sit in a closed fold'],
 salesov:['Sales overview','Gross sales and net revenue, total, completed, cancelled and returned orders|Average order value, completion, cancellation and return rates'],
-salestrend:['Revenue and order trends','Chart by day, week or month, with the previous period'],
-salesdim:['Revenue by platform, shop and product','Table and chart, click to filter|The SKU table has net profit and margin columns: revenue, platform fees, cost of goods, attributed ad spend (per SKU when the ads file lists the promoted product; otherwise “not available yet”)'],
+salestrend:['Revenue and order trends','Chart by day, week or month, with the previous period; the month view covers up to 12 months|Revenue change decomposition into number of orders, average order value, cancellations and returns; the parts add up exactly to the total change'],
+salesdim:['Revenue by platform, shop and product','Table and chart, click to filter|The SKU table has net profit and margin columns: revenue, platform fees, cost of goods, return costs, attributed ad spend (per SKU when the ads file lists the promoted product; 0 while there is no ads data)|Platform comparison table (with two or more platforms): revenue, orders, average order value, cancel, return and failed-delivery rates, fees and cost of goods over revenue, contribution profit'],
 salestop:['Top-selling products and best shops','Top N by revenue and by quantity'],
 salesslow:['Slow-selling products','Slow-selling = under 3 orders in 30 days, or down 30% or more vs the prior 30 days, or stock covering over 90 days (Admin can change)|Show the reason (few orders, down vs previous period, long-held stock)'],
 salesprob:['Products with problems','Flag high cancel or return rate, sharp sales drop, selling while out or nearly out of stock|Show the reason next to each product'],
@@ -526,7 +541,21 @@ sec:['Secure tokens and sensitive data','Encrypt platform tokens, no sensitive d
 seed:['Sample data and test accounts','Sample dataset matching the prototype: sample accounts for System Admin, Admin and User|A dev-only account picker for tests and demos, off in production|For demos and tests'],
 a11y:['Keyboard and screen-reader access','Visible focus, labels on buttons and charts, sufficient contrast'],
 e2e:['End-to-end tests and permission matrix','Playwright runs 4 flows: accepting an invite and signing in, User cannot see Tax or Ask AI, CSV import, Business A Admin cannot see Business B|API-level permission-matrix tests (Vitest) for 5 scenarios: Admin, warehouse User, sales and marketing User with Finance, sales and reports User, System Admin|Each role sees exactly what it should and nothing more'],
-ovhealth:['Shop health summary','Block at the top of Overview: 3 to 5 key points so the owner can read at a glance whether the shop is healthy|Each point has one sentence, a metric, a level (good, needs attention, critical) and a module link|Built by rules from the metrics engine, not AI|Only points from granted modules; a User sees the part they are granted|Missing data says “not available yet” instead of guessing']
+ovhealth:['Shop health summary','Block at the top of Overview: 3 to 5 key points so the owner can read at a glance whether the shop is healthy|Each point has one sentence, a metric, a level (good, needs attention, critical) and a module link|Built by rules from the metrics engine, not AI|Only points from granted modules; a User sees the part they are granted|Missing data says “not available yet” instead of guessing'],
+orderoutcome:['Order outcome for cancelled and returned orders','Store substatus, cancel or return type, who cancelled, reason and recipient province (new migration)|Tag each cancelled or returned order: buyer cancel, seller cancel, failed delivery, return/refund; otherwise “Unclassified”|Imported TikTok Shop orders are filled from the stored raw rows, no re-import|Shopee follows once a real order file is available'],
+salesprovince:['Failed delivery and returns by province','Per province: orders, failed-delivery rate, return rate, return cost|Province names mapped to the 34 units in force since 2025-07-01|Provinces under 20 orders are marked “little data” and not ranked'],
+salesabc:['ABC product classification','A: first 80% of revenue, B: next 15%, C: last 5% (thresholds table, edited in setthr)|Suggested action: A push, B discount or promote, C stop or clear out|Period of at least 30 days'],
+salesmatrix:['Growth and margin matrix','One dot per SKU: revenue growth and net margin, sized by revenue|Four quadrants: Star, Cash cow, Question mark, Review|SKUs without cost listed separately'],
+claimlist:['Claim list for returns and failed deliveries','Return/refund and failed-delivery orders with a claim deadline countdown|The deadline is a per-platform setting, 24 hours by default, editable by the Admin|Admin marks an order as claimed; logged'],
+feecheck:['Fee anomaly check','Compare actual fees from the settlement file with expected fees from the configured rates|Flag when the difference is over 2 percentage points and over 5,000 VND|Unsettled orders are not checked'],
+settlerecon:['Settlement reconciliation per order','Match every settlement transaction by order id, not by date|Overview per shop and period: unsettled, settled, discrepancy (orders and revenue), last import time|Tabs Discrepancy, Matched, Refunded returns|Amount owed = revenue after seller discounts − platform fees − withheld VAT and personal income tax|No accounting vouchers'],
+importutf8:['Refuse a CSV file that is not UTF-8','A CSV that is not valid UTF-8 is refused with how to save it again|Clear message when extra lines sit above the header'],
+importid:['Keep order and SKU IDs as exact text','IDs rounded by Excel (for example 5.77E+17) are row problems|IDs are always stored as text'],
+importperiod:['Show the period each imported file covers','The import history shows the first and last date of the file’s rows|The preview shows the period too, to catch a file for the wrong month'],
+buyerkey:['Repeat-buyer key','On order import, store a keyed hash of the buyer username; never the username, name or phone|The key is never shown, exported or sent to AI|Orders imported earlier need re-importing to get a key'],
+custcohort:['Repeat rate by customer cohort','% of buyers ordering again within 30, 60, 90 days by first-order month|Split by platform and by first product bought'],
+custrfm:['RFM segments and CLV','Champions, Loyal, At risk, Lost per platform|Estimated CLV per platform with its inputs|Rule-based retention suggestions'],
+aihealth:['AI shop health report','Admin only|Generated once per Business and period, in two versions|Reads the M4 daily snapshot (30 days) and the M5 breakeven ROAS; AI never calculates numbers|Ends with a summary and 5 priority actions']
 };
 
 // [epic, VI name, EN name, ticket keys]
@@ -544,15 +573,15 @@ const FEATS = [
 ['E04','Chi phí, giá vốn và phân bổ','Costs, cost of goods and allocation',['costs','cogs','alloc']],
 ['E05','Quản lý shop và kết nối sàn','Shops and platform connections',['shopmanage','tiktok','shopee']],
 ['E05','Đồng bộ dữ liệu từ sàn','Platform data sync',['syncorders','syncads','syncsettle','syncstatus']],
-['E05','Nhập file CSV hoặc Excel','CSV and Excel import',['import','importdedupe','importtpl']],
+['E05','Nhập file CSV hoặc Excel','CSV and Excel import',['import','importdedupe','importtpl','importutf8','importid','importperiod','buyerkey']],
 ['E05','Nhập tay','Manual entry',['manual']],
 ['E05','Xuất CSV','CSV export',['export']],
 ['E06','Sáu thẻ chỉ số Tổng quan','Overview: six metric cards',['ovcards','ovperm','ovhealth']],
 ['E06','Biểu đồ Tổng quan','Overview charts',['ovtrend','ovsplit','ovfold']],
 ['E06','Việc cần chú ý','Needs-attention list',['ovattn']],
-['E07','Tổng quan và phân tích bán hàng','Sales overview and analytics',['salesov','salestrend','salesdim','salestop','saleslink']],
+['E07','Tổng quan và phân tích bán hàng','Sales overview and analytics',['salesov','salestrend','salesdim','salestop','saleslink','orderoutcome','salesprovince','salesabc','salesmatrix','custcohort','custrfm']],
 ['E07','Sản phẩm bán chậm và có vấn đề','Slow-selling and problem products',['salesslow','salesprob']],
-['E07','Đơn hàng','Orders',['orderlist','orderdetail']],
+['E07','Đơn hàng','Orders',['orderlist','orderdetail','claimlist']],
 ['E08','Quảng cáo (Ads)','Ads',['mktov','adslist','adsanalytics']],
 ['E08','Affiliate theo creator','Affiliate per creator',['creatorcrud','creatorlist','affattrib']],
 ['E08','Nhận định marketing và POAS','Marketing insights and POAS',['poas']],
@@ -563,13 +592,13 @@ const FEATS = [
 ['E09','Tổng quan và phân tích tồn kho','Inventory overview and analytics',['invov','invanalytics']],
 ['E10','Danh sách nhà cung cấp','Supplier directory',['supcrud','supanalytics']],
 ['E10','Nhập hàng và công nợ','Purchasing and payables',['purchase','purchasepay','purchasestock','payables']],
-['E11','Lãi lỗ và chi phí','Profit and loss and expenses',['pnl','expense','other','finperm']],
+['E11','Lãi lỗ và chi phí','Profit and loss and expenses',['pnl','expense','other','finperm','feecheck','settlerecon']],
 ['E11','Dòng tiền','Cash flow',['cashflow','runway']],
 ['E12','Hồ sơ người nộp thuế','Taxpayer profile',['taxprofile','taxnote']],
 ['E12','Theo dõi thuế và lịch sử nộp','Tax tracking and payment history',['taxrev','taxwith','taxpays']],
 ['E12','Nhắc việc thuế','Tax reminders',['taxrem']],
 ['E13','Báo cáo ngày, tuần, tháng','Daily, weekly and monthly reports',['repbuild','repdaily','repweekly','repmonthly','repperm','rephist']],
-['E13','Báo cáo theo lịch và nhận xét AI','Scheduled reports and AI comment',['repsched','repai']],
+['E13','Báo cáo theo lịch và nhận xét AI','Scheduled reports and AI comment',['repsched','repai','aihealth']],
 ['E13','Bộ máy và cấu hình cảnh báo','Alert engine and configuration',['alertengine','alertcfg','alertdelivery']],
 ['E13','Mười ba loại cảnh báo','The 13 alert types',['alertinv','alertsales','alertmkt','alertfin','alertsys']],
 ['E14','Khung chat Trợ lý AI','AI Assistant chat',['aipanel','aisugg','aiquota']],
@@ -584,8 +613,8 @@ const FEATS = [
 const FID = {}, FOF = {};
 FEATS.forEach((f,i)=>{ f.id = 'F-' + String(i+1).padStart(2,'0'); f[3].forEach(k=>{ FOF[k] = f; }); });
 
-// Ticket IDs are the repo ticket numbers (docs/tickets). A key with no ticket in the repo yet shows a dash.
-const REPO_ID = {model:'T-01',tenant:'T-02',source:'T-03',empty:'T-04',fmt:'T-05',shell:'T-06',kpi:'T-07',audit:'T-08',login:'T-09',pending:'T-10',invite:'T-11',accept:'T-12',perm:'T-13',enforce:'T-14',viewonly:'T-15',taxhide:'T-16',sysnofin:'T-17',members:'T-18',profile:'T-19',period:'T-21',custom:'T-22',platshop:'T-23',persist:'T-24',engine:'T-25',delta:'T-29',shopmanage:'T-30',tiktok:'T-31A',shopee:'T-32A',syncstatus:'T-36',import:'T-37',importdedupe:'T-38',importtpl:'T-39',manual:'T-40',export:'T-41',i18n:'T-129',theme:'T-130',seed:'T-134',sysguard:'T-122',sysbiz:'T-124',sysstatus:'T-125',product:'T-64',skumap:'T-65',attrs:'T-66',lottoggle:'T-67',lotfefo:'T-68',stockcalc:'T-69',reorderover:'T-70',reordermsg:'T-71',stockmoves:'T-72',stockauto:'T-73',invov:'T-74',invanalytics:'T-75',supcrud:'T-76',purchase:'T-77',purchasepay:'T-78',purchasestock:'T-79',payables:'T-80',supanalytics:'T-81',prodimport:'T-135',serial:'T-136'};
+// Ticket IDs are the repo ticket numbers (docs/tickets and the M4 specs in docs/spec). A key with no number yet shows a dash.
+const REPO_ID = {model:'T-01',tenant:'T-02',source:'T-03',empty:'T-04',fmt:'T-05',shell:'T-06',kpi:'T-07',audit:'T-08',login:'T-09',pending:'T-10',invite:'T-11',accept:'T-12',perm:'T-13',enforce:'T-14',viewonly:'T-15',taxhide:'T-16',sysnofin:'T-17',members:'T-18',profile:'T-19',period:'T-21',custom:'T-22',platshop:'T-23',persist:'T-24',engine:'T-25',delta:'T-29',shopmanage:'T-30',tiktok:'T-31A',shopee:'T-32A',syncstatus:'T-36',import:'T-37',importdedupe:'T-38',importtpl:'T-39',manual:'T-40',export:'T-41',i18n:'T-129',theme:'T-130',seed:'T-134',sysguard:'T-122',sysbiz:'T-124',sysstatus:'T-125',product:'T-64',skumap:'T-65',attrs:'T-66',lottoggle:'T-67',lotfefo:'T-68',stockcalc:'T-69',reorderover:'T-70',reordermsg:'T-71',stockmoves:'T-72',stockauto:'T-73',invov:'T-74',invanalytics:'T-75',supcrud:'T-76',purchase:'T-77',purchasepay:'T-78',purchasestock:'T-79',payables:'T-80',supanalytics:'T-81',prodimport:'T-135',serial:'T-136',costs:'T-26',cogs:'T-27',alloc:'T-28',ovcards:'T-42',ovperm:'T-43',ovtrend:'T-44',ovsplit:'T-45',ovfold:'T-47',salesov:'T-48',salestrend:'T-49',salesdim:'T-50',salestop:'T-51',salesslow:'T-52',salesprob:'T-53',orderlist:'T-54',orderdetail:'T-55',pnl:'T-84',expense:'T-85',other:'T-86',finperm:'T-89',ovhealth:'T-138',orderoutcome:'T-139',salesprovince:'T-140',salesabc:'T-141',salesmatrix:'T-142',claimlist:'T-143',feecheck:'T-144',settlerecon:'T-145',importutf8:'T-146',importid:'T-147',importperiod:'T-148',buyerkey:'T-149',custcohort:'T-150',custrfm:'T-151',aihealth:'T-152'};
 const idOf = {}; T.forEach(t => { idOf[t[0]] = REPO_ID[t[0]] || '—'; });
 // Milestones: [id, nameVI, nameEN, goalVI, goalEN, doneVI, doneEN]
 const MS = [
@@ -603,10 +632,10 @@ const MSK = {
 M1:'model tenant source empty fmt kpi shell seed i18n theme persist profile period custom engine delta login pending invite accept perm enforce viewonly taxhide sysnofin members sysguard sysbiz sysstatus',
 M2:'audit shopmanage platshop tiktok shopee syncstatus import importdedupe manual',
 M3:'product attrs prodimport skumap stockmoves stockcalc reorderover reordermsg lottoggle lotfefo serial stockauto invov invanalytics supcrud purchase purchasepay purchasestock payables supanalytics importtpl',
-M4:'costs cogs expense alloc other pnl finperm ovcards ovhealth ovperm ovtrend ovsplit ovfold salesov salestrend salesdim salestop salesslow salesprob orderlist orderdetail export',
+M4:'costs cogs expense alloc other pnl finperm ovcards ovhealth ovperm ovtrend ovsplit ovfold salesov salestrend salesdim salestop salesslow salesprob orderlist orderdetail export orderoutcome salesprovince salesabc salesmatrix claimlist feecheck settlerecon importutf8 importid importperiod buyerkey custcohort custrfm',
 M5:'mktov adslist adsanalytics creatorcrud affattrib creatorlist poas saleslink setbiz setthr setdata tgconn tgsend tgrecip alertengine alertcfg alertdelivery alertinv alertsales alertmkt ovattn',
 M6:'cashflow runway taxprofile taxnote taxrev taxwith taxpays taxrem alertfin alertsys',
-M7:'repbuild repdaily repweekly repmonthly repperm rephist repsched repai aipanel aisugg aiquota aictx aiqa aiguard sysmon syslog sysov',
+M7:'repbuild repdaily repweekly repmonthly repperm rephist repsched repai aipanel aisugg aiquota aictx aiqa aiguard sysmon syslog sysov aihealth',
 M8:'resp a11y perf sec e2e bizswitch',
 M9:'syncorders syncads syncsettle'
 };
@@ -658,7 +687,7 @@ MS.forEach(m => {
   const add = k => { if (seen[k] || MOF[k] !== m[0]) return; seen[k] = 1; (tix[k][7] ? tix[k][7].split(',') : []).forEach(add); out.push(k); };
   keys.forEach(add); ORDER[m[0]] = out;
 });
-const UPDATED = '2026-12-10';
+const UPDATED = '2026-12-16';
 let DONE = {};
 try { DONE = JSON.parse(store.get('tt-plan-done') || '{}') || {}; } catch (e) { DONE = {}; }
 
