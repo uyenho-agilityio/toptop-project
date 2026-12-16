@@ -291,13 +291,13 @@ const T = [
 ['pnl','E11','Bảng lãi lỗ đến lợi nhuận trước thuế','Doanh thu gộp, giảm giá, hoàn tiền, doanh thu thuần|Giá vốn, lợi nhuận gộp|Chi phí biến đổi, lợi nhuận đóng góp|Chi phí cố định, lợi nhuận hoạt động|Thu chi khác, lợi nhuận trước thuế|Chưa có dữ liệu quảng cáo: dòng quảng cáo hiện “chưa có”, không cộng vào tổng, các dòng lợi nhuận ghi “trước quảng cáo”','All','P0','L','engine,costs,cogs,alloc',''],
 ['expense','E11','Admin nhập chi phí cố định','Thuê kho, lương, kế toán, phần mềm, internet, chi khác|Nhập theo tháng, có phân loại|User chỉ xem','Admin','P0','M','manual',''],
 ['other','E11','Thu chi khác','Admin nhập khoản như lãi vay, thưởng từ sàn|Dòng “thu chi khác” chỉ hiện trong lãi lỗ khi đã có dữ liệu','Admin','P0','S','pnl,manual',''],
-['cashflow','E11','Dòng tiền','Quyết toán của sàn, quyết toán chờ, tiền đã nhận, tiền đã chi, dòng tiền ròng|Tách rõ doanh thu và tiền thực nhận','All','P0','M','import,payables',''],
+['cashflow','E11','Dòng tiền','Quyết toán của sàn, quyết toán chờ, tiền đã nhận, tiền đã chi, dòng tiền ròng|Tách rõ doanh thu và tiền thực nhận|Tiền đã nhận lấy từ các lần rút tiền chủ shop đã xác nhận (T-153); lần chưa xác nhận hiện riêng','All','P0','M','import,payables',''],
 ['runway','E11','Số tháng tiền mặt đủ chi phí cố định','Tính từ tiền khả dụng và chi phí cố định hằng tháng','All','P1','S','cashflow,expense',''],
 ['finperm','E11','Quyền xem Tài chính cho User','Chỉ User được Admin cấp mới thấy|Mọi trường hiển thị chỉ đọc','User','P0','S','enforce,pnl',''],
 // E12
 ['taxprofile','E12','Hồ sơ người nộp thuế','Bắt buộc chỉ có 2 mục: loại người nộp thuế (cá nhân, hộ kinh doanh hay doanh nghiệp) và có thu nhập làm công hay không|Không bắt buộc: mã số thuế, thông tin kinh doanh, tình trạng, ghi chú|Tách riêng khỏi Business và shop','Admin','P0','M','model,taxhide',''],
 ['taxrev','E12','Doanh thu theo dõi thuế','Theo kỳ, sàn, shop|Lấy từ dữ liệu bán hàng, ghi rõ nguồn','Admin','P0','M','engine,taxprofile',''],
-['taxwith','E12','Thuế sàn đã khấu trừ','Theo kỳ, sàn, shop|Lấy từ quyết toán của sàn hoặc nhập tay','Admin','P0','M','import,taxprofile',''],
+['taxwith','E12','Thuế sàn đã khấu trừ','Theo kỳ, sàn, shop|Lấy từ quyết toán của sàn hoặc nhập tay|Thuế GTGT và TNCN đọc từ các cột của file quyết toán theo từng đơn, cùng dòng với T-26 và T-145','Admin','P0','M','import,taxprofile',''],
 ['taxpays','E12','Lịch sử nộp thuế','Ngày nộp, số tiền, loại thuế, kỳ nộp, số tham chiếu, ghi chú|Thêm, sửa, xóa','Admin','P0','M','taxprofile,manual',''],
 ['taxrem','E12','Nhắc việc thuế','Tạo nhắc việc có ngày|Đánh dấu hoàn thành|Hiện ở danh sách cần chú ý và phát cảnh báo','Admin','P0','S','taxprofile',''],
 ['taxnote','E12','Lời nhắc “App không tính thuế”','Hiện rõ ở đầu tab Thuế: chỉ quản lý thông tin, không khai thuế, không tư vấn','Admin','P0','S','taxprofile',''],
@@ -315,7 +315,7 @@ const T = [
 ['alertinv','E13','Cảnh báo tồn kho','Chạm điểm đặt hàng lại|Hết hàng|Lô sắp hết hạn','Hệ thống','P0','M','alertengine,stockcalc,lotfefo',''],
 ['alertsales','E13','Cảnh báo bán hàng','Doanh thu giảm mạnh|Tỷ lệ hủy hoặc hoàn cao','Hệ thống','P0','M','alertengine,salesov',''],
 ['alertmkt','E13','Cảnh báo marketing','Campaign đang lỗ (POAS dưới ngưỡng)|Hoa hồng creator ăn hết lợi nhuận|Mỗi cảnh báo chỉ chạy khi có dữ liệu của nó: campaign cần file quảng cáo, creator cần file affiliate','Hệ thống','P1','M','alertengine,poas',''],
-['alertfin','E13','Cảnh báo tài chính và nhà cung cấp','Hóa đơn nhà cung cấp đến hạn hoặc quá hạn|Tiền mặt có thể thiếu|Biên lợi nhuận dưới mục tiêu|Quyết toán chờ quá lâu','Hệ thống','P0','M','alertengine,payables,cashflow',''],
+['alertfin','E13','Cảnh báo tài chính và nhà cung cấp','Hóa đơn nhà cung cấp đến hạn hoặc quá hạn|Tiền mặt có thể thiếu|Biên lợi nhuận dưới mục tiêu|Quyết toán chờ quá lâu|Tiền rút chưa được xác nhận đã về ngân hàng (T-153)','Hệ thống','P0','M','alertengine,payables,cashflow',''],
 ['alertsys','E13','Cảnh báo lỗi kết nối và nhắc việc thuế','Lỗi kết nối hoặc đồng bộ|Nhắc việc thuế đến hạn (chỉ gửi cho Admin)','Hệ thống','P0','S','alertengine,syncstatus,taxrem',''],
 ['alertdelivery','E13','Gửi cảnh báo trong app và qua kênh ngoài','Thông báo trong app có trạng thái đã đọc|Gửi qua kênh thông báo ngoài khi đã kết nối','All','P0','M','alertengine,tgsend',''],
 // E14
@@ -363,7 +363,8 @@ const T = [
 ['buyerkey','E05','Mã khách mua lại','Khi nhập file đơn, lưu mã băm có khoá của username người mua, không lưu username, tên, số điện thoại|Mã không bao giờ hiện, xuất file hay gửi cho AI|Đơn đã nhập trước đó cần nhập lại để có mã','Hệ thống','P1','M','import',''],
 ['custcohort','E07','Tỷ lệ khách mua lại theo nhóm','% khách mua lại trong 30, 60, 90 ngày theo tháng mua đầu|Chia theo sàn và theo sản phẩm mua đầu tiên','All','P1','M','buyerkey',''],
 ['custrfm','E07','Phân nhóm khách RFM và CLV','Nhóm Champions, Loyal, At risk, Lost theo từng sàn|CLV ước tính theo sàn, hiện số đầu vào|Gợi ý giữ chân khách theo quy tắc','All','P1','M','custcohort',''],
-['aihealth','E13','Báo cáo sức khỏe shop bằng AI','Chỉ Admin|Tạo một lần cho mỗi Business và kỳ, hai phiên bản|Đọc snapshot hằng ngày (30 ngày) của M4 và ROAS hòa vốn của M5; AI không tự tính số|Kết thúc bằng tóm tắt và 5 hành động ưu tiên','Admin','P1','L','ovtrend,poas,aictx','']
+['aihealth','E13','Báo cáo sức khỏe shop bằng AI','Chỉ Admin|Tạo một lần cho mỗi Business và kỳ, hai phiên bản|Đọc snapshot hằng ngày (30 ngày) của M4 và ROAS hòa vốn của M5; AI không tự tính số|Kết thúc bằng tóm tắt và 5 hành động ưu tiên','Admin','P1','L','ovtrend,poas,aictx',''],
+['payoutrecon','E11','Đối soát tiền rút về ngân hàng','Đọc thêm sheet lịch sử rút tiền trong file quyết toán; không lưu tài khoản ngân hàng|Mỗi đơn đã quyết toán biết lần rút tiền nào đã trả (lần chính xác, hoặc phân bổ khi lần rút không lấy hết số dư)|Ba số tách riêng: đã quyết toán, đã rút, chi phí kinh doanh; kèm số dư còn trên sàn|Không nhập sao kê ngân hàng: chủ shop bấm Đã nhận hoặc nhập số thực nhận, lưu ai xác nhận và lúc nào|Gắn cờ khi nhận khác số rút, hoặc quá 5 ngày làm việc chưa xác nhận (sửa được trong ngưỡng)','Admin','P1','M','import,settlerecon','']
 ];
 
 const EPICS_EN = {
@@ -490,12 +491,12 @@ supanalytics:['Supplier analytics','Total purchase value, by supplier, payables,
 pnl:['Profit and loss down to profit before tax','Gross sales, discounts, refunds, net revenue|Cost of goods, gross profit|Variable costs, contribution profit|Fixed expenses, operating profit|Other income and expenses, profit before tax|No ads data: the ads line shows “not available yet”, is not summed, and the profit lines are labelled “before ads”'],
 expense:['Admin enters fixed expenses','Warehouse rent, salaries, accounting, software, internet, other|Monthly entry with categories|Users view only'],
 other:['Other income and expenses','Admin enters items such as loan interest or platform bonuses|The “other income and expenses” line shows in the P&L only once data exists'],
-cashflow:['Cash flow','Platform settlement, pending settlement, cash received, cash out, net cash flow|Revenue kept apart from cash actually received'],
+cashflow:['Cash flow','Platform settlement, pending settlement, cash received, cash out, net cash flow|Revenue kept apart from cash actually received|Cash received uses the withdrawals the owner confirmed (T-153); unconfirmed ones are shown apart'],
 runway:['Months of cash covering fixed costs','Computed from cash available and monthly fixed expenses'],
 finperm:['Finance access for Users','Only Users the Admin grants access can see it|Everything shown is read-only'],
 taxprofile:['Taxpayer profile','Only two required items: taxpayer type (individual, household business or company) and whether there is salaried income|Optional: tax code, business details, status, notes|Kept separate from Business and shop'],
 taxrev:['Tax-tracking revenue','By period, platform and shop|Taken from sales data with the source shown'],
-taxwith:['Platform-withheld tax','By period, platform and shop|From platform settlements or manual entry'],
+taxwith:['Platform-withheld tax','By period, platform and shop|From platform settlements or manual entry|VAT and personal income tax read from the settlement file columns per order, the same lines as T-26 and T-145'],
 taxpays:['Tax payment history','Payment date, amount, tax category, period, reference, notes|Add, edit, delete'],
 taxrem:['Tax reminders','Create reminders with a date|Mark as done|Show in needs-attention and trigger an alert'],
 taxnote:['“The app does not calculate tax” notice','Shown clearly at the top of the Tax tab: information management only, no filing, no advice'],
@@ -512,7 +513,7 @@ alertcfg:['Admin configures alerts','Switch each type on or off, set thresholds,
 alertinv:['Inventory alerts','Reached reorder point|Out of stock|Lot close to expiry'],
 alertsales:['Sales alerts','Sales drop|High cancel or return rate'],
 alertmkt:['Marketing alerts','Campaign losing money (POAS below threshold)|Creator commission eats the profit|Each alert runs only when its data exists: campaigns need the ads file, creators the affiliate file'],
-alertfin:['Finance and supplier alerts','Supplier invoice due or overdue|Cash may fall short|Profit margin below target|Settlement pending too long'],
+alertfin:['Finance and supplier alerts','Supplier invoice due or overdue|Cash may fall short|Profit margin below target|Settlement pending too long|Withdrawal not confirmed as received in the bank (T-153)'],
 alertsys:['Connection error and tax reminder alerts','Connection or sync error|Tax reminder due (sent to the Admin only)'],
 alertdelivery:['Deliver alerts in the app and through an external channel','In-app notifications with a read state|Send through the external notification channel when connected'],
 aipanel:['AI Assistant chat panel','Opens from a floating button, keeps the conversation for the session|Shows a typing state'],
@@ -555,7 +556,8 @@ importperiod:['Show the period each imported file covers','The import history sh
 buyerkey:['Repeat-buyer key','On order import, store a keyed hash of the buyer username; never the username, name or phone|The key is never shown, exported or sent to AI|Orders imported earlier need re-importing to get a key'],
 custcohort:['Repeat rate by customer cohort','% of buyers ordering again within 30, 60, 90 days by first-order month|Split by platform and by first product bought'],
 custrfm:['RFM segments and CLV','Champions, Loyal, At risk, Lost per platform|Estimated CLV per platform with its inputs|Rule-based retention suggestions'],
-aihealth:['AI shop health report','Admin only|Generated once per Business and period, in two versions|Reads the M4 daily snapshot (30 days) and the M5 breakeven ROAS; AI never calculates numbers|Ends with a summary and 5 priority actions']
+aihealth:['AI shop health report','Admin only|Generated once per Business and period, in two versions|Reads the M4 daily snapshot (30 days) and the M5 breakeven ROAS; AI never calculates numbers|Ends with a summary and 5 priority actions'],
+payoutrecon:['Reconcile withdrawals with money received in the bank','Also read the withdrawal history sheet of the settlement file; the bank account is not stored|Each settled order knows the withdrawal that paid it (traced, or allocated when a withdrawal takes less than the whole balance)|Three separate figures: settled, withdrawn, business costs; plus the balance left on the platform|No bank statement import: the owner presses Received or types the amount received; who and when are stored|Flag a received amount that differs, or a withdrawal unconfirmed after 5 working days (editable threshold)']
 };
 
 // [epic, VI name, EN name, ticket keys]
@@ -593,7 +595,7 @@ const FEATS = [
 ['E10','Danh sách nhà cung cấp','Supplier directory',['supcrud','supanalytics']],
 ['E10','Nhập hàng và công nợ','Purchasing and payables',['purchase','purchasepay','purchasestock','payables']],
 ['E11','Lãi lỗ và chi phí','Profit and loss and expenses',['pnl','expense','other','finperm','feecheck','settlerecon']],
-['E11','Dòng tiền','Cash flow',['cashflow','runway']],
+['E11','Dòng tiền','Cash flow',['cashflow','runway','payoutrecon']],
 ['E12','Hồ sơ người nộp thuế','Taxpayer profile',['taxprofile','taxnote']],
 ['E12','Theo dõi thuế và lịch sử nộp','Tax tracking and payment history',['taxrev','taxwith','taxpays']],
 ['E12','Nhắc việc thuế','Tax reminders',['taxrem']],
@@ -614,7 +616,7 @@ const FID = {}, FOF = {};
 FEATS.forEach((f,i)=>{ f.id = 'F-' + String(i+1).padStart(2,'0'); f[3].forEach(k=>{ FOF[k] = f; }); });
 
 // Ticket IDs are the repo ticket numbers (docs/tickets and the M4 specs in docs/spec). A key with no number yet shows a dash.
-const REPO_ID = {model:'T-01',tenant:'T-02',source:'T-03',empty:'T-04',fmt:'T-05',shell:'T-06',kpi:'T-07',audit:'T-08',login:'T-09',pending:'T-10',invite:'T-11',accept:'T-12',perm:'T-13',enforce:'T-14',viewonly:'T-15',taxhide:'T-16',sysnofin:'T-17',members:'T-18',profile:'T-19',period:'T-21',custom:'T-22',platshop:'T-23',persist:'T-24',engine:'T-25',delta:'T-29',shopmanage:'T-30',tiktok:'T-31A',shopee:'T-32A',syncstatus:'T-36',import:'T-37',importdedupe:'T-38',importtpl:'T-39',manual:'T-40',export:'T-41',i18n:'T-129',theme:'T-130',seed:'T-134',sysguard:'T-122',sysbiz:'T-124',sysstatus:'T-125',product:'T-64',skumap:'T-65',attrs:'T-66',lottoggle:'T-67',lotfefo:'T-68',stockcalc:'T-69',reorderover:'T-70',reordermsg:'T-71',stockmoves:'T-72',stockauto:'T-73',invov:'T-74',invanalytics:'T-75',supcrud:'T-76',purchase:'T-77',purchasepay:'T-78',purchasestock:'T-79',payables:'T-80',supanalytics:'T-81',prodimport:'T-135',serial:'T-136',costs:'T-26',cogs:'T-27',alloc:'T-28',ovcards:'T-42',ovperm:'T-43',ovtrend:'T-44',ovsplit:'T-45',ovfold:'T-47',salesov:'T-48',salestrend:'T-49',salesdim:'T-50',salestop:'T-51',salesslow:'T-52',salesprob:'T-53',orderlist:'T-54',orderdetail:'T-55',pnl:'T-84',expense:'T-85',other:'T-86',finperm:'T-89',ovhealth:'T-138',orderoutcome:'T-139',salesprovince:'T-140',salesabc:'T-141',salesmatrix:'T-142',claimlist:'T-143',feecheck:'T-144',settlerecon:'T-145',importutf8:'T-146',importid:'T-147',importperiod:'T-148',buyerkey:'T-149',custcohort:'T-150',custrfm:'T-151',aihealth:'T-152'};
+const REPO_ID = {model:'T-01',tenant:'T-02',source:'T-03',empty:'T-04',fmt:'T-05',shell:'T-06',kpi:'T-07',audit:'T-08',login:'T-09',pending:'T-10',invite:'T-11',accept:'T-12',perm:'T-13',enforce:'T-14',viewonly:'T-15',taxhide:'T-16',sysnofin:'T-17',members:'T-18',profile:'T-19',period:'T-21',custom:'T-22',platshop:'T-23',persist:'T-24',engine:'T-25',delta:'T-29',shopmanage:'T-30',tiktok:'T-31A',shopee:'T-32A',syncstatus:'T-36',import:'T-37',importdedupe:'T-38',importtpl:'T-39',manual:'T-40',export:'T-41',i18n:'T-129',theme:'T-130',seed:'T-134',sysguard:'T-122',sysbiz:'T-124',sysstatus:'T-125',product:'T-64',skumap:'T-65',attrs:'T-66',lottoggle:'T-67',lotfefo:'T-68',stockcalc:'T-69',reorderover:'T-70',reordermsg:'T-71',stockmoves:'T-72',stockauto:'T-73',invov:'T-74',invanalytics:'T-75',supcrud:'T-76',purchase:'T-77',purchasepay:'T-78',purchasestock:'T-79',payables:'T-80',supanalytics:'T-81',prodimport:'T-135',serial:'T-136',costs:'T-26',cogs:'T-27',alloc:'T-28',ovcards:'T-42',ovperm:'T-43',ovtrend:'T-44',ovsplit:'T-45',ovfold:'T-47',salesov:'T-48',salestrend:'T-49',salesdim:'T-50',salestop:'T-51',salesslow:'T-52',salesprob:'T-53',orderlist:'T-54',orderdetail:'T-55',pnl:'T-84',expense:'T-85',other:'T-86',finperm:'T-89',ovhealth:'T-138',orderoutcome:'T-139',salesprovince:'T-140',salesabc:'T-141',salesmatrix:'T-142',claimlist:'T-143',feecheck:'T-144',settlerecon:'T-145',importutf8:'T-146',importid:'T-147',importperiod:'T-148',buyerkey:'T-149',custcohort:'T-150',custrfm:'T-151',aihealth:'T-152',payoutrecon:'T-153'};
 const idOf = {}; T.forEach(t => { idOf[t[0]] = REPO_ID[t[0]] || '—'; });
 // Milestones: [id, nameVI, nameEN, goalVI, goalEN, doneVI, doneEN]
 const MS = [
@@ -634,7 +636,7 @@ M2:'audit shopmanage platshop tiktok shopee syncstatus import importdedupe manua
 M3:'product attrs prodimport skumap stockmoves stockcalc reorderover reordermsg lottoggle lotfefo serial stockauto invov invanalytics supcrud purchase purchasepay purchasestock payables supanalytics importtpl',
 M4:'costs cogs expense alloc other pnl finperm ovcards ovhealth ovperm ovtrend ovsplit ovfold salesov salestrend salesdim salestop salesslow salesprob orderlist orderdetail export orderoutcome salesprovince salesabc salesmatrix claimlist feecheck settlerecon importutf8 importid importperiod buyerkey custcohort custrfm',
 M5:'mktov adslist adsanalytics creatorcrud affattrib creatorlist poas saleslink setbiz setthr setdata tgconn tgsend tgrecip alertengine alertcfg alertdelivery alertinv alertsales alertmkt ovattn',
-M6:'cashflow runway taxprofile taxnote taxrev taxwith taxpays taxrem alertfin alertsys',
+M6:'cashflow runway taxprofile taxnote taxrev taxwith taxpays taxrem alertfin alertsys payoutrecon',
 M7:'repbuild repdaily repweekly repmonthly repperm rephist repsched repai aipanel aisugg aiquota aictx aiqa aiguard sysmon syslog sysov aihealth',
 M8:'resp a11y perf sec e2e bizswitch',
 M9:'syncorders syncads syncsettle'
