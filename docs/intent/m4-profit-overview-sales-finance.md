@@ -2,7 +2,7 @@
 
 **Milestone:** M4, "Net profit, Overview, Sales, Finance" (22 tickets from the Build Plan plus 13 new ones, T-139 to T-151: 35 tickets; one new M7 ticket, T-152; see "Changes from the Build Plan")
 **Source:** Build Plan, section 5 (Milestones and tasks); Brief, Module 01 (Overview), 02 (Sales), 05 (Finance); Prototype `calc()`, `perOrder()`, `daily()`, `fixedBetween()`; the product owner's decisions of 2026-12-15 and 2026-12-16
-**Status:** Approved by the product owner on 2026-12-16 (all proposals accepted). One item waits for data: the order-outcome mapping needs a TikTok Shop order file with returns and failed deliveries (Q-OUT-3).
+**Status:** Approved by the product owner on 2026-12-16 (all proposals accepted). The order-outcome mapping (Q-OUT-3) was checked on 2026-12-16 on a real file with failed deliveries and a return.
 
 ## Goal
 
@@ -36,7 +36,7 @@ M4 keeps every rule from M1 to M3: only the Admin enters or changes data, Users 
 | New ticket **`salesmatrix`** (P2): growth and margin matrix, BCG style. | Q-SAL-8 |
 | New ticket **`claimlist`**: returned and failed-delivery orders to claim, with a deadline countdown (the deadline is a per-platform setting) and a claimed flag. | Q-CLM-1 to Q-CLM-4 |
 | New ticket **`feecheck`**: compare actual fees (from the settlement file) with expected fees from the configured rates. | Q-FEE-1, Q-FEE-2 |
-| New ticket **`settlerecon`**: settlement reconciliation per order (expected versus settled, unsettled list). Overview with four cards (amount owed, unsettled, settled, discrepancy) and a table by shop; a detail view with platform fees, withheld VAT and withheld personal income tax per order. Uses the order file and the settlement file already imported; the unsettled file, when imported, gives the expected amount. No bank payout matching, no VAT invoice reconciliation, no accounting vouchers. | Q-REC-1 to Q-REC-12 |
+| New ticket **`settlerecon`**: settlement reconciliation per order (expected versus settled, unsettled list). Overview with four cards (amount owed, unsettled, settled, discrepancy) and a table by shop; a detail view with platform fees, withheld VAT and withheld personal income tax per order. Uses the order file and the settlement file already imported; the unsettled file, when imported, gives the expected amount. No bank payout matching, no VAT invoice reconciliation, no accounting vouchers. | Q-REC-1 to Q-REC-13 |
 | New tickets **`importutf8`**, **`importid`**, **`importperiod`**: refuse non-UTF-8 CSV files, refuse ids rounded by a spreadsheet, show each file's period in the import history. They fix M2 import and follow `m2-import-entry.md`. | Tickets `docs/tickets/T-146.md` to `T-148.md` |
 | New tickets **`buyerkey`**, **`custcohort`**, **`custrfm`**: a keyed hash of the buyer username identifies repeat buyers (changes Q-IMP-10); repeat rate at 30/60/90 days, RFM segments and CLV estimate per platform. | Q-CUS-1 to Q-CUS-7 |
 | New ticket **T-152 `aihealth`** in **M7** (not M4): Admin-only AI Health Report, generated once per Business and period, reading the M4 daily snapshot and the M5 breakeven ROAS, ending with an executive summary and 5 priority actions; AI writes, code computes. The Build Plan has no such ticket today (T-101 is `rephist`). No spec in M4. | Decided 2026-12-16 |
@@ -48,6 +48,7 @@ M4 keeps every rule from M1 to M3: only the Admin enters or changes data, Users 
 | `ovhealth`: rule-based, not AI (already a Build Plan decision). | Q-OV-2 |
 | `setthr` stays in M5, but M4 creates the thresholds table with defaults and reads from it. | Q-THR-1 |
 | Shopee order outcomes wait for a real Shopee order file; M4 builds TikTok Shop first. | Q-OUT-5 |
+| Platform-shipped TikTok Shop orders only: payment method (COD or Prepaid) is stored and filterable; failed COD deliveries and zero settlement rows of cancelled orders are handled in reconciliation; the settlement-waiting threshold is 21 days after delivery. Own-carrier COD statements are out of scope. | Q-OUT-6, Q-REC-13, Q-FEE-3, Q-CLM-5 |
 | Cost of goods uses the weighted average cost decided in M3 (Q-ANL-1). M4 only reads it. | Q-ANL-1 |
 | Missing ads data is "not available yet", never 0: profit is computed without it and labelled "before ads". Marketing (M5) computes each metric only when its own data exists (affiliate file or ads file). | Q-PRF-11 |
 | `costs`: the Admin enters the platform fee rates per platform in Finance > Cost settings, either as one total rate (for example 21%) or split by fee type; nothing is pre-filled and every rate stays editable. | Q-PRF-3 |
@@ -84,7 +85,7 @@ The product owner accepted every proposal of the review batch:
 | --- | --- | --- |
 | Q1 | Do imported TikTok Shop orders need re-importing? | No. A migration fills the new columns from `raw`. Manually entered orders stay "Unclassified". |
 | Q2 | Shopee has no order file format yet. | Later; M4 builds TikTok Shop first. |
-| Q3 | The sample TikTok file has only buyer cancellations. | Waiting: the product owner is asking for a file with returns and failed deliveries. The proposed rules stand until then. |
+| Q3 | The sample TikTok file has only buyer cancellations. | Resolved 2026-12-16: a second real order file has failed deliveries (all COD) and a return, and the rules classify them correctly. More samples are still welcome. |
 | Q4 | What is a return cost? | Two-way shipping (actual from the settlement, otherwise estimated) plus the value of goods that come back damaged; applies to return/refund and failed delivery; a buyer cancel before shipping has none. |
 | Q5 | Pre-fill the estimate rates? | No. The Admin enters them in Finance > Cost settings, as one total fee rate (for example the 21% a seller quoted) or split by fee type; until then, estimates are "not available yet". |
 | Q6 | Thresholds live in `setthr` (M5). | M4 creates the thresholds table with defaults and uses it; the settings screen stays in M5. |
