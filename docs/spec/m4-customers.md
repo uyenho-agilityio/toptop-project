@@ -11,7 +11,7 @@ A real TikTok Shop order file (one month, 232 orders) was checked for buyer colu
 | Column | What it holds | Usable as a repeat-buyer key? |
 | --- | --- | --- |
 | `Buyer Username` | Filled on every order but one; 183 distinct values for 232 orders; 38 buyers ordered more than once in the month. | **Yes.** It is the same for every order of a buyer on that platform. |
-| `Phone #` | Masked by the platform: only the country code, the first 3 digits and the last 2 digits are kept (for example `(+84)912****34`). 9 masked values are shared by different usernames, and 2 buyers show 2 different masked values. | **No.** Different buyers collide, and one buyer can show several values. |
+| `Phone #` | Masked by the platform: only the country code, the first 3 digits and the last 2 digits are kept (shape `(+84)xxx****xx`). 9 masked values are shared by different usernames, and 2 buyers show 2 different masked values. | **No.** Different buyers collide, and one buyer can show several values. |
 | `Recipient` | Recipient name, often different from the buyer. | No, and it is personal data. |
 | `Province` | Recipient province (already kept, Q-IMP-10). | Context only. |
 
