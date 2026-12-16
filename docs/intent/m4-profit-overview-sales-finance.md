@@ -36,7 +36,7 @@ M4 keeps every rule from M1 to M3: only the Admin enters or changes data, Users 
 | New ticket **`salesmatrix`** (P2): growth and margin matrix, BCG style. | Q-SAL-8 |
 | New ticket **`claimlist`**: returned and failed-delivery orders to claim, with a deadline countdown (the deadline is a per-platform setting) and a claimed flag. | Q-CLM-1 to Q-CLM-4 |
 | New ticket **`feecheck`**: compare actual fees (from the settlement file) with expected fees from the configured rates. | Q-FEE-1, Q-FEE-2 |
-| New ticket **`settlerecon`**: settlement reconciliation per order (expected versus settled, unsettled list). Overview with four cards (amount owed, unsettled, settled, discrepancy) and a table by shop; a detail view with platform fees, withheld VAT and withheld personal income tax per order. Uses the order file and the settlement file already imported; the unsettled file, when imported, gives the expected amount. No bank payout matching, no VAT invoice reconciliation, no accounting vouchers. | Q-REC-1 to Q-REC-17 |
+| New ticket **`settlerecon`**: settlement reconciliation per order (expected versus settled, unsettled list). Overview with four cards (amount owed, unsettled, settled, discrepancy) and a table by shop; a detail view with platform fees, withheld VAT and withheld personal income tax per order. Uses the order file and the settlement file already imported; the unsettled file, when imported, gives the expected amount. Withdrawal-to-bank matching is T-153 in M6; no VAT invoice reconciliation, no accounting vouchers. | Q-REC-1 to Q-REC-17 |
 | New tickets **`importutf8`**, **`importid`**, **`importperiod`**: refuse non-UTF-8 CSV files, refuse ids rounded by a spreadsheet, show each file's period in the import history. They fix M2 import and follow `m2-import-entry.md`. | Tickets `docs/tickets/T-146.md` to `T-148.md` |
 | New tickets **`buyerkey`**, **`custcohort`**, **`custrfm`**: a keyed hash of the buyer username identifies repeat buyers (changes Q-IMP-10); repeat rate at 30/60/90 days, RFM segments and CLV estimate per platform. | Q-CUS-1 to Q-CUS-7 |
 | New ticket **T-152 `aihealth`** in **M7** (not M4): Admin-only AI Health Report, generated once per Business and period, reading the M4 daily snapshot and the M5 breakeven ROAS, ending with an executive summary and 5 priority actions; AI writes, code computes. The Build Plan has no such ticket today (T-101 is `rephist`). No spec in M4. | Decided 2026-12-16 |
@@ -66,7 +66,7 @@ As in M3: a first-time reader understands each label; each computed figure has a
 - The alert engine and notification delivery (M5).
 - The AI Health Report (M7, T-152). M4 only provides the snapshot data.
 - Shopee order file format (its own ticket, once a real file is available).
-- Bank payout matching and VAT invoice reconciliation (decided 2026-12-15: no accounting features).
+- Matching withdrawals with the money received in the bank: T-153 in M6 (the owner confirms each withdrawal, no bank statement import). VAT invoice reconciliation stays out (decided 2026-12-15: no accounting features).
 - Tax: the app calculates no tax; platform-withheld tax is shown exactly as the platform reports it.
 
 ## Details
