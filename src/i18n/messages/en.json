@@ -456,11 +456,12 @@
       "tooLarge": "The file is larger than 10 MB. Download a shorter period from Seller Center.",
       "noRows": "The file has no data rows.",
       "tooManyRows": "The file has more than 20,000 data rows. Download a shorter period.",
-      "notUtf8": "The file is not UTF-8. Save it as CSV UTF-8 and upload it again.",
+      "notUtf8": "The file is not UTF-8. In Excel, save it as CSV UTF-8, or download the file again from Seller Center, then upload it again.",
       "noSheet": "The workbook has no sheet.",
       "sheetRequired": "Choose the sheet to import.",
       "sheetNotFound": "The chosen sheet is not in this workbook.",
       "missingColumns": "The file is missing a required column: {columns}.",
+      "headerNotOnRow": "The column header is on line {row}, not line {expected}. Delete the lines above it, or download the file again from Seller Center.",
       "unreadable": "The Excel file cannot be read. Save it again as .xlsx and upload it again."
     },
     "rowErrors": {
