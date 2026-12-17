@@ -7,7 +7,7 @@ import {
   type ShopPlatformCode,
 } from '@/constants';
 import type { BusinessScope, OrderDetail, OrderStatus } from '@/types';
-import { orderLineValue, orderSource } from '@/utils';
+import { orderChannelOf, orderLineValue, orderSource } from '@/utils';
 import { withBusiness, type TenantDatabase } from './database';
 import { orderLine, salesOrder, shop } from './database/tables';
 
@@ -60,11 +60,8 @@ export const loadOrderDetail = (
       cancelReason: order.cancelReason,
       recipientProvince: order.recipientProvince,
       paymentMethod: order.paymentMethod,
-      source: orderSource({
-        isManual: order.sourceCode === MANUAL_ENTRY_SOURCE_CODE,
-        creatorHandle: order.creatorHandle,
-        shopName: owner.name,
-      }),
+      source: orderSource(order.sourceCode === MANUAL_ENTRY_SOURCE_CODE),
+      channel: orderChannelOf(order.orderChannel),
       lines: lines.map(line => ({
         sku: line.sku,
         productName: line.productName,

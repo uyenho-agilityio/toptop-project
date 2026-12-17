@@ -39,6 +39,7 @@ const cancelledOrder: OrderDetail = {
   recipientProvince: 'Hà Nội',
   paymentMethod: 'cod',
   source: 'organic',
+  channel: 'live',
   lines: [
     {
       sku: 'FAKE-SKU-A',
@@ -60,13 +61,15 @@ const completedFileOrder: OrderDetail = {
   cancelReturnType: null,
   cancelledBy: null,
   cancelReason: null,
-  source: 'affiliate',
+  source: 'organic',
+  channel: 'product_cards',
 };
 
 const manualOrder: OrderDetail = {
   ...completedFileOrder,
   platformOrderId: 'FAKE-PANEL-3',
   source: null,
+  channel: null,
 };
 
 describe('OrderDetailPanel', () => {
@@ -85,6 +88,7 @@ describe('OrderDetailPanel', () => {
     expect(screen.getByText('Người mua hủy')).toBeInTheDocument();
     expect(screen.getByText('Không còn nhu cầu')).toBeInTheDocument();
     expect(screen.getByText('Organic')).toBeInTheDocument();
+    expect(screen.getByText('LIVE')).toBeInTheDocument();
     expect(screen.getByText('Áo mẫu')).toBeInTheDocument();
   });
 
@@ -101,15 +105,16 @@ describe('OrderDetailPanel', () => {
     expect(
       screen.queryByText('Lý do hủy hoặc trả hàng'),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Affiliate')).toBeInTheDocument();
+    expect(screen.getByText('Organic')).toBeInTheDocument();
+    expect(screen.getByText('Product cards')).toBeInTheDocument();
   });
 
-  it('should show the source as not known for a hand-entered order', () => {
+  it('should show the source and the channel as not known for a hand-entered order', () => {
     renderWithIntl(
       <OrderDetailPanel detail={manualOrder} isOpen onOpenChange={vi.fn()} />,
       'vi',
     );
 
-    expect(screen.getByText('Không rõ')).toBeInTheDocument();
+    expect(screen.getAllByText('Không rõ')).toHaveLength(2);
   });
 });

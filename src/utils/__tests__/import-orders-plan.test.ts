@@ -29,6 +29,7 @@ const incomingOrder = (
   header,
   outcome,
   creatorHandle: null,
+  orderChannel: null,
   lines: [
     {
       row: 3,

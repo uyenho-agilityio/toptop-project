@@ -42,3 +42,4 @@ export * from './inventory-report';
 export * from './order-outcome';
 export * from './order-source';
 export * from './order-list';
+export * from './order-channel';

@@ -1342,6 +1342,12 @@
       "prepaid": "Prepaid",
       "unknown": "Not known"
     },
+    "channel": "Order channel",
+    "channelText": {
+      "product_cards": "Product cards",
+      "live": "LIVE",
+      "unknown": "Not known"
+    },
     "source": "Order source",
     "sourceText": {
       "ads": "Ads",

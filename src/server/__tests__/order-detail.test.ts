@@ -8,8 +8,9 @@ import {
 import { orderLine, salesOrder, shop } from '../database/tables';
 import { loadOrderDetail } from '../order-detail';
 
-// The order detail (T-55) reads one order with its lines, scoped to its Business. The
-// source comes from the Creator Handle (design.md). Expected values are worked out by
+// The order detail (T-55) reads one order with its lines, scoped to its Business. Every file
+// order is organic, a hand-entered one has no source, and the channel comes from the file's
+// Order Channel (design.md, "Source rule 2026-12-17"). Expected values are worked out by
 // hand. Fake data only.
 
 let testDb: TestDb;
@@ -69,6 +70,7 @@ describe('loadOrderDetail', () => {
       recipientProvince: 'Hà Nội',
       paymentMethod: 'cod',
       creatorHandle: null,
+      orderChannel: 'LIVE',
     });
     await testDb.db.insert(orderLine).values([
       {
@@ -109,10 +111,11 @@ describe('loadOrderDetail', () => {
     expect(detail?.paymentMethod).toBe('cod');
     expect(detail?.shopName).toBe((await shopNameOf('biz-a')).name);
     expect(detail?.source).toBe('organic');
+    expect(detail?.channel).toBe('live');
     expect(detail?.lines.map(line => line.value)).toEqual([190000, 50000]);
   });
 
-  it('should return affiliate for a file order whose creator is another handle', async () => {
+  it('should return organic for a file order even when it carries a creator handle', async () => {
     const order = await insertOrder('biz-a', {
       platformOrderId: 'FAKE-DET-2',
       creatorHandle: 'nguoi_sang_tao',
@@ -120,7 +123,18 @@ describe('loadOrderDetail', () => {
 
     const detail = await loadOrderDetail(testDb.db, scopeA, order.id);
 
-    expect(detail?.source).toBe('affiliate');
+    expect(detail?.source).toBe('organic');
+  });
+
+  it('should return no channel when the file order channel is not a known value', async () => {
+    const order = await insertOrder('biz-a', {
+      platformOrderId: 'FAKE-DET-5',
+      orderChannel: 'Video',
+    });
+
+    const detail = await loadOrderDetail(testDb.db, scopeA, order.id);
+
+    expect(detail?.channel).toBeNull();
   });
 
   it('should return no source for a hand-entered order', async () => {

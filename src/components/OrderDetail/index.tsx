@@ -93,6 +93,11 @@ export const OrderDetailPanel = ({
                     missingText={t('noValue')}
                   />
                   <DetailRow
+                    label={t('channel')}
+                    value={t(`channelText.${detail.channel ?? 'unknown'}`)}
+                    missingText={t('noValue')}
+                  />
+                  <DetailRow
                     label={t('payment')}
                     value={
                       detail.paymentMethod

@@ -591,6 +591,8 @@ export const salesOrder = pgTable(
     cancelReason: text(),
     recipientProvince: text(),
     creatorHandle: text(),
+    // The file's Order Channel as written (T-55); normalized when shown.
+    orderChannel: text(),
     paymentMethod: text(),
     outcome: text().notNull(),
     createdAt: createdAt(),

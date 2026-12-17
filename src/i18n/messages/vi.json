@@ -1337,6 +1337,12 @@
     "cancelledBy": "Người hủy",
     "province": "Tỉnh hoặc thành nhận",
     "payment": "Thanh toán",
+    "channel": "Kênh đơn",
+    "channelText": {
+      "product_cards": "Product cards",
+      "live": "LIVE",
+      "unknown": "Không rõ"
+    },
     "paymentText": {
       "cod": "Thanh toán khi nhận hàng",
       "prepaid": "Trả trước",

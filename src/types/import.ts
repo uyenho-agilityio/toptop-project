@@ -65,6 +65,8 @@ export type IncomingOrder = {
   outcome: OrderOutcomeFields;
   /** The file's Creator Handle, trimmed; null when the file has none (T-55). */
   creatorHandle: string | null;
+  /** The file's Order Channel, trimmed; null when the file has none (T-55). */
+  orderChannel: string | null;
   lines: IncomingLine[];
 };
 
