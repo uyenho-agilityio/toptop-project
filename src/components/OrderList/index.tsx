@@ -75,9 +75,15 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
       if ((event.target as HTMLElement).closest('button')) return;
       const orderId = event.currentTarget.dataset.orderId;
       if (!orderId) return;
-      setDetail(null);
-      setIsPanelOpen(true);
-      getOrderDetail(orderId).then(setDetail, () => setDetail(null));
+      // The panel opens only with the full order in hand, never on an empty shell.
+      getOrderDetail(orderId).then(
+        loaded => {
+          setDetail(loaded);
+          setIsPanelOpen(true);
+        },
+        // A failed load leaves the panel closed rather than showing an empty shell.
+        () => undefined,
+      );
     },
     [setDetail, setIsPanelOpen],
   );

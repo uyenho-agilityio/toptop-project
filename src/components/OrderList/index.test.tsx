@@ -230,6 +230,38 @@ describe('OrderList', () => {
     expect(panel).toHaveTextContent('Organic');
   });
 
+  it('should open the side panel only once the order detail has loaded', async () => {
+    let resolveDetail: (value: unknown) => void = () => {};
+    getOrderDetailMock.mockReturnValueOnce(
+      new Promise(resolve => {
+        resolveDetail = resolve;
+      }),
+    );
+    renderList();
+
+    await userEvent.click(screen.getByText('ORD-200'));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    resolveDetail({
+      orderId: 'order-2',
+      platformOrderId: 'ORD-200',
+      platform: 'shopee',
+      shopName: 'Shop Shopee',
+      orderTime: '2026-11-23T02:00:00.000Z',
+      status: 'cancelled',
+      outcome: 'buyer_cancel',
+      substatus: null,
+      cancelReturnType: 'Cancel',
+      cancelledBy: 'User',
+      cancelReason: 'Không còn nhu cầu',
+      recipientProvince: null,
+      paymentMethod: 'cod',
+      source: 'organic',
+      lines: [],
+    });
+    expect(await screen.findByRole('dialog')).toHaveTextContent('ORD-200');
+  });
+
   it('should open the side panel of the focused row when Enter is pressed', async () => {
     getOrderDetailMock.mockResolvedValue({
       orderId: 'order-1',
