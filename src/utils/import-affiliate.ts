@@ -1,6 +1,7 @@
 import { ENTRY_ERRORS, IMPORT_ROW_ERRORS } from '@/constants';
 import type { ImportCheck, ImportFileRow, ImportProblem } from '@/types';
 import { buildCheck } from './import-check';
+import { idReasonOf } from './import-ids';
 import { storedValuesOf } from './import-buyer';
 import { parseDayText } from './entry-date';
 import { parseVnd } from './vnd';
@@ -39,6 +40,11 @@ const problemsOf = (item: ImportFileRow): ImportProblem[] => {
 
   for (const column of ['ID đơn hàng', 'ID SKU', 'Trạng thái đơn hàng']) {
     if (textOf(values, column) === '') add(column, E.required);
+  }
+
+  for (const column of ['ID đơn hàng', 'ID SKU']) {
+    const reason = idReasonOf(textOf(values, column));
+    if (reason) add(column, reason);
   }
 
   for (const column of AMOUNT_COLUMNS) {

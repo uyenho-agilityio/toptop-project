@@ -131,13 +131,13 @@ beforeEach(async () => {
 
 describe('importTiktokOrders: stock from orders', () => {
   it('should deduct the sold 2 units when an order is imported', async () => {
-    await importText(csvOf([soldLine('FAKE-3001')]));
+    await importText(csvOf([soldLine('93001')]));
 
     expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(-2);
   });
 
   it('should deduct nothing more when the same file is imported again', async () => {
-    const text = csvOf([soldLine('FAKE-3001')]);
+    const text = csvOf([soldLine('93001')]);
     await importText(text);
     await importText(text);
 
@@ -146,7 +146,7 @@ describe('importTiktokOrders: stock from orders', () => {
 
   it('should post nothing when the import is refused', async () => {
     await expect(
-      importText(csvOf([soldLine('FAKE-3002', '9000000101', '0')])),
+      importText(csvOf([soldLine('93002', '9000000101', '0')])),
     ).rejects.toThrow();
 
     expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(0);
@@ -179,7 +179,7 @@ describe('confirmListings: orders of a pending product', () => {
       quantity: 1,
     });
     await testDb.actAsApp();
-    await importText(csvOf([soldLine('FAKE-3003', '9000000202', '3')]));
+    await importText(csvOf([soldLine('93003', '9000000202', '3')]));
     expect(
       await stockFor(testDb.db, adminA, '00000000-0000-4000-8000-0000000000c2'),
     ).toBe(0);

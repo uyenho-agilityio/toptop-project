@@ -55,7 +55,7 @@ const csvOf = (rows: Array<Record<string, string>>) =>
   ].join('\n');
 
 const baseRow = {
-  'Order ID': 'FAKE-2001',
+  'Order ID': '92001',
   'Order Status': 'Đã vận chuyển',
   'SKU ID': '9000000101',
   'Product Name': 'Fake B',
@@ -179,7 +179,7 @@ describe('importTiktokOrders: writing a file', () => {
       shopA,
       csvOf([
         {
-          'Order ID': 'FAKE-1001',
+          'Order ID': '91001',
           'Order Status': 'Đã vận chuyển',
           'SKU ID': '9000000001',
           'Product Name': 'Fake product A',
@@ -215,7 +215,7 @@ describe('importTiktokOrders: writing a file', () => {
       shopA,
       csvOf([
         {
-          'Order ID': 'FAKE-1001',
+          'Order ID': '91001',
           'Order Status': 'Đã vận chuyển',
           'SKU ID': '9000000007',
           Quantity: '1',
@@ -236,7 +236,7 @@ describe('importTiktokOrders: writing a file', () => {
 
     const [line] = await rowsOf(tx => tx.select().from(orderLine));
     expect(line.raw).not.toHaveProperty('Recipient');
-    expect(line.raw).toMatchObject({ 'Order ID': 'FAKE-2001' });
+    expect(line.raw).toMatchObject({ 'Order ID': '92001' });
   });
 });
 
@@ -345,7 +345,7 @@ describe('importTiktokOrders: refusing a file', () => {
 
   it('should refuse a file without the required columns', async () => {
     await expect(
-      importText(adminA, shopA, 'Order ID,Quantity\nFAKE-1,2'),
+      importText(adminA, shopA, 'Order ID,Quantity\n91,2'),
     ).rejects.toMatchObject({ status: 422 });
   });
 
@@ -396,7 +396,7 @@ describe('previewTiktokOrdersImport', () => {
       [5, 'new'],
     ]);
     expect(preview.rows[0]).toMatchObject({
-      platformOrderId: 'FAKE-1001',
+      platformOrderId: '91001',
       sku: '9000000001',
     });
     expect(await rowsOf(tx => tx.select().from(importBatch))).toHaveLength(0);
@@ -408,7 +408,7 @@ describe('previewTiktokOrdersImport', () => {
     const preview = await previewText(
       csvOf([
         {
-          'Order ID': 'FAKE-1001',
+          'Order ID': '91001',
           'Order Status': 'Đã vận chuyển',
           'SKU ID': '9000000001',
           'Product Name': 'Fake product A',
@@ -431,7 +431,7 @@ describe('previewTiktokOrdersImport', () => {
     const preview = await previewText(
       csvOf([
         {
-          'Order ID': 'FAKE-1001',
+          'Order ID': '91001',
           'Order Status': 'Đã vận chuyển',
           'SKU ID': '9000000001',
           'Product Name': 'Fake product A',
@@ -464,7 +464,7 @@ describe('previewTiktokOrdersImport', () => {
     const many = csvOf(
       Array.from({ length: 25 }, (_, index) => ({
         ...baseRow,
-        'Order ID': `FAKE-3${String(index).padStart(3, '0')}`,
+        'Order ID': `93${String(index).padStart(3, '0')}`,
       })),
     );
 

@@ -472,7 +472,9 @@
       "invalidTime": "Dùng dạng ngày như 2/12/2026 09:30:00.",
       "invalidStatus": "Trạng thái này chưa được hỗ trợ.",
       "duplicateKey": "Dòng này trùng với dòng {related}.",
-      "orderConflict": "Trạng thái hoặc thời gian tạo khác dòng {related} của cùng đơn."
+      "orderConflict": "Trạng thái hoặc thời gian tạo khác dòng {related} của cùng đơn.",
+      "scientificId": "Excel đã đổi mã này sang dạng khoa học. Hãy tải lại tệp từ Seller Center và nhập mà không mở bằng Excel.",
+      "notDigits": "Mã này chỉ được có chữ số."
     },
     "imported": "Đã nhập {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
     "unclassifiedOrders": "{count} đơn chưa phân loại được, hiển thị là chưa phân loại.",
@@ -532,10 +534,7 @@
       "tiktok_shop_affiliate": "Đơn affiliate TikTok Shop",
       "tiktok_shop_products": "File sản phẩm TikTok Shop"
     },
-    "counts": "{total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi",
-    "previous": "Trước",
-    "next": "Sau",
-    "pageLabel": "Trang {page}"
+    "counts": "{total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi"
   },
   "Inventory": {
     "title": "Mặt hàng tồn kho",
@@ -710,6 +709,11 @@
       "purchases": "Đơn mua hàng",
       "analysis": "Phân tích"
     }
+  },
+  "ImportTabs": {
+    "import": "Nhập tệp",
+    "templates": "File mẫu",
+    "history": "Lịch sử nhập"
   },
   "ImportTemplates": {
     "title": "File mẫu",

@@ -38,7 +38,7 @@ const csvOf = (rows: string[][]) =>
   [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
 
 const FIRST = [
-  'FAKE-3001',
+  '93001',
   'Đơn hàng',
   '2026/11/11',
   '2026/11/30',
@@ -48,7 +48,7 @@ const FIRST = [
   '-87870',
 ];
 const SECOND = [
-  'FAKE-3002',
+  '93002',
   'Đơn hàng',
   '2026/11/12',
   '2026/11/30',
@@ -128,7 +128,7 @@ describe('importTiktokIncome: writing a file', () => {
       settlementId: null,
       settledDate: '2026-11-30',
       settlementStatus: 'settled',
-      platformOrderId: 'FAKE-3001',
+      platformOrderId: '93001',
       netAmount: 362130,
       grossAmount: 450000,
       platformFee: -87870,
@@ -195,12 +195,12 @@ describe('importTiktokIncome: unsettled lines of a settled order', () => {
     ].join(','),
     [
       'Đơn hàng',
-      'FAKE-3001',
+      '93001',
       '2026/11/11',
       '360000',
       '2026/12/16',
       'Đã giao đơn hàng và đang chờ quyết toán',
-      'FAKE-SKU-9',
+      '9837585459',
       '1',
       '450000',
       '-90000',
@@ -241,14 +241,14 @@ describe('previewTiktokIncomeImport: the rows it would save', () => {
     expect(before.settlementRows).toEqual([
       {
         row: 2,
-        platformOrderId: 'FAKE-3001',
+        platformOrderId: '93001',
         date: '2026-11-30',
         amount: 362130,
         change: 'new',
       },
       {
         row: 3,
-        platformOrderId: 'FAKE-3002',
+        platformOrderId: '93002',
         date: '2026-11-30',
         amount: -5000,
         change: 'new',
@@ -268,7 +268,7 @@ describe('cross-Business refusal', () => {
   const adminB = { businessId: 'biz-b', userId: 'user-b' };
   const text = [
     'ID đơn hàng/điều chỉnh,Loại giao dịch,Thời gian quyết toán đơn hàng,Tổng số tiền quyết toán',
-    'FAKE-4001,Đơn hàng,2026/11/30,5050',
+    '94001,Đơn hàng,2026/11/30,5050',
   ].join('\n');
   const input = () => ({
     shopId: shopA,

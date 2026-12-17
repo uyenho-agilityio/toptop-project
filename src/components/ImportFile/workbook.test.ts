@@ -62,3 +62,23 @@ describe('rangeFromCells', () => {
     expect(XLSX.utils.sheet_to_csv(sheet).split('\n')).toHaveLength(4);
   });
 });
+
+describe('openWorkbook id cells', () => {
+  it('should write an 18-digit numeric ID cell in scientific form', () => {
+    const workbook = openWorkbook(
+      workbookBytes({ Orders: [['Order ID'], [576460752303423488]] }),
+    );
+
+    expect(workbook.csvOf('Orders').split('\n')[1]).toBe(
+      '5.76460752303423E+17',
+    );
+  });
+
+  it('should write a numeric ID cell of 12 digits as its full digits', () => {
+    const workbook = openWorkbook(
+      workbookBytes({ Orders: [['SKU ID'], [123456789012]] }),
+    );
+
+    expect(workbook.csvOf('Orders').split('\n')[1]).toBe('123456789012');
+  });
+});

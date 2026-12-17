@@ -21,6 +21,7 @@ export * from './shop-filter';
 export * from './connection';
 export * from './scheduled-job';
 export * from './import-file';
+export * from './import-ids';
 export * from './import-classify';
 export * from './excel-date';
 export * from './quantity';

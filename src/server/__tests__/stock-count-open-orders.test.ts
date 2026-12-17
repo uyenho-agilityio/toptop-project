@@ -121,7 +121,7 @@ beforeEach(async () => {
 
 describe('postManualMovement: a count with orders', () => {
   it('should deduct an open order from the counted figure: 10 counted, 2 open gives 8', async () => {
-    await seedSale('to_ship', 'FAKE-6001');
+    await seedSale('to_ship', '96001');
 
     await postManualMovement(testDb.db, adminA, {
       skuId: SKU_ID,
@@ -134,7 +134,7 @@ describe('postManualMovement: a count with orders', () => {
   });
 
   it('should not deduct a shipped order again: 10 counted, 2 shipped gives 10', async () => {
-    await seedSale('completed', 'FAKE-6002');
+    await seedSale('completed', '96002');
 
     await postManualMovement(testDb.db, adminA, {
       skuId: SKU_ID,

@@ -13,6 +13,16 @@ describe('importHistorySearchSchema', () => {
     });
   });
 
+  it('should read the rows per page from the URL, when the footer offers it', () => {
+    expect(importHistorySearchSchema.parse({ pageSize: '10' })).toMatchObject({
+      pageSize: 10,
+    });
+  });
+
+  it('should refuse a rows per page the footer does not offer', () => {
+    expect(() => importHistorySearchSchema.parse({ pageSize: '7' })).toThrow();
+  });
+
   it('should refuse a page below 1', () => {
     expect(() => importHistorySearchSchema.parse({ page: '0' })).toThrow();
   });

@@ -133,3 +133,27 @@ describe('incomeLinesOf', () => {
     expect(line.platformFee).toBeNull();
   });
 });
+
+describe('checkIncomeRows ids as text', () => {
+  it('should refuse an order or adjustment ID in scientific notation, with its row and column', () => {
+    expect(
+      checkIncomeRows([row(3, { 'ID đơn hàng/điều chỉnh': '5.77E+17' })]),
+    ).toEqual({
+      ok: false,
+      problems: [
+        { row: 3, column: 'ID đơn hàng/điều chỉnh', reason: 'scientificId' },
+      ],
+    });
+  });
+
+  it('should refuse an order or adjustment ID that is not all digits', () => {
+    expect(
+      checkIncomeRows([row(3, { 'ID đơn hàng/điều chỉnh': 'ADJ-1001' })]),
+    ).toEqual({
+      ok: false,
+      problems: [
+        { row: 3, column: 'ID đơn hàng/điều chỉnh', reason: 'notDigits' },
+      ],
+    });
+  });
+});

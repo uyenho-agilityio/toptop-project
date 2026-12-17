@@ -46,21 +46,21 @@ const csvOf = (rows: string[][]) =>
 
 const FIRST = [
   'Đơn hàng',
-  'FAKE-4001',
+  '94001',
   '2026/11/28',
   '5050',
   '2026/12/16',
   'Đã giao đơn hàng và đang chờ quyết toán',
-  'FAKE-SKU-1',
+  '9837585451',
   '1',
   '10000',
   '-4950',
 ];
 const SECOND = [
   ...FIRST.slice(0, 1),
-  'FAKE-4002',
+  '94002',
   ...FIRST.slice(2, 6),
-  'FAKE-SKU-2',
+  '9837585452',
   ...FIRST.slice(7),
 ];
 
@@ -128,8 +128,8 @@ describe('importTiktokUnsettled: writing a file', () => {
       settledDate: null,
       settlementStatus: 'unsettled',
       expectedSettleDate: '2026-12-16',
-      platformOrderId: 'FAKE-4001',
-      lineReference: 'FAKE-SKU-1',
+      platformOrderId: '94001',
+      lineReference: '9837585451',
       netAmount: 5050,
       importId: result.batchId,
     });
@@ -174,7 +174,7 @@ describe('importTiktokUnsettled: orders that already settled', () => {
   it('should not write an unsettled line for an order that is already settled', async () => {
     const settled = [
       'ID đơn hàng/điều chỉnh,Loại giao dịch,Thời gian quyết toán đơn hàng,Tổng số tiền quyết toán',
-      'FAKE-4001,Đơn hàng,2026/11/30,5050',
+      '94001,Đơn hàng,2026/11/30,5050',
     ].join('\n');
     await importTiktokIncome(testDb.db, adminA, {
       shopId: shopA,

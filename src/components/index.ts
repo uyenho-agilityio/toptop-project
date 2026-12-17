@@ -42,6 +42,7 @@ export * from './OrderList';
 export * from './SupplierList';
 export * from './PurchaseRecords';
 export * from './SupplierTabs';
+export * from './ImportTabs';
 export * from './Payables';
 export * from './SupplierDialog';
 export * from './PlatformProducts';

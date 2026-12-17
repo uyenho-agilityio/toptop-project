@@ -8,7 +8,7 @@ import {
 // Checks every row of a TikTok Shop orders file before anything is written (spec
 // Q-IMP-3, Q-IMP-7, Q-DUP-2). Each row is a map of file column name to text.
 const validValues = (overrides: Record<string, string> = {}) => ({
-  'Order ID': 'FAKE-1001',
+  'Order ID': '5870000001',
   'Order Status': 'Đã vận chuyển',
   'SKU ID': '9000000001',
   Variation: 'Mặc định',
@@ -172,6 +172,35 @@ describe('checkOrderRows', () => {
         row(4, { 'SKU ID': '9000000002' }),
         row(5, { Variation: 'Đỏ' }),
       ]),
+    ).toEqual({ ok: true });
+  });
+});
+
+describe('checkOrderRows ids as text', () => {
+  it('should refuse an Order ID in scientific notation, with its row and column', () => {
+    expect(checkOrderRows([row(3, { 'Order ID': '5.77E+17' })])).toEqual({
+      ok: false,
+      problems: [{ row: 3, column: 'Order ID', reason: 'scientificId' }],
+    });
+  });
+
+  it('should refuse a SKU ID in scientific notation with a decimal comma', () => {
+    expect(checkOrderRows([row(3, { 'SKU ID': '5,77E+17' })])).toEqual({
+      ok: false,
+      problems: [{ row: 3, column: 'SKU ID', reason: 'scientificId' }],
+    });
+  });
+
+  it('should refuse an Order ID that is not all digits, with its row and column', () => {
+    expect(checkOrderRows([row(3, { 'Order ID': 'ABC-1001' })])).toEqual({
+      ok: false,
+      problems: [{ row: 3, column: 'Order ID', reason: 'notDigits' }],
+    });
+  });
+
+  it('should accept an 18-digit order ID kept as text', () => {
+    expect(
+      checkOrderRows([row(3, { 'Order ID': '576460752303423488' })]),
     ).toEqual({ ok: true });
   });
 });

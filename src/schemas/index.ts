@@ -13,6 +13,7 @@ export * from './manual-entry';
 export * from './template-rows';
 export * from './import';
 export * from './import-history';
+export * from './import-tab';
 export * from './inventory-item';
 export * from './supplier';
 export * from './product-attributes';

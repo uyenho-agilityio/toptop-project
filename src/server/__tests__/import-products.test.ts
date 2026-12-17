@@ -42,15 +42,15 @@ const preamble = ['metric', 'Mã sản phẩm', 'Bắt buộc', 'Gợi ý'];
 
 const productRow = (overrides: Record<string, string> = {}) => {
   const values: Record<string, string> = {
-    product_id: 'FAKE-P1',
+    product_id: '9801',
     category: 'FAKE category',
     product_name: 'FAKE product',
     product_status: 'Trên kệ(1)',
-    sku_id: 'FAKE-SKU-1',
+    sku_id: '9837585451',
     variation_name: 'FAKE option',
     variation_value: 'FAKE value',
     price: '4500000',
-    seller_sku: 'FAKE-CODE-1',
+    seller_sku: '967796869451',
     'warehouse_quantity/1': '100',
     ...overrides,
   };
@@ -63,7 +63,7 @@ const csvOf = (rows: string[][]) =>
     .join('\n');
 
 const FIRST = productRow();
-const SECOND = productRow({ sku_id: 'FAKE-SKU-2', seller_sku: 'FAKE-CODE-2' });
+const SECOND = productRow({ sku_id: '9837585452', seller_sku: '967796869452' });
 
 const adminA = { businessId: 'biz-a', userId: 'user-a' };
 const userA = { businessId: 'biz-a', userId: 'user-c' };
@@ -75,7 +75,7 @@ const importText = (text: string, scope = adminA) =>
   importTiktokProducts(testDb.db, scope, {
     shopId: shopA,
     confirmShop: true,
-    fileName: 'FAKE-products.csv',
+    fileName: '911211411110011799116115.csv',
     fileSize: new TextEncoder().encode(text).length,
     sheet: 'Template',
     text,
@@ -131,11 +131,11 @@ describe('importTiktokProducts: writing a file', () => {
     const listings = await rowsOf(tx => tx.select().from(listing));
     expect(listings).toHaveLength(2);
     expect(
-      listings.find(row => row.platformSkuId === 'FAKE-SKU-1'),
+      listings.find(row => row.platformSkuId === '9837585451'),
     ).toMatchObject({
       name: 'FAKE product',
       variation: 'FAKE value',
-      sellerSku: 'FAKE-CODE-1',
+      sellerSku: '967796869451',
       status: 'pending',
       raw: expect.objectContaining({
         price: '4500000',
@@ -170,7 +170,7 @@ describe('importTiktokProducts: writing a file', () => {
       importTiktokProducts(testDb.db, adminA, {
         shopId: shopB.id,
         confirmShop: true,
-        fileName: 'FAKE-products.csv',
+        fileName: '911211411110011799116115.csv',
         fileSize: 10,
         sheet: 'Template',
         text: csvOf([FIRST]),
@@ -211,7 +211,7 @@ describe('importTiktokProducts: writing a file', () => {
       tx
         .update(listing)
         .set({ status: 'linked' })
-        .where(eq(listing.platformSkuId, 'FAKE-SKU-1')),
+        .where(eq(listing.platformSkuId, '9837585451')),
     );
     await importText(csvOf([productRow({ product_name: 'FAKE renamed' })]));
 
@@ -232,7 +232,7 @@ describe('importTiktokProducts: tenant isolation', () => {
       importTiktokProducts(testDb.db, adminA, {
         shopId: shopBId,
         confirmShop: true,
-        fileName: 'FAKE-products.csv',
+        fileName: '911211411110011799116115.csv',
         fileSize: 10,
         sheet: 'Template',
         text: csvOf([FIRST]),
@@ -267,7 +267,7 @@ describe('previewTiktokProductsImport', () => {
     const preview = await previewTiktokProductsImport(testDb.db, adminA, {
       shopId: shopA,
       confirmShop: true,
-      fileName: 'FAKE-products.csv',
+      fileName: '911211411110011799116115.csv',
       fileSize: 10,
       sheet: 'Template',
       text: csvOf([FIRST, SECOND]),

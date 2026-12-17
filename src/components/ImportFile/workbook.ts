@@ -31,6 +31,30 @@ export const rangeFromCells = (sheet: XLSX.WorkSheet): void => {
   if (range !== null) sheet['!ref'] = XLSX.utils.encode_range(range);
 };
 
+// A numeric cell in a plain number format is written as the file holds it, not as Excel
+// shows it (T-147). An integer of 15 digits or fewer is written as its full digits. A
+// longer one was already rounded by Excel, so it is written in scientific form, which the
+// ID check refuses (spec Q-IMP-11).
+const spellOutIdCells = (sheet: XLSX.WorkSheet): void => {
+  for (const address of Object.keys(sheet)) {
+    if (address.startsWith('!')) continue;
+    const cell = sheet[address] as XLSX.CellObject;
+    const format = typeof cell.z === 'string' ? cell.z : 'General';
+    const plain = format === 'General' || /^(?:#|0|,)+$/.test(format);
+    if (
+      cell.t !== 'n' ||
+      typeof cell.v !== 'number' ||
+      !Number.isInteger(cell.v) ||
+      !plain
+    )
+      continue;
+    cell.w =
+      Math.abs(cell.v) < 1e15
+        ? String(cell.v)
+        : cell.v.toExponential(14).toUpperCase();
+  }
+};
+
 export const openWorkbook = (bytes: ArrayBuffer): Workbook => {
   const book = XLSX.read(new Uint8Array(bytes), { type: 'array' });
   return {
@@ -39,6 +63,7 @@ export const openWorkbook = (bytes: ArrayBuffer): Workbook => {
       const sheet = book.Sheets[sheetName];
       if (!sheet) return '';
       rangeFromCells(sheet);
+      spellOutIdCells(sheet);
       return XLSX.utils.sheet_to_csv(sheet);
     },
   };

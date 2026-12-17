@@ -10,6 +10,7 @@ import type {
   OrderStatus,
 } from '@/types';
 import { buildCheck } from './import-check';
+import { idReasonOf } from './import-ids';
 import { findDuplicateLines, lineKeyOf } from './import-duplicates';
 import { parseVietnamTimeText } from './entry-date';
 import { parseQuantity } from './quantity';
@@ -44,6 +45,10 @@ const problemsOf = (row: OrderFileRow): ImportProblem[] => {
 
   for (const column of ['Order ID', 'SKU ID']) {
     if (textOf(values, column) === '') add(column, E.required);
+  }
+  for (const column of ['Order ID', 'SKU ID']) {
+    const reason = idReasonOf(textOf(values, column));
+    if (reason) add(column, reason);
   }
 
   const status = textOf(values, 'Order Status');

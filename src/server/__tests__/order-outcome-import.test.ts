@@ -39,7 +39,7 @@ const csvOf = (rows: Array<Record<string, string>>) =>
   ].join('\n');
 
 const baseRow = {
-  'Order ID': 'FAKE-OUT-1',
+  'Order ID': '9798584451',
   'Order Status': 'Đã hủy',
   'Cancelation/Return Type': 'Cancel',
   'Cancel By': 'User',
@@ -100,7 +100,7 @@ describe('importTiktokOrders: order outcome', () => {
   it('should store the outcome, cancel fields, province and payment method of a new order', async () => {
     await importText(csvOf([baseRow]));
 
-    expect(await storedOrder('FAKE-OUT-1')).toMatchObject({
+    expect(await storedOrder('9798584451')).toMatchObject({
       outcome: 'buyer_cancel',
       substatus: null,
       cancelReturnType: 'Cancel',
@@ -125,7 +125,7 @@ describe('importTiktokOrders: order outcome', () => {
       ]),
     );
 
-    expect((await storedOrder('FAKE-OUT-1')).outcome).toBe('failed_delivery');
+    expect((await storedOrder('9798584451')).outcome).toBe('failed_delivery');
   });
 
   it('should make a hand-entered order an import record when a file updates it (Q-DUP-3)', async () => {
@@ -133,7 +133,7 @@ describe('importTiktokOrders: order outcome', () => {
       tx.insert(salesOrder).values({
         businessId: adminA.businessId,
         shopId: shopA,
-        platformOrderId: 'FAKE-OUT-2',
+        platformOrderId: '9798584452',
         orderTime: new Date('2026-12-01T02:00:00Z'),
         status: 'to_ship',
         sourceCode: 'manual_entry',
@@ -141,9 +141,9 @@ describe('importTiktokOrders: order outcome', () => {
       }),
     );
 
-    await importText(csvOf([{ ...baseRow, 'Order ID': 'FAKE-OUT-2' }]));
+    await importText(csvOf([{ ...baseRow, 'Order ID': '9798584452' }]));
 
-    expect(await storedOrder('FAKE-OUT-2')).toMatchObject({
+    expect(await storedOrder('9798584452')).toMatchObject({
       sourceCode: 'import_file',
       status: 'cancelled',
     });
@@ -155,13 +155,13 @@ describe('importTiktokOrders: order outcome', () => {
         baseRow,
         {
           ...baseRow,
-          'Order ID': 'FAKE-OUT-2',
+          'Order ID': '9798584452',
           'Cancel By': 'System',
           'Cancel Reason': 'Lý do chưa biết',
         },
         {
           ...baseRow,
-          'Order ID': 'FAKE-OUT-3',
+          'Order ID': '9798584453',
           'Order Status': 'Đã hoàn tất',
           'Cancelation/Return Type': '',
           'Cancel By': '',
@@ -172,7 +172,7 @@ describe('importTiktokOrders: order outcome', () => {
     );
 
     expect(result.unclassifiedOrders).toBe(1);
-    expect((await storedOrder('FAKE-OUT-3')).outcome).toBe('valid');
-    expect((await storedOrder('FAKE-OUT-3')).paymentMethod).toBe('prepaid');
+    expect((await storedOrder('9798584453')).outcome).toBe('valid');
+    expect((await storedOrder('9798584453')).paymentMethod).toBe('prepaid');
   });
 });

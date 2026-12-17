@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Card, Heading, Text } from '@/components/commons';
-import { APP_TIME_ZONE, IMPORT_PATH } from '@/constants';
-import { Link } from '@/i18n';
+import { InventoryPagination } from '@/components/InventoryPagination';
+import { APP_TIME_ZONE } from '@/constants';
 import type { ImportBatchView, ImportHistoryPage } from '@/types';
 import { cn } from '@/utils';
 
@@ -128,32 +128,10 @@ export const ImportHistory = ({ page, className }: ImportHistoryProps) => {
         </>
       )}
 
-      <nav className="flex items-center justify-between gap-md">
-        {page.page > 1 ? (
-          <Link href={pageHref(page.page - 1)} className={linkButtonClass}>
-            {t('previous')}
-          </Link>
-        ) : (
-          <span />
-        )}
-        <Text size="sm" className="text-muted-foreground tabular-nums">
-          {t('pageLabel', { page: page.page })}
-        </Text>
-        {page.hasNext ? (
-          <Link href={pageHref(page.page + 1)} className={linkButtonClass}>
-            {t('next')}
-          </Link>
-        ) : (
-          <span />
-        )}
-      </nav>
+      <InventoryPagination paging={page.paging} />
     </section>
   );
 };
-
-// A link that looks like a text button, same height as the controls around it.
-const linkButtonClass =
-  'inline-flex h-control-md items-center rounded-md px-md text-sm font-medium text-primary-text transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 type Translate = ReturnType<typeof useTranslations<'ImportHistory'>>;
 
@@ -183,9 +161,3 @@ const formatWhen = (iso: string, locale: string) =>
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(iso));
-
-// Keeps the page in the link to another page of the history.
-const pageHref = (page: number) => ({
-  pathname: IMPORT_PATH,
-  query: { page: String(page) },
-});
