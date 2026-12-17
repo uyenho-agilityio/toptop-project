@@ -24,7 +24,15 @@ import type {
   ImportProblem,
   ShopView,
 } from '@/types';
-import { checkImportFile, pickSheet, problemsCsv, readFileType } from '@/utils';
+import {
+  checkImportFile,
+  decodeImportText,
+  findMisplacedHeader,
+  pickSheet,
+  problemsCsv,
+  readFileType,
+  type MisplacedHeader,
+} from '@/utils';
 import { ImportPreviewDialog } from './ImportPreviewDialog';
 import { problemsWorkbook } from './problems-workbook';
 import { openWorkbook, type Workbook } from './workbook';
@@ -37,8 +45,16 @@ type ImportFileProps = {
   shops: ShopView[];
 };
 
-// The file last chosen: the file, its name and what the file-level checks found.
-type PickedFile = { file: File; name: string; errors: ImportFileErrorCode[] };
+// The file last chosen: the file, its name and what the file-level checks found. A CSV
+// file keeps its decoded text (null when it is not UTF-8) and the header line it was
+// found on, when that is not the expected one.
+type PickedFile = {
+  file: File;
+  name: string;
+  errors: ImportFileErrorCode[];
+  text: string | null;
+  misplaced: MisplacedHeader | null;
+};
 
 // What the last attempt left on screen: the counts it saved, the row problems the
 // server listed, or a refusal with nothing saved.
@@ -139,6 +155,17 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
         errors.push(IMPORT_FILE_ERRORS.unreadable);
       }
     }
+    // A CSV file is read as bytes and must be UTF-8; its header must be on its row.
+    let text: string | null = null;
+    let misplaced: MisplacedHeader | null = null;
+    if (errors.length === 0 && readFileType(file.name) === 'csv') {
+      text = decodeImportText(new Uint8Array(await file.arrayBuffer()));
+      if (text === null) errors.push(IMPORT_FILE_ERRORS.notUtf8);
+      else {
+        misplaced = findMisplacedHeader(text);
+        if (misplaced) errors.push(IMPORT_FILE_ERRORS.headerNotOnRow);
+      }
+    }
     // The Admin may have picked another file while this one was read.
     if (fileInputRef.current?.files?.[0] !== file) return;
     if (book) {
@@ -148,7 +175,7 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
         errors.push(chosen.error);
     }
     setWorkbook(book);
-    setPicked({ file, name: file.name, errors });
+    setPicked({ file, name: file.name, errors, text, misplaced });
   };
 
   // The file as the API takes it: the text of the CSV file, or the chosen sheet of the
@@ -160,7 +187,8 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
       fileSize: current.file.size,
     };
     if (workbook) return { ...base, sheet, text: workbook.csvOf(sheet) };
-    return { ...base, sheet: null, text: await current.file.text() };
+    // A CSV file that reached this point was checked as UTF-8 when it was chosen.
+    return { ...base, sheet: null, text: current.text ?? '' };
   };
 
   const handlePreview = async () => {
@@ -322,7 +350,12 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
                 {t('refused', { name: picked.name })}
               </li>
               {picked.errors.map(code => (
-                <li key={code}>{t(`errors.${code}`)}</li>
+                <li key={code}>
+                  {code === IMPORT_FILE_ERRORS.headerNotOnRow &&
+                  picked.misplaced
+                    ? t('errors.headerNotOnRow', picked.misplaced)
+                    : t(`errors.${code}`)}
+                </li>
               ))}
             </ul>
           </Alert>

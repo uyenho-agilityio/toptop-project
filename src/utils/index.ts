@@ -26,6 +26,7 @@ export * from './excel-date';
 export * from './quantity';
 export * from './stock-cost';
 export * from './import-format';
+export * from './import-header';
 export * from './csv-rows';
 export * from './import-duplicates';
 export * from './import-products';

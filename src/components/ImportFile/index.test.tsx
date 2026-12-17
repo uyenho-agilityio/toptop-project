@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as XLSX from 'xlsx';
 import { renderWithIntl } from '../__tests__/intl';
 import { ImportFile } from '.';
-import { IMPORT_MAX_BYTES } from '@/constants';
+import { IMPORT_MAX_BYTES, TIKTOK_ORDERS_FORMAT } from '@/constants';
 import type { ShopView } from '@/types';
 
 const activeShop: ShopView = {
@@ -126,6 +126,92 @@ describe('ImportFile: choosing the file', () => {
         'The file is larger than 10 MB. Download a shorter period from Seller Center.',
       ),
     ).toBeInTheDocument();
+  });
+});
+
+// A file from raw bytes: the text is read as bytes, so the encoding is the test's.
+const bytesFile = (name: string, bytes: number[]) =>
+  new File([new Uint8Array(bytes)], name, { type: 'text/csv' });
+
+const ordersHeader = TIKTOK_ORDERS_FORMAT.columns.map(c => c.name).join(',');
+
+describe('ImportFile: checking the text of a csv file', () => {
+  it('should refuse a Windows-1258 file, ask to save it as CSV UTF-8, and send nothing', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderPage();
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
+
+    // "Mã đơn,S" in Windows-1258.
+    await user.upload(
+      fileInput(),
+      bytesFile('orders.csv', [0x4d, 0xe3, 0x20, 0xf0, 0x6f, 0x6e, 0x2c, 0x53]),
+    );
+
+    expect(
+      screen.getByText(
+        'The file is not UTF-8. In Excel, save it as CSV UTF-8, or download the file again from Seller Center, then upload it again.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/is ready/)).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('should name the header line and the expected line when a stray line sits above the header', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderPage();
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
+
+    const text = `Report generated 2026-12-17\n${ordersHeader}\n`;
+    await user.upload(
+      fileInput(),
+      new File([text], 'orders.csv', { type: 'text/csv' }),
+    );
+
+    expect(
+      screen.getByText(
+        'The column header is on line 2, not line 1. Delete the lines above it, or download the file again from Seller Center.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/is ready/)).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('should accept a UTF-8 file with a byte order mark and send its text without the mark', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      Response.json(
+        {
+          counts: {
+            total: 0,
+            new: 0,
+            updated: 0,
+            unchanged: 0,
+            notInFile: 0,
+          },
+          rows: [],
+        },
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    renderPage();
+    await chooseOption(user, 'Shop', 'Hoa Mai TikTok (TikTok Shop)');
+
+    const mark = [0xef, 0xbb, 0xbf];
+    const body = [...new TextEncoder().encode(`Order ID,Status\n`)];
+    await user.upload(fileInput(), bytesFile('orders.csv', [...mark, ...body]));
+    expect(
+      screen.getByText('orders.csv is ready to import.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Preview' }));
+
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent.text).toBe('Order ID,Status\n');
   });
 });
 

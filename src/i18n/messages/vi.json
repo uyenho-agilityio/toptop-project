@@ -456,11 +456,12 @@
       "tooLarge": "Tệp lớn hơn 10 MB. Hãy tải lại báo cáo từ Seller Center với khoảng thời gian ngắn hơn.",
       "noRows": "Tệp không có dòng dữ liệu nào.",
       "tooManyRows": "Tệp có hơn 20.000 dòng dữ liệu. Hãy tải báo cáo với khoảng thời gian ngắn hơn.",
-      "notUtf8": "Tệp không phải UTF-8. Hãy lưu lại dưới dạng CSV UTF-8 rồi tải lên lại.",
+      "notUtf8": "Tệp không phải UTF-8. Trong Excel, hãy lưu lại bằng \"CSV UTF-8\", hoặc tải lại tệp từ Seller Center, rồi tải lên lại.",
       "noSheet": "Bảng tính không có trang nào.",
       "sheetRequired": "Hãy chọn trang cần nhập.",
       "sheetNotFound": "Trang đã chọn không có trong bảng tính này.",
       "missingColumns": "Tệp thiếu cột bắt buộc: {columns}.",
+      "headerNotOnRow": "Dòng tiêu đề cột nằm ở dòng {row}, không phải dòng {expected}. Hãy xóa các dòng phía trên, hoặc tải lại tệp từ Seller Center.",
       "unreadable": "Không đọc được tệp Excel. Hãy lưu lại dưới dạng .xlsx rồi tải lên lại."
     },
     "rowErrors": {

@@ -23,11 +23,16 @@ export const IMPORT_FILE_ERRORS = {
   tooManyRows: 'tooManyRows',
   notUtf8: 'notUtf8',
   missingColumns: 'missingColumns',
+  headerNotOnRow: 'headerNotOnRow',
   unreadable: 'unreadable',
   noSheet: 'noSheet',
   sheetRequired: 'sheetRequired',
   sheetNotFound: 'sheetNotFound',
 } as const;
+
+// How many lines under a format's expected header row are searched for the header
+// when a stray line sits above it.
+export const IMPORT_HEADER_LINES = 5;
 
 export type ImportFileErrorCode =
   (typeof IMPORT_FILE_ERRORS)[keyof typeof IMPORT_FILE_ERRORS];

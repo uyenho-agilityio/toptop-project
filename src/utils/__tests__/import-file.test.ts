@@ -93,6 +93,14 @@ describe('decodeImportText', () => {
   it('should refuse bytes that are not UTF-8', () => {
     expect(decodeImportText(new Uint8Array([0x4d, 0xe1, 0x2c]))).toBeNull();
   });
+
+  it('should refuse a Windows-1258 file, as an old Excel "Save as CSV" writes it', () => {
+    // "Mã đơn,S" in Windows-1258: ã is 0xE3 and đ is 0xF0, which UTF-8 does not allow here.
+    const bytes = new Uint8Array([
+      0x4d, 0xe3, 0x20, 0xf0, 0x6f, 0x6e, 0x2c, 0x53,
+    ]);
+    expect(decodeImportText(bytes)).toBeNull();
+  });
 });
 
 describe('detectDelimiter', () => {

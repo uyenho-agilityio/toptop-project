@@ -205,6 +205,15 @@ export const FILE_FORMATS: readonly FileFormat[] = [
   TIKTOK_AFFILIATE_FORMAT,
 ];
 
+// Every platform file kind the import recognises, each with the row its header sits on.
+export const KNOWN_FILE_FORMATS: readonly FileFormat[] = [
+  TIKTOK_ORDERS_FORMAT,
+  TIKTOK_INCOME_FORMAT,
+  TIKTOK_UNSETTLED_FORMAT,
+  TIKTOK_AFFILIATE_FORMAT,
+  TIKTOK_PRODUCTS_FORMAT,
+];
+
 // Buyer columns of an orders file that are read and then dropped, never stored, in any
 // column or in `raw` (spec Q-IMP-10). Province and country are kept.
 export const BUYER_DROPPED_COLUMNS = [
