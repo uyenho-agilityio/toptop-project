@@ -79,3 +79,4 @@ export * from './reorder-list';
 export * from './inventory-overview';
 export * from './inventory-report';
 export * from './supplier-analysis';
+export * from './order-list';

@@ -1318,5 +1318,52 @@
     "status_sold": "Đã bán",
     "status_returned_sellable": "Hàng trả, còn bán được",
     "status_returned_damaged": "Hàng trả, hỏng"
+  },
+  "OrderList": {
+    "all": "Tất cả",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Mã đơn, SKU hoặc sản phẩm",
+    "platform": "Sàn",
+    "shop": "Shop",
+    "columns": {
+      "orderId": "Mã đơn",
+      "platformShop": "Shop",
+      "date": "Ngày",
+      "productSku": "Sản phẩm",
+      "quantity": "Số lượng",
+      "price": "Giá",
+      "discount": "Giảm giá",
+      "value": "Giá trị",
+      "status": "Trạng thái",
+      "cancelReturn": "Hủy hoặc trả hàng",
+      "actions": "Thao tác"
+    },
+    "empty": "Không có đơn nào khớp bộ lọc",
+    "edit": "Sửa",
+    "editTitle": "Sửa đơn",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "newStatus": "Trạng thái mới",
+    "newOutcome": "Kết quả mới",
+    "noOutcome": "Không có",
+    "statusText": {
+      "to_ship": "Chờ giao",
+      "shipping": "Đang giao",
+      "completed": "Hoàn thành",
+      "cancelled": "Đã hủy",
+      "returned": "Đã trả"
+    },
+    "status": "Trạng thái",
+    "outcome": "Hủy hoặc trả hàng",
+    "outcomeText": {
+      "buyer_cancel": "Người mua hủy",
+      "seller_cancel": "Người bán hủy",
+      "failed_delivery": "Giao thất bại",
+      "return_refund": "Trả hàng/hoàn tiền",
+      "unclassified": "Chưa phân loại",
+      "valid": "Đơn hợp lệ"
+    },
+    "saveFailed": "Không lưu được đơn",
+    "close": "Đóng"
   }
 }

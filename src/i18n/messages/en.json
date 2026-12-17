@@ -1318,5 +1318,52 @@
     "status_sold": "Sold",
     "status_returned_sellable": "Returned, sellable",
     "status_returned_damaged": "Returned, damaged"
+  },
+  "OrderList": {
+    "all": "All",
+    "search": "Search",
+    "searchPlaceholder": "Order ID, SKU or product",
+    "platform": "Platform",
+    "shop": "Shop",
+    "columns": {
+      "orderId": "Order ID",
+      "platformShop": "Shop",
+      "date": "Date",
+      "productSku": "Product",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discount": "Discount",
+      "value": "Value",
+      "status": "Status",
+      "cancelReturn": "Cancel or return",
+      "actions": "Actions"
+    },
+    "empty": "No orders match these filters",
+    "edit": "Edit",
+    "editTitle": "Edit order",
+    "save": "Save",
+    "cancel": "Cancel",
+    "newStatus": "New status",
+    "newOutcome": "New outcome",
+    "noOutcome": "None",
+    "statusText": {
+      "to_ship": "To ship",
+      "shipping": "Shipping",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "returned": "Returned"
+    },
+    "status": "Status",
+    "outcome": "Cancel or return",
+    "outcomeText": {
+      "buyer_cancel": "Buyer cancel",
+      "seller_cancel": "Seller cancel",
+      "failed_delivery": "Failed delivery",
+      "return_refund": "Return/refund",
+      "unclassified": "Unclassified",
+      "valid": "Valid order"
+    },
+    "saveFailed": "The order could not be saved",
+    "close": "Close"
   }
 }
