@@ -226,7 +226,7 @@ describe('OrderList', () => {
 
     expect(getOrderDetailMock).toHaveBeenCalledWith('order-2');
     const panel = await screen.findByRole('dialog');
-    expect(panel).toHaveTextContent('Order detail');
+    expect(panel).toHaveTextContent('ORD-200');
     expect(panel).toHaveTextContent('Organic');
   });
 

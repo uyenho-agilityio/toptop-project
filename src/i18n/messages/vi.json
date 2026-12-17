@@ -1339,7 +1339,8 @@
     "payment": "Thanh toán",
     "paymentText": {
       "cod": "Thanh toán khi nhận hàng",
-      "prepaid": "Trả trước"
+      "prepaid": "Trả trước",
+      "unknown": "Không rõ"
     },
     "source": "Nguồn đơn",
     "sourceText": {
@@ -1354,7 +1355,11 @@
     "linePrice": "Đơn giá",
     "lineDiscount": "Giảm giá",
     "lineValue": "Giá trị",
-    "close": "Đóng"
+    "close": "Đóng",
+    "infoTitle": "Thông tin đơn",
+    "endedTitle": "Hủy hoặc trả hàng",
+    "noValue": "Không có",
+    "total": "Tổng giá trị"
   },
   "OrderList": {
     "all": "Tất cả",

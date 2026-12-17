@@ -1,13 +1,15 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { Badge, Card, Text } from '@/components/commons';
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
 } from '@/components/ui';
 import type { OrderSource } from '@/constants';
-import type { Locale, OrderDetail, OrderStatus } from '@/types';
+import type { Locale, OrderDetail, OrderStatus, Variant } from '@/types';
 import { formatDateTime, formatMoney } from '@/utils';
+import { DetailRow } from './DetailRow';
 
 type OrderDetailPanelProps = {
   /** The order to show; null while it is loading. */
@@ -19,8 +21,18 @@ type OrderDetailPanelProps = {
 // Only a cancelled or returned order has a cancel or return reason (T-55).
 const ENDED_STATUSES: readonly OrderStatus[] = ['cancelled', 'returned'];
 
-// The side panel of one order (T-55, spec m4-sales.md, Q-SAL-10). Read only: editing a
-// hand-entered order stays in the order list's dialog (T-54).
+// The colour of each status: good, bad, or neutral (docs/design/ui-ux.md).
+const STATUS_VARIANT: Record<OrderStatus, Variant> = {
+  to_ship: 'secondary',
+  shipping: 'secondary',
+  completed: 'success',
+  cancelled: 'error',
+  returned: 'error',
+};
+
+// The order detail (T-55, spec m4-sales.md, Q-SAL-10): a dialog with the order, its cancel
+// or return reason and its products. Read only; editing a hand-entered order stays in the
+// order list's dialog (T-54).
 export const OrderDetailPanel = ({
   detail,
   isOpen,
@@ -34,88 +46,139 @@ export const OrderDetailPanel = ({
     source ? t(`sourceText.${source}`) : t('sourceText.unknown');
 
   return (
-    <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent side="right" closeLabel={t('close')}>
-        <SheetTitle>{t('title')}</SheetTitle>
-        <SheetDescription className="sr-only">{t('title')}</SheetDescription>
-        {detail && (
-          <div className="flex flex-col gap-4 p-4">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              <dt>{t('orderId')}</dt>
-              <dd>{detail.platformOrderId}</dd>
-              <dt>{t('shop')}</dt>
-              <dd>{detail.shopName}</dd>
-              <dt>{t('orderTime')}</dt>
-              <dd>{formatDateTime(detail.orderTime, locale)}</dd>
-              <dt>{t('status')}</dt>
-              <dd>{tList(`statusText.${detail.status}`)}</dd>
-              <dt>{t('outcome')}</dt>
-              <dd>{tList(`outcomeText.${detail.outcome}`)}</dd>
-              <dt>{t('source')}</dt>
-              <dd>{sourceLabel(detail.source)}</dd>
-              {detail.paymentMethod && (
-                <>
-                  <dt>{t('payment')}</dt>
-                  <dd>{t(`paymentText.${detail.paymentMethod}`)}</dd>
-                </>
-              )}
-              {detail.recipientProvince && (
-                <>
-                  <dt>{t('province')}</dt>
-                  <dd>{detail.recipientProvince}</dd>
-                </>
-              )}
-              {detail.substatus && (
-                <>
-                  <dt>{t('substatus')}</dt>
-                  <dd>{detail.substatus}</dd>
-                </>
-              )}
-            </dl>
-
-            {ENDED_STATUSES.includes(detail.status) && (
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                {detail.cancelReturnType && (
-                  <>
-                    <dt>{t('cancelReturnType')}</dt>
-                    <dd>{detail.cancelReturnType}</dd>
-                  </>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent closeLabel={t('close')} className="max-w-lg">
+        <div className="flex flex-col gap-lg">
+          <div className="flex flex-col gap-sm">
+            <DialogTitle className="font-bold break-all">
+              {detail?.platformOrderId ?? t('title')}
+            </DialogTitle>
+            <DialogDescription asChild>
+              <Text size="sm" variant="muted">
+                {detail
+                  ? `${detail.shopName} · ${formatDateTime(detail.orderTime, locale)}`
+                  : t('title')}
+              </Text>
+            </DialogDescription>
+            {detail && (
+              <div className="flex flex-wrap gap-xs">
+                <Badge variant={STATUS_VARIANT[detail.status]}>
+                  {tList(`statusText.${detail.status}`)}
+                </Badge>
+                {detail.outcome !== 'valid' && (
+                  <Badge variant="error">
+                    {tList(`outcomeText.${detail.outcome}`)}
+                  </Badge>
                 )}
-                {detail.cancelledBy && (
-                  <>
-                    <dt>{t('cancelledBy')}</dt>
-                    <dd>{detail.cancelledBy}</dd>
-                  </>
-                )}
-                {detail.cancelReason && (
-                  <>
-                    <dt>{t('cancelReason')}</dt>
-                    <dd>{detail.cancelReason}</dd>
-                  </>
-                )}
-              </dl>
+                <Badge>{sourceLabel(detail.source)}</Badge>
+              </div>
             )}
-
-            <div className="text-sm">
-              <p className="font-medium">{t('lines')}</p>
-              <ul className="flex flex-col gap-2">
-                {detail.lines.map(line => (
-                  <li key={line.sku}>
-                    <p>{line.productName ?? line.sku}</p>
-                    <p>
-                      {t('lineSku')}: {line.sku} · {t('lineQuantity')}:{' '}
-                      {line.quantity} · {t('linePrice')}:{' '}
-                      {formatMoney(line.price, locale)} · {t('lineDiscount')}:{' '}
-                      {formatMoney(line.discount, locale)} · {t('lineValue')}:{' '}
-                      {formatMoney(line.value, locale)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
-        )}
-      </SheetContent>
-    </Sheet>
+
+          {detail && (
+            <>
+              <Card size="sm" className="flex flex-col gap-sm">
+                <Text size="sm" className="font-semibold">
+                  {t('infoTitle')}
+                </Text>
+                <dl className="flex flex-col gap-sm">
+                  <DetailRow
+                    label={t('substatus')}
+                    value={detail.substatus}
+                    missingText={t('noValue')}
+                  />
+                  <DetailRow
+                    label={t('province')}
+                    value={detail.recipientProvince}
+                    missingText={t('noValue')}
+                  />
+                  <DetailRow
+                    label={t('payment')}
+                    value={
+                      detail.paymentMethod
+                        ? t(`paymentText.${detail.paymentMethod}`)
+                        : null
+                    }
+                    missingText={t('noValue')}
+                  />
+                </dl>
+              </Card>
+
+              {ENDED_STATUSES.includes(detail.status) && (
+                <Card size="sm" className="flex flex-col gap-sm">
+                  <Text size="sm" className="font-semibold">
+                    {t('endedTitle')}
+                  </Text>
+                  <dl className="flex flex-col gap-sm">
+                    <DetailRow
+                      label={t('cancelReturnType')}
+                      value={detail.cancelReturnType}
+                      missingText={t('noValue')}
+                    />
+                    <DetailRow
+                      label={t('cancelledBy')}
+                      value={detail.cancelledBy}
+                      missingText={t('noValue')}
+                    />
+                    <DetailRow
+                      label={t('cancelReason')}
+                      value={detail.cancelReason}
+                      missingText={t('noValue')}
+                    />
+                  </dl>
+                </Card>
+              )}
+
+              <Card size="sm" className="flex flex-col gap-sm">
+                <Text size="sm" className="font-semibold">
+                  {t('lines')}
+                </Text>
+                <ul className="flex flex-col divide-y divide-border">
+                  {detail.lines.map(line => (
+                    <li
+                      key={line.sku}
+                      className="flex items-start justify-between gap-md py-sm"
+                    >
+                      <div className="flex min-w-0 flex-col">
+                        <Text size="sm" className="font-medium break-words">
+                          {line.productName ?? line.sku}
+                        </Text>
+                        <Text size="xs" variant="muted">
+                          {t('lineSku')}: {line.sku} · {t('lineQuantity')}:{' '}
+                          {line.quantity}
+                        </Text>
+                        <Text
+                          size="xs"
+                          variant="muted"
+                          className="tabular-nums"
+                        >
+                          {formatMoney(line.price, locale)} −{' '}
+                          {t('lineDiscount')}{' '}
+                          {formatMoney(line.discount, locale)}
+                        </Text>
+                      </div>
+                      <Text size="sm" className="font-semibold tabular-nums">
+                        {formatMoney(line.value, locale)}
+                      </Text>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex items-baseline justify-between gap-md border-t border-border pt-sm">
+                  <Text size="sm" variant="muted">
+                    {t('total')}
+                  </Text>
+                  <Text className="font-bold tabular-nums">
+                    {formatMoney(
+                      detail.lines.reduce((sum, line) => sum + line.value, 0),
+                      locale,
+                    )}
+                  </Text>
+                </div>
+              </Card>
+            </>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };

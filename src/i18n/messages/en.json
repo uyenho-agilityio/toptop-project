@@ -1337,7 +1337,11 @@
     "cancelledBy": "Cancelled by",
     "province": "Recipient province",
     "payment": "Payment",
-    "paymentText": { "cod": "Cash on delivery", "prepaid": "Prepaid" },
+    "paymentText": {
+      "cod": "Cash on delivery",
+      "prepaid": "Prepaid",
+      "unknown": "Not known"
+    },
     "source": "Order source",
     "sourceText": {
       "ads": "Ads",
@@ -1351,7 +1355,11 @@
     "linePrice": "Unit price",
     "lineDiscount": "Discount",
     "lineValue": "Value",
-    "close": "Close"
+    "close": "Close",
+    "infoTitle": "Order info",
+    "endedTitle": "Cancel or return",
+    "noValue": "None",
+    "total": "Total value"
   },
   "OrderList": {
     "all": "All",
