@@ -109,7 +109,7 @@ describe('importOrdersRoute', () => {
       'Mã sản phẩm,,,,,,,,',
       'Bắt buộc,,,,,,,,',
       'Gợi ý,,,,,,,,',
-      'FAKE-P1,FAKE category,FAKE product,Trên kệ(1),FAKE-SKU-1,FAKE option,FAKE value,4500000,FAKE-CODE-1',
+      '9801,FAKE category,FAKE product,Trên kệ(1),9837585451,FAKE option,FAKE value,4500000,967796869451',
     ].join('\n');
     const response = await importOrdersRoute(
       'user-a',

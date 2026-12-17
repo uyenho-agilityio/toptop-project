@@ -5,6 +5,7 @@ import {
 } from '@/constants';
 import type { ImportCheck, ImportFileRow, ImportProblem } from '@/types';
 import { buildCheck } from './import-check';
+import { idReasonOf } from './import-ids';
 import { storedValuesOf } from './import-buyer';
 import { parseVnd } from './vnd';
 
@@ -28,6 +29,11 @@ const problemsOf = (item: ImportFileRow): ImportProblem[] => {
 
   for (const column of ['sku_id', 'product_name']) {
     if (textOf(values, column) === '') add(column, E.required);
+  }
+
+  for (const column of ['product_id', 'sku_id']) {
+    const reason = idReasonOf(textOf(values, column));
+    if (reason) add(column, reason);
   }
 
   const price = textOf(values, 'price');

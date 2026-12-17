@@ -151,7 +151,7 @@ beforeEach(async () => {
 
 describe('importTiktokOrders: sales of a lot-tracked item', () => {
   it('should take a sale from the lot expiring soonest first, then the next lot', async () => {
-    await importText(csvOf([soldLine('FAKE-4001', '5')]));
+    await importText(csvOf([soldLine('94001', '5')]));
 
     expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(5);
     const lots = await listLots(testDb.db, adminA, SKU_ID);

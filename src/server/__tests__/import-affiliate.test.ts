@@ -41,8 +41,8 @@ const csvOf = (rows: string[][]) =>
   [header.join(','), ...rows.map(row => row.join(','))].join('\n');
 
 const FIRST = [
-  'FAKE-5001',
-  'FAKE-SKU-1',
+  '95001',
+  '9837585451',
   'FAKE product',
   'FAKE variation',
   'Đã quyết toán',
@@ -54,7 +54,7 @@ const FIRST = [
   '',
   '20/11/2026 22:13:04',
 ];
-const SECOND = ['FAKE-5001', 'FAKE-SKU-2', ...FIRST.slice(2)];
+const SECOND = ['95001', '9837585452', ...FIRST.slice(2)];
 
 const adminA = { businessId: 'biz-a', userId: 'user-a' };
 
@@ -116,8 +116,8 @@ describe('importTiktokAffiliate: writing a file', () => {
     const lines = await rowsOf(tx => tx.select().from(affiliateLine));
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatchObject({
-      platformOrderId: 'FAKE-5001',
-      skuId: 'FAKE-SKU-1',
+      platformOrderId: '95001',
+      skuId: '9837585451',
       orderStatus: 'Đã quyết toán',
       creatorName: 'fake_creator',
       paidAmount: 2808750,
@@ -171,7 +171,7 @@ describe('previewTiktokAffiliateImport', () => {
     expect(preview.settlementRows).toEqual([
       {
         row: 2,
-        platformOrderId: 'FAKE-5001',
+        platformOrderId: '95001',
         date: '2026-11-20',
         amount: 84263,
         change: 'new',

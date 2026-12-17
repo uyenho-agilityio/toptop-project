@@ -1,8 +1,32 @@
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '../__tests__/intl';
 import { ImportHistory } from '.';
-import type { ImportBatchView, ImportHistoryPage } from '@/types';
+import type {
+  ImportBatchView,
+  ImportHistoryPage,
+  InventoryPaging,
+} from '@/types';
+
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams('tab=history&page=1'),
+}));
+
+vi.mock('@/i18n', async () => {
+  const React = await import('react');
+  return {
+    Link: ({
+      href,
+      children,
+      ...rest
+    }: {
+      href: string;
+      children: React.ReactNode;
+    }) => React.createElement('a', { href, ...rest }, children),
+    useRouter: () => ({ push: vi.fn() }),
+    usePathname: () => '/settings/import',
+  };
+});
 
 afterEach(cleanup);
 
@@ -20,12 +44,20 @@ const ordersImport: ImportBatchView = {
   importedByEmail: 'lan@example.com',
 };
 
+const onePage: InventoryPaging = {
+  page: 1,
+  pageSize: 15,
+  pageCount: 1,
+  total: 1,
+  from: 1,
+  to: 1,
+};
+
 const page = (
   overrides: Partial<ImportHistoryPage> = {},
 ): ImportHistoryPage => ({
   batches: [ordersImport],
-  page: 1,
-  hasNext: false,
+  paging: onePage,
   ...overrides,
 });
 
@@ -106,23 +138,47 @@ describe('ImportHistory', () => {
     ).toBeInTheDocument();
   });
 
-  it('should link to the next page and keep the page number in the link', () => {
-    renderWithIntl(<ImportHistory page={page({ hasNext: true })} />);
-
-    expect(screen.getByRole('link', { name: 'Next' })).toHaveAttribute(
-      'href',
-      expect.stringContaining('page=2'),
+  it('should show the rows-per-page footer and the range, as the other tables do', () => {
+    renderWithIntl(
+      <ImportHistory
+        page={page({
+          paging: {
+            page: 1,
+            pageSize: 15,
+            pageCount: 2,
+            total: 16,
+            from: 1,
+            to: 15,
+          },
+        })}
+      />,
     );
-    expect(screen.queryByRole('link', { name: 'Previous' })).toBeNull();
+
+    expect(screen.getByText('Rows per page')).toBeInTheDocument();
+    expect(screen.getByText('1–15 of 16')).toBeInTheDocument();
   });
 
-  it('should link back to the previous page from the second page', () => {
-    renderWithIntl(<ImportHistory page={page({ page: 2 })} />);
-
-    expect(screen.getByRole('link', { name: 'Previous' })).toHaveAttribute(
-      'href',
-      expect.stringContaining('page=1'),
+  it('should link to the next page and keep the history tab in the link', () => {
+    renderWithIntl(
+      <ImportHistory
+        page={page({
+          paging: {
+            page: 1,
+            pageSize: 15,
+            pageCount: 2,
+            total: 16,
+            from: 1,
+            to: 15,
+          },
+        })}
+      />,
     );
-    expect(screen.getAllByText('Page 2').length).toBeGreaterThan(0);
+
+    const next = screen.getByRole('link', { name: 'Next page' });
+    expect(next).toHaveAttribute(
+      'href',
+      expect.stringContaining('tab=history'),
+    );
+    expect(next).toHaveAttribute('href', expect.stringContaining('page=2'));
   });
 });

@@ -13,7 +13,10 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
   return run(createDb(env.DATABASE_URL));
 };
 
-export const loadImportHistory = (userId: string, filter: { page?: number }) =>
+export const loadImportHistory = (
+  userId: string,
+  filter: { page?: number; pageSize?: number },
+) =>
   withDb(async db =>
     listImportHistory(db, await invitationScopeFor(db, userId), filter),
   );

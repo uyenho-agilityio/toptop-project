@@ -143,7 +143,7 @@ beforeEach(async () => {
 
 describe('resolveReturn', () => {
   it('should add the units back when the Admin chooses Sellable', async () => {
-    const id = await soldAndWaiting('FAKE-4001');
+    const id = await soldAndWaiting('94001');
 
     await resolveReturn(testDb.db, adminA, id, { choice: 'sellable' });
 
@@ -172,7 +172,7 @@ describe('resolveReturn', () => {
       .set({ stockValue: 40 })
       .where(eq(sku.id, SKU_ID));
     await testDb.actAsApp();
-    const id = await soldAndWaiting('FAKE-4010');
+    const id = await soldAndWaiting('94010');
 
     await resolveReturn(testDb.db, adminA, id, { choice: 'sellable' });
 
@@ -187,7 +187,7 @@ describe('resolveReturn', () => {
   });
 
   it('should add nothing back when the Admin chooses Damaged with a listed reason', async () => {
-    const id = await soldAndWaiting('FAKE-4002');
+    const id = await soldAndWaiting('94002');
 
     await resolveReturn(testDb.db, adminA, id, {
       choice: 'damaged',
@@ -198,7 +198,7 @@ describe('resolveReturn', () => {
   });
 
   it('should add nothing back when the Admin chooses Not received', async () => {
-    const id = await soldAndWaiting('FAKE-4003');
+    const id = await soldAndWaiting('94003');
 
     await resolveReturn(testDb.db, adminA, id, { choice: 'not_received' });
 
@@ -206,7 +206,7 @@ describe('resolveReturn', () => {
   });
 
   it('should refuse a choice from a User', async () => {
-    const id = await soldAndWaiting('FAKE-4004');
+    const id = await soldAndWaiting('94004');
 
     await expect(
       resolveReturn(testDb.db, userC, id, { choice: 'sellable' }),
@@ -214,7 +214,7 @@ describe('resolveReturn', () => {
   });
 
   it('should refuse a return that is already resolved', async () => {
-    const id = await soldAndWaiting('FAKE-4005');
+    const id = await soldAndWaiting('94005');
     await resolveReturn(testDb.db, adminA, id, { choice: 'not_received' });
 
     await expect(
@@ -225,7 +225,7 @@ describe('resolveReturn', () => {
 
 describe('resolveReturn: one restock only', () => {
   it('should refuse a second Sellable and post the restock once', async () => {
-    const id = await soldAndWaiting('FAKE-4007');
+    const id = await soldAndWaiting('94007');
     await resolveReturn(testDb.db, adminA, id, { choice: 'sellable' });
 
     await expect(
@@ -235,7 +235,7 @@ describe('resolveReturn: one restock only', () => {
   });
 
   it('should refuse an Admin of another Business and leave the return waiting', async () => {
-    const id = await soldAndWaiting('FAKE-4008');
+    const id = await soldAndWaiting('94008');
 
     await expect(
       resolveReturn(testDb.db, adminB, id, { choice: 'sellable' }),
@@ -248,7 +248,7 @@ describe('resolveReturn: one restock only', () => {
 
 describe('listWaitingReturns', () => {
   it('should show the waiting return to a User, read-only', async () => {
-    await soldAndWaiting('FAKE-4006');
+    await soldAndWaiting('94006');
 
     const { returns: rows } = await listWaitingReturns(testDb.db, userC, PAGE);
 

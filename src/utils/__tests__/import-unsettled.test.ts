@@ -106,3 +106,30 @@ describe('unsettledLinesOf', () => {
     });
   });
 });
+
+describe('checkUnsettledRows ids as text', () => {
+  it('should refuse an order ID in scientific notation, with its row and column', () => {
+    expect(
+      checkUnsettledRows([row(6, { 'ID đơn hàng/điều chỉnh': '5,77E+17' })]),
+    ).toEqual({
+      ok: false,
+      problems: [
+        { row: 6, column: 'ID đơn hàng/điều chỉnh', reason: 'scientificId' },
+      ],
+    });
+  });
+
+  it('should refuse an ID SKU in scientific notation, with its row and column', () => {
+    expect(checkUnsettledRows([row(6, { 'ID SKU': '5.77E+17' })])).toEqual({
+      ok: false,
+      problems: [{ row: 6, column: 'ID SKU', reason: 'scientificId' }],
+    });
+  });
+
+  it('should refuse an ID SKU that is not all digits', () => {
+    expect(checkUnsettledRows([row(6, { 'ID SKU': 'SKU-1' })])).toEqual({
+      ok: false,
+      problems: [{ row: 6, column: 'ID SKU', reason: 'notDigits' }],
+    });
+  });
+});

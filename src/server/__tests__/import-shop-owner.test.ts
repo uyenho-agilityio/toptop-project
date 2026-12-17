@@ -41,7 +41,7 @@ const affiliateHeader = [
 const affiliateText = (orderId: string) =>
   [
     affiliateHeader.join(','),
-    `${orderId},FAKE-SKU-1,Đã quyết toán,20/11/2026 22:13:04`,
+    `${orderId},9837585451,Đã quyết toán,20/11/2026 22:13:04`,
   ].join('\n');
 
 const incomeText = (orderId: string) =>
@@ -105,7 +105,7 @@ const storeOrderUnderShopee = async (orderId: string) => {
 
 describe('shop owner check (Q-IMP-8 step 2)', () => {
   it('should refuse an affiliate file whose order belongs to another shop, naming that shop', async () => {
-    await storeOrderUnderShopee('FAKE-7001');
+    await storeOrderUnderShopee('97001');
 
     const error = await importTiktokAffiliate(testDb.db, adminA, {
       shopId: shopA,
@@ -113,7 +113,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
       fileName: 'affiliate_orders_fake.csv',
       fileSize: 10,
       sheet: 'Sheet1',
-      text: affiliateText('FAKE-7001'),
+      text: affiliateText('97001'),
     }).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ImportError);
@@ -123,7 +123,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
   });
 
   it('should refuse an income file whose order belongs to another shop, naming that shop', async () => {
-    await storeOrderUnderShopee('FAKE-7002');
+    await storeOrderUnderShopee('97002');
 
     const error = await importTiktokIncome(testDb.db, adminA, {
       shopId: shopA,
@@ -131,7 +131,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
       fileName: 'income_fake.csv',
       fileSize: 10,
       sheet: 'Chi tiết đơn hàng',
-      text: incomeText('FAKE-7002'),
+      text: incomeText('97002'),
     }).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ImportError);
@@ -140,7 +140,7 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
   });
 
   it('should accept a file whose orders are new to every shop', async () => {
-    await storeOrderUnderShopee('FAKE-7003');
+    await storeOrderUnderShopee('97003');
 
     const result = await importTiktokAffiliate(testDb.db, adminA, {
       shopId: shopA,
@@ -148,18 +148,18 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
       fileName: 'affiliate_orders_fake.csv',
       fileSize: 10,
       sheet: 'Sheet1',
-      text: affiliateText('FAKE-7004'),
+      text: affiliateText('97004'),
     });
 
     expect(result.counts).toMatchObject({ new: 1 });
   });
 
   it('should refuse an orders file whose order belongs to another shop, naming that shop', async () => {
-    await storeOrderUnderShopee('FAKE-7005');
+    await storeOrderUnderShopee('97005');
     const text = [
       'Order ID,Order Status,SKU ID,Quantity,SKU Unit Original Price,Created Time',
       '',
-      'FAKE-7005,Đã hoàn tất,FAKE-SKU-9,1,100000,20/11/2026 10:00:00',
+      '97005,Đã hoàn tất,9837585459,1,100000,20/11/2026 10:00:00',
     ].join('\n');
 
     const error = await importTiktokOrders(testDb.db, adminA, {
@@ -187,7 +187,7 @@ describe('first import of a shop (Q-IMP-9)', () => {
       fileName: 'affiliate_orders_fake.csv',
       fileSize: 10,
       sheet: 'Sheet1',
-      text: affiliateText('FAKE-7100'),
+      text: affiliateText('97100'),
     });
 
     expect(await firstImportOfShop(testDb.db, adminA, shopA)).toBe(false);

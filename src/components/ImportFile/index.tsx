@@ -422,7 +422,7 @@ export const ImportFile = ({ shops }: ImportFileProps) => {
                 })}
               </Text>
             )}
-            <div className="flex flex-wrap gap-sm">
+            <div className="mt-sm flex flex-wrap gap-sm">
               <Button
                 type="button"
                 variant="secondary"

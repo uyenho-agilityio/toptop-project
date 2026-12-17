@@ -12,11 +12,11 @@ import type { ImportFileRow } from '@/types';
 // m3-catalog, Q-MAP-1, Q-MAP-5). Each row is a map of the file's English header to
 // text; the row numbers are the spreadsheet's (header on row 1, data from row 6).
 const validValues = (overrides: Record<string, string> = {}) => ({
-  product_id: 'FAKE-PRODUCT-1',
+  product_id: '1700000001',
   category: 'All_Information',
   product_name: 'FAKE product name',
   product_status: 'Trên kệ(1)',
-  sku_id: 'FAKE-SKU-1',
+  sku_id: '1700000101',
   variation_name: 'FAKE variation',
   variation_value: 'FAKE value',
   price: '4500000',
@@ -41,7 +41,7 @@ const storedOf = (line: ProductLine): StoredProduct => ({
 describe('checkProductRows', () => {
   it('should accept rows with a sku_id, a name and a whole-number price', () => {
     expect(
-      checkProductRows([row(6), row(7, { sku_id: 'FAKE-SKU-2' })]),
+      checkProductRows([row(6), row(7, { sku_id: '1700000102' })]),
     ).toEqual({
       ok: true,
     });
@@ -93,14 +93,14 @@ describe('productLinesOf', () => {
     const [line] = productLinesOf([row(6)]);
     expect(line).toMatchObject({
       row: 6,
-      platformSkuId: 'FAKE-SKU-1',
+      platformSkuId: '1700000101',
       sellerSku: 'FAKE-CODE-1',
       name: 'FAKE product name',
       variation: 'FAKE value',
       price: '4500000',
       status: 'Trên kệ(1)',
     });
-    expect(line.raw).toMatchObject({ product_id: 'FAKE-PRODUCT-1' });
+    expect(line.raw).toMatchObject({ product_id: '1700000001' });
   });
 
   it('should read a blank seller SKU and variation as null', () => {
@@ -151,5 +151,21 @@ describe('productChangeOf', () => {
     expect(
       productChangeOf(line, { ...storedOf(line), price: null, status: null }),
     ).toBe('updated');
+  });
+});
+
+describe('checkProductRows ids as text', () => {
+  it('should refuse a product ID in scientific notation, with its row and column', () => {
+    expect(checkProductRows([row(6, { product_id: '5.77E+17' })])).toEqual({
+      ok: false,
+      problems: [{ row: 6, column: 'product_id', reason: 'scientificId' }],
+    });
+  });
+
+  it('should refuse a sku ID that is not all digits, with its row and column', () => {
+    expect(checkProductRows([row(6, { sku_id: 'SKU-1' })])).toEqual({
+      ok: false,
+      problems: [{ row: 6, column: 'sku_id', reason: 'notDigits' }],
+    });
   });
 });

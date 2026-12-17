@@ -129,7 +129,7 @@ beforeEach(async () => {
 
 describe('returns awaiting receipt: row-level security', () => {
   it('should show a Business no return of another Business', async () => {
-    await soldAndWaiting('FAKE-5001');
+    await soldAndWaiting('95001');
 
     expect(
       (await listWaitingReturns(testDb.db, adminA, PAGE)).returns,
@@ -140,7 +140,7 @@ describe('returns awaiting receipt: row-level security', () => {
   });
 
   it('should refuse the app role a delete of a return', async () => {
-    await soldAndWaiting('FAKE-5002');
+    await soldAndWaiting('95002');
 
     await expect(
       withBusiness(testDb.db, adminA, ({ tx }) =>

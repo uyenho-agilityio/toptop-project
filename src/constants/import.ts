@@ -42,6 +42,8 @@ export type ImportFileErrorCode =
 export const IMPORT_ROW_ERRORS = {
   duplicateKey: 'duplicateKey',
   orderConflict: 'orderConflict',
+  scientificId: 'scientificId',
+  notDigits: 'notDigits',
 } as const;
 
 export type ImportRowErrorCode =
@@ -80,9 +82,10 @@ export const IMPORT_FILE_KINDS = [
 ] as const;
 export type ImportFileKind = (typeof IMPORT_FILE_KINDS)[number];
 
-// Imports per page of the import history (T-38, spec: 20 per page, newest first).
-export const IMPORT_HISTORY_PAGE_SIZE = 20;
-
 // The highest page the history accepts, so a huge page number is refused instead of
 // reaching the database.
 export const IMPORT_HISTORY_MAX_PAGE = 10_000;
+
+// The tabs of the import page: the file import, the template files and the history.
+export const IMPORT_TABS = ['import', 'templates', 'history'] as const;
+export type ImportTab = (typeof IMPORT_TABS)[number];

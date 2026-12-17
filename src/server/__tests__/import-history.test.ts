@@ -10,7 +10,7 @@ import { listImportHistory } from '../import-history';
 import { invitationScopeFor } from '../invitations';
 
 // The import history (T-38, spec m2-import-entry, Behavior "Duplicates and import
-// history"): one row per completed import, newest first, 20 per page, Admin only,
+// history"): one row per completed import, newest first, 15 per page by default, Admin only,
 // own Business only. Each row shows the time, file kind, shop, file, row counts and
 // who imported.
 
@@ -49,8 +49,8 @@ const seed = async (rows: (typeof importBatch.$inferInsert)[]) => {
   await testDb.actAsApp();
 };
 
-const list = (page?: number, scope = adminA) =>
-  listImportHistory(testDb.db, scope, { page });
+const list = (page?: number, scope = adminA, pageSize?: number) =>
+  listImportHistory(testDb.db, scope, { page, pageSize });
 
 beforeAll(async () => {
   testDb = await createTestDb();
@@ -105,8 +105,14 @@ describe('listImportHistory', () => {
         importedByEmail: 'admin-a@example.com',
       },
     ]);
-    expect(page.page).toBe(1);
-    expect(page.hasNext).toBe(false);
+    expect(page.paging).toEqual({
+      page: 1,
+      pageSize: 15,
+      pageCount: 1,
+      total: 1,
+      from: 1,
+      to: 1,
+    });
   });
 
   it('should return the newest imports first', async () => {
@@ -134,8 +140,8 @@ describe('listImportHistory', () => {
     ]);
   });
 
-  it('should return 20 imports per page and say when a next page exists', async () => {
-    const rows = Array.from({ length: 21 }, (_, index) =>
+  it('should return 15 imports per page by default and count the pages', async () => {
+    const rows = Array.from({ length: 16 }, (_, index) =>
       batch({
         fileName: `file-${index}.csv`,
         createdAt: new Date(Date.UTC(2026, 11, 1, 0, index)),
@@ -146,10 +152,25 @@ describe('listImportHistory', () => {
     const first = await list(1);
     const second = await list(2);
 
-    expect(first.batches).toHaveLength(20);
-    expect(first.hasNext).toBe(true);
+    expect(first.batches).toHaveLength(15);
+    expect(first.paging).toMatchObject({ pageCount: 2, total: 16, to: 15 });
     expect(second.batches.map(row => row.fileName)).toEqual(['file-0.csv']);
-    expect(second.hasNext).toBe(false);
+    expect(second.paging).toMatchObject({ page: 2, from: 16, to: 16 });
+  });
+
+  it('should use the rows per page the footer asks for', async () => {
+    const rows = Array.from({ length: 6 }, (_, index) =>
+      batch({
+        fileName: `five-${index}.csv`,
+        createdAt: new Date(Date.UTC(2026, 11, 1, 0, index)),
+      }),
+    );
+    await seed(rows);
+
+    const page = await list(2, adminA, 5);
+
+    expect(page.batches.map(row => row.fileName)).toEqual(['five-0.csv']);
+    expect(page.paging).toMatchObject({ pageSize: 5, pageCount: 2, page: 2 });
   });
 
   it('should show the imports of every shop of the Business, with each shop name', async () => {

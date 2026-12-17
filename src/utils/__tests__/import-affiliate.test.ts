@@ -107,3 +107,21 @@ describe('affiliateLinesOf', () => {
     });
   });
 });
+
+describe('checkAffiliateRows ids as text', () => {
+  it('should refuse an order ID in scientific notation, with its row and column', () => {
+    expect(checkAffiliateRows([row(2, { 'ID đơn hàng': '5.77E+17' })])).toEqual(
+      {
+        ok: false,
+        problems: [{ row: 2, column: 'ID đơn hàng', reason: 'scientificId' }],
+      },
+    );
+  });
+
+  it('should refuse an ID SKU that is not all digits', () => {
+    expect(checkAffiliateRows([row(2, { 'ID SKU': 'SKU-2' })])).toEqual({
+      ok: false,
+      problems: [{ row: 2, column: 'ID SKU', reason: 'notDigits' }],
+    });
+  });
+});

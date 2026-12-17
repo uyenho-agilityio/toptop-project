@@ -1,28 +1,37 @@
 import 'server-only';
 
-import { and, desc, eq } from 'drizzle-orm';
-import { IMPORT_HISTORY_PAGE_SIZE, type ImportFileKind } from '@/constants';
+import { and, count, desc, eq } from 'drizzle-orm';
+import { INVENTORY_PAGE_SIZE_DEFAULT, type ImportFileKind } from '@/constants';
 import type {
   BusinessScope,
   ImportBatchView,
   ImportHistoryPage,
 } from '@/types';
+import { pagingFor } from '@/utils';
 import { withBusiness, type TenantDatabase } from './database';
 import { importBatch, shop, user } from './database/tables';
 import { assertAdmin } from './module-access';
 
 // The import history of the caller's Business (T-38, spec m2-import-entry): one row
-// per completed import, newest first, 20 per page. Admin only, own Business only.
+// per completed import, newest first, paged like the other lists (15 per page by default). Admin only, own Business only.
 // Nothing is written here, and an import never deletes a row of this list.
 
 export const listImportHistory = (
   db: TenantDatabase,
   scope: BusinessScope,
-  filter: { page?: number } = {},
+  filter: { page?: number; pageSize?: number } = {},
 ): Promise<ImportHistoryPage> =>
   withBusiness(db, scope, async context => {
     await assertAdmin(context);
-    const page = Math.max(1, filter.page ?? 1);
+    const [{ total }] = await context.tx
+      .select({ total: count() })
+      .from(importBatch)
+      .where(eq(importBatch.businessId, context.businessId));
+    const paging = pagingFor(
+      total,
+      filter.page ?? 1,
+      filter.pageSize ?? INVENTORY_PAGE_SIZE_DEFAULT,
+    );
 
     const rows = await context.tx
       .select({
@@ -49,18 +58,15 @@ export const listImportHistory = (
       .innerJoin(user, eq(importBatch.importedBy, user.id))
       .where(eq(importBatch.businessId, context.businessId))
       .orderBy(desc(importBatch.createdAt), desc(importBatch.id))
-      .limit(IMPORT_HISTORY_PAGE_SIZE + 1)
-      .offset((page - 1) * IMPORT_HISTORY_PAGE_SIZE);
+      .limit(paging.pageSize)
+      .offset((paging.page - 1) * paging.pageSize);
 
     return {
-      batches: rows
-        .slice(0, IMPORT_HISTORY_PAGE_SIZE)
-        .map((row): ImportBatchView => ({
-          ...row,
-          fileKind: row.fileKind as ImportFileKind,
-          createdAt: row.createdAt.toISOString(),
-        })),
-      page,
-      hasNext: rows.length > IMPORT_HISTORY_PAGE_SIZE,
+      batches: rows.map((row): ImportBatchView => ({
+        ...row,
+        fileKind: row.fileKind as ImportFileKind,
+        createdAt: row.createdAt.toISOString(),
+      })),
+      paging,
     };
   });

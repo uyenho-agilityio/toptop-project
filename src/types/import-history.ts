@@ -1,4 +1,5 @@
 import type { ImportFileKind } from '@/constants';
+import type { InventoryPaging } from './inventory';
 
 // One completed import as the history shows it (T-38, spec m2-import-entry).
 export type ImportBatchView = {
@@ -18,7 +19,6 @@ export type ImportBatchView = {
 
 export type ImportHistoryPage = {
   batches: ImportBatchView[];
-  /** 1-based. */
-  page: number;
-  hasNext: boolean;
+  /** The footer figures: the page, the rows per page and the total (list-pagination rule). */
+  paging: InventoryPaging;
 };

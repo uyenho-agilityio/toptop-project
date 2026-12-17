@@ -472,7 +472,9 @@
       "invalidTime": "Use a date like 2/12/2026 09:30:00.",
       "invalidStatus": "This status is not known yet.",
       "duplicateKey": "This line repeats row {related}.",
-      "orderConflict": "Status or created time differs from row {related} of the same order."
+      "orderConflict": "Status or created time differs from row {related} of the same order.",
+      "scientificId": "Excel changed this ID to scientific notation. Download the file again from Seller Center and import it without opening it in Excel.",
+      "notDigits": "This ID must contain only digits."
     },
     "imported": "Imported {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
     "unclassifiedOrders": "{count} orders could not be classified and are shown as unclassified.",
@@ -532,10 +534,7 @@
       "tiktok_shop_affiliate": "TikTok Shop affiliate orders",
       "tiktok_shop_products": "TikTok Shop product file"
     },
-    "counts": "{total} rows: {new} new, {updated} updated, {unchanged} unchanged",
-    "previous": "Previous",
-    "next": "Next",
-    "pageLabel": "Page {page}"
+    "counts": "{total} rows: {new} new, {updated} updated, {unchanged} unchanged"
   },
   "Inventory": {
     "title": "Inventory items",
@@ -710,6 +709,11 @@
       "purchases": "Purchase records",
       "analysis": "Analysis"
     }
+  },
+  "ImportTabs": {
+    "import": "Import a file",
+    "templates": "Template files",
+    "history": "Import history"
   },
   "ImportTemplates": {
     "title": "Template files",
