@@ -53,3 +53,4 @@ export * from './StockReturns';
 export * from './ReorderList';
 export * from './SupplierAnalysis';
 export * from './WaitingSerials';
+export * from './ProvinceSummary';

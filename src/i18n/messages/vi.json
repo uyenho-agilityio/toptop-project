@@ -1367,7 +1367,34 @@
     "noValue": "Không có",
     "total": "Tổng giá trị"
   },
+  "ProvinceSummary": {
+    "title": "Theo tỉnh",
+    "description": "Giao thất bại và hoàn hàng theo tỉnh nhận hàng, chỉ đơn TikTok Shop.",
+    "payment": "Thanh toán",
+    "payments": {
+      "all": "Tất cả",
+      "cod": "COD",
+      "prepaid": "Đã thanh toán"
+    },
+    "columns": {
+      "rank": "#",
+      "province": "Tỉnh",
+      "orders": "Đơn",
+      "failedRate": "Giao thất bại",
+      "codRate": "Thất bại, COD",
+      "prepaidRate": "Thất bại, đã thanh toán",
+      "returnRate": "Hoàn hàng",
+      "returnCost": "Chi phí hoàn"
+    },
+    "unknownProvince": "Không rõ tỉnh",
+    "notSettled": "{count} đơn chưa quyết toán",
+    "notAvailable": "Chưa có dữ liệu",
+    "empty": "Không có đơn trong kỳ này.",
+    "returnCostNote": "Chi phí hoàn: tổng tiền quyết toán của đơn hoàn và đơn giao thất bại. Số âm là shop chịu. Chỉ tính đơn đã quyết toán.",
+    "note": "Năm tỉnh đầu được in đậm, các tỉnh còn lại làm mờ. Tỉnh dưới 20 đơn không được tính vào xếp hạng. Chưa tính đơn Shopee."
+  },
   "OrderList": {
+    "byProvince": "Theo tỉnh",
     "all": "Tất cả",
     "search": "Tìm kiếm",
     "searchPlaceholder": "Mã đơn, SKU hoặc sản phẩm",

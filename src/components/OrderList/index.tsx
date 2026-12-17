@@ -12,7 +12,7 @@ import { Button, Card } from '@/components/commons';
 import { InventoryPagination } from '@/components/InventoryPagination';
 import { ORDER_LIST_PAGE_SIZES } from '@/constants';
 import { getOrderDetail } from '@/services';
-import { usePathname, useRouter } from '@/i18n';
+import { Link, usePathname, useRouter } from '@/i18n';
 import type { OrderListSearch } from '@/schemas';
 import type {
   InventoryPaging,
@@ -121,6 +121,14 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
 
   return (
     <Card className="flex flex-col gap-md">
+      <div className="flex justify-end">
+        <Link
+          href="/sales/provinces"
+          className="text-sm font-medium text-primary"
+        >
+          {t('byProvince')}
+        </Link>
+      </div>
       <OrderListFilters query={query} />
       <div className="overflow-x-auto">
         <table className="w-full whitespace-nowrap text-sm [&_td]:px-md [&_td]:py-sm [&_th]:px-md [&_th]:py-sm [&_th]:text-center">
