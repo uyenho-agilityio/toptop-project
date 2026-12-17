@@ -1324,6 +1324,49 @@
     "status_returned_sellable": "Returned, sellable",
     "status_returned_damaged": "Returned, damaged"
   },
+  "OrderDetail": {
+    "title": "Order detail",
+    "orderId": "Order ID",
+    "shop": "Shop",
+    "orderTime": "Order time",
+    "status": "Status",
+    "substatus": "Substatus",
+    "outcome": "Cancel or return",
+    "cancelReason": "Cancel or return reason",
+    "cancelReturnType": "Cancel or return type",
+    "cancelledBy": "Cancelled by",
+    "province": "Recipient province",
+    "payment": "Payment",
+    "paymentText": {
+      "cod": "Cash on delivery",
+      "prepaid": "Prepaid",
+      "unknown": "Not known"
+    },
+    "channel": "Order channel",
+    "channelText": {
+      "product_cards": "Product cards",
+      "live": "LIVE",
+      "unknown": "Not known"
+    },
+    "source": "Order source",
+    "sourceText": {
+      "ads": "Ads",
+      "affiliate": "Affiliate",
+      "organic": "Organic",
+      "unknown": "Not known"
+    },
+    "lines": "Products",
+    "lineSku": "SKU",
+    "lineQuantity": "Quantity",
+    "linePrice": "Unit price",
+    "lineDiscount": "Discount",
+    "lineValue": "Value",
+    "close": "Close",
+    "infoTitle": "Order info",
+    "endedTitle": "Cancel or return",
+    "noValue": "None",
+    "total": "Total value"
+  },
   "OrderList": {
     "all": "All",
     "search": "Search",

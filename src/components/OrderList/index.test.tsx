@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { orderListSearchSchema } from '@/schemas';
@@ -7,6 +7,14 @@ import { renderWithIntl } from '../__tests__/intl';
 import { OrderList } from '.';
 
 const pushMock = vi.fn();
+const { getOrderDetailMock } = vi.hoisted(() => ({
+  getOrderDetailMock: vi.fn(),
+}));
+
+vi.mock('@/services', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/services')>()),
+  getOrderDetail: getOrderDetailMock,
+}));
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(''),
@@ -192,5 +200,93 @@ describe('OrderList', () => {
     expect(
       screen.queryByText('From a file: change it through the import'),
     ).toBeNull();
+  });
+
+  it('should open the side panel of an order when its row is clicked', async () => {
+    getOrderDetailMock.mockResolvedValue({
+      orderId: 'order-2',
+      platformOrderId: 'ORD-200',
+      platform: 'shopee',
+      shopName: 'Shop Shopee',
+      orderTime: '2026-11-23T02:00:00.000Z',
+      status: 'cancelled',
+      outcome: 'buyer_cancel',
+      substatus: null,
+      cancelReturnType: 'Cancel',
+      cancelledBy: 'User',
+      cancelReason: 'Không còn nhu cầu',
+      recipientProvince: null,
+      paymentMethod: 'cod',
+      source: 'organic',
+      lines: [],
+    });
+    renderList();
+
+    await userEvent.click(screen.getByText('ORD-200'));
+
+    expect(getOrderDetailMock).toHaveBeenCalledWith('order-2');
+    const panel = await screen.findByRole('dialog');
+    expect(panel).toHaveTextContent('ORD-200');
+    expect(panel).toHaveTextContent('Organic');
+  });
+
+  it('should open the side panel only once the order detail has loaded', async () => {
+    let resolveDetail: (value: unknown) => void = () => {};
+    getOrderDetailMock.mockReturnValueOnce(
+      new Promise(resolve => {
+        resolveDetail = resolve;
+      }),
+    );
+    renderList();
+
+    await userEvent.click(screen.getByText('ORD-200'));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    resolveDetail({
+      orderId: 'order-2',
+      platformOrderId: 'ORD-200',
+      platform: 'shopee',
+      shopName: 'Shop Shopee',
+      orderTime: '2026-11-23T02:00:00.000Z',
+      status: 'cancelled',
+      outcome: 'buyer_cancel',
+      substatus: null,
+      cancelReturnType: 'Cancel',
+      cancelledBy: 'User',
+      cancelReason: 'Không còn nhu cầu',
+      recipientProvince: null,
+      paymentMethod: 'cod',
+      source: 'organic',
+      lines: [],
+    });
+    expect(await screen.findByRole('dialog')).toHaveTextContent('ORD-200');
+  });
+
+  it('should open the side panel of the focused row when Enter is pressed', async () => {
+    getOrderDetailMock.mockResolvedValue({
+      orderId: 'order-1',
+      platformOrderId: 'ORD-100',
+      platform: 'tiktok_shop',
+      shopName: 'Shop TikTok',
+      orderTime: '2026-11-22T20:00:00.000Z',
+      status: 'completed',
+      outcome: 'valid',
+      substatus: null,
+      cancelReturnType: null,
+      cancelledBy: null,
+      cancelReason: null,
+      recipientProvince: null,
+      paymentMethod: null,
+      source: null,
+      lines: [],
+    });
+    renderList();
+
+    fireEvent.keyDown(screen.getByText('ORD-100').closest('tr')!, {
+      key: 'Enter',
+    });
+
+    expect(getOrderDetailMock).toHaveBeenCalledWith('order-1');
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Not known');
   });
 });

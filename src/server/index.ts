@@ -23,6 +23,7 @@ export * from './secrets';
 export * from './manual-entry-api';
 export * from './orders-api';
 export * from './order-list-api';
+export * from './order-detail-api';
 export * from './import-api';
 export * from './import-history-api';
 export * from './inventory-items-api';
