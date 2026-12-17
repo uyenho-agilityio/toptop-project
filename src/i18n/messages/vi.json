@@ -1324,6 +1324,38 @@
     "status_returned_sellable": "Hàng trả, còn bán được",
     "status_returned_damaged": "Hàng trả, hỏng"
   },
+  "OrderDetail": {
+    "title": "Chi tiết đơn",
+    "orderId": "Mã đơn",
+    "shop": "Shop",
+    "orderTime": "Thời gian đặt",
+    "status": "Trạng thái",
+    "substatus": "Trạng thái phụ",
+    "outcome": "Hủy hoặc trả hàng",
+    "cancelReason": "Lý do hủy hoặc trả hàng",
+    "cancelReturnType": "Loại hủy hoặc trả",
+    "cancelledBy": "Người hủy",
+    "province": "Tỉnh hoặc thành nhận",
+    "payment": "Thanh toán",
+    "paymentText": {
+      "cod": "Thanh toán khi nhận hàng",
+      "prepaid": "Trả trước"
+    },
+    "source": "Nguồn đơn",
+    "sourceText": {
+      "ads": "Ads",
+      "affiliate": "Affiliate",
+      "organic": "Organic",
+      "unknown": "Không rõ"
+    },
+    "lines": "Sản phẩm",
+    "lineSku": "SKU",
+    "lineQuantity": "Số lượng",
+    "linePrice": "Đơn giá",
+    "lineDiscount": "Giảm giá",
+    "lineValue": "Giá trị",
+    "close": "Đóng"
+  },
   "OrderList": {
     "all": "Tất cả",
     "search": "Tìm kiếm",

@@ -2,19 +2,27 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import {
+  useCallback,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react';
 import { Button, Card } from '@/components/commons';
 import { InventoryPagination } from '@/components/InventoryPagination';
 import { ORDER_LIST_PAGE_SIZES } from '@/constants';
+import { getOrderDetail } from '@/services';
 import { usePathname, useRouter } from '@/i18n';
 import type { OrderListSearch } from '@/schemas';
 import type {
   InventoryPaging,
   Locale,
+  OrderDetail,
   OrderListPage,
   OrderListRow,
 } from '@/types';
 import { formatDateTime, formatMoney } from '@/utils';
+import { OrderDetailPanel } from '@/components/OrderDetail';
 import { OrderEditDialog } from './OrderEditDialog';
 import { OrderListFilters } from './OrderListFilters';
 import { orderListHref } from './urlParams';
@@ -54,6 +62,31 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
   const [saved, setSaved] = useState<Record<string, Partial<OrderListRow>>>({});
   const [editing, setEditing] = useState<OrderListRow | null>(null);
   const rows = page.rows.map(row => ({ ...row, ...saved[row.lineId] }));
+
+  // The side panel of the row clicked (T-55). The Edit button sits in a row too, so its
+  // click is not a row open.
+  const [detail, setDetail] = useState<OrderDetail | null>(null);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const handleRowOpen = useCallback(
+    (
+      event:
+        MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>,
+    ) => {
+      if ((event.target as HTMLElement).closest('button')) return;
+      const orderId = event.currentTarget.dataset.orderId;
+      if (!orderId) return;
+      setDetail(null);
+      setIsPanelOpen(true);
+      getOrderDetail(orderId).then(setDetail, () => setDetail(null));
+    },
+    [setDetail, setIsPanelOpen],
+  );
+  const handleRowKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLTableRowElement>) => {
+      if (event.key === 'Enter') handleRowOpen(event);
+    },
+    [handleRowOpen],
+  );
 
   const handleSaved = (change: Pick<OrderListRow, 'status' | 'outcome'>) => {
     if (!editing) return;
@@ -108,7 +141,14 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
           </thead>
           <tbody>
             {rows.map(row => (
-              <tr key={row.lineId} className="border-t border-border">
+              <tr
+                key={row.lineId}
+                className="cursor-pointer border-t border-border hover:bg-muted"
+                tabIndex={0}
+                data-order-id={row.orderId}
+                onClick={handleRowOpen}
+                onKeyDown={handleRowKeyDown}
+              >
                 <td>{row.platformOrderId}</td>
                 <td>{row.shopName}</td>
                 <td>{formatDateTime(row.orderTime, locale)}</td>
@@ -165,6 +205,11 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
         row={editing}
         onOpenChange={isOpen => !isOpen && setEditing(null)}
         onSaved={handleSaved}
+      />
+      <OrderDetailPanel
+        detail={detail}
+        isOpen={isPanelOpen}
+        onOpenChange={setIsPanelOpen}
       />
     </Card>
   );

@@ -590,6 +590,7 @@ export const salesOrder = pgTable(
     cancelledBy: text(),
     cancelReason: text(),
     recipientProvince: text(),
+    creatorHandle: text(),
     paymentMethod: text(),
     outcome: text().notNull(),
     createdAt: createdAt(),
