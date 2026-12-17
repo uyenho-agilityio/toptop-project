@@ -238,6 +238,7 @@ const writePlan = async (
           buyerNote: null,
           sourceCode: IMPORT_SOURCE_CODE,
           importId: batch.id,
+          creatorHandle: order.creatorHandle,
           ...orderOutcomeValues(order.outcome),
         })
         .returning({ id: salesOrder.id });
@@ -260,12 +261,15 @@ const writePlan = async (
           ),
         );
     }
-    // The outcome is recalculated on every import of a stored order (spec Q-OUT-1 and
-    // the T-139 design, Q5): a later file can change the cancel fields without a status change.
+    // The outcome and the creator handle are recalculated on every import of a stored order
+    // (spec Q-OUT-1 and the T-139 design, Q5): a later file can change them without a status change.
     if (planned.storedId !== null) {
       await tx
         .update(salesOrder)
-        .set(orderOutcomeValues(order.outcome))
+        .set({
+          ...orderOutcomeValues(order.outcome),
+          creatorHandle: order.creatorHandle,
+        })
         .where(
           and(
             eq(salesOrder.businessId, businessId),

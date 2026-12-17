@@ -28,6 +28,7 @@ const incomingOrder = (
   platformOrderId: 'FAKE-1001',
   header,
   outcome,
+  creatorHandle: null,
   lines: [
     {
       row: 3,

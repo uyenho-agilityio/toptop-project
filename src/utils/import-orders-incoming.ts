@@ -99,6 +99,7 @@ export const incomingOrdersOf = (
         platformOrderId,
         header: headerOf(row.values),
         outcome: outcomeOf(row.values),
+        creatorHandle: cellOf(row.values, 'Creator Handle'),
         lines: [line],
       });
   }

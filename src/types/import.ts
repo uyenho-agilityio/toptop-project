@@ -63,6 +63,8 @@ export type IncomingOrder = {
   platformOrderId: string;
   header: ImportOrderHeader;
   outcome: OrderOutcomeFields;
+  /** The file's Creator Handle, trimmed; null when the file has none (T-55). */
+  creatorHandle: string | null;
   lines: IncomingLine[];
 };
 
