@@ -62,26 +62,26 @@ export const InventoryRow = ({
           </Button>
         )}
       </td>
-      <td className="px-md py-md">
+      <td className="px-md py-md whitespace-nowrap">
         <ItemVariant item={item} />
       </td>
-      <td className="px-md py-md tabular-nums">
+      <td className="px-md py-md tabular-nums whitespace-nowrap">
         <Text as="span" size="sm">
           {item.code}
         </Text>
       </td>
       {showCategory && (
-        <td className="px-md py-md">
+        <td className="px-md py-md whitespace-nowrap">
           <ItemCategory item={item} />
         </td>
       )}
-      <td className="px-md py-md">
+      <td className="px-md py-md whitespace-nowrap">
         <ItemPrice item={item} />
       </td>
-      <td className="px-md py-md">
+      <td className="px-md py-md whitespace-nowrap">
         <NotAvailable />
       </td>
-      <td className="px-md py-md">
+      <td className="px-md py-md whitespace-nowrap">
         <ItemStock
           item={item}
           canEnter={canEdit}
@@ -89,14 +89,14 @@ export const InventoryRow = ({
           onAdjust={onAdjustStock}
         />
       </td>
-      <td className="px-md py-md">
+      <td className="px-md py-md whitespace-nowrap">
         <ItemReorderLevel item={item} />
       </td>
-      <td className="px-md py-md">
+      <td className="px-md py-md whitespace-nowrap">
         <ItemStatus item={item} />
       </td>
       {canEdit && (
-        <td className="px-lg py-md">
+        <td className="px-lg py-md whitespace-nowrap">
           <ItemActions item={item} onEdit={onEdit} onToggle={onToggle} />
         </td>
       )}

@@ -146,34 +146,61 @@ export const InventoryList = ({
                   <th scope="col" className="px-lg py-md font-medium">
                     {t('columns.name')}
                   </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  <th
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.variant')}
                   </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  <th
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.code')}
                   </th>
                   {page.hasCategories && (
-                    <th scope="col" className="px-md py-md font-medium">
+                    <th
+                      scope="col"
+                      className="px-md py-md font-medium whitespace-nowrap"
+                    >
                       {t('columns.category')}
                     </th>
                   )}
-                  <th scope="col" className="px-md py-md font-medium">
+                  <th
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.sellingPrice')}
                   </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  <th
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.mainSupplier')}
                   </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  <th
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.stock')}
                   </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  <th
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.reorderLevel')}
                   </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  <th
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.status')}
                   </th>
                   {canEdit && (
-                    <th scope="col" className="px-lg py-md font-medium">
+                    <th
+                      scope="col"
+                      className="px-lg py-md font-medium whitespace-nowrap"
+                    >
                       {t('columns.actions')}
                     </th>
                   )}
