@@ -141,6 +141,21 @@ describe('SalesOverview', () => {
     expect(link.getAttribute('href')).toContain('status=cancelled');
   });
 
+  it('should not make the system cancelled card a link when its count is 0', () => {
+    renderWithIntl(
+      <SalesOverview
+        summary={summary}
+        attention={{ ...noAttention, systemCancelled: 0 }}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('link', {
+        name: new RegExp(t.attention.systemCancelled),
+      }),
+    ).toBeNull();
+  });
+
   it('should colour a card red when its count is above 0', () => {
     renderWithIntl(
       <SalesOverview

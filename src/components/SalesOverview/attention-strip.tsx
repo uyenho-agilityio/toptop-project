@@ -47,7 +47,8 @@ export const AttentionStrip = ({
           );
           // A card with a count above 0 is coloured red. Only the system-cancelled card has a list
           // (the order list filtered to status cancelled and cancelled by System), and it keeps the
-          // period and shop or platform filters of the page.
+          // period and shop or platform filters of the page. A card at 0 (or not available) is not a
+          // link, so it has no pointer cursor.
           const isAlert = count !== null && count > 0;
           const href = `/sales?${[periodQuery, 'status=cancelled', 'cancelledBy=System'].filter(Boolean).join('&')}`;
           const cardClass = cn(
@@ -56,7 +57,7 @@ export const AttentionStrip = ({
           );
           return (
             <li key={key} className={cardClass}>
-              {key === 'systemCancelled' ? (
+              {key === 'systemCancelled' && isAlert ? (
                 <Link href={href} className="block rounded-md hover:opacity-80">
                   {body}
                 </Link>
