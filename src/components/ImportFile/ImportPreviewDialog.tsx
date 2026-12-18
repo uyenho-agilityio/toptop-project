@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button, Text } from '@/components/commons';
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import { useFormat } from '@/hooks';
 import {
   Dialog,
@@ -86,74 +95,109 @@ export const ImportPreviewDialog = ({
 
           {preview?.settlementRows && (
             <div className="max-h-80 overflow-y-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-background text-muted-foreground text-xs">
-                  <tr className="border-border border-b">
-                    <th scope="col" className="px-md py-sm font-medium">
+              <Table className="w-full text-left text-sm">
+                <TableHead className="bg-background text-muted-foreground text-xs">
+                  <TableRow className="border-border border-b">
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.row')}
-                    </th>
-                    <th scope="col" className="px-md py-sm font-medium">
+                    </TableHeaderCell>
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.order')}
-                    </th>
-                    <th scope="col" className="px-md py-sm font-medium">
+                    </TableHeaderCell>
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.date')}
-                    </th>
-                    <th scope="col" className="px-md py-sm font-medium">
+                    </TableHeaderCell>
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.amount')}
-                    </th>
-                    <th scope="col" className="px-md py-sm font-medium">
+                    </TableHeaderCell>
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.change')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHeaderCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
                   {preview.settlementRows.map(line => (
-                    <tr key={line.row} className="border-border border-b">
-                      <td className="px-md py-sm tabular-nums">{line.row}</td>
-                      <td className="px-md py-sm break-all">
+                    <TableRow key={line.row} className="border-border border-b">
+                      <TableCell className="px-md py-sm tabular-nums">
+                        {line.row}
+                      </TableCell>
+                      <TableCell className="px-md py-sm break-all">
                         {line.platformOrderId}
-                      </td>
-                      <td className="px-md py-sm">{line.date ?? '-'}</td>
-                      <td className="px-md py-sm tabular-nums">
+                      </TableCell>
+                      <TableCell className="px-md py-sm">
+                        {line.date ?? '-'}
+                      </TableCell>
+                      <TableCell className="px-md py-sm tabular-nums">
                         {formatMoney(line.amount)}
-                      </td>
-                      <td className="px-md py-sm">
+                      </TableCell>
+                      <TableCell className="px-md py-sm">
                         {t(`changes.${line.change}`)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
           {preview && !preview.settlementRows && (
             <div className="max-h-80 overflow-y-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-background text-muted-foreground text-xs">
-                  <tr className="border-border border-b">
-                    <th scope="col" className="px-md py-sm font-medium">
+              <Table className="w-full text-left text-sm">
+                <TableHead className="bg-background text-muted-foreground text-xs">
+                  <TableRow className="border-border border-b">
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.row')}
-                    </th>
-                    <th scope="col" className="px-md py-sm font-medium">
+                    </TableHeaderCell>
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.order')}
-                    </th>
-                    <th scope="col" className="px-md py-sm font-medium">
+                    </TableHeaderCell>
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.sku')}
-                    </th>
-                    <th scope="col" className="px-md py-sm font-medium">
+                    </TableHeaderCell>
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-sm font-medium"
+                    >
                       {t('previewColumns.change')}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHeaderCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
                   {preview.rows.map(line => (
-                    <tr key={line.row} className="border-border border-b">
-                      <td className="px-md py-sm tabular-nums">{line.row}</td>
-                      <td className="px-md py-sm break-all">
+                    <TableRow key={line.row} className="border-border border-b">
+                      <TableCell className="px-md py-sm tabular-nums">
+                        {line.row}
+                      </TableCell>
+                      <TableCell className="px-md py-sm break-all">
                         {line.platformOrderId}
-                      </td>
-                      <td className="px-md py-sm break-all">{line.sku}</td>
-                      <td className="px-md py-sm">
+                      </TableCell>
+                      <TableCell className="px-md py-sm break-all">
+                        {line.sku}
+                      </TableCell>
+                      <TableCell className="px-md py-sm">
                         {t(`changes.${line.change}`)}
                         <ul className="text-muted-foreground flex flex-col gap-xs">
                           {changedValuesOf(line.before, line.after).map(
@@ -168,11 +212,11 @@ export const ImportPreviewDialog = ({
                             ),
                           )}
                         </ul>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
           {preview &&

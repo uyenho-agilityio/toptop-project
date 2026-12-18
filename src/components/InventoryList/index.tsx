@@ -4,7 +4,17 @@ import { ExpirySettingForm } from '@/components/ExpirySettingForm';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import { Button, Card, Heading, Text } from '@/components/commons';
+import {
+  Button,
+  Card,
+  Heading,
+  Table,
+  TableBody,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import { InventoryItemDialog } from '@/components/InventoryItemDialog';
 import { updateInventoryItem } from '@/services';
 import type {
@@ -140,46 +150,76 @@ export const InventoryList = ({
       ) : (
         <>
           <Card className="hidden overflow-hidden p-0 md:block">
-            <table className="w-full text-sm">
-              <thead className="bg-background text-muted-foreground text-left text-xs">
-                <tr className="border-border border-b">
-                  <th scope="col" className="px-lg py-md font-medium">
+            <Table className="w-full text-sm">
+              <TableHead className="bg-background text-muted-foreground text-left text-xs">
+                <TableRow className="border-border border-b">
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.name')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.variant')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.code')}
-                  </th>
+                  </TableHeaderCell>
                   {page.hasCategories && (
-                    <th scope="col" className="px-md py-md font-medium">
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-md font-medium whitespace-nowrap"
+                    >
                       {t('columns.category')}
-                    </th>
+                    </TableHeaderCell>
                   )}
-                  <th scope="col" className="px-md py-md font-medium">
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.sellingPrice')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.mainSupplier')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.stock')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.reorderLevel')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium whitespace-nowrap"
+                  >
                     {t('columns.status')}
-                  </th>
+                  </TableHeaderCell>
                   {canEdit && (
-                    <th scope="col" className="px-lg py-md font-medium">
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-lg py-md font-medium whitespace-nowrap"
+                    >
                       {t('columns.actions')}
-                    </th>
+                    </TableHeaderCell>
                   )}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {page.items.map(item => (
                   <InventoryRow
                     key={item.id}
@@ -193,8 +233,8 @@ export const InventoryList = ({
                     showCategory={page.hasCategories}
                   />
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </Card>
 
           <ul className="flex flex-col gap-md md:hidden">

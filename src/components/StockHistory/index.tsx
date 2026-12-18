@@ -6,6 +6,12 @@ import {
   Button,
   Input,
   Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
   Text,
   type SelectOption,
 } from '@/components/commons';
@@ -165,27 +171,41 @@ export const StockHistory = ({
       {visible.length === 0 ? (
         <Text variant="muted">{t('empty')}</Text>
       ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th className="py-sm font-medium">{t('date')}</th>
-              <th className="py-sm font-medium">{t('type')}</th>
-              <th className="py-sm text-right font-medium">{t('quantity')}</th>
-              <th className="py-sm font-medium">{t('reason')}</th>
-              <th className="py-sm font-medium" aria-label={t('actions')} />
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="w-full text-sm">
+          <TableHead>
+            <TableRow className="text-left text-muted-foreground">
+              <TableHeaderCell className="py-sm font-medium">
+                {t('date')}
+              </TableHeaderCell>
+              <TableHeaderCell className="py-sm font-medium">
+                {t('type')}
+              </TableHeaderCell>
+              <TableHeaderCell className="py-sm text-right font-medium">
+                {t('quantity')}
+              </TableHeaderCell>
+              <TableHeaderCell className="py-sm font-medium">
+                {t('reason')}
+              </TableHeaderCell>
+              <TableHeaderCell
+                className="py-sm font-medium"
+                aria-label={t('actions')}
+              />
+            </TableRow>
+          </TableHead>
+          <TableBody>
             {visible.map(line => (
-              <tr key={line.id} className="border-t border-border align-top">
-                <td className="py-sm">{line.effectiveDate}</td>
-                <td className="py-sm">
+              <TableRow
+                key={line.id}
+                className="border-t border-border align-top"
+              >
+                <TableCell className="py-sm">{line.effectiveDate}</TableCell>
+                <TableCell className="py-sm">
                   {t(`types.${line.movementType as StockMovementType}`)}
-                </td>
-                <td className="py-sm text-right tabular-nums">
+                </TableCell>
+                <TableCell className="py-sm text-right tabular-nums">
                   {line.quantity > 0 ? `+${line.quantity}` : `${line.quantity}`}
-                </td>
-                <td className="py-sm">
+                </TableCell>
+                <TableCell className="py-sm">
                   {line.reasonCode
                     ? tEntry(
                         `reasons.${line.reasonCode as StockMovementReason}`,
@@ -198,8 +218,8 @@ export const StockHistory = ({
                       {line.note}
                     </Text>
                   )}
-                </td>
-                <td className="py-sm">
+                </TableCell>
+                <TableCell className="py-sm">
                   {canReverseLine(line) && reversingId !== line.id && (
                     <Button
                       variant="secondary"
@@ -257,11 +277,11 @@ export const StockHistory = ({
                       </div>
                     </form>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
     </section>
   );

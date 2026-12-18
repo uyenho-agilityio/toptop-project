@@ -8,7 +8,16 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
-import { Button, Card } from '@/components/commons';
+import {
+  Button,
+  Card,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/commons';
 import { InventoryPagination } from '@/components/InventoryPagination';
 import { ORDER_LIST_PAGE_SIZES } from '@/constants';
 import { getOrderDetail } from '@/services';
@@ -131,31 +140,49 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
       </div>
       <OrderListFilters query={query} />
       <div className="overflow-x-auto">
-        <table className="w-full whitespace-nowrap text-sm [&_td]:px-md [&_td]:py-sm [&_th]:px-md [&_th]:py-sm [&_th]:text-center">
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th scope="col">{t('columns.orderId')}</th>
-              <th scope="col">{t('columns.platformShop')}</th>
-              <th scope="col" aria-sort={ariaSort('date')}>
+        <Table className="w-full whitespace-nowrap text-sm [&_td]:px-md [&_td]:py-sm [&_th]:px-md [&_th]:py-sm [&_th]:text-center">
+          <TableHead>
+            <TableRow className="text-left text-muted-foreground">
+              <TableHeaderCell scope="col">
+                {t('columns.orderId')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
+                {t('columns.platformShop')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col" aria-sort={ariaSort('date')}>
                 {sortHeader('date', t('columns.date'))}
-              </th>
-              <th scope="col">{t('columns.productSku')}</th>
-              <th scope="col" aria-sort={ariaSort('quantity')}>
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
+                {t('columns.productSku')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col" aria-sort={ariaSort('quantity')}>
                 {sortHeader('quantity', t('columns.quantity'))}
-              </th>
-              <th scope="col">{t('columns.price')}</th>
-              <th scope="col">{t('columns.discount')}</th>
-              <th scope="col" aria-sort={ariaSort('value')}>
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
+                {t('columns.price')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
+                {t('columns.discount')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col" aria-sort={ariaSort('value')}>
                 {sortHeader('value', t('columns.value'))}
-              </th>
-              <th scope="col">{t('columns.status')}</th>
-              <th scope="col">{t('columns.cancelReturn')}</th>
-              {canEdit && <th scope="col">{t('columns.actions')}</th>}
-            </tr>
-          </thead>
-          <tbody>
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
+                {t('columns.status')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
+                {t('columns.cancelReturn')}
+              </TableHeaderCell>
+              {canEdit && (
+                <TableHeaderCell scope="col">
+                  {t('columns.actions')}
+                </TableHeaderCell>
+              )}
+            </TableRow>
+          </TableHead>
+          <TableBody>
             {rows.map(row => (
-              <tr
+              <TableRow
                 key={row.lineId}
                 className="cursor-pointer border-t border-border hover:bg-muted"
                 tabIndex={0}
@@ -163,33 +190,33 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
                 onClick={handleRowOpen}
                 onKeyDown={handleRowKeyDown}
               >
-                <td>{row.platformOrderId}</td>
-                <td>{row.shopName}</td>
-                <td>{formatDateTime(row.orderTime, locale)}</td>
-                <td className="max-w-64 whitespace-normal">
+                <TableCell>{row.platformOrderId}</TableCell>
+                <TableCell>{row.shopName}</TableCell>
+                <TableCell>{formatDateTime(row.orderTime, locale)}</TableCell>
+                <TableCell className="max-w-64 whitespace-normal">
                   <span className="block">{row.sku}</span>
                   <span className="block text-muted-foreground">
                     {row.productName ?? ''}
                   </span>
-                </td>
-                <td className="tabular-nums">{row.quantity}</td>
-                <td className="tabular-nums">
+                </TableCell>
+                <TableCell className="tabular-nums">{row.quantity}</TableCell>
+                <TableCell className="tabular-nums">
                   {formatMoney(row.price, locale)}
-                </td>
-                <td className="tabular-nums">
+                </TableCell>
+                <TableCell className="tabular-nums">
                   {formatMoney(row.discount, locale)}
-                </td>
-                <td className="tabular-nums">
+                </TableCell>
+                <TableCell className="tabular-nums">
                   {formatMoney(row.value, locale)}
-                </td>
-                <td>{t(`statusText.${row.status}`)}</td>
-                <td>
+                </TableCell>
+                <TableCell>{t(`statusText.${row.status}`)}</TableCell>
+                <TableCell>
                   {row.outcome === 'valid'
                     ? '—'
                     : t(`outcomeText.${row.outcome}`)}
-                </td>
+                </TableCell>
                 {canEdit && (
-                  <td>
+                  <TableCell>
                     {row.source === 'manual' && (
                       <Button
                         variant="secondary"
@@ -199,12 +226,12 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
                         {t('edit')}
                       </Button>
                     )}
-                  </td>
+                  </TableCell>
                 )}
-              </tr>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
         {rows.length === 0 && (
           <p className="py-lg text-center text-muted-foreground">
             {t('empty')}

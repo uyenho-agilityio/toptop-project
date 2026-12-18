@@ -7,6 +7,7 @@ export * from './IconButton';
 export * from './Input';
 export * from './Select';
 export * from './Switch';
+export * from './Table';
 export * from './Textarea';
 export * from './LoadingIndicator';
 export * from './Text';

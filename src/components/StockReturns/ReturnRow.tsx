@@ -3,7 +3,14 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Button, Select, Text, Textarea } from '@/components/commons';
+import {
+  Button,
+  Select,
+  TableCell,
+  TableRow,
+  Text,
+  Textarea,
+} from '@/components/commons';
 import { RETURN_DAMAGE_REASONS } from '@/constants';
 import type { ResolveReturnInput } from '@/schemas';
 import { resolveStockReturn } from '@/services';
@@ -99,23 +106,23 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
   const needsNote = reasonCode === 'other';
 
   return (
-    <tr className="flex flex-col gap-sm border-border border-b py-md md:table-row md:py-0">
-      <td className="block px-md py-sm md:table-cell md:px-lg md:py-md">
+    <TableRow className="flex flex-col gap-sm border-border border-b py-md md:table-row md:py-0">
+      <TableCell className="block px-md py-sm md:table-cell md:px-lg md:py-md">
         <Text>{row.skuCode}</Text>
-      </td>
-      <td className="block px-md py-sm md:table-cell md:py-md">
+      </TableCell>
+      <TableCell className="block px-md py-sm md:table-cell md:py-md">
         <Text>{row.platformOrderId}</Text>
-      </td>
-      <td className="block px-md py-sm tabular-nums md:table-cell md:py-md">
+      </TableCell>
+      <TableCell className="block px-md py-sm tabular-nums md:table-cell md:py-md">
         <Text>{row.quantity}</Text>
-      </td>
-      <td className="block px-md py-sm md:table-cell md:py-md">
+      </TableCell>
+      <TableCell className="block px-md py-sm md:table-cell md:py-md">
         <Text>{new Date(row.createdAt).toLocaleDateString()}</Text>
         {row.isLongWait && <Text variant="muted">{t('longWait')}</Text>}
-      </td>
+      </TableCell>
 
       {canEdit && (
-        <td className="block px-md py-sm md:table-cell md:px-lg md:py-md">
+        <TableCell className="block px-md py-sm md:table-cell md:px-lg md:py-md">
           <div className="flex flex-col gap-sm">
             {row.isSerial && (
               <div className="flex flex-col gap-xs">
@@ -209,8 +216,8 @@ export const ReturnRow = ({ row, canEdit }: ReturnRowProps) => {
 
             {hasError && <Text variant="error">{t('loadError')}</Text>}
           </div>
-        </td>
+        </TableCell>
       )}
-    </tr>
+    </TableRow>
   );
 };
