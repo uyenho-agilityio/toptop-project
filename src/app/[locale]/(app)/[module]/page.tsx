@@ -62,6 +62,7 @@ import {
   loadStockReport,
   loadWaitingReturns,
   loadOverviewForUser,
+  loadVariableCostsForUser,
   loadSupplierPage,
   permittedModulesFor,
   requireAccess,
@@ -74,6 +75,7 @@ import {
   getModuleRedirect,
   getPeriodRange,
   parsePeriodMode,
+  sumVariableCosts,
   resolveShopFilter,
   vietnamToday,
 } from '@/utils';
@@ -171,6 +173,18 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
     shopIds,
   });
   // The products-to-reorder count (T-71) is read only with Inventory access; it shows no money.
+  // The platform fees and shipping (T-26) are money: read only for a person with Finance access.
+  const isFinanceOpen = modules.includes('finance');
+  const platformCosts = isFinanceOpen
+    ? await loadVariableCostsForUser(userId, {
+        current: range.current,
+        previous: range.previous,
+        shopIds,
+      })
+    : null;
+  const platformCostTotal = platformCosts
+    ? sumVariableCosts(platformCosts)
+    : null;
   const isReorderOpen = modules.includes('inventory');
   const reorderCount = isReorderOpen
     ? (
@@ -208,6 +222,26 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
           />
         );
       })}
+      <MetricCard
+        label={t('platformCosts')}
+        icon={Wallet}
+        value={
+          platformCostTotal && typeof platformCostTotal.value === 'number'
+            ? platformCostTotal.value
+            : null
+        }
+        missingReason={
+          !isFinanceOpen
+            ? 'noAccess'
+            : platformCostTotal && typeof platformCostTotal.value !== 'number'
+              ? platformCostTotal.reason
+              : 'notSynced'
+        }
+        format={(value: number) => formatMoneyCompact(value, locale)}
+        explanation={t('platformCostsHint')}
+        href="/finance/cost-settings"
+        isOpen={isFinanceOpen}
+      />
       <MetricCard
         label={t('reorder')}
         icon={Boxes}

@@ -47,6 +47,8 @@
     "points": "{value} %"
   },
   "Overview": {
+    "platformCosts": "Phí sàn và vận chuyển",
+    "platformCostsHint": "Phí, vận chuyển, đóng gói, hoa hồng affiliate và thuế giữ lại. Ước tính cho đến khi đơn được quyết toán; chưa gồm giá vốn.",
     "orders": "Đơn hàng",
     "ordersHint": "Mọi đơn trong kỳ, kể cả đơn hủy và đơn hoàn.",
     "revenue": "Doanh thu",
