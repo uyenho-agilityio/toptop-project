@@ -61,15 +61,14 @@ describe('MetricCard', () => {
     const user = userEvent.setup();
     card({ details: 'Platform fee = total fee minus the withheld taxes.' });
 
-    expect(
-      screen.queryByText('Platform fee = total fee minus the withheld taxes.'),
-    ).not.toBeInTheDocument();
+    const panel = screen.getByText(
+      'Platform fee = total fee minus the withheld taxes.',
+    );
+    expect(panel).not.toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'About Net revenue' }));
 
-    expect(
-      screen.getByText('Platform fee = total fee minus the withheld taxes.'),
-    ).toBeInTheDocument();
+    expect(panel).toBeVisible();
   });
 
   it('should show no About button when the card has no details', () => {

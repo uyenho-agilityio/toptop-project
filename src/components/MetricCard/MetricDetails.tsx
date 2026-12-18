@@ -1,39 +1,31 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { useCallback, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 type MetricDetailsProps = {
   /** The figure's label, named for screen readers. */
   label: string;
-  /** How the figure is built, shown behind the "i" button. */
+  /** How the figure is built, shown in a panel under the "i" button. */
   children: ReactNode;
 };
 
-// The "i" button of a MetricCard and the panel it opens with how the figure is built (spec
-// m4 intent: each computed figure explains itself). A client leaf, so the card stays a
-// server-safe component.
+// The "i" button at the top right of a MetricCard and the panel it opens with how the figure
+// is built (spec m4 intent: each computed figure explains itself). A native details element,
+// so the card needs no client code and stays server-safe.
 export const MetricDetails = ({ label, children }: MetricDetailsProps) => {
   const t = useTranslations('MetricCard');
-  const [isOpen, setIsOpen] = useState(false);
-  const handleToggle = useCallback(() => setIsOpen(current => !current), []);
 
   return (
-    <>
-      <button
-        type="button"
+    <details className="relative">
+      <summary
+        role="button"
         aria-label={t('about', { name: label })}
-        aria-expanded={isOpen}
-        onClick={handleToggle}
-        className="border-border text-muted-foreground size-control-sm shrink-0 rounded-full border text-xs"
+        className="border-border text-muted-foreground size-control-sm inline-flex shrink-0 cursor-pointer list-none items-center justify-center rounded-full border text-xs"
       >
         i
-      </button>
-      {isOpen && (
-        <div className="text-muted-foreground border-border flex flex-col gap-xs border-t pt-md text-xs">
-          {children}
-        </div>
-      )}
-    </>
+      </summary>
+      <div className="bg-surface border-border text-muted-foreground absolute top-full right-0 z-10 mt-sm flex w-72 flex-col gap-xs rounded-md border p-md text-xs font-normal shadow-md">
+        {children}
+      </div>
+    </details>
   );
 };

@@ -106,14 +106,17 @@ export const MetricCard = <T extends number | string>({
         <span className="text-muted-foreground text-sm font-medium">
           {label}
         </span>
-        {Icon && (
-          <span
-            aria-hidden
-            className="bg-primary-soft text-primary-text flex size-control-sm shrink-0 items-center justify-center rounded-md"
-          >
-            <Icon className="size-icon-sm" />
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-sm">
+          {details && <MetricDetails label={label}>{details}</MetricDetails>}
+          {Icon && (
+            <span
+              aria-hidden
+              className="bg-primary-soft text-primary-text flex size-control-sm shrink-0 items-center justify-center rounded-md"
+            >
+              <Icon className="size-icon-sm" />
+            </span>
+          )}
+        </div>
       </div>
       <div className="flex min-h-20 flex-col gap-sm">
         <DataValue
@@ -157,7 +160,6 @@ export const MetricCard = <T extends number | string>({
       <span className="text-muted-foreground border-border mt-auto border-t pt-md text-xs">
         {explanation}
       </span>
-      {details && <MetricDetails label={label}>{details}</MetricDetails>}
     </>
   );
 
