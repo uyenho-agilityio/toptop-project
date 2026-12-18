@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ChangeEvent } from 'react';
-import { Button, Text } from '@/components/commons';
+import { Button, Input, Text } from '@/components/commons';
 import { DEFAULT_WARN_DAYS } from '@/constants';
 import { getExpirySetting, setExpirySetting } from '@/services';
 
@@ -50,7 +50,7 @@ export const ExpirySettingForm = ({ canChange }: ExpirySettingFormProps) => {
     <div className="flex flex-wrap items-end gap-sm">
       <label className="flex items-center gap-sm text-sm">
         <span className="text-primary">{t('label')}</span>
-        <input
+        <Input
           type="number"
           min={1}
           max={365}
@@ -60,7 +60,7 @@ export const ExpirySettingForm = ({ canChange }: ExpirySettingFormProps) => {
           onChange={(event: ChangeEvent<HTMLInputElement>) =>
             setWarnDays(Number(event.target.value))
           }
-          className="w-24 rounded-md border border-border bg-background px-sm py-xs"
+          className="w-24"
         />
       </label>
       {canChange && (
