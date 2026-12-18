@@ -1,5 +1,14 @@
 import { useTranslations } from 'next-intl';
-import { Card, Text } from '@/components/commons';
+import {
+  Card,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import { useFormat } from '@/hooks';
 import type { PriceHistoryRow } from '@/types';
 
@@ -17,43 +26,47 @@ export const PriceHistoryTable = ({ rows }: PriceHistoryTableProps) => {
 
   return (
     <Card className="overflow-hidden p-0">
-      <table className="w-full text-sm">
-        <thead className="bg-background text-muted-foreground text-left text-xs">
-          <tr className="border-border border-b">
-            <th scope="col" className="px-lg py-md font-medium">
+      <Table className="w-full text-sm">
+        <TableHead className="bg-background text-muted-foreground text-left text-xs">
+          <TableRow className="border-border border-b">
+            <TableHeaderCell scope="col" className="px-lg py-md font-medium">
               {t('columns.lastOrder')}
-            </th>
-            <th scope="col" className="px-md py-md font-medium">
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" className="px-md py-md font-medium">
               {t('columns.record')}
-            </th>
-            <th scope="col" className="px-md py-md font-medium">
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" className="px-md py-md font-medium">
               {t('columns.supplier')}
-            </th>
-            <th scope="col" className="px-md py-md font-medium">
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" className="px-md py-md font-medium">
               {t('columns.unitPrice')}
-            </th>
-            <th scope="col" className="px-md py-md font-medium">
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" className="px-md py-md font-medium">
               {t('columns.unit')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHeaderCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {rows.map(row => (
-            <tr
+            <TableRow
               key={`${row.recordNumber}-${row.orderDate}`}
               className="border-border align-top border-b last:border-b-0"
             >
-              <td className="px-lg py-md">{formatDate(row.orderDate)}</td>
-              <td className="px-md py-md">{row.recordNumber}</td>
-              <td className="px-md py-md">{row.supplierName}</td>
-              <td className="px-md py-md tabular-nums">
+              <TableCell className="px-lg py-md">
+                {formatDate(row.orderDate)}
+              </TableCell>
+              <TableCell className="px-md py-md">{row.recordNumber}</TableCell>
+              <TableCell className="px-md py-md">{row.supplierName}</TableCell>
+              <TableCell className="px-md py-md tabular-nums">
                 {formatMoney(row.unitPrice)}
-              </td>
-              <td className="px-md py-md">{row.purchaseUnitName ?? '—'}</td>
-            </tr>
+              </TableCell>
+              <TableCell className="px-md py-md">
+                {row.purchaseUnitName ?? '—'}
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </Card>
   );
 };

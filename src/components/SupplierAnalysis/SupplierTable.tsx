@@ -1,5 +1,14 @@
 import { useTranslations } from 'next-intl';
-import { Card, Text } from '@/components/commons';
+import {
+  Card,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import { useFormat } from '@/hooks';
 import type { SupplierValueRow } from '@/types';
 
@@ -17,43 +26,45 @@ export const SupplierTable = ({ rows }: SupplierTableProps) => {
 
   return (
     <Card className="overflow-hidden p-0">
-      <table className="w-full text-sm">
-        <thead className="bg-background text-muted-foreground text-left text-xs">
-          <tr className="border-border border-b">
-            <th scope="col" className="px-lg py-md font-medium">
+      <Table className="w-full text-sm">
+        <TableHead className="bg-background text-muted-foreground text-left text-xs">
+          <TableRow className="border-border border-b">
+            <TableHeaderCell scope="col" className="px-lg py-md font-medium">
               {t('columns.supplier')}
-            </th>
-            <th scope="col" className="px-md py-md font-medium">
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" className="px-md py-md font-medium">
               {t('columns.value')}
-            </th>
-            <th scope="col" className="px-md py-md font-medium">
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" className="px-md py-md font-medium">
               {t('columns.owed')}
-            </th>
-            <th scope="col" className="px-md py-md font-medium">
+            </TableHeaderCell>
+            <TableHeaderCell scope="col" className="px-md py-md font-medium">
               {t('columns.lastOrder')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHeaderCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {rows.map(row => (
-            <tr
+            <TableRow
               key={row.supplierId}
               className="border-border align-top border-b last:border-b-0"
             >
-              <td className="px-lg py-md font-medium">{row.supplierName}</td>
-              <td className="px-md py-md tabular-nums">
+              <TableCell className="px-lg py-md font-medium">
+                {row.supplierName}
+              </TableCell>
+              <TableCell className="px-md py-md tabular-nums">
                 {formatMoney(row.value)}
-              </td>
-              <td className="px-md py-md tabular-nums">
+              </TableCell>
+              <TableCell className="px-md py-md tabular-nums">
                 {formatMoney(row.owed)}
-              </td>
-              <td className="px-md py-md">
+              </TableCell>
+              <TableCell className="px-md py-md">
                 {row.lastOrderDate ? formatDate(row.lastOrderDate) : '—'}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </Card>
   );
 };

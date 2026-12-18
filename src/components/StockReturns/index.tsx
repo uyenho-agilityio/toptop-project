@@ -1,5 +1,14 @@
 import { useTranslations } from 'next-intl';
-import { Card, Heading, Text } from '@/components/commons';
+import {
+  Card,
+  Heading,
+  Table,
+  TableBody,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import { InventoryPagination } from '@/components/InventoryPagination';
 import type { InventoryPaging, WaitingReturn } from '@/types';
 import { ReturnRow } from './ReturnRow';
@@ -26,34 +35,49 @@ export const StockReturns = ({ rows, paging, canEdit }: StockReturnsProps) => {
         </Card>
       ) : (
         <Card className="overflow-hidden p-0">
-          <table className="w-full text-sm">
-            <thead className="hidden bg-background text-left text-xs text-muted-foreground md:table-header-group">
-              <tr className="border-border border-b">
-                <th scope="col" className="px-lg py-md font-medium">
+          <Table className="w-full text-sm">
+            <TableHead className="hidden bg-background text-left text-xs text-muted-foreground md:table-header-group">
+              <TableRow className="border-border border-b">
+                <TableHeaderCell
+                  scope="col"
+                  className="px-lg py-md font-medium"
+                >
                   {t('item')}
-                </th>
-                <th scope="col" className="px-md py-md font-medium">
+                </TableHeaderCell>
+                <TableHeaderCell
+                  scope="col"
+                  className="px-md py-md font-medium"
+                >
                   {t('order')}
-                </th>
-                <th scope="col" className="px-md py-md font-medium">
+                </TableHeaderCell>
+                <TableHeaderCell
+                  scope="col"
+                  className="px-md py-md font-medium"
+                >
                   {t('units')}
-                </th>
-                <th scope="col" className="px-md py-md font-medium">
+                </TableHeaderCell>
+                <TableHeaderCell
+                  scope="col"
+                  className="px-md py-md font-medium"
+                >
                   {t('waiting')}
-                </th>
+                </TableHeaderCell>
                 {canEdit && (
-                  <th scope="col" className="px-lg py-md font-medium">
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('actions')}
-                  </th>
+                  </TableHeaderCell>
                 )}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {rows.map(row => (
                 <ReturnRow key={row.id} row={row} canEdit={canEdit} />
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </Card>
       )}
       {rows.length > 0 && <InventoryPagination paging={paging} />}

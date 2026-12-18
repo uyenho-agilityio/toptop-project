@@ -1,6 +1,17 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { Button, Input, Select, Text } from '@/components/commons';
+import {
+  Button,
+  Input,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import {
   MANUAL_ORDER_OUTCOMES,
   ORDER_STATUSES,
@@ -221,11 +232,11 @@ const RowTable = ({
   return (
     <div className="flex flex-col gap-sm">
       <div className="border-border overflow-x-auto rounded-lg border">
-        <table aria-label={label} className="w-max min-w-full text-sm">
-          <thead>
-            <tr className="border-border border-b text-left">
+        <Table aria-label={label} className="w-max min-w-full text-sm">
+          <TableHead>
+            <TableRow className="border-border border-b text-left">
               {specs.map(spec => (
-                <th
+                <TableHeaderCell
                   key={spec.name}
                   scope="col"
                   className="px-sm py-sm align-top font-medium"
@@ -238,21 +249,21 @@ const RowTable = ({
                       {hintFor(spec)}
                     </span>
                   )}
-                </th>
+                </TableHeaderCell>
               ))}
-              <th scope="col" className="px-sm py-sm" />
-            </tr>
-          </thead>
-          <tbody>
+              <TableHeaderCell scope="col" className="px-sm py-sm" />
+            </TableRow>
+          </TableHead>
+          <TableBody>
             {rows.map((row, index) => (
-              <tr
+              <TableRow
                 key={index}
                 className="border-border border-b last:border-b-0"
               >
                 {specs.map(spec => {
                   const key = `${keyPrefix}.${index}.${spec.name}`;
                   return (
-                    <td key={spec.name} className="p-sm align-top">
+                    <TableCell key={spec.name} className="p-sm align-top">
                       <CellInput
                         label={t(spec.label)}
                         fieldKey={key}
@@ -264,10 +275,10 @@ const RowTable = ({
                         }
                         onBlur={onBlur}
                       />
-                    </td>
+                    </TableCell>
                   );
                 })}
-                <td className="p-sm align-top">
+                <TableCell className="p-sm align-top">
                   <Button
                     variant="secondary"
                     fill="ghost"
@@ -278,11 +289,11 @@ const RowTable = ({
                   >
                     {t('removeRowButton')}
                   </Button>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       <div>
         <Button variant="primary" fill="outline" size="sm" onClick={onAddRow}>

@@ -6,6 +6,14 @@ import { DEFAULT_WARN_DAYS } from '@/constants';
 import { getExpirySetting, listLots } from '@/services';
 import type { StockLotView } from '@/types';
 import { appDate, expiryStatus, type ExpiryStatus } from '@/utils';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/commons';
 
 type ExpiryLotsProps = {
   skuId: string;
@@ -52,40 +60,54 @@ export const ExpiryLots = ({ skuId, today = appDate() }: ExpiryLotsProps) => {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr>
-            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+      <Table className="w-full text-left text-sm">
+        <TableHead>
+          <TableRow>
+            <TableHeaderCell
+              scope="col"
+              className="px-sm py-xs whitespace-nowrap"
+            >
               {t('lotCode')}
-            </th>
-            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+            </TableHeaderCell>
+            <TableHeaderCell
+              scope="col"
+              className="px-sm py-xs whitespace-nowrap"
+            >
               {t('expiresOn')}
-            </th>
-            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+            </TableHeaderCell>
+            <TableHeaderCell
+              scope="col"
+              className="px-sm py-xs whitespace-nowrap"
+            >
               {t('quantity')}
-            </th>
-            <th scope="col" className="px-sm py-xs whitespace-nowrap">
+            </TableHeaderCell>
+            <TableHeaderCell
+              scope="col"
+              className="px-sm py-xs whitespace-nowrap"
+            >
               {t('status.label')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHeaderCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {lots.map(lot => (
-            <tr key={lot.id}>
-              <td className="px-sm py-xs whitespace-nowrap">{lot.lotCode}</td>
-              <td className="px-sm py-xs whitespace-nowrap tabular-nums">
+            <TableRow key={lot.id}>
+              <TableCell className="px-sm py-xs whitespace-nowrap">
+                {lot.lotCode}
+              </TableCell>
+              <TableCell className="px-sm py-xs whitespace-nowrap tabular-nums">
                 {lot.expiresOn}
-              </td>
-              <td className="px-sm py-xs whitespace-nowrap tabular-nums">
+              </TableCell>
+              <TableCell className="px-sm py-xs whitespace-nowrap tabular-nums">
                 {lot.quantity}
-              </td>
-              <td className="px-sm py-xs whitespace-nowrap">
+              </TableCell>
+              <TableCell className="px-sm py-xs whitespace-nowrap">
                 {statusLabel(expiryStatus(lot.expiresOn, today, warnDays))}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 };

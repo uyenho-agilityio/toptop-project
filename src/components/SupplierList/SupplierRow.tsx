@@ -3,6 +3,7 @@
 import type { SupplierView } from '@/types';
 import { SupplierActions } from './SupplierActions';
 import { DaysValue, OptionalText, SupplierStatusBadge } from './SupplierValues';
+import { TableCell, TableRow } from '@/components/commons';
 
 type SupplierRowProps = {
   supplier: SupplierView;
@@ -18,34 +19,34 @@ export const SupplierRow = ({
   onEdit,
   onToggle,
 }: SupplierRowProps) => (
-  <tr className="border-border align-top border-b last:border-b-0">
-    <td className="px-lg py-md font-medium">{supplier.name}</td>
-    <td className="px-md py-md">
+  <TableRow className="border-border align-top border-b last:border-b-0">
+    <TableCell className="px-lg py-md font-medium">{supplier.name}</TableCell>
+    <TableCell className="px-md py-md">
       <OptionalText value={supplier.contactPerson} />
-    </td>
-    <td className="px-md py-md tabular-nums">
+    </TableCell>
+    <TableCell className="px-md py-md tabular-nums">
       <OptionalText value={supplier.phone} />
-    </td>
-    <td className="px-md py-md">
+    </TableCell>
+    <TableCell className="px-md py-md">
       <OptionalText value={supplier.email} />
-    </td>
-    <td className="px-md py-md">
+    </TableCell>
+    <TableCell className="px-md py-md">
       <DaysValue days={supplier.leadTimeDays} />
-    </td>
-    <td className="px-md py-md">
+    </TableCell>
+    <TableCell className="px-md py-md">
       <DaysValue days={supplier.creditDays} />
-    </td>
-    <td className="px-md py-md">
+    </TableCell>
+    <TableCell className="px-md py-md">
       <SupplierStatusBadge supplier={supplier} />
-    </td>
+    </TableCell>
     {canEdit && (
-      <td className="px-lg py-md">
+      <TableCell className="px-lg py-md">
         <SupplierActions
           supplier={supplier}
           onEdit={onEdit}
           onToggle={onToggle}
         />
-      </td>
+      </TableCell>
     )}
-  </tr>
+  </TableRow>
 );

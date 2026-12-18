@@ -1,5 +1,15 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { Card, Heading, Text } from '@/components/commons';
+import {
+  Card,
+  Heading,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import { InventoryPagination } from '@/components/InventoryPagination';
 import { APP_TIME_ZONE } from '@/constants';
 import type { ImportBatchView, ImportHistoryPage } from '@/types';
@@ -37,64 +47,82 @@ export const ImportHistory = ({ page, className }: ImportHistoryProps) => {
       ) : (
         <>
           <Card className="hidden overflow-hidden p-0 md:block">
-            <table className="w-full text-sm">
-              <thead className="bg-background text-muted-foreground text-left text-xs">
-                <tr className="border-border border-b">
-                  <th scope="col" className="px-lg py-md font-medium">
+            <Table className="w-full text-sm">
+              <TableHead className="bg-background text-muted-foreground text-left text-xs">
+                <TableRow className="border-border border-b">
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.when')}
-                  </th>
-                  <th scope="col" className="px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.kind')}
-                  </th>
-                  <th scope="col" className="px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.shop')}
-                  </th>
-                  <th scope="col" className="px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.file')}
-                  </th>
-                  <th scope="col" className="px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.rows')}
-                  </th>
-                  <th scope="col" className="px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.importedBy')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {page.batches.map(batch => (
-                  <tr
+                  <TableRow
                     key={batch.id}
                     className="border-border align-top border-b last:border-b-0"
                   >
-                    <td className="text-muted-foreground px-lg py-md whitespace-nowrap tabular-nums">
+                    <TableCell className="text-muted-foreground px-lg py-md whitespace-nowrap tabular-nums">
                       {formatWhen(batch.createdAt, locale)}
-                    </td>
-                    <td className="px-lg py-md">
+                    </TableCell>
+                    <TableCell className="px-lg py-md">
                       {t(`kinds.${batch.fileKind}`)}
-                    </td>
-                    <td className="px-lg py-md">
+                    </TableCell>
+                    <TableCell className="px-lg py-md">
                       <span className="block truncate" title={batch.shopName}>
                         {batch.shopName}
                       </span>
-                    </td>
-                    <td className="px-lg py-md">
+                    </TableCell>
+                    <TableCell className="px-lg py-md">
                       <span
                         className="block max-w-xs truncate font-medium"
                         title={batch.fileName}
                       >
                         {batch.fileName}
                       </span>
-                    </td>
-                    <td className="px-lg py-md tabular-nums">
+                    </TableCell>
+                    <TableCell className="px-lg py-md tabular-nums">
                       <CountsText batch={batch} t={t} />
-                    </td>
-                    <td className="px-lg py-md">
+                    </TableCell>
+                    <TableCell className="px-lg py-md">
                       <ImporterName batch={batch} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </Card>
 
           <ul className="flex flex-col gap-md md:hidden">

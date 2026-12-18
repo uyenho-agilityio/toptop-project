@@ -9,6 +9,12 @@ import {
   Heading,
   Input,
   Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
   Text,
 } from '@/components/commons';
 import {
@@ -111,51 +117,66 @@ export const ChangeLog = ({ page, filter, className }: ChangeLogProps) => {
       ) : (
         <>
           <Card className="hidden overflow-hidden p-0 md:block">
-            <table className="w-full table-fixed text-sm">
-              <thead className="bg-background text-muted-foreground text-left text-xs">
-                <tr className="border-border border-b">
-                  <th scope="col" className="w-44 px-lg py-md font-medium">
+            <Table className="w-full table-fixed text-sm">
+              <TableHead className="bg-background text-muted-foreground text-left text-xs">
+                <TableRow className="border-border border-b">
+                  <TableHeaderCell
+                    scope="col"
+                    className="w-44 px-lg py-md font-medium"
+                  >
                     {t('when')}
-                  </th>
-                  <th scope="col" className="w-56 px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="w-56 px-lg py-md font-medium"
+                  >
                     {t('who')}
-                  </th>
-                  <th scope="col" className="w-44 px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="w-44 px-md py-md font-medium"
+                  >
                     {t('action')}
-                  </th>
-                  <th scope="col" className="px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('record')}
-                  </th>
-                  <th scope="col" className="w-72 px-lg py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="w-72 px-lg py-md font-medium"
+                  >
                     {t('notes')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+                  </TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {page.entries.map(entry => (
-                  <tr
+                  <TableRow
                     key={entry.id}
                     className="border-border align-top border-b last:border-b-0"
                   >
-                    <td className="text-muted-foreground px-lg py-md whitespace-nowrap tabular-nums">
+                    <TableCell className="text-muted-foreground px-lg py-md whitespace-nowrap tabular-nums">
                       {formatWhen(entry.createdAt, locale)}
-                    </td>
-                    <td className="px-lg py-md">
+                    </TableCell>
+                    <TableCell className="px-lg py-md">
                       <ActorName entry={entry} />
-                    </td>
-                    <td className="px-md py-md">
+                    </TableCell>
+                    <TableCell className="px-md py-md">
                       <ActionBadge entry={entry} t={t} />
-                    </td>
-                    <td className="px-lg py-md">
+                    </TableCell>
+                    <TableCell className="px-lg py-md">
                       <RecordName entry={entry} t={t} />
-                    </td>
-                    <td className="px-lg py-md">
+                    </TableCell>
+                    <TableCell className="px-lg py-md">
                       <Notes entry={entry} t={t} locale={locale} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </Card>
 
           <ul className="flex flex-col gap-md md:hidden">

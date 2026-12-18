@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button, Text } from '@/components/commons';
+import { Button, TableCell, TableRow, Text } from '@/components/commons';
 import { cn } from '@/utils';
 import type { InventoryItemView } from '@/types';
 import { ItemActions } from './ItemActions';
@@ -43,13 +43,13 @@ export const InventoryRow = ({
 }: InventoryRowProps) => {
   const t = useTranslations('Inventory');
   return (
-    <tr
+    <TableRow
       className={cn(
         'border-border align-top border-b last:border-b-0',
         item.hasExpiringLot && 'bg-error-soft text-error',
       )}
     >
-      <td className="px-lg py-md font-medium">
+      <TableCell className="px-lg py-md font-medium">
         {item.name}
         {item.trackingMode === 'lot' && (
           <Button
@@ -61,45 +61,45 @@ export const InventoryRow = ({
             {t('viewLots')}
           </Button>
         )}
-      </td>
-      <td className="px-md py-md whitespace-nowrap">
+      </TableCell>
+      <TableCell className="px-md py-md whitespace-nowrap">
         <ItemVariant item={item} />
-      </td>
-      <td className="px-md py-md tabular-nums whitespace-nowrap">
+      </TableCell>
+      <TableCell className="px-md py-md tabular-nums whitespace-nowrap">
         <Text as="span" size="sm">
           {item.code}
         </Text>
-      </td>
+      </TableCell>
       {showCategory && (
-        <td className="px-md py-md whitespace-nowrap">
+        <TableCell className="px-md py-md whitespace-nowrap">
           <ItemCategory item={item} />
-        </td>
+        </TableCell>
       )}
-      <td className="px-md py-md whitespace-nowrap">
+      <TableCell className="px-md py-md whitespace-nowrap">
         <ItemPrice item={item} />
-      </td>
-      <td className="px-md py-md whitespace-nowrap">
+      </TableCell>
+      <TableCell className="px-md py-md whitespace-nowrap">
         <NotAvailable />
-      </td>
-      <td className="px-md py-md whitespace-nowrap">
+      </TableCell>
+      <TableCell className="px-md py-md whitespace-nowrap">
         <ItemStock
           item={item}
           canEnter={canEdit}
           onEnter={onEnterStock}
           onAdjust={onAdjustStock}
         />
-      </td>
-      <td className="px-md py-md whitespace-nowrap">
+      </TableCell>
+      <TableCell className="px-md py-md whitespace-nowrap">
         <ItemReorderLevel item={item} />
-      </td>
-      <td className="px-md py-md whitespace-nowrap">
+      </TableCell>
+      <TableCell className="px-md py-md whitespace-nowrap">
         <ItemStatus item={item} />
-      </td>
+      </TableCell>
       {canEdit && (
-        <td className="px-lg py-md whitespace-nowrap">
+        <TableCell className="px-lg py-md whitespace-nowrap">
           <ItemActions item={item} onEdit={onEdit} onToggle={onToggle} />
-        </td>
+        </TableCell>
       )}
-    </tr>
+    </TableRow>
   );
 };

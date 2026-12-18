@@ -7,6 +7,14 @@ import {
   type ProvinceSummaryRow,
 } from '@/utils';
 import type { Locale } from '@/types';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '@/components/commons';
 
 type ProvinceTableProps = {
   rows: ProvinceSummaryRow[];
@@ -45,41 +53,55 @@ export const ProvinceTable = ({ rows, payment }: ProvinceTableProps) => {
   const locale = useLocale() as Locale;
 
   return (
-    <table className="w-full whitespace-nowrap text-sm [&_td]:px-md [&_td]:py-sm [&_th]:px-md [&_th]:py-sm [&_th]:text-center">
-      <thead>
-        <tr className="text-left text-muted-foreground">
-          <th scope="col">{t('columns.rank')}</th>
-          <th scope="col">{t('columns.province')}</th>
-          <th scope="col">{t('columns.orders')}</th>
-          <th scope="col">{t('columns.failedRate')}</th>
+    <Table className="w-full whitespace-nowrap text-sm [&_td]:px-md [&_td]:py-sm [&_th]:px-md [&_th]:py-sm [&_th]:text-center">
+      <TableHead>
+        <TableRow className="text-left text-muted-foreground">
+          <TableHeaderCell scope="col">{t('columns.rank')}</TableHeaderCell>
+          <TableHeaderCell scope="col">{t('columns.province')}</TableHeaderCell>
+          <TableHeaderCell scope="col">{t('columns.orders')}</TableHeaderCell>
+          <TableHeaderCell scope="col">
+            {t('columns.failedRate')}
+          </TableHeaderCell>
           {payment === 'all' && (
             <>
-              <th scope="col">{t('columns.codRate')}</th>
-              <th scope="col">{t('columns.prepaidRate')}</th>
+              <TableHeaderCell scope="col">
+                {t('columns.codRate')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
+                {t('columns.prepaidRate')}
+              </TableHeaderCell>
             </>
           )}
-          <th scope="col">{t('columns.returnRate')}</th>
-          <th scope="col">{t('columns.returnCost')}</th>
-        </tr>
-      </thead>
-      <tbody>
+          <TableHeaderCell scope="col">
+            {t('columns.returnRate')}
+          </TableHeaderCell>
+          <TableHeaderCell scope="col">
+            {t('columns.returnCost')}
+          </TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
         {rows.map(row => (
-          <tr
+          <TableRow
             key={row.province ?? 'unknown'}
             className={cn(
               'border-t border-border',
               isTop(row) ? 'font-semibold' : 'text-muted-foreground',
             )}
           >
-            <td className="text-center">{row.rank ?? '—'}</td>
-            <td>{row.isUnknown ? t('unknownProvince') : row.province}</td>
-            <td className="text-center">{formatNumber(row.orders, locale)}</td>
-            <td className="text-center">
+            <TableCell className="text-center">{row.rank ?? '—'}</TableCell>
+            <TableCell>
+              {row.isUnknown ? t('unknownProvince') : row.province}
+            </TableCell>
+            <TableCell className="text-center">
+              {formatNumber(row.orders, locale)}
+            </TableCell>
+            <TableCell className="text-center">
               {percentOf(row.failedDeliveryRate, locale, t('notAvailable'))}
-            </td>
+            </TableCell>
             {payment === 'all' && (
               <>
-                <td className="text-center">
+                <TableCell className="text-center">
                   {rateWithCount(
                     row.failedDeliveryRateCod,
                     row.failedDeliveryCountCod,
@@ -87,8 +109,8 @@ export const ProvinceTable = ({ rows, payment }: ProvinceTableProps) => {
                     locale,
                     '—',
                   )}
-                </td>
-                <td className="text-center">
+                </TableCell>
+                <TableCell className="text-center">
                   {rateWithCount(
                     row.failedDeliveryRatePrepaid,
                     row.failedDeliveryCountPrepaid,
@@ -96,10 +118,10 @@ export const ProvinceTable = ({ rows, payment }: ProvinceTableProps) => {
                     locale,
                     '—',
                   )}
-                </td>
+                </TableCell>
               </>
             )}
-            <td className="text-center">
+            <TableCell className="text-center">
               {rateWithCount(
                 row.returnRate,
                 row.returnCount,
@@ -107,8 +129,8 @@ export const ProvinceTable = ({ rows, payment }: ProvinceTableProps) => {
                 locale,
                 t('notAvailable'),
               )}
-            </td>
-            <td className="text-center">
+            </TableCell>
+            <TableCell className="text-center">
               {row.returnCostOrders === 0
                 ? '—'
                 : row.returnCost === null
@@ -116,10 +138,10 @@ export const ProvinceTable = ({ rows, payment }: ProvinceTableProps) => {
                       count: formatNumber(row.returnCostMissingOrders, locale),
                     })
                   : formatMoney(row.returnCost, locale)}
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 };

@@ -3,7 +3,17 @@
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
-import { Button, Card, Heading, Text } from '@/components/commons';
+import {
+  Button,
+  Card,
+  Heading,
+  Table,
+  TableBody,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+  Text,
+} from '@/components/commons';
 import { SupplierDialog } from '@/components/SupplierDialog';
 import { updateSupplier } from '@/services';
 import type { SupplierListPage, SupplierView } from '@/types';
@@ -99,38 +109,62 @@ export const SupplierList = ({
       ) : (
         <>
           <Card className="hidden overflow-hidden p-0 md:block">
-            <table className="w-full text-sm">
-              <thead className="bg-background text-muted-foreground text-left text-xs">
-                <tr className="border-border border-b">
-                  <th scope="col" className="px-lg py-md font-medium">
+            <Table className="w-full text-sm">
+              <TableHead className="bg-background text-muted-foreground text-left text-xs">
+                <TableRow className="border-border border-b">
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.name')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium"
+                  >
                     {t('columns.contactPerson')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium"
+                  >
                     {t('columns.phone')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium"
+                  >
                     {t('columns.email')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium"
+                  >
                     {t('columns.leadTime')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium"
+                  >
                     {t('columns.creditDays')}
-                  </th>
-                  <th scope="col" className="px-md py-md font-medium">
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-md py-md font-medium"
+                  >
                     {t('columns.status')}
-                  </th>
+                  </TableHeaderCell>
                   {canEdit && (
-                    <th scope="col" className="px-lg py-md font-medium">
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-lg py-md font-medium"
+                    >
                       {t('columns.actions')}
-                    </th>
+                    </TableHeaderCell>
                   )}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {page.suppliers.map(supplier => (
                   <SupplierRow
                     key={supplier.id}
@@ -140,8 +174,8 @@ export const SupplierList = ({
                     onToggle={handleToggle}
                   />
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </Card>
 
           <ul className="flex flex-col gap-md md:hidden">
