@@ -19,6 +19,7 @@ export * from './serials';
 export * from './lots';
 export * from './payables';
 export * from './expiry-setting';
+export * from './cost-setting';
 export * from './order-detail';
 export * from './inventory-overview';
 export * from './supplier-analysis';
