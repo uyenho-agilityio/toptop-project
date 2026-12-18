@@ -160,4 +160,17 @@ describe('usePeriod', () => {
     expect(params.get('shop')).toBe('a');
     expect(params.get('from')).toBe('2026-10-15');
   });
+
+  it('should go back to the first page when the period changes', () => {
+    url.search = 'page=3&pageSize=50&shop=a';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setPeriod('monthly'));
+
+    const [href] = url.replace.mock.calls[0];
+    const params = new URLSearchParams(String(href).split('?')[1]);
+    expect(params.has('page')).toBe(false);
+    expect(params.get('pageSize')).toBe('50');
+    expect(params.get('shop')).toBe('a');
+  });
 });

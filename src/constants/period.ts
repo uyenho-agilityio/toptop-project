@@ -18,6 +18,10 @@ export const TO_PARAM = 'to';
 // card (T-48). A change of period clears them, so the list is not left on an old card.
 export const CARD_FILTER_PARAMS = ['status', 'cancelledBy'] as const;
 
+// The URL param of the current page of a list. A change of period goes back to the first page,
+// because the new period may have fewer pages.
+export const PAGE_PARAM = 'page';
+
 // Modules whose header shows the period filter (Q-PER-2).
 export const PERIOD_FILTER_MODULES = [
   'overview',
