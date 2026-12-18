@@ -243,6 +243,27 @@ describe('loadSalesOverview', () => {
     expect(summary.grossSales).toBe(50_000);
   });
 
+  it('should count only Business B for an Admin of Business B', async () => {
+    const summary = await loadSalesOverview(
+      testDb.db,
+      { businessId: 'biz-b', userId: 'user-b' },
+      range,
+      {},
+    );
+
+    expect(summary.totalOrders).toBe(1);
+    expect(summary.grossSales).toBe(777_000);
+  });
+
+  it('should return no orders when a Business A user filters by a Business B shop', async () => {
+    const summary = await loadSalesOverview(testDb.db, scopeSales, range, {
+      shop: SHOP_B,
+    });
+
+    expect(summary.totalOrders).toBe(0);
+    expect(summary.grossSales).toBe(0);
+  });
+
   it('should apply the shop filter', async () => {
     const summary = await loadSalesOverview(testDb.db, scopeSales, range, {
       shop: SHOP_TIKTOK,
