@@ -223,7 +223,10 @@ const StockEntryForm = ({
             : issue.path[0] === 'lotId'
               ? 'lotChoice'
               : (String(issue.path[0]) as keyof FieldErrors);
-        next[field] = t(`errors.${field}`);
+        next[field] =
+          field === 'unitCost' && unitCostText.trim() === ''
+            ? t('errors.unitCostRequired')
+            : t(`errors.${field}`);
       }
       setErrors(next);
       return;

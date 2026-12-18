@@ -932,7 +932,8 @@
       "lot": "Nhập lô và hạn sử dụng.",
       "lotManufacturedOn": "Ngày sản xuất không được sau hạn sử dụng.",
       "lotChoice": "Chọn lô.",
-      "unitCost": "Nhập giá nhập là số nguyên."
+      "unitCost": "Nhập giá nhập là số nguyên.",
+      "unitCostRequired": "Nhập giá nhập."
     },
     "unitCost": "Giá nhập (VND/đơn vị)",
     "lotCode": "Mã lô",

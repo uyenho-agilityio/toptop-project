@@ -142,6 +142,24 @@ describe('StockEntryDialog', () => {
       await screen.findByText('Only an Admin can change stock'),
     ).toBeInTheDocument();
   });
+
+  it('should ask for the unit cost when a receipt leaves it blank', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockPost(new Response(null, { status: 201 }));
+    renderDialog();
+
+    await user.click(screen.getByRole('combobox', { name: 'Movement' }));
+    await user.click(screen.getByRole('option', { name: 'Receipt' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '5');
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Supplier short delivery' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Enter the unit cost.')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
 
 // A receipt of a product tracked by lot (T-67, Q-TRK-2): the lot code is optional, the

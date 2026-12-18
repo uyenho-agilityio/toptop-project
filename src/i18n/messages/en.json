@@ -932,7 +932,8 @@
       "lot": "Enter the lot and its expiry date.",
       "lotManufacturedOn": "Manufacturing date must not be after the expiry date.",
       "lotChoice": "Choose the lot.",
-      "unitCost": "Enter the unit cost as a whole number."
+      "unitCost": "Enter the unit cost as a whole number.",
+      "unitCostRequired": "Enter the unit cost."
     },
     "unitCost": "Unit cost (VND per unit)",
     "lotCode": "Lot code",
