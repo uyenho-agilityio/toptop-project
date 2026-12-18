@@ -1126,6 +1126,23 @@
       "ok": "In date"
     }
   },
+  "CostSettings": {
+    "title": "Cost settings",
+    "modeTotal": "One total fee rate",
+    "modeSplit": "Split by fee type",
+    "totalRate": "Total fee rate (%)",
+    "platformFee": "Platform fee (%)",
+    "transactionFee": "Transaction fee (%)",
+    "transactionFixed": "Transaction fee per order (VND)",
+    "otherFee": "Other fees (%)",
+    "shipping": "Shipping per order (VND)",
+    "packaging": "Packaging per order (VND)",
+    "note": "Estimates until the order is settled: these rates are used. Actual figures come from the settlement file.",
+    "save": "Save",
+    "errors": {
+      "save": "Could not save the rates. Try again."
+    }
+  },
   "ExpirySetting": {
     "label": "Warn before expiry (days)",
     "save": "Save",

@@ -1126,6 +1126,23 @@
       "ok": "Còn hạn"
     }
   },
+  "CostSettings": {
+    "title": "Cài đặt chi phí",
+    "modeTotal": "Một tỷ lệ phí tổng",
+    "modeSplit": "Tách theo loại phí",
+    "totalRate": "Tỷ lệ phí tổng (%)",
+    "platformFee": "Phí nền tảng (%)",
+    "transactionFee": "Phí giao dịch (%)",
+    "transactionFixed": "Phí giao dịch mỗi đơn (VND)",
+    "otherFee": "Phí khác (%)",
+    "shipping": "Phí vận chuyển mỗi đơn (VND)",
+    "packaging": "Phí đóng gói mỗi đơn (VND)",
+    "note": "Ước tính cho đến khi đơn được quyết toán: dùng các tỷ lệ này. Số thực tế lấy từ file quyết toán.",
+    "save": "Lưu",
+    "errors": {
+      "save": "Không lưu được tỷ lệ. Thử lại."
+    }
+  },
   "ExpirySetting": {
     "label": "Cảnh báo trước hạn (ngày)",
     "save": "Lưu",
