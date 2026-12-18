@@ -328,8 +328,9 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     })) {
       if (value) periodParams.set(key, value);
     }
+    // The overview cards and the order table are stacked with a real gap, not touching.
     return (
-      <>
+      <div className="flex flex-col gap-6">
         <SalesOverview
           summary={summary}
           attention={attention}
@@ -342,7 +343,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           query={orderQuery}
           canEdit={canEdit}
         />
-      </>
+      </div>
     );
   }
 
