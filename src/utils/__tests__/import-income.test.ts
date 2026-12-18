@@ -124,6 +124,7 @@ describe('incomeLinesOf', () => {
       netAmount: 362130,
       grossAmount: 450000,
       platformFee: -87870,
+      transactionFee: null,
       shippingFee: null,
       withheldTax: null,
       raw: validValues(),
@@ -164,6 +165,21 @@ describe('incomeLinesOf', () => {
 
     expect(withShipping.shippingFee).toBe(-48000);
     expect(withoutShipping.shippingFee).toBeNull();
+  });
+
+  it('should take the transaction fee and the affiliate commission out of the total fee', () => {
+    const [line] = incomeLinesOf([
+      row(2, {
+        'Tổng phí': '-1000',
+        'Thuế GTGT do TikTok Shop khấu trừ': '-100',
+        'Thuế TNCN do TikTok Shop khấu trừ': '-10',
+        'Hoa hồng liên kết': '-200',
+        'Phí giao dịch': '-300',
+      }),
+    ]);
+
+    expect(line.transactionFee).toBe(-300);
+    expect(line.platformFee).toBe(-390);
   });
 
   it('should keep the blank fee as null, not 0', () => {

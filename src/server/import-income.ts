@@ -254,6 +254,7 @@ export const importTiktokIncome = (
         lineReference: null,
         grossAmount: line.grossAmount,
         platformFee: line.platformFee,
+        transactionFee: line.transactionFee,
         shippingFee: line.shippingFee,
         withheldTax: line.withheldTax,
         netAmount: line.netAmount,
