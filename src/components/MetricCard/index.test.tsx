@@ -86,11 +86,12 @@ describe('MetricCard', () => {
 
   it.each([
     ['percent', -0.034, 'down', 'bad', '▼ 3.4%', 'en'],
-    ['percent', 0.0004, 'flat', 'neutral', '– 0.0%', 'en'],
+    ['percent', 0.0004, 'flat', 'neutral', '0.0%', 'en'],
+    ['points', 0, 'flat', 'neutral', '0,0 %', 'vi'],
     ['amount', -2_500_000, 'down', 'bad', '▼ 2.5M ₫', 'en'],
     ['amount', 2_500_000, 'up', 'good', '▲ 2,5 triệu', 'vi'],
     ['points', 1.25, 'up', 'good', '▲ 1.3 pp', 'en'],
-    ['points', -0.8, 'down', 'bad', '▼ 0,8 điểm %', 'vi'],
+    ['points', -0.8, 'down', 'bad', '▼ 0,8 %', 'vi'],
   ] as const)(
     'should write a %s change of %s (%s, %s) as "%s" in %s',
     (kind, value, direction, tone, text, locale) => {

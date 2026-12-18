@@ -73,7 +73,7 @@ export const MetricCard = <T extends number | string>({
   const isMissing = value === null || value === undefined;
   const hasChangeLine = !isMissing && change !== undefined;
 
-  /** Writes the size of the change; the arrow carries its sign. */
+  /** Writes the size of the change; the arrow carries its sign. A flat change has no arrow. */
   const changeText = ({ kind, value: amount, direction }: MetricChange) => {
     if (amount === null) return ARROWS.flat;
     const size = Math.abs(amount);
@@ -82,7 +82,7 @@ export const MetricCard = <T extends number | string>({
       amount: () => formatMoneyCompact(size),
       points: () => t('points', { value: formatNumber(size, 1) }),
     }[kind]();
-    return `${ARROWS[direction]} ${written}`;
+    return direction === 'flat' ? written : `${ARROWS[direction]} ${written}`;
   };
 
   const cardClass = cn(
