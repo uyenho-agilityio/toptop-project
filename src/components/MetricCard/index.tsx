@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/commons';
+import { MetricDetails } from './MetricDetails';
 import { useFormat } from '@/hooks';
 import { Link } from '@/i18n';
 import type {
@@ -33,6 +34,12 @@ type MetricCardProps<T extends number | string> = {
   change?: MetricChange;
   /** One line that says what the number means. */
   explanation: string;
+  /**
+   * How the figure is built, shown behind an "About" button (the "i" icon), so the Admin
+   * and the shop owner can check each source. Not used together with `href`: a button
+   * cannot sit inside a link.
+   */
+  details?: ReactNode;
   /** The module page the card opens, without the locale (`/sales`); `Link` adds the active one. Omitted: a plain card. */
   href?: string;
   /** Whether the user may open the module. When false, the card shows a no-access note and no link. */
@@ -62,6 +69,7 @@ export const MetricCard = <T extends number | string>({
   sub,
   change,
   explanation,
+  details,
   href,
   isOpen,
   className,
@@ -149,6 +157,7 @@ export const MetricCard = <T extends number | string>({
       <span className="text-muted-foreground border-border mt-auto border-t pt-md text-xs">
         {explanation}
       </span>
+      {details && <MetricDetails label={label}>{details}</MetricDetails>}
     </>
   );
 

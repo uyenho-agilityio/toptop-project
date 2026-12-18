@@ -44,7 +44,8 @@
   },
   "MetricCard": {
     "vsPrevious": "so với kỳ trước",
-    "points": "{value} %"
+    "points": "{value} %",
+    "about": "Giải thích {name}"
   },
   "Overview": {
     "platformCosts": "Phí sàn và vận chuyển",
@@ -58,7 +59,13 @@
     "cost": "Chi phí",
     "costHint": "Phí sàn, vận chuyển, đóng gói và giá vốn, khi đã nhập.",
     "reorder": "Sản phẩm cần đặt",
-    "reorderHint": "Mặt hàng hết hàng hoặc đã tới điểm đặt hàng lại."
+    "reorderHint": "Mặt hàng hết hàng hoặc đã tới điểm đặt hàng lại.",
+    "platformCostsDetailFee": "Phí sàn = Tổng phí trong file quyết toán, trừ VAT và thuế TNCN giữ lại, hoa hồng affiliate và phí giao dịch.",
+    "platformCostsDetailTransaction": "Phí giao dịch: cột \"Phí giao dịch\" trong file quyết toán.",
+    "platformCostsDetailShipping": "Vận chuyển: cột \"Phí vận chuyển của người bán\" trong file quyết toán.",
+    "platformCostsDetailAffiliate": "Hoa hồng affiliate: từ file affiliate. Thuế giữ lại: các cột VAT và thuế TNCN trong file quyết toán.",
+    "platformCostsDetailEstimate": "Đơn chưa quyết toán dùng tỷ lệ và số tiền mỗi đơn bạn nhập trong Cài đặt phí, ghi rõ là ước tính.",
+    "platformCostsSettings": "Mở Cài đặt phí"
   },
   "SignIn": {
     "title": "Đăng nhập TopTop",

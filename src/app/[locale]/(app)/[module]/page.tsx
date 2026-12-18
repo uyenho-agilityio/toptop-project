@@ -9,6 +9,7 @@ import {
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
+import { Link } from '@/i18n';
 import {
   ComingSoon,
   InventoryList,
@@ -239,7 +240,20 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
         }
         format={(value: number) => formatMoneyCompact(value, locale)}
         explanation={t('platformCostsHint')}
-        href="/finance/cost-settings"
+        details={
+          isFinanceOpen ? (
+            <>
+              <span>{t('platformCostsDetailFee')}</span>
+              <span>{t('platformCostsDetailTransaction')}</span>
+              <span>{t('platformCostsDetailShipping')}</span>
+              <span>{t('platformCostsDetailAffiliate')}</span>
+              <span>{t('platformCostsDetailEstimate')}</span>
+              <Link href="/finance/cost-settings" className="text-primary-text">
+                {t('platformCostsSettings')}
+              </Link>
+            </>
+          ) : undefined
+        }
         isOpen={isFinanceOpen}
       />
       <MetricCard
