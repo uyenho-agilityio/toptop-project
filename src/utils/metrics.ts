@@ -219,3 +219,21 @@ export const computeVariableCosts = ({
     VARIABLE_COST_NAMES.map(name => [name, missing[name] ?? totals[name]]),
   ) as Record<VariableCostName, CostTotal>;
 };
+
+/**
+ * One total of the variable costs, with its estimated part. A cost that is not available makes
+ * the total not available, with the first reason, never 0 (Q-PRF-3).
+ */
+export const sumVariableCosts = (
+  costs: Record<VariableCostName, CostTotal>,
+): CostTotal => {
+  let value = 0;
+  let estimated = 0;
+  for (const name of VARIABLE_COST_NAMES) {
+    const cost = costs[name];
+    if (cost.value === null) return cost;
+    value += cost.value;
+    estimated += cost.estimated;
+  }
+  return { value, estimated };
+};

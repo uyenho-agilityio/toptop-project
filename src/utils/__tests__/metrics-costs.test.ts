@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { OrderRecord } from '@/types';
-import { computeVariableCosts, type OrderCostFacts } from '../metrics';
+import {
+  computeVariableCosts,
+  sumVariableCosts,
+  type OrderCostFacts,
+} from '../metrics';
 
 // Variable cost totals of the engine (T-26, spec m4-profit-engine Q-PRF-1, Q-PRF-2). Hand-worked:
 // order 1 is settled (actual fees) and has rates for packaging; order 2 is not settled and
@@ -100,5 +104,34 @@ describe('computeVariableCosts', () => {
     });
     // Order 2 has no settlement, so its withheld tax is not synced yet.
     expect(totals.withheldTax).toEqual({ value: null, reason: 'notSynced' });
+  });
+});
+
+describe('sumVariableCosts', () => {
+  it('should add the variable costs into one total with its estimated part', () => {
+    const total = sumVariableCosts({
+      platformFee: { value: 255_000, estimated: 105_000 },
+      transactionFee: { value: 30_000, estimated: 0 },
+      shipping: { value: 35_000, estimated: 15_000 },
+      packaging: { value: 10_000, estimated: 10_000 },
+      affiliate: { value: 40_000, estimated: 0 },
+      withheldTax: { value: 5_000, estimated: 0 },
+    });
+
+    // Hand-worked: 255,000 + 30,000 + 35,000 + 10,000 + 40,000 + 5,000 = 375,000; estimated 130,000.
+    expect(total).toEqual({ value: 375_000, estimated: 130_000 });
+  });
+
+  it('should be not available, with the first reason, when one cost is not available', () => {
+    const total = sumVariableCosts({
+      platformFee: { value: 255_000, estimated: 105_000 },
+      transactionFee: { value: null, reason: 'notEntered' },
+      shipping: { value: 35_000, estimated: 15_000 },
+      packaging: { value: 10_000, estimated: 10_000 },
+      affiliate: { value: 40_000, estimated: 0 },
+      withheldTax: { value: null, reason: 'notSynced' },
+    });
+
+    expect(total).toEqual({ value: null, reason: 'notEntered' });
   });
 });
