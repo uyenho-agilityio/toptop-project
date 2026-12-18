@@ -1399,6 +1399,7 @@
       "claimable": "Can be claimed",
       "dueSoon": "Due within 2 days",
       "reconciliation": "Reconciliation mismatch",
+      "systemCancelledHint": "Orders whose Cancel By in the TikTok file is System, mostly failed deliveries. Some unpaid orders the file marks System are shown as buyer cancel in the outcome column, so the count can differ from that column.",
       "notAvailable": "Not available yet"
     }
   },

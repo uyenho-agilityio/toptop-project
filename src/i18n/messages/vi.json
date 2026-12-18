@@ -1399,6 +1399,7 @@
       "claimable": "Có thể khiếu nại",
       "dueSoon": "Còn dưới 2 ngày",
       "reconciliation": "Lệch đối soát",
+      "systemCancelledHint": "Đơn có cột Hủy bởi là Hệ thống trong file TikTok, chủ yếu là giao thất bại. Một số đơn chưa thanh toán mà file ghi Hệ thống được hiện là Người mua hủy ở cột kết quả, nên số đếm có thể khác cột đó.",
       "notAvailable": "Chưa có dữ liệu"
     }
   },

@@ -141,6 +141,19 @@ describe('SalesOverview', () => {
     expect(link.getAttribute('href')).toContain('status=cancelled');
   });
 
+  it('should explain the system cancelled card with an info hint', () => {
+    renderWithIntl(
+      <SalesOverview
+        summary={summary}
+        attention={{ ...noAttention, systemCancelled: 4 }}
+      />,
+    );
+
+    expect(
+      screen.getByLabelText(t.attention.systemCancelledHint),
+    ).toBeInTheDocument();
+  });
+
   it('should not make the system cancelled card a link when its count is 0', () => {
     renderWithIntl(
       <SalesOverview

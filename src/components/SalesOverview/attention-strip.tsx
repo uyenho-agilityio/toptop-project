@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Card, Heading, Text } from '@/components/commons';
 import { Link } from '@/i18n';
@@ -39,6 +40,16 @@ export const AttentionStrip = ({
             <>
               <Text size="sm" variant="muted">
                 {t(`attention.${key}`)}
+                {key === 'systemCancelled' && (
+                  <span
+                    role="img"
+                    aria-label={t('attention.systemCancelledHint')}
+                    title={t('attention.systemCancelledHint')}
+                    className="ml-xs inline-flex align-middle"
+                  >
+                    <Info className="size-icon-sm" aria-hidden />
+                  </span>
+                )}
               </Text>
               <Text size="md">
                 {count === null ? t('attention.notAvailable') : count}
