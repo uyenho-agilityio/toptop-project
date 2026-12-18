@@ -44,7 +44,7 @@
   },
   "MetricCard": {
     "vsPrevious": "vs previous period",
-    "points": "{value} pp"
+    "points": "{value}%"
   },
   "Overview": {
     "orders": "Orders",

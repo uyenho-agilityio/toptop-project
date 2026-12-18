@@ -90,7 +90,7 @@ describe('MetricCard', () => {
     ['points', 0, 'flat', 'neutral', '0,0 %', 'vi'],
     ['amount', -2_500_000, 'down', 'bad', '▼ 2.5M ₫', 'en'],
     ['amount', 2_500_000, 'up', 'good', '▲ 2,5 triệu', 'vi'],
-    ['points', 1.25, 'up', 'good', '▲ 1.3 pp', 'en'],
+    ['points', 1.25, 'up', 'good', '▲ 1.3%', 'en'],
     ['points', -0.8, 'down', 'bad', '▼ 0,8 %', 'vi'],
   ] as const)(
     'should write a %s change of %s (%s, %s) as "%s" in %s',
