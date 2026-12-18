@@ -124,8 +124,46 @@ describe('incomeLinesOf', () => {
       netAmount: 362130,
       grossAmount: 450000,
       platformFee: -87870,
+      shippingFee: null,
+      withheldTax: null,
       raw: validValues(),
     });
+  });
+
+  it('should split the withheld VAT and personal income tax out of the total fee', () => {
+    const [line] = incomeLinesOf([
+      row(2, {
+        'Tổng phí': '-1000',
+        'Thuế GTGT do TikTok Shop khấu trừ': '-100',
+        'Thuế TNCN do TikTok Shop khấu trừ': '-10',
+      }),
+    ]);
+
+    expect(line.platformFee).toBe(-890);
+    expect(line.withheldTax).toBe(-110);
+  });
+
+  it('should keep the total fee as the platform fee and the tax as null when the tax columns are blank', () => {
+    const [line] = incomeLinesOf([
+      row(2, {
+        'Tổng phí': '-1000',
+        'Thuế GTGT do TikTok Shop khấu trừ': '',
+        'Thuế TNCN do TikTok Shop khấu trừ': '',
+      }),
+    ]);
+
+    expect(line.platformFee).toBe(-1000);
+    expect(line.withheldTax).toBeNull();
+  });
+
+  it('should read the seller shipping fee as the shipping fee, and keep a blank one as null', () => {
+    const [withShipping, withoutShipping] = incomeLinesOf([
+      row(2, { 'Phí vận chuyển của người bán': '-48000' }),
+      row(3, { 'Phí vận chuyển của người bán': '' }),
+    ]);
+
+    expect(withShipping.shippingFee).toBe(-48000);
+    expect(withoutShipping.shippingFee).toBeNull();
   });
 
   it('should keep the blank fee as null, not 0', () => {
