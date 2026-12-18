@@ -1367,7 +1367,34 @@
     "noValue": "None",
     "total": "Total value"
   },
+  "ProvinceSummary": {
+    "title": "By province",
+    "description": "Failed deliveries and returns by recipient province, TikTok Shop orders only.",
+    "payment": "Payment",
+    "payments": {
+      "all": "All",
+      "cod": "COD",
+      "prepaid": "Prepaid"
+    },
+    "columns": {
+      "rank": "#",
+      "province": "Province",
+      "orders": "Orders",
+      "failedRate": "Failed delivery",
+      "codRate": "Failed, COD",
+      "prepaidRate": "Failed, prepaid",
+      "returnRate": "Return",
+      "returnCost": "Return cost"
+    },
+    "unknownProvince": "Province unknown",
+    "notSettled": "{count} not settled yet",
+    "notAvailable": "Not available yet",
+    "empty": "No orders in this period.",
+    "returnCostNote": "Return cost: the settlement total of returned and failed-delivery orders. A negative figure is a cost the Business bears. Only settled orders count.",
+    "note": "The first five provinces are bold and the rest are greyed out. A province with fewer than 20 orders is not ranked. Shopee orders are not counted yet."
+  },
   "OrderList": {
+    "byProvince": "By province",
     "all": "All",
     "search": "Search",
     "searchPlaceholder": "Order ID, SKU or product",
