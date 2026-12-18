@@ -52,6 +52,12 @@ describe('SalesOverview', () => {
     expect(screen.getByText(t.cards.returnRate)).toBeInTheDocument();
   });
 
+  it('should not make any metric card a link, so a click keeps the period', () => {
+    renderWithIntl(<SalesOverview summary={summary} attention={noAttention} />);
+
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
   it('should hide the attention strip when every count is 0 and no card is unavailable', () => {
     renderWithIntl(
       <SalesOverview

@@ -101,6 +101,13 @@ describe('MetricCard', () => {
     },
   );
 
+  it('should render a plain card with no link when it has no href', () => {
+    card({ href: undefined });
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Net revenue')).toBeInTheDocument();
+  });
+
   it.each([
     ['good', 'text-success-text'],
     ['bad', 'text-error-text'],

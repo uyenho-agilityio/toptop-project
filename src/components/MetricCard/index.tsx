@@ -33,8 +33,8 @@ type MetricCardProps<T extends number | string> = {
   change?: MetricChange;
   /** One line that says what the number means. */
   explanation: string;
-  /** The module page the card opens, without the locale (`/sales`); `Link` adds the active one. */
-  href: string;
+  /** The module page the card opens, without the locale (`/sales`); `Link` adds the active one. Omitted: a plain card. */
+  href?: string;
   /** Whether the user may open the module. When false, the card shows a no-access note and no link. */
   isOpen: boolean;
   className?: string;
@@ -153,7 +153,7 @@ export const MetricCard = <T extends number | string>({
   );
 
   // Without access the card is kept, as a note, with no link (spec m1-foundation).
-  return isOpen ? (
+  return isOpen && href ? (
     <Link href={href} className={cardClass}>
       {content}
     </Link>

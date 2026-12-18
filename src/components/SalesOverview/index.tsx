@@ -54,7 +54,6 @@ export const SalesOverview = ({
           value={summary.grossSales}
           change={changes.grossSales}
           explanation={t('explanations.grossSales')}
-          href="/sales"
           isOpen
           className="p-md"
           {...money}
@@ -64,7 +63,6 @@ export const SalesOverview = ({
           value={summary.netRevenue}
           change={changes.netRevenue}
           explanation={t('explanations.netRevenue')}
-          href="/sales"
           isOpen
           className="p-md"
           {...money}
@@ -74,7 +72,6 @@ export const SalesOverview = ({
           value={summary.averageOrderValue}
           change={changes.averageOrderValue}
           explanation={t('explanations.averageOrderValue')}
-          href="/sales"
           isOpen
           className="p-md"
           {...money}
@@ -84,7 +81,6 @@ export const SalesOverview = ({
           value={summary.totalOrders}
           change={changes.totalOrders}
           explanation={t('explanations.totalOrders')}
-          href="/sales"
           isOpen
           className="p-md"
           {...count}
@@ -94,7 +90,6 @@ export const SalesOverview = ({
           value={summary.completedOrders}
           change={changes.completedOrders}
           explanation={t('explanations.completedOrders')}
-          href="/sales"
           isOpen
           className="p-md"
           {...count}
@@ -104,7 +99,6 @@ export const SalesOverview = ({
           value={summary.cancelledOrders}
           change={changes.cancelledOrders}
           explanation={t('explanations.cancelledOrders')}
-          href="/sales"
           isOpen
           className="p-md"
           {...count}
@@ -114,7 +108,6 @@ export const SalesOverview = ({
           value={summary.returnedOrders}
           change={changes.returnedOrders}
           explanation={t('explanations.returnedOrders')}
-          href="/sales"
           isOpen
           className="p-md"
           {...count}
@@ -124,7 +117,6 @@ export const SalesOverview = ({
           value={summary.completionRate}
           change={changes.completionRate}
           explanation={t('explanations.completionRate')}
-          href="/sales"
           isOpen
           className="p-md"
           {...percent}
@@ -134,7 +126,6 @@ export const SalesOverview = ({
           value={summary.cancellationRate}
           change={changes.cancellationRate}
           explanation={t('explanations.cancellationRate')}
-          href="/sales"
           isOpen
           className="p-md"
           {...percent}
@@ -144,7 +135,6 @@ export const SalesOverview = ({
           value={summary.returnRate}
           change={changes.returnRate}
           explanation={t('explanations.returnRate')}
-          href="/sales"
           isOpen
           className="p-md"
           {...percent}
