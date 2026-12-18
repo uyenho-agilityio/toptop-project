@@ -109,8 +109,9 @@ export const CostSettings = ({ platform, canChange }: CostSettingsProps) => {
   };
 
   const field = (label: string, key: keyof Form, step: string) => (
-    <label className="flex flex-col gap-xs text-sm">
-      <span className="text-primary">{label}</span>
+    <label className="flex w-fit flex-col gap-xs text-sm">
+      <span className="text-foreground font-semibold">{label}</span>
+      {/* Zero width, filled to the label: the field is as wide as its title, not a fixed size. */}
       <input
         type="number"
         min={0}
@@ -118,7 +119,7 @@ export const CostSettings = ({ platform, canChange }: CostSettingsProps) => {
         value={form[key]}
         disabled={!canChange}
         onChange={event => update(key)(event.target.value)}
-        className="w-32 rounded-md border border-border bg-background px-sm py-xs"
+        className="min-w-full w-0 rounded-md border border-border bg-background px-sm py-xs"
       />
     </label>
   );
@@ -168,7 +169,12 @@ export const CostSettings = ({ platform, canChange }: CostSettingsProps) => {
       </Text>
 
       {canChange && (
-        <Button variant="secondary" fill="outline" onClick={handleSave}>
+        <Button
+          variant="secondary"
+          fill="outline"
+          onClick={handleSave}
+          className="self-start"
+        >
           {t('save')}
         </Button>
       )}
