@@ -15,6 +15,8 @@ type SalesOverviewProps = {
   attention: AttentionCounts;
   /** The change of each card against the previous period; a card without one shows none. */
   changes?: SalesOverviewChanges;
+  /** The period and shop or platform filters of the URL, kept by the attention card link. */
+  periodQuery?: string;
 };
 
 const formatPercent = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -25,6 +27,7 @@ export const SalesOverview = ({
   summary,
   attention,
   changes = {},
+  periodQuery = '',
 }: SalesOverviewProps) => {
   const t = useTranslations('SalesOverview');
   const { formatMoneyCompact, formatNumber } = useFormat();
@@ -43,7 +46,7 @@ export const SalesOverview = ({
     <section className="flex flex-col gap-6">
       <Heading level={1}>{t('title')}</Heading>
       {isAttentionStripHidden(attention) ? null : (
-        <AttentionStrip counts={attention} />
+        <AttentionStrip counts={attention} periodQuery={periodQuery} />
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <MetricCard

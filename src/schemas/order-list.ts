@@ -46,6 +46,8 @@ export const orderListSearchSchema = z.object({
   shop: shopIdSchema.optional().catch(undefined),
   status: z.enum(ORDER_STATUSES).optional().catch(undefined),
   outcome: z.enum(ORDER_OUTCOMES).optional().catch(undefined),
+  // The needs-attention card "System cancelled" opens the cancels made by the system (T-48).
+  cancelledBy: z.literal('System').optional().catch(undefined),
   from: dayParam,
   to: dayParam,
   sort: z.enum(ORDER_LIST_SORT_KEYS).catch(ORDER_LIST_SORT_DEFAULT),

@@ -63,6 +63,7 @@ const filterConditions = (
   query.shop ? eq(salesOrder.shopId, query.shop) : undefined,
   query.status ? eq(salesOrder.status, query.status) : undefined,
   query.outcome ? eq(salesOrder.outcome, query.outcome) : undefined,
+  query.cancelledBy ? eq(salesOrder.cancelledBy, query.cancelledBy) : undefined,
   query.from ? gte(salesOrder.orderTime, dayStart(query.from)) : undefined,
   query.to
     ? lt(salesOrder.orderTime, dayStart(addDays(query.to, 1)))

@@ -1,10 +1,13 @@
 import { useTranslations } from 'next-intl';
 import { Card, Heading, Text } from '@/components/commons';
 import { Link } from '@/i18n';
+import { cn } from '@/utils';
 import type { AttentionCounts } from '@/types';
 
 type AttentionStripProps = {
   counts: AttentionCounts;
+  /** The URL params of the period and shop or platform filters, so a card keeps them. */
+  periodQuery?: string;
 };
 
 const ITEMS = [
@@ -16,12 +19,19 @@ const ITEMS = [
 
 // The needs-attention strip (Q-SAL-11): counts only, never order rows. A card with no count
 // yet says "not available yet" instead of 0.
-export const AttentionStrip = ({ counts }: AttentionStripProps) => {
+export const AttentionStrip = ({
+  counts,
+  periodQuery = '',
+}: AttentionStripProps) => {
   const t = useTranslations('SalesOverview');
+
+  const hasAlert = ITEMS.some(key => (counts[key] ?? 0) > 0);
 
   return (
     <Card>
-      <Heading level={2}>{t('attention.title')}</Heading>
+      <Heading level={2} className={hasAlert ? 'text-error-text' : undefined}>
+        {t('attention.title')}
+      </Heading>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ITEMS.map(key => {
           const count = counts[key];
@@ -35,12 +45,21 @@ export const AttentionStrip = ({ counts }: AttentionStripProps) => {
               </Text>
             </>
           );
-          // Only a card whose list exists links to it. The order list has no "cancelled by"
-          // filter yet, so the system-cancelled card opens all cancelled orders.
+          // A card with a count above 0 is coloured red. Only the system-cancelled card has a list
+          // (the order list filtered to status cancelled and cancelled by System), and it keeps the
+          // period and shop or platform filters of the page.
+          const isAlert = count !== null && count > 0;
+          const href = `/sales?${[periodQuery, 'status=cancelled', 'cancelledBy=System'].filter(Boolean).join('&')}`;
+          const cardClass = cn(
+            'rounded-lg border p-3',
+            isAlert ? 'border-error-text bg-error-soft' : 'border-border',
+          );
           return (
-            <li key={key} className="rounded-lg border border-border p-3">
+            <li key={key} className={cardClass}>
               {key === 'systemCancelled' ? (
-                <Link href="/sales?status=cancelled">{body}</Link>
+                <Link href={href} className="block rounded-md hover:opacity-80">
+                  {body}
+                </Link>
               ) : (
                 body
               )}

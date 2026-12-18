@@ -123,6 +123,38 @@ describe('SalesOverview', () => {
     );
   });
 
+  it('should keep the period in the system cancelled link and filter to System cancels', () => {
+    renderWithIntl(
+      <SalesOverview
+        summary={summary}
+        attention={{ ...noAttention, systemCancelled: 4 }}
+        periodQuery="period=custom&from=2026-11-01&to=2026-11-30"
+      />,
+    );
+
+    const link = screen.getByRole('link', {
+      name: new RegExp(t.attention.systemCancelled),
+    });
+    expect(link.getAttribute('href')).toContain('from=2026-11-01');
+    expect(link.getAttribute('href')).toContain('to=2026-11-30');
+    expect(link.getAttribute('href')).toContain('cancelledBy=System');
+    expect(link.getAttribute('href')).toContain('status=cancelled');
+  });
+
+  it('should colour a card red when its count is above 0', () => {
+    renderWithIntl(
+      <SalesOverview
+        summary={summary}
+        attention={{ ...noAttention, systemCancelled: 4 }}
+      />,
+    );
+
+    const link = screen.getByRole('link', {
+      name: new RegExp(t.attention.systemCancelled),
+    });
+    expect(link.closest('li')).toHaveClass('bg-error-soft');
+  });
+
   it('should show not available yet for a card that needs a later ticket, not 0', () => {
     renderWithIntl(<SalesOverview summary={summary} attention={noAttention} />);
 
