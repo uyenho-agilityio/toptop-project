@@ -6,11 +6,13 @@ import {
   boolean,
   check,
   date,
+  doublePrecision,
   foreignKey,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -320,7 +322,7 @@ export const dataChangeLog = pgTable(
     ),
     check(
       'data_change_log_record_type_check',
-      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record')`,
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting')`,
     ),
     businessRead('data_change_log_business_read'),
     businessInsert('data_change_log_business_insert'),
@@ -1165,6 +1167,46 @@ export const expirySetting = pgTable(
       sql`${table.warnDays} between 1 and 365`,
     ),
     businessIsolation('expiry_setting_business_isolation'),
+  ],
+);
+
+// Estimate rates per platform for the cost of an order (T-26, spec m4-profit-engine
+// Q-PRF-3). One row per Business and platform; nothing is pre-filled. A rate is a
+// fraction of the order value. The split and the total rate are kept separately.
+export const costSetting = pgTable(
+  'cost_setting',
+  {
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    platform: text()
+      .notNull()
+      .references(() => platform.code, { onDelete: 'restrict' }),
+    totalRate: doublePrecision(),
+    splitPlatformFeeRate: doublePrecision(),
+    splitTransactionFeeRate: doublePrecision(),
+    splitTransactionFeeFixed: bigint({ mode: 'number' }),
+    splitOtherFeeRate: doublePrecision(),
+    shippingPerOrder: bigint({ mode: 'number' }),
+    packagingPerOrder: bigint({ mode: 'number' }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    primaryKey({ columns: [table.businessId, table.platform] }),
+    check(
+      'cost_setting_total_rate_check',
+      sql`${table.totalRate} is null or (${table.totalRate} between 0 and 1)`,
+    ),
+    check(
+      'cost_setting_split_check',
+      sql`(${table.splitPlatformFeeRate} is null and ${table.splitTransactionFeeRate} is null and ${table.splitTransactionFeeFixed} is null and ${table.splitOtherFeeRate} is null) or (${table.splitPlatformFeeRate} between 0 and 1 and ${table.splitTransactionFeeRate} between 0 and 1 and ${table.splitOtherFeeRate} between 0 and 1 and ${table.splitTransactionFeeFixed} >= 0)`,
+    ),
+    check(
+      'cost_setting_per_order_check',
+      sql`(${table.shippingPerOrder} is null or ${table.shippingPerOrder} >= 0) and (${table.packagingPerOrder} is null or ${table.packagingPerOrder} >= 0)`,
+    ),
+    businessIsolation('cost_setting_business_isolation'),
   ],
 );
 
