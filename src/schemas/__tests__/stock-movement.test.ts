@@ -14,6 +14,7 @@ describe('manualMovementInputSchema', () => {
     const parsed = manualMovementInputSchema.safeParse({
       ...base,
       movementType: 'receipt',
+      unitCost: 100_000,
       quantity: 5,
       reasonCode: 'supplier_short',
     });
@@ -24,6 +25,7 @@ describe('manualMovementInputSchema', () => {
     const parsed = manualMovementInputSchema.safeParse({
       ...base,
       movementType: 'receipt',
+      unitCost: 100_000,
       quantity: 0,
       reasonCode: 'supplier_short',
     });
@@ -110,5 +112,20 @@ describe('reverseMovementInputSchema', () => {
       reasonCode: 'made_up',
     });
     expect(parsed.success).toBe(false);
+  });
+
+  it('should refuse a receipt without a unit cost (T-27)', () => {
+    const result = manualMovementInputSchema.safeParse({
+      skuId: 'sku-1',
+      movementType: 'receipt',
+      quantity: 5,
+      reasonCode: 'supplier_short',
+      effectiveDate: '2026-12-01',
+    });
+
+    expect(result.success).toBe(false);
+    expect(
+      result.error?.issues.some(issue => issue.path[0] === 'unitCost'),
+    ).toBe(true);
   });
 });

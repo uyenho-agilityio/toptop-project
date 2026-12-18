@@ -36,6 +36,7 @@ const SKU_ID = '00000000-0000-4000-8000-0000000000b1';
 const receipt = (quantity: number) => ({
   skuId: SKU_ID,
   movementType: 'receipt' as const,
+  unitCost: 100_000,
   quantity,
   reasonCode: 'supplier_short' as const,
   effectiveDate: '2026-12-01',

@@ -7,7 +7,8 @@
     "notAvailable": "Not available yet",
     "notEntered": "Not entered yet",
     "notSynced": "Not synced yet",
-    "noAccess": "No access to this module"
+    "noAccess": "No access to this module",
+    "noCost": "No cost yet"
   },
   "SourceLabel": {
     "platform_api": "Platform sync",
@@ -930,8 +931,10 @@
       "save": "Could not save. Try again.",
       "lot": "Enter the lot and its expiry date.",
       "lotManufacturedOn": "Manufacturing date must not be after the expiry date.",
-      "lotChoice": "Choose the lot."
+      "lotChoice": "Choose the lot.",
+      "unitCost": "Enter the unit cost as a whole number."
     },
+    "unitCost": "Unit cost (VND per unit)",
     "lotCode": "Lot code",
     "expiresOn": "Expiry date",
     "manufacturedOn": "Manufacturing date",

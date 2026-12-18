@@ -43,6 +43,7 @@ type Direction = 'increase' | 'decrease';
 type FieldErrors = Partial<
   Record<
     | 'quantity'
+    | 'unitCost'
     | 'reasonCode'
     | 'note'
     | 'effectiveDate'
@@ -139,6 +140,7 @@ const StockEntryForm = ({
   // a lot not yet listed, or '' until the Admin picks one.
   const [lotChoice, setLotChoice] = useState('');
   const [quantityText, setQuantityText] = useState('');
+  const [unitCostText, setUnitCostText] = useState('');
   const [direction, setDirection] = useState<Direction>('increase');
   const [reasonCode, setReasonCode] = useState<StockMovementReason | ''>('');
   const [note, setNote] = useState('');
@@ -192,6 +194,10 @@ const StockEntryForm = ({
       reasonCode: reasonCode || undefined,
       note: note.trim() || undefined,
       effectiveDate,
+      // A receipt always carries its unit cost (T-27): blank is sent missing, so the rule asks.
+      ...(movementType === 'receipt' && {
+        unitCost: unitCostText.trim() === '' ? undefined : Number(unitCostText),
+      }),
       ...((movementType === 'receipt' || isNewLot) &&
         isLotTracked && {
           lot: {
@@ -307,6 +313,29 @@ const StockEntryForm = ({
           </Text>
         )}
       </div>
+
+      {movementType === 'receipt' && (
+        <div className="flex flex-col gap-xs">
+          <label htmlFor={`${ids}-unit-cost`} className="text-sm font-medium">
+            {t('unitCost')}
+          </label>
+          <Input
+            id={`${ids}-unit-cost`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={1}
+            value={unitCostText}
+            onChange={event => setUnitCostText(event.target.value)}
+            aria-invalid={Boolean(errors.unitCost)}
+          />
+          {errors.unitCost && (
+            <Text variant="error" size="sm">
+              {errors.unitCost}
+            </Text>
+          )}
+        </div>
+      )}
 
       {movementType === 'adjustment' && (
         <div className="flex flex-col gap-xs">

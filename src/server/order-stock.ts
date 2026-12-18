@@ -13,12 +13,13 @@ import {
   stockMovement,
   stockReturn,
 } from './database/tables';
+import { addStockValue, valueOfReturnedUnits } from './stock-movements';
 import {
-  addStockValue,
-  valueOfReturnedUnits,
-  valueOutflow,
-} from './stock-movements';
-import { appToday, outflowPiecesIn, restockPiecesIn } from './lot-stock';
+  appToday,
+  outflowPiecesIn,
+  restockPiecesIn,
+  saleValueOfPiece,
+} from './lot-stock';
 import { releaseSerialsOf, serialSkuIdsIn } from './serials';
 
 // Stock from platform orders (T-73, spec m3-inventory Q-STK-3, Q-STK-5; design Q2, Q4).
@@ -246,11 +247,8 @@ export const applyOrderStock = async (
           appToday(),
         );
         for (const piece of pieces) {
-          const value = await valueOutflow(
-            context,
-            movement.skuId,
-            piece.quantity,
-          );
+          // Each unit costs its lot (T-27, Q-PRF-4); null when that lot has no cost yet.
+          const value = await saleValueOfPiece(context, movement.skuId, piece);
           await tx.insert(stockMovement).values({
             ...base,
             movementType: 'sale',
@@ -258,7 +256,8 @@ export const applyOrderStock = async (
             lotId: piece.lotId,
             value,
           });
-          await addStockValue(context, movement.skuId, value);
+          if (value !== null)
+            await addStockValue(context, movement.skuId, value);
         }
       }
       if (movement.cancelRestock > 0 && serialSkus.has(movement.skuId)) {

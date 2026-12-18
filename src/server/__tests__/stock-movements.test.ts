@@ -37,6 +37,7 @@ const OTHER_SKU_ID = '00000000-0000-4000-8000-0000000000b2';
 const receipt = (quantity: number, effectiveDate = '2026-12-01') => ({
   skuId: SKU_ID,
   movementType: 'receipt' as const,
+  unitCost: 100_000,
   quantity,
   reasonCode: 'supplier_short' as const,
   effectiveDate,
@@ -192,6 +193,7 @@ describe('listMovements', () => {
     await postManualMovement(testDb.db, adminA, {
       skuId: OTHER_SKU_ID,
       movementType: 'receipt',
+      unitCost: 100_000,
       quantity: 9,
       reasonCode: 'supplier_short',
       effectiveDate: '2026-12-06',

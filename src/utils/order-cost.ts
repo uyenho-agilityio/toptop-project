@@ -37,7 +37,11 @@ type OrderCostInput = {
   settlement: SettlementFacts | null;
   affiliate: AffiliateFacts | null;
   rates: CostRates | null;
+  /** The order's cost of goods (lot costs of its units); "no cost" when not known. */
+  costOfGoods?: CostValue;
 };
+
+const NO_COST: CostUnavailable = { value: null, reason: 'noCost' };
 
 const NOT_ENTERED: CostUnavailable = { value: null, reason: 'notEntered' };
 const NOT_SYNCED: CostUnavailable = { value: null, reason: 'notSynced' };
@@ -61,7 +65,7 @@ const platformFeeRate = (rates: CostRates | null) =>
     : (rates?.totalRate ?? null);
 
 export const computeOrderCosts = (input: OrderCostInput) => {
-  const { order, affiliate, rates } = input;
+  const { order, affiliate, rates, costOfGoods = NO_COST } = input;
   // A manual order has no actual fees: it always uses estimates (spec edge cases).
   const settlement = order.manual ? null : input.settlement;
   const split = rates?.split ?? null;
@@ -110,6 +114,7 @@ export const computeOrderCosts = (input: OrderCostInput) => {
     affiliate: affiliateCost,
     shipping,
     withheldTax,
+    costOfGoods,
   };
 };
 

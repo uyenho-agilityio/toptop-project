@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import type { CostRates, OrderCostFacts } from '@/utils';
+import type { CostRates, CostValue, OrderCostFacts } from '@/utils';
 import {
   computeVariableCosts,
   type CostTotal,
@@ -14,9 +14,11 @@ import { withBusiness, type TenantDatabase } from './database';
 import {
   affiliateLine,
   costSetting,
+  orderLine,
   salesOrder,
   settlementLine,
   shop,
+  stockMovement,
 } from './database/tables';
 
 // The variable costs of the Business in a range (T-26): reads the orders, their settlement and
@@ -136,7 +138,41 @@ export const loadVariableCosts = async (
       ]),
     );
 
+    // Cost of goods per order (T-27): the lot costs of the units it sold. One unit with no cost
+    // makes the whole order's cost of goods "no cost", never a partial sum.
+    const cogsRows = await tx
+      .select({
+        salesOrderId: orderLine.salesOrderId,
+        movements: sql<string>`count(${stockMovement.id})`,
+        priced: sql<string>`count(${stockMovement.value})`,
+        total: sql<string>`coalesce(sum(${stockMovement.value}), 0)`,
+      })
+      .from(stockMovement)
+      .innerJoin(
+        orderLine,
+        and(
+          eq(orderLine.businessId, stockMovement.businessId),
+          eq(orderLine.id, stockMovement.orderLineId),
+        ),
+      )
+      .where(
+        and(
+          eq(stockMovement.businessId, businessId),
+          eq(stockMovement.movementType, 'sale'),
+          inArray(orderLine.salesOrderId, orderIds),
+        ),
+      )
+      .groupBy(orderLine.salesOrderId);
+    const cogsBy = new Map(cogsRows.map(row => [row.salesOrderId, row]));
+
     const costFacts: OrderCostFacts[] = headers.map(header => {
+      const cogs = cogsBy.get(header.id);
+      const costOfGoods: CostValue =
+        !cogs ||
+        Number(cogs.movements) === 0 ||
+        Number(cogs.priced) < Number(cogs.movements)
+          ? { value: null, reason: 'noCost' }
+          : { value: Number(cogs.total), basis: 'actual' };
       const key = keyOf(header.shopId, header.platformOrderId);
       const settled = settledBy.get(key);
       const affiliate = affiliateBy.get(key);
@@ -155,6 +191,7 @@ export const loadVariableCosts = async (
           ? { commissionActual: Number(affiliate.commission) }
           : null,
         rates: ratesBy.get(header.platform) ?? null,
+        costOfGoods,
       };
     });
 

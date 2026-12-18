@@ -65,6 +65,7 @@ const stockedItem = async () => {
   await postManualMovement(testDb.db, adminA, {
     skuId: item.id,
     movementType: 'receipt',
+    unitCost: 100_000,
     quantity: 10,
     reasonCode: 'supplier_short',
     effectiveDate: '2026-12-01',

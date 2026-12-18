@@ -174,3 +174,42 @@ describe('computeOrderCosts packaging', () => {
     expect(notEntered.packaging).toEqual({ value: null, reason: 'notEntered' });
   });
 });
+
+// Cost of goods of an order (T-27, spec m4-profit-engine Q-PRF-4): the sum of its units' lot
+// costs, passed through as an actual cost; a missing cost is "no cost", never 0.
+describe('computeOrderCosts cost of goods', () => {
+  it('should pass the order cost of goods through as an actual cost', () => {
+    const result = computeOrderCosts({
+      order: settledOrder,
+      settlement: null,
+      affiliate: null,
+      rates: null,
+      costOfGoods: { value: 5_300_000, basis: 'actual' },
+    });
+
+    expect(result.costOfGoods).toEqual({ value: 5_300_000, basis: 'actual' });
+  });
+
+  it('should report no cost when the order cost of goods is not known', () => {
+    const result = computeOrderCosts({
+      order: settledOrder,
+      settlement: null,
+      affiliate: null,
+      rates: null,
+      costOfGoods: { value: null, reason: 'noCost' },
+    });
+
+    expect(result.costOfGoods).toEqual({ value: null, reason: 'noCost' });
+  });
+
+  it('should report no cost when no cost of goods was given', () => {
+    const result = computeOrderCosts({
+      order: settledOrder,
+      settlement: null,
+      affiliate: null,
+      rates: null,
+    });
+
+    expect(result.costOfGoods).toEqual({ value: null, reason: 'noCost' });
+  });
+});

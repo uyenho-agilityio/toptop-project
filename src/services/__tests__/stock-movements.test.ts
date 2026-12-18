@@ -27,6 +27,7 @@ const line = {
   id: 'move-1',
   skuId: 'sku-1',
   movementType: 'receipt',
+  unitCost: 100_000,
   quantity: 5,
   reasonCode: 'supplier_short',
   note: null,

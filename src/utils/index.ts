@@ -71,3 +71,4 @@ export * from './province';
 export * from './province-summary';
 export * from './return-cost';
 export * from './order-cost';
+export * from './cost-of-goods';

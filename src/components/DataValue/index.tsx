@@ -1,6 +1,6 @@
 import { cn } from '@/utils';
 
-type MissingReason = 'notEntered' | 'notSynced' | 'noAccess';
+type MissingReason = 'notEntered' | 'notSynced' | 'noAccess' | 'noCost';
 
 type DataValueProps<T extends number | string> = {
   /** `null` or `undefined` means the data is missing. A real 0 is a value. */

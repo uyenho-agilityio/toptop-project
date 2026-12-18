@@ -15,6 +15,7 @@ import {
   type AffiliateFacts,
   type CostRates,
   type CostUnavailable,
+  type CostValue,
   type SettlementFacts,
 } from './order-cost';
 
@@ -25,6 +26,8 @@ export type OrderCostFacts = {
   settlement: SettlementFacts | null;
   affiliate: AffiliateFacts | null;
   rates: CostRates | null;
+  /** The order's cost of goods, from the lot costs of its units (T-27). */
+  costOfGoods?: CostValue;
 };
 
 /** One variable cost of the engine: the total, with its estimated part, or not available. */
@@ -37,6 +40,7 @@ export const VARIABLE_COST_NAMES = [
   'packaging',
   'affiliate',
   'withheldTax',
+  'costOfGoods',
 ] as const;
 
 export type VariableCostName = (typeof VARIABLE_COST_NAMES)[number];
@@ -202,6 +206,7 @@ export const computeVariableCosts = ({
       settlement: facts?.settlement ?? null,
       affiliate: facts?.affiliate ?? null,
       rates: facts?.rates ?? null,
+      costOfGoods: facts?.costOfGoods,
     });
 
     for (const name of VARIABLE_COST_NAMES) {

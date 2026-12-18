@@ -9,9 +9,13 @@ import {
 import {
   costSetting,
   orderLine,
+  product,
   salesOrder,
   settlementLine,
   shop,
+  sku,
+  stockLocation,
+  stockMovement,
 } from '../database/tables';
 import { loadVariableCosts } from '../variable-costs';
 
@@ -35,7 +39,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await testDb.client.exec(`
     reset role;
-    truncate settlement_line, affiliate_line, cost_setting, order_line, sales_order, data_change_log, member_permission, invitation, rate_limit, member, session, organization, "user" cascade;
+    truncate settlement_line, affiliate_line, cost_setting, stock_movement, stock_location, sku, product, order_line, sales_order, data_change_log, member_permission, invitation, rate_limit, member, session, organization, "user" cascade;
   `);
   await seedTwoBusinesses(testDb.db);
   const [shopRow] = await testDb.db
@@ -98,5 +102,57 @@ describe('loadVariableCosts', () => {
     expect(totals.shipping).toEqual({ value: 20_000, estimated: 0 });
     expect(totals.withheldTax).toEqual({ value: 5_000, estimated: 0 });
     expect(totals.packaging).toEqual({ value: 5_000, estimated: 5_000 });
+  });
+
+  it('should report cost of goods as no cost when the order has no sale stock', async () => {
+    const totals = await loadVariableCosts(testDb.db, adminA, range);
+
+    expect(totals.costOfGoods).toEqual({ value: null, reason: 'noCost' });
+  });
+
+  it('should total cost of goods from the lot cost of the units sold', async () => {
+    await testDb.client.exec('reset role;');
+    await testDb.db.insert(stockLocation).values({
+      businessId: 'biz-a',
+      name: 'Default',
+      isDefault: true,
+    });
+    const [location] = await testDb.db
+      .select()
+      .from(stockLocation)
+      .where(eq(stockLocation.businessId, 'biz-a'));
+    await testDb.db.insert(product).values({
+      id: '00000000-0000-4000-8000-0000000000f0',
+      businessId: 'biz-a',
+      name: 'Sua me va be',
+    });
+    await testDb.db.insert(sku).values({
+      id: '00000000-0000-4000-8000-0000000000f1',
+      businessId: 'biz-a',
+      productId: '00000000-0000-4000-8000-0000000000f0',
+      code: 'SUA-01',
+      unit: 'hop',
+    });
+    const [line] = await testDb.db
+      .select()
+      .from(orderLine)
+      .where(eq(orderLine.businessId, 'biz-a'));
+    await testDb.db.insert(stockMovement).values({
+      businessId: 'biz-a',
+      skuId: '00000000-0000-4000-8000-0000000000f1',
+      locationId: location.id,
+      orderLineId: line.id,
+      movementType: 'sale',
+      quantity: -1,
+      effectiveDate: '2026-12-05',
+      createdBy: 'user-a',
+      value: 500_000,
+    });
+
+    await testDb.actAsApp();
+
+    const totals = await loadVariableCosts(testDb.db, adminA, range);
+
+    expect(totals.costOfGoods).toEqual({ value: 500_000, estimated: 0 });
   });
 });

@@ -116,6 +116,7 @@ describe('sumVariableCosts', () => {
       packaging: { value: 10_000, estimated: 10_000 },
       affiliate: { value: 40_000, estimated: 0 },
       withheldTax: { value: 5_000, estimated: 0 },
+      costOfGoods: { value: 0, estimated: 0 },
     });
 
     // Hand-worked: 255,000 + 30,000 + 35,000 + 10,000 + 40,000 + 5,000 = 375,000; estimated 130,000.
@@ -130,6 +131,7 @@ describe('sumVariableCosts', () => {
       packaging: { value: 10_000, estimated: 10_000 },
       affiliate: { value: 40_000, estimated: 0 },
       withheldTax: { value: null, reason: 'notSynced' },
+      costOfGoods: { value: 0, estimated: 0 },
     });
 
     expect(total).toEqual({ value: null, reason: 'notEntered' });

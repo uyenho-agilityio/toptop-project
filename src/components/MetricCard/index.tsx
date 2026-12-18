@@ -127,6 +127,7 @@ export const MetricCard = <T extends number | string>({
             notEntered: tDataValue('notEntered'),
             notSynced: tDataValue('notSynced'),
             noAccess: tDataValue('noAccess'),
+            noCost: tDataValue('noCost'),
           }}
           format={format}
           className={cn(

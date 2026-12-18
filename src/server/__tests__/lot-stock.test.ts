@@ -68,6 +68,7 @@ beforeEach(async () => {
   await postManualMovement(testDb.db, adminA, {
     skuId: SKU_ID,
     movementType: 'receipt',
+    unitCost: 100_000,
     quantity: 10,
     reasonCode: 'supplier_short',
     effectiveDate: '2026-12-01',

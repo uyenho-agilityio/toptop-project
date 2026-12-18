@@ -2,7 +2,12 @@ import 'server-only';
 
 import { and, eq, gte, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm';
 import { APP_TIME_ZONE } from '@/constants';
-import { planLotAllocation, type LotAllocationPlan } from '@/utils';
+import {
+  lotOutflowValue,
+  planLotAllocation,
+  shortfallValue,
+  type LotAllocationPlan,
+} from '@/utils';
 import type { BusinessScope } from '@/types';
 import {
   withBusiness,
@@ -142,6 +147,61 @@ export const allocateOutflow = (
   );
 
 export type LotPiece = { lotId: string | null; quantity: number };
+
+// The unit cost a lot was received at, or null when the lot has no cost yet (T-27).
+export const lotUnitCostOf = async (
+  context: BusinessContext,
+  lotId: string,
+): Promise<number | null> => {
+  const [row] = await context.tx
+    .select({ unitCost: stockLot.unitCost })
+    .from(stockLot)
+    .where(
+      and(eq(stockLot.businessId, context.businessId), eq(stockLot.id, lotId)),
+    );
+  return row?.unitCost ?? null;
+};
+
+// The unit cost of the latest receipt lot of an item that has one (P-VAL-4, Q-ANL-1, T-27).
+export const latestLotCostOf = async (
+  context: BusinessContext,
+  skuId: string,
+): Promise<number | null> => {
+  const [row] = await context.tx
+    .select({ unitCost: stockLot.unitCost })
+    .from(stockLot)
+    .where(
+      and(
+        eq(stockLot.businessId, context.businessId),
+        eq(stockLot.skuId, skuId),
+        isNotNull(stockLot.unitCost),
+      ),
+    )
+    .orderBy(sql`${stockLot.createdAt} desc`)
+    .limit(1);
+  return row?.unitCost ?? null;
+};
+
+// The value of one piece leaving stock (T-27): a lot piece costs its lot; a shortfall of a
+// lot-tracked item costs the latest receipt lot; a quantity-only item keeps the average.
+// Null when the cost is not known yet.
+export const saleValueOfPiece = async (
+  context: BusinessContext,
+  skuId: string,
+  piece: LotPiece,
+): Promise<number | null> => {
+  if (piece.lotId) {
+    const unitCost = await lotUnitCostOf(context, piece.lotId);
+    return lotOutflowValue([{ quantity: piece.quantity, unitCost }]);
+  }
+  if (await isLotTracked(context, skuId)) {
+    return shortfallValue(
+      piece.quantity,
+      await latestLotCostOf(context, skuId),
+    );
+  }
+  return valueOutflow(context, skuId, piece.quantity);
+};
 
 // The pieces a sale or damage of `quantity` leaves as: one lot-less piece for a quantity-tracked
 // item, the FEFO allocation (plus a lot-less shortfall) for a lot-tracked one (T-68).
