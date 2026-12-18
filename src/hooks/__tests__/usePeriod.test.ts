@@ -132,4 +132,32 @@ describe('usePeriod', () => {
 
     expect(String(url.replace.mock.calls[0][0])).toBe('/sales?period=monthly');
   });
+
+  it('should clear the card filters but keep shop when the period changes', () => {
+    url.search = 'status=cancelled&cancelledBy=System&shop=a&platform=tiktok';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setPeriod('monthly'));
+
+    const [href] = url.replace.mock.calls[0];
+    const params = new URLSearchParams(String(href).split('?')[1]);
+    expect(params.has('status')).toBe(false);
+    expect(params.has('cancelledBy')).toBe(false);
+    expect(params.get('shop')).toBe('a');
+    expect(params.get('platform')).toBe('tiktok');
+  });
+
+  it('should clear the card filters when a custom range is picked', () => {
+    url.search = 'status=cancelled&cancelledBy=System&shop=a';
+    const { result } = renderHook(() => usePeriod(), { wrapper });
+
+    act(() => result.current.setCustomRange('2026-10-15', '2026-10-31'));
+
+    const [href] = url.replace.mock.calls[0];
+    const params = new URLSearchParams(String(href).split('?')[1]);
+    expect(params.has('status')).toBe(false);
+    expect(params.has('cancelledBy')).toBe(false);
+    expect(params.get('shop')).toBe('a');
+    expect(params.get('from')).toBe('2026-10-15');
+  });
 });

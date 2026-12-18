@@ -2,7 +2,13 @@
 
 import { useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CUSTOM_PERIOD, FROM_PARAM, PERIOD_PARAM, TO_PARAM } from '@/constants';
+import {
+  CARD_FILTER_PARAMS,
+  CUSTOM_PERIOD,
+  FROM_PARAM,
+  PERIOD_PARAM,
+  TO_PARAM,
+} from '@/constants';
 import type { Period } from '@/types';
 import {
   getCustomPeriodRange,
@@ -32,13 +38,16 @@ export const usePeriod = () => {
         )
       : getPeriodRange(period, today);
 
-  // A quick period leaves Custom, so the custom dates are removed.
+  // A quick period leaves Custom, so the custom dates are removed. A period change also clears
+  // the card filters of the order list (status and cancelled by), which stay only when a card
+  // is clicked.
   const setPeriod = useCallback(
     (next: Period) =>
       replaceQuery(query => {
         query.set(PERIOD_PARAM, next);
         query.delete(FROM_PARAM);
         query.delete(TO_PARAM);
+        CARD_FILTER_PARAMS.forEach(key => query.delete(key));
       }),
     [replaceQuery],
   );
@@ -49,6 +58,7 @@ export const usePeriod = () => {
         query.set(PERIOD_PARAM, CUSTOM_PERIOD);
         query.set(FROM_PARAM, from);
         query.set(TO_PARAM, to);
+        CARD_FILTER_PARAMS.forEach(key => query.delete(key));
       }),
     [replaceQuery],
   );
