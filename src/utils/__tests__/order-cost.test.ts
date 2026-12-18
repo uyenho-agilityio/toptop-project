@@ -149,3 +149,28 @@ describe('computeOrderCosts manual orders', () => {
     expect(result.platformFee).toEqual({ value: 100_000, basis: 'estimated' });
   });
 });
+
+describe('computeOrderCosts packaging', () => {
+  it('should estimate packaging as the configured amount per order, and not available when not entered', () => {
+    const entered = computeOrderCosts({
+      order: settledOrder,
+      settlement: null,
+      affiliate: null,
+      rates: {
+        totalRate: null,
+        split: null,
+        shippingPerOrder: null,
+        packagingPerOrder: 5_000,
+      },
+    });
+    const notEntered = computeOrderCosts({
+      order: settledOrder,
+      settlement: null,
+      affiliate: null,
+      rates: null,
+    });
+
+    expect(entered.packaging).toEqual({ value: 5_000, basis: 'estimated' });
+    expect(notEntered.packaging).toEqual({ value: null, reason: 'notEntered' });
+  });
+});

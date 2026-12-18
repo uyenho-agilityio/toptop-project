@@ -97,7 +97,14 @@ export const computeOrderCosts = (input: OrderCostInput) => {
     ? actualCost(settlement.withheldTax)
     : NOT_SYNCED;
 
+  // Packaging is always estimated: the configured amount per order (Q-PRF-3).
+  const packaging: CostValue =
+    rates?.packagingPerOrder == null
+      ? NOT_ENTERED
+      : estimatedCost(rates.packagingPerOrder);
+
   return {
+    packaging,
     platformFee,
     transactionFee,
     affiliate: affiliateCost,

@@ -10,6 +10,40 @@ import type {
   Unavailable,
 } from '@/types';
 import { computeChange } from './change';
+import {
+  computeOrderCosts,
+  type AffiliateFacts,
+  type CostRates,
+  type CostUnavailable,
+  type SettlementFacts,
+} from './order-cost';
+
+/** The fee facts of one order: its settlement and affiliate lines, and the Business's rates. */
+export type OrderCostFacts = {
+  orderId: string;
+  manual: boolean;
+  settlement: SettlementFacts | null;
+  affiliate: AffiliateFacts | null;
+  rates: CostRates | null;
+};
+
+/** One variable cost of the engine: the total, with its estimated part, or not available. */
+export type CostTotal = { value: number; estimated: number } | CostUnavailable;
+
+export const VARIABLE_COST_NAMES = [
+  'platformFee',
+  'transactionFee',
+  'shipping',
+  'packaging',
+  'affiliate',
+  'withheldTax',
+] as const;
+
+export type VariableCostName = (typeof VARIABLE_COST_NAMES)[number];
+
+export type VariableCostsInput = MetricsInput & {
+  costFacts: readonly OrderCostFacts[];
+};
 
 // The one place that computes the numbers (spec m1-metrics-engine.md, T-25).
 // Every screen, report, alert and AI answer reads from here and never recalculates.
@@ -123,4 +157,65 @@ export const compareMetrics = (
     cost: compare('cost'),
     profit: compare('profit'),
   };
+};
+
+/**
+ * The variable costs of the valid orders in the range, each with its estimated part (T-26,
+ * Q-PRF-1). Each order's cost comes from `computeOrderCosts`. A cost that one order cannot
+ * give makes the total "not available" with that reason, never 0 (Q-PRF-3).
+ */
+export const computeVariableCosts = ({
+  scope,
+  range,
+  shopIds,
+  orders,
+  costFacts,
+}: VariableCostsInput): Record<VariableCostName, CostTotal> => {
+  const { businessId } = businessScopeSchema.parse(scope);
+  assertRange(range);
+  const shops = shopIds ? new Set(shopIds) : null;
+  const factsById = new Map(costFacts.map(facts => [facts.orderId, facts]));
+
+  const totals = Object.fromEntries(
+    VARIABLE_COST_NAMES.map(name => [name, { value: 0, estimated: 0 }]),
+  ) as Record<VariableCostName, { value: number; estimated: number }>;
+  const missing: Partial<Record<VariableCostName, CostUnavailable>> = {};
+
+  for (const order of orders) {
+    if (order.businessId !== businessId) {
+      throw new Error(`Order ${order.id} belongs to another Business`);
+    }
+    if (order.date < range.from || order.date > range.to) continue;
+    if (shops && !shops.has(order.shopId)) continue;
+    if (!isValidOrder(order)) continue;
+
+    assertWholeVnd(order);
+    const facts = factsById.get(order.id);
+    const costs = computeOrderCosts({
+      order: {
+        value: orderValue(order),
+        lineValues: order.lines.map(
+          line => line.quantity * line.price - line.discount,
+        ),
+        manual: facts?.manual ?? false,
+      },
+      settlement: facts?.settlement ?? null,
+      affiliate: facts?.affiliate ?? null,
+      rates: facts?.rates ?? null,
+    });
+
+    for (const name of VARIABLE_COST_NAMES) {
+      const cost = costs[name];
+      if (cost.value === null) {
+        missing[name] ??= cost;
+        continue;
+      }
+      totals[name].value += cost.value;
+      if (cost.basis === 'estimated') totals[name].estimated += cost.value;
+    }
+  }
+
+  return Object.fromEntries(
+    VARIABLE_COST_NAMES.map(name => [name, missing[name] ?? totals[name]]),
+  ) as Record<VariableCostName, CostTotal>;
 };
