@@ -48,7 +48,7 @@
   },
   "Overview": {
     "platformCosts": "Platform fees and shipping",
-    "platformCostsHint": "Fees, shipping, packaging, affiliate commission and withheld tax. Estimates until orders are settled; cost of goods is not in this figure yet.",
+    "platformCostsHint": "Fees, shipping, packaging, affiliate and withheld tax. Estimated until settled; excludes cost of goods.",
     "orders": "Orders",
     "ordersHint": "Every order in the period, cancelled and returned included.",
     "revenue": "Revenue",
