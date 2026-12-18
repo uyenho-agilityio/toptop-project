@@ -18,7 +18,7 @@ CREATE TABLE "cost_setting" (
 --> statement-breakpoint
 ALTER TABLE "cost_setting" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "cost_setting" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
-GRANT SELECT, INSERT, UPDATE, DELETE ON "cost_setting" TO toptop_app;--> statement-breakpoint
+GRANT SELECT, INSERT, UPDATE ON "cost_setting" TO toptop_app;--> statement-breakpoint
 ALTER TABLE "cost_setting" ADD CONSTRAINT "cost_setting_business_id_organization_id_fk" FOREIGN KEY ("business_id") REFERENCES "public"."organization"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "cost_setting" ADD CONSTRAINT "cost_setting_platform_platform_code_fk" FOREIGN KEY ("platform") REFERENCES "public"."platform"("code") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 CREATE POLICY "cost_setting_business_isolation" ON "cost_setting" AS PERMISSIVE FOR ALL TO public USING (business_id = current_setting('app.business_id', true)) WITH CHECK (business_id = current_setting('app.business_id', true));
