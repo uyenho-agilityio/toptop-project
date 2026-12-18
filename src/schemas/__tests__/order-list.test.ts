@@ -80,4 +80,13 @@ describe('orderListSearchSchema', () => {
       orderListSearchSchema.parse({ from: '2026-13-45' }).from,
     ).toBeUndefined();
   });
+
+  it('should keep cancelledBy System and drop any other value', () => {
+    expect(
+      orderListSearchSchema.parse({ cancelledBy: 'System' }).cancelledBy,
+    ).toBe('System');
+    expect(
+      orderListSearchSchema.parse({ cancelledBy: 'Buyer' }).cancelledBy,
+    ).toBeUndefined();
+  });
 });

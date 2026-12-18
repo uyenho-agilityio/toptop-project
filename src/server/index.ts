@@ -42,3 +42,4 @@ export * from './supplier-analysis-api';
 export * from './reorder-list-api';
 export * from './inventory-overview-api';
 export * from './province-summary';
+export * from './sales-overview';

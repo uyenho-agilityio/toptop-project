@@ -27,6 +27,7 @@ import {
   SupplierAnalysis,
   SupplierList,
   SupplierTabs,
+  SalesOverview,
 } from '@/components';
 import {
   APP_MODULES,
@@ -37,6 +38,7 @@ import {
   SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
 import {
+  filterParamsSchema,
   orderListSearchSchema,
   inventoryListSearchSchema,
   movementFilterSchema,
@@ -49,6 +51,7 @@ import {
   loadFilterShopsForUser,
   loadInventoryOverview,
   loadOrderListPageForUser,
+  loadSalesOverviewForUser,
   loadInventoryPage,
   loadMovementHistory,
   loadPlatformListings,
@@ -250,19 +253,62 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
   if (module === 'sales') {
     // The order list (T-54): the search, filters, sort and page come from the URL and are
     // read on the server. The Sales module check runs in the read (a 403 without the grant).
+    // The Sales overview (T-48) sits above the list and reads the same period and shop or
+    // platform filters from the URL. Both reads refuse a scope without the Sales grant.
     const userId = access.session.user.id;
-    const orderQuery = orderListSearchSchema.parse(query);
-    const [page, canEdit] = await Promise.all([
+    const parsedQuery = orderListSearchSchema.parse(query);
+    const today = vietnamToday(new Date());
+    const mode = parsePeriodMode(query.period);
+    const range =
+      mode === CUSTOM_PERIOD
+        ? getCustomPeriodRange(query.from, query.to, today)
+        : getPeriodRange(mode, today);
+    // The list follows the same period as the overview unless its own from/to is set, so the
+    // two numbers on this page match (spec m4-sales.md, the Overview rule).
+    const orderQuery =
+      parsedQuery.from || parsedQuery.to
+        ? parsedQuery
+        : { ...parsedQuery, from: range.current.from, to: range.current.to };
+    const [overview, page, canEdit] = await Promise.all([
+      loadSalesOverviewForUser(
+        userId,
+        range.current,
+        filterParamsSchema.parse({
+          platform: query.platform,
+          shop: query.shop,
+        }),
+        range.previous,
+      ),
       loadOrderListPageForUser(userId, orderQuery),
       hasPermission(access, 'admin'),
     ]);
+    const { attention, changes, ...summary } = overview;
+    // The period and filters of this page, so the attention card keeps them when it opens a list.
+    const periodParams = new URLSearchParams();
+    for (const [key, value] of Object.entries({
+      period: query.period,
+      from: query.from,
+      to: query.to,
+      platform: query.platform,
+      shop: query.shop,
+    })) {
+      if (value) periodParams.set(key, value);
+    }
     return (
-      <OrderList
-        key={JSON.stringify(orderQuery)}
-        page={page}
-        query={orderQuery}
-        canEdit={canEdit}
-      />
+      <>
+        <SalesOverview
+          summary={summary}
+          attention={attention}
+          changes={changes}
+          periodQuery={periodParams.toString()}
+        />
+        <OrderList
+          key={JSON.stringify(orderQuery)}
+          page={page}
+          query={orderQuery}
+          canEdit={canEdit}
+        />
+      </>
     );
   }
 
