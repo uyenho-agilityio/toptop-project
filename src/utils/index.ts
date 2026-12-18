@@ -7,6 +7,8 @@ export * from './format';
 export * from './menu';
 export * from './change';
 export * from './metrics';
+export * from './sales-overview';
+export * from './sales-attention';
 export * from './paths';
 export * from './period';
 export * from './calendar';

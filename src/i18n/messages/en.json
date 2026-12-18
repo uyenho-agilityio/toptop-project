@@ -1367,6 +1367,41 @@
     "noValue": "None",
     "total": "Total value"
   },
+  "SalesOverview": {
+    "title": "Sales overview",
+    "cards": {
+      "grossSales": "Gross sales",
+      "netRevenue": "Net revenue",
+      "totalOrders": "Orders placed",
+      "completedOrders": "Completed",
+      "cancelledOrders": "Cancelled",
+      "returnedOrders": "Returned",
+      "averageOrderValue": "Average order value",
+      "completionRate": "Completion rate",
+      "cancellationRate": "Cancellation rate",
+      "returnRate": "Return rate"
+    },
+    "explanations": {
+      "grossSales": "Value of every order placed in the period.",
+      "netRevenue": "Gross sales minus cancelled and returned orders.",
+      "totalOrders": "Every order placed in the period.",
+      "completedOrders": "Orders completed in the period.",
+      "cancelledOrders": "Orders cancelled in the period.",
+      "returnedOrders": "Orders returned in the period.",
+      "averageOrderValue": "Gross sales divided by orders placed.",
+      "completionRate": "Completed orders divided by orders placed.",
+      "cancellationRate": "Cancelled orders divided by orders placed.",
+      "returnRate": "Returned orders divided by orders placed."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "systemCancelled": "System cancelled",
+      "claimable": "Can be claimed",
+      "dueSoon": "Due within 2 days",
+      "reconciliation": "Reconciliation mismatch",
+      "notAvailable": "Not available yet"
+    }
+  },
   "ProvinceSummary": {
     "title": "By province",
     "description": "Failed deliveries and returns by recipient province, TikTok Shop orders only.",

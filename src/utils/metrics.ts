@@ -23,6 +23,9 @@ const NOT_ENTERED: Unavailable = { value: null, reason: 'notEntered' };
 export const isEndedOrder = (status: string) =>
   status === 'cancelled' || status === 'returned';
 
+/** A cancelled order, the status the Sales overview and the attention strip count (Q-SAL-1). */
+export const isCancelledOrder = (status: string) => status === 'cancelled';
+
 /** A returned order, the status the manual and import outcome rules tell apart. */
 export const isReturnedOrder = (status: string) => status === 'returned';
 

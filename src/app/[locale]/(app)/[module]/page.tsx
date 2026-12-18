@@ -27,6 +27,7 @@ import {
   SupplierAnalysis,
   SupplierList,
   SupplierTabs,
+  SalesOverview,
 } from '@/components';
 import {
   APP_MODULES,
@@ -37,6 +38,7 @@ import {
   SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
 import {
+  filterParamsSchema,
   orderListSearchSchema,
   inventoryListSearchSchema,
   movementFilterSchema,
@@ -49,6 +51,7 @@ import {
   loadFilterShopsForUser,
   loadInventoryOverview,
   loadOrderListPageForUser,
+  loadSalesOverviewForUser,
   loadInventoryPage,
   loadMovementHistory,
   loadPlatformListings,
@@ -250,19 +253,39 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
   if (module === 'sales') {
     // The order list (T-54): the search, filters, sort and page come from the URL and are
     // read on the server. The Sales module check runs in the read (a 403 without the grant).
+    // The Sales overview (T-48) sits above the list and reads the same period and shop or
+    // platform filters from the URL. Both reads refuse a scope without the Sales grant.
     const userId = access.session.user.id;
     const orderQuery = orderListSearchSchema.parse(query);
-    const [page, canEdit] = await Promise.all([
+    const today = vietnamToday(new Date());
+    const mode = parsePeriodMode(query.period);
+    const range =
+      mode === CUSTOM_PERIOD
+        ? getCustomPeriodRange(query.from, query.to, today)
+        : getPeriodRange(mode, today);
+    const [overview, page, canEdit] = await Promise.all([
+      loadSalesOverviewForUser(
+        userId,
+        range.current,
+        filterParamsSchema.parse({
+          platform: query.platform,
+          shop: query.shop,
+        }),
+      ),
       loadOrderListPageForUser(userId, orderQuery),
       hasPermission(access, 'admin'),
     ]);
+    const { attention, ...summary } = overview;
     return (
-      <OrderList
-        key={JSON.stringify(orderQuery)}
-        page={page}
-        query={orderQuery}
-        canEdit={canEdit}
-      />
+      <>
+        <SalesOverview summary={summary} attention={attention} />
+        <OrderList
+          key={JSON.stringify(orderQuery)}
+          page={page}
+          query={orderQuery}
+          canEdit={canEdit}
+        />
+      </>
     );
   }
 

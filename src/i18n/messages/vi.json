@@ -1367,6 +1367,41 @@
     "noValue": "Không có",
     "total": "Tổng giá trị"
   },
+  "SalesOverview": {
+    "title": "Tổng quan doanh số",
+    "cards": {
+      "grossSales": "Doanh số gộp",
+      "netRevenue": "Doanh thu thuần",
+      "totalOrders": "Đơn đã đặt",
+      "completedOrders": "Hoàn tất",
+      "cancelledOrders": "Đã hủy",
+      "returnedOrders": "Hoàn trả",
+      "averageOrderValue": "Giá trị đơn trung bình",
+      "completionRate": "Tỷ lệ hoàn tất",
+      "cancellationRate": "Tỷ lệ hủy",
+      "returnRate": "Tỷ lệ hoàn trả"
+    },
+    "explanations": {
+      "grossSales": "Giá trị của mọi đơn đã đặt trong kỳ.",
+      "netRevenue": "Doanh số gộp trừ đơn đã hủy và đơn hoàn trả.",
+      "totalOrders": "Mọi đơn đã đặt trong kỳ.",
+      "completedOrders": "Đơn hoàn tất trong kỳ.",
+      "cancelledOrders": "Đơn bị hủy trong kỳ.",
+      "returnedOrders": "Đơn hoàn trả trong kỳ.",
+      "averageOrderValue": "Doanh số gộp chia cho số đơn đã đặt.",
+      "completionRate": "Đơn hoàn tất chia cho đơn đã đặt.",
+      "cancellationRate": "Đơn đã hủy chia cho đơn đã đặt.",
+      "returnRate": "Đơn hoàn trả chia cho đơn đã đặt."
+    },
+    "attention": {
+      "title": "Cần xử lý",
+      "systemCancelled": "Hệ thống hủy",
+      "claimable": "Có thể khiếu nại",
+      "dueSoon": "Còn dưới 2 ngày",
+      "reconciliation": "Lệch đối soát",
+      "notAvailable": "Chưa có dữ liệu"
+    }
+  },
   "ProvinceSummary": {
     "title": "Theo tỉnh",
     "description": "Giao thất bại và hoàn hàng theo tỉnh nhận hàng, chỉ đơn TikTok Shop.",
