@@ -9,6 +9,7 @@ import {
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
+import { Link } from '@/i18n';
 import {
   ComingSoon,
   InventoryList,
@@ -62,6 +63,7 @@ import {
   loadStockReport,
   loadWaitingReturns,
   loadOverviewForUser,
+  loadVariableCostsForUser,
   loadSupplierPage,
   permittedModulesFor,
   requireAccess,
@@ -74,6 +76,7 @@ import {
   getModuleRedirect,
   getPeriodRange,
   parsePeriodMode,
+  sumVariableCosts,
   resolveShopFilter,
   vietnamToday,
 } from '@/utils';
@@ -171,6 +174,18 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
     shopIds,
   });
   // The products-to-reorder count (T-71) is read only with Inventory access; it shows no money.
+  // The platform fees and shipping (T-26) are money: read only for a person with Finance access.
+  const isFinanceOpen = modules.includes('finance');
+  const platformCosts = isFinanceOpen
+    ? await loadVariableCostsForUser(userId, {
+        current: range.current,
+        previous: range.previous,
+        shopIds,
+      })
+    : null;
+  const platformCostTotal = platformCosts
+    ? sumVariableCosts(platformCosts)
+    : null;
   const isReorderOpen = modules.includes('inventory');
   const reorderCount = isReorderOpen
     ? (
@@ -208,6 +223,39 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
           />
         );
       })}
+      <MetricCard
+        label={t('platformCosts')}
+        icon={Wallet}
+        value={
+          platformCostTotal && typeof platformCostTotal.value === 'number'
+            ? platformCostTotal.value
+            : null
+        }
+        missingReason={
+          !isFinanceOpen
+            ? 'noAccess'
+            : platformCostTotal && typeof platformCostTotal.value !== 'number'
+              ? platformCostTotal.reason
+              : 'notSynced'
+        }
+        format={(value: number) => formatMoneyCompact(value, locale)}
+        explanation={t('platformCostsHint')}
+        details={
+          isFinanceOpen ? (
+            <>
+              <span>{t('platformCostsDetailFee')}</span>
+              <span>{t('platformCostsDetailTransaction')}</span>
+              <span>{t('platformCostsDetailShipping')}</span>
+              <span>{t('platformCostsDetailAffiliate')}</span>
+              <span>{t('platformCostsDetailEstimate')}</span>
+              <Link href="/finance/cost-settings" className="text-primary-text">
+                {t('platformCostsSettings')}
+              </Link>
+            </>
+          ) : undefined
+        }
+        isOpen={isFinanceOpen}
+      />
       <MetricCard
         label={t('reorder')}
         icon={Boxes}
@@ -294,8 +342,9 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     })) {
       if (value) periodParams.set(key, value);
     }
+    // The overview cards and the order table are stacked with a real gap, not touching.
     return (
-      <>
+      <div className="flex flex-col gap-6">
         <SalesOverview
           summary={summary}
           attention={attention}
@@ -308,7 +357,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           query={orderQuery}
           canEdit={canEdit}
         />
-      </>
+      </div>
     );
   }
 

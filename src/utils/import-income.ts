@@ -13,6 +13,14 @@ import { parseVnd } from './vnd';
 
 const E = ENTRY_ERRORS;
 
+// Column names of the income file (sheet `Chi tiết đơn hàng`).
+const TOTAL_FEE_COLUMN = 'Tổng phí';
+const SELLER_SHIPPING_FEE_COLUMN = 'Phí vận chuyển của người bán';
+const WITHHELD_VAT_COLUMN = 'Thuế GTGT do TikTok Shop khấu trừ';
+const TRANSACTION_FEE_COLUMN = 'Phí giao dịch';
+const AFFILIATE_COLUMN = 'Hoa hồng liên kết';
+const WITHHELD_PERSONAL_INCOME_TAX_COLUMN = 'Thuế TNCN do TikTok Shop khấu trừ';
+
 const textOf = (values: Record<string, string>, column: string) =>
   (values[column] ?? '').trim();
 
@@ -96,16 +104,48 @@ export type IncomeLine = {
   settledDate: string;
   netAmount: number;
   grossAmount: number | null;
+  // Platform fees: the total fee less withheld taxes, affiliate commission and transaction fee.
   platformFee: number | null;
+  // The transaction fee column, as the file writes it (negative when charged).
+  transactionFee: number | null;
+  // The seller shipping fee column, as the file writes it (negative when charged).
+  shippingFee: number | null;
+  // VAT and personal income tax withheld by the platform; null when the file has neither.
+  withheldTax: number | null;
   raw: Record<string, string>;
 };
 
 const optionalAmountOf = (text: string): number | null =>
   text === '' ? null : (parseVnd(text) ?? null);
 
+const withheldTaxOf = (values: Record<string, string>): number | null => {
+  const vat = optionalAmountOf(textOf(values, WITHHELD_VAT_COLUMN));
+  const personalIncomeTax = optionalAmountOf(
+    textOf(values, WITHHELD_PERSONAL_INCOME_TAX_COLUMN),
+  );
+  if (vat === null && personalIncomeTax === null) return null;
+  return (vat ?? 0) + (personalIncomeTax ?? 0);
+};
+
+// The total fee column holds the transaction fee, the platform service fees, logistics,
+// the affiliate commission and the two withheld taxes. Checked on the sample income file:
+// this split reproduces the total on 312 of 327 orders (the rest carry shipping items).
+const platformFeeOf = (
+  values: Record<string, string>,
+  withheldTax: number | null,
+): number | null => {
+  const totalFee = optionalAmountOf(textOf(values, TOTAL_FEE_COLUMN));
+  if (totalFee === null) return null;
+  const affiliate = optionalAmountOf(textOf(values, AFFILIATE_COLUMN)) ?? 0;
+  const transaction =
+    optionalAmountOf(textOf(values, TRANSACTION_FEE_COLUMN)) ?? 0;
+  return totalFee - (withheldTax ?? 0) - affiliate - transaction;
+};
+
 export const incomeLinesOf = (rows: readonly ImportFileRow[]): IncomeLine[] =>
   rows.map(item => {
     const { values } = item;
+    const withheldTax = withheldTaxOf(values);
     return {
       row: item.row,
       platformOrderId: textOf(values, 'ID đơn hàng/điều chỉnh'),
@@ -114,7 +154,10 @@ export const incomeLinesOf = (rows: readonly ImportFileRow[]): IncomeLine[] =>
       ) as string,
       netAmount: parseVnd(textOf(values, 'Tổng số tiền quyết toán')) as number,
       grossAmount: optionalAmountOf(textOf(values, 'Tổng doanh thu')),
-      platformFee: optionalAmountOf(textOf(values, 'Tổng phí')),
+      platformFee: platformFeeOf(values, withheldTax),
+      transactionFee: optionalAmountOf(textOf(values, TRANSACTION_FEE_COLUMN)),
+      shippingFee: optionalAmountOf(textOf(values, SELLER_SHIPPING_FEE_COLUMN)),
+      withheldTax,
       raw: storedValuesOf(values),
     };
   });

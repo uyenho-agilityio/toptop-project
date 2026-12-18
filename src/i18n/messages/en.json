@@ -44,9 +44,12 @@
   },
   "MetricCard": {
     "vsPrevious": "vs previous period",
-    "points": "{value}%"
+    "points": "{value}%",
+    "about": "About {name}"
   },
   "Overview": {
+    "platformCosts": "Platform fees and shipping",
+    "platformCostsHint": "Fees, shipping, packaging, affiliate and withheld tax. Estimated until settled; excludes cost of goods.",
     "orders": "Orders",
     "ordersHint": "Every order in the period, cancelled and returned included.",
     "revenue": "Revenue",
@@ -56,7 +59,13 @@
     "cost": "Cost",
     "costHint": "Fees, shipping, packaging and goods, once entered.",
     "reorder": "Products to reorder",
-    "reorderHint": "Items out of stock or at their reorder point."
+    "reorderHint": "Items out of stock or at their reorder point.",
+    "platformCostsDetailFee": "Platform fee = total fee in the settlement file, minus the VAT and personal income tax withheld, the affiliate commission and the transaction fee.",
+    "platformCostsDetailTransaction": "Transaction fee: the \"Transaction fee\" column of the settlement file.",
+    "platformCostsDetailShipping": "Shipping: the \"Seller shipping fee\" column of the settlement file.",
+    "platformCostsDetailAffiliate": "Affiliate commission: from the affiliate file. Withheld tax: the VAT and personal income tax columns of the settlement file.",
+    "platformCostsDetailEstimate": "Orders not yet settled use the rates and per-order amounts entered in cost settings, labelled as estimates.",
+    "platformCostsSettings": "Open cost settings"
   },
   "SignIn": {
     "title": "Sign in to TopTop",
@@ -1124,6 +1133,23 @@
       "expired": "Expired",
       "expiring": "Expires soon",
       "ok": "In date"
+    }
+  },
+  "CostSettings": {
+    "title": "Cost settings",
+    "modeTotal": "One total fee rate",
+    "modeSplit": "Split by fee type",
+    "totalRate": "Total fee rate (%)",
+    "platformFee": "Platform fee (%)",
+    "transactionFee": "Transaction fee (%)",
+    "transactionFixed": "Transaction fee per order (VND)",
+    "otherFee": "Other fees (%)",
+    "shipping": "Shipping per order (VND)",
+    "packaging": "Packaging per order (VND)",
+    "note": "Estimates until the order is settled: these rates are used. Actual figures come from the settlement file.",
+    "save": "Save",
+    "errors": {
+      "save": "Could not save the rates. Try again."
     }
   },
   "ExpirySetting": {

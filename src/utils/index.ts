@@ -70,3 +70,4 @@ export * from './order-channel';
 export * from './province';
 export * from './province-summary';
 export * from './return-cost';
+export * from './order-cost';

@@ -44,9 +44,12 @@
   },
   "MetricCard": {
     "vsPrevious": "so với kỳ trước",
-    "points": "{value} %"
+    "points": "{value} %",
+    "about": "Giải thích {name}"
   },
   "Overview": {
+    "platformCosts": "Phí sàn và vận chuyển",
+    "platformCostsHint": "Phí, vận chuyển, đóng gói, affiliate và thuế giữ lại. Ước tính đến khi quyết toán; chưa gồm giá vốn.",
     "orders": "Đơn hàng",
     "ordersHint": "Mọi đơn trong kỳ, kể cả đơn hủy và đơn hoàn.",
     "revenue": "Doanh thu",
@@ -56,7 +59,13 @@
     "cost": "Chi phí",
     "costHint": "Phí sàn, vận chuyển, đóng gói và giá vốn, khi đã nhập.",
     "reorder": "Sản phẩm cần đặt",
-    "reorderHint": "Mặt hàng hết hàng hoặc đã tới điểm đặt hàng lại."
+    "reorderHint": "Mặt hàng hết hàng hoặc đã tới điểm đặt hàng lại.",
+    "platformCostsDetailFee": "Phí sàn = Tổng phí trong file quyết toán, trừ VAT và thuế TNCN giữ lại, hoa hồng affiliate và phí giao dịch.",
+    "platformCostsDetailTransaction": "Phí giao dịch: cột \"Phí giao dịch\" trong file quyết toán.",
+    "platformCostsDetailShipping": "Vận chuyển: cột \"Phí vận chuyển của người bán\" trong file quyết toán.",
+    "platformCostsDetailAffiliate": "Hoa hồng affiliate: từ file affiliate. Thuế giữ lại: các cột VAT và thuế TNCN trong file quyết toán.",
+    "platformCostsDetailEstimate": "Đơn chưa quyết toán dùng tỷ lệ và số tiền mỗi đơn bạn nhập trong Cài đặt phí, ghi rõ là ước tính.",
+    "platformCostsSettings": "Mở Cài đặt phí"
   },
   "SignIn": {
     "title": "Đăng nhập TopTop",
@@ -1124,6 +1133,23 @@
       "expired": "Đã hết hạn",
       "expiring": "Sắp hết hạn",
       "ok": "Còn hạn"
+    }
+  },
+  "CostSettings": {
+    "title": "Cài đặt chi phí",
+    "modeTotal": "Một tỷ lệ phí tổng",
+    "modeSplit": "Tách theo loại phí",
+    "totalRate": "Tỷ lệ phí tổng (%)",
+    "platformFee": "Phí nền tảng (%)",
+    "transactionFee": "Phí giao dịch (%)",
+    "transactionFixed": "Phí giao dịch mỗi đơn (VND)",
+    "otherFee": "Phí khác (%)",
+    "shipping": "Phí vận chuyển mỗi đơn (VND)",
+    "packaging": "Phí đóng gói mỗi đơn (VND)",
+    "note": "Ước tính cho đến khi đơn được quyết toán: dùng các tỷ lệ này. Số thực tế lấy từ file quyết toán.",
+    "save": "Lưu",
+    "errors": {
+      "save": "Không lưu được tỷ lệ. Thử lại."
     }
   },
   "ExpirySetting": {

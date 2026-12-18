@@ -1,0 +1,2 @@
+ALTER TABLE "data_change_log" DROP CONSTRAINT "data_change_log_record_type_check";--> statement-breakpoint
+ALTER TABLE "data_change_log" ADD CONSTRAINT "data_change_log_record_type_check" CHECK ("data_change_log"."record_type" in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting'));

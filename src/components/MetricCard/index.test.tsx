@@ -1,4 +1,5 @@
 import { cleanup, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ShoppingCart } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -54,6 +55,28 @@ describe('MetricCard', () => {
     expect(screen.queryByText('▲ 12.5%')).not.toBeInTheDocument();
     expect(screen.queryByText('vs previous period')).not.toBeInTheDocument();
     expect(screen.getByText('What the shop really sold.')).toBeInTheDocument();
+  });
+
+  it('should hide the details until the About button is pressed, then show them', async () => {
+    const user = userEvent.setup();
+    card({ details: 'Platform fee = total fee minus the withheld taxes.' });
+
+    const panel = screen.getByText(
+      'Platform fee = total fee minus the withheld taxes.',
+    );
+    expect(panel).not.toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'About Net revenue' }));
+
+    expect(panel).toBeVisible();
+  });
+
+  it('should show no About button when the card has no details', () => {
+    card();
+
+    expect(
+      screen.queryByRole('button', { name: 'About Net revenue' }),
+    ).not.toBeInTheDocument();
   });
 
   it('should show a real 0 as a value, with its change', () => {
