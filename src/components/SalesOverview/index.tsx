@@ -35,13 +35,14 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
       {isAttentionStripHidden(attention) ? null : (
         <AttentionStrip counts={attention} />
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <MetricCard
           label={t('cards.grossSales')}
           value={summary.grossSales}
           explanation={t('explanations.grossSales')}
           href="/sales"
           isOpen
+          className="p-md"
           {...money}
         />
         <MetricCard
@@ -50,6 +51,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.netRevenue')}
           href="/sales"
           isOpen
+          className="p-md"
           {...money}
         />
         <MetricCard
@@ -58,6 +60,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.averageOrderValue')}
           href="/sales"
           isOpen
+          className="p-md"
           {...money}
         />
         <MetricCard
@@ -66,6 +69,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.totalOrders')}
           href="/sales"
           isOpen
+          className="p-md"
           {...count}
         />
         <MetricCard
@@ -74,6 +78,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.completedOrders')}
           href="/sales"
           isOpen
+          className="p-md"
           {...count}
         />
         <MetricCard
@@ -82,6 +87,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.cancelledOrders')}
           href="/sales"
           isOpen
+          className="p-md"
           {...count}
         />
         <MetricCard
@@ -90,6 +96,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.returnedOrders')}
           href="/sales"
           isOpen
+          className="p-md"
           {...count}
         />
         <MetricCard
@@ -98,6 +105,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.completionRate')}
           href="/sales"
           isOpen
+          className="p-md"
           {...percent}
         />
         <MetricCard
@@ -106,6 +114,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.cancellationRate')}
           href="/sales"
           isOpen
+          className="p-md"
           {...percent}
         />
         <MetricCard
@@ -114,6 +123,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
           explanation={t('explanations.returnRate')}
           href="/sales"
           isOpen
+          className="p-md"
           {...percent}
         />
       </div>
