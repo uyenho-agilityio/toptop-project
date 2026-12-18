@@ -256,13 +256,19 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     // The Sales overview (T-48) sits above the list and reads the same period and shop or
     // platform filters from the URL. Both reads refuse a scope without the Sales grant.
     const userId = access.session.user.id;
-    const orderQuery = orderListSearchSchema.parse(query);
+    const parsedQuery = orderListSearchSchema.parse(query);
     const today = vietnamToday(new Date());
     const mode = parsePeriodMode(query.period);
     const range =
       mode === CUSTOM_PERIOD
         ? getCustomPeriodRange(query.from, query.to, today)
         : getPeriodRange(mode, today);
+    // The list follows the same period as the overview unless its own from/to is set, so the
+    // two numbers on this page match (spec m4-sales.md, the Overview rule).
+    const orderQuery =
+      parsedQuery.from || parsedQuery.to
+        ? parsedQuery
+        : { ...parsedQuery, from: range.current.from, to: range.current.to };
     const [overview, page, canEdit] = await Promise.all([
       loadSalesOverviewForUser(
         userId,
