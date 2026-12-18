@@ -81,7 +81,7 @@ export const InventoryRow = ({
       <TableCell className="px-md py-md whitespace-nowrap">
         <NotAvailable />
       </TableCell>
-      <TableCell className="px-md py-md whitespace-nowrap">
+      <TableCell className="px-md py-md">
         <ItemStock
           item={item}
           canEnter={canEdit}
