@@ -32,3 +32,4 @@ export * from './inventory-report';
 export * from './supplier-analysis';
 export * from './order-list';
 export * from './province-search';
+export * from './cost-setting';
