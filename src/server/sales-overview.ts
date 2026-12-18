@@ -8,7 +8,12 @@ import type {
   SalesOverviewOrder,
   SalesOverviewPage,
 } from '@/types';
-import { addDays, countSystemCancelled, summarizeSalesOverview } from '@/utils';
+import {
+  addDays,
+  compareSalesOverview,
+  countSystemCancelled,
+  summarizeSalesOverview,
+} from '@/utils';
 import { createDb, withBusiness, type TenantDatabase } from './database';
 import { orderLine, salesOrder, shop } from './database/tables';
 import { getServerEnv } from './env';
@@ -110,14 +115,26 @@ export const loadSalesOverview = async (
   scope: BusinessScope,
   range: SalesOverviewRange,
   filters: FilterParams,
+  previous?: SalesOverviewRange,
 ): Promise<SalesOverviewPage> => {
   const canReadSales = await isBusinessPermitted(db, scope, {
     module: 'sales',
   });
   if (!canReadSales) throw new SalesOverviewForbiddenError();
   const orders = await loadPlacedOrders(db, scope, range, filters);
+  const summary = summarizeSalesOverview(orders);
+  // The change line needs the previous period (same length); without it no card shows a change.
+  const changes = previous
+    ? compareSalesOverview(
+        summary,
+        summarizeSalesOverview(
+          await loadPlacedOrders(db, scope, previous, filters),
+        ),
+      )
+    : {};
   return {
-    ...summarizeSalesOverview(orders),
+    ...summary,
+    changes,
     // Claim and reconciliation counts need T-143 and T-145; until then they are not available.
     attention: {
       systemCancelled: countSystemCancelled(orders),
@@ -133,6 +150,7 @@ export const loadSalesOverviewForUser = (
   userId: string,
   range: SalesOverviewRange,
   filters: FilterParams,
+  previous?: SalesOverviewRange,
 ): Promise<SalesOverviewPage> => {
   const env = getServerEnv();
   return (async () => {
@@ -142,6 +160,7 @@ export const loadSalesOverviewForUser = (
       await invitationScopeFor(db, userId),
       range,
       filters,
+      previous,
     );
   })();
 };

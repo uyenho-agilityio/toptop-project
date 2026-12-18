@@ -207,6 +207,33 @@ describe('loadSalesOverview', () => {
     });
   });
 
+  it('should compare the figures with the previous period of the same length', async () => {
+    await addOrder({
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-0',
+      orderTime: '2026-11-05T10:00:00+07:00',
+      status: 'completed',
+      outcome: 'valid',
+      lines: [{ quantity: 1, unitPrice: 100_000 }],
+    });
+
+    const summary = await loadSalesOverview(
+      testDb.db,
+      scopeSales,
+      range,
+      {},
+      {
+        from: '2026-11-03',
+        to: '2026-11-09',
+      },
+    );
+
+    expect(summary.changes.grossSales?.value).toBeCloseTo(3.4);
+    expect(summary.changes.grossSales?.direction).toBe('up');
+    expect(summary.changes.grossSales?.tone).toBe('good');
+    expect(summary.grossSales).toBe(190_000 + 200_000 + 50_000);
+  });
+
   it('should apply the platform filter', async () => {
     const summary = await loadSalesOverview(testDb.db, scopeSales, range, {
       platform: 'shopee',

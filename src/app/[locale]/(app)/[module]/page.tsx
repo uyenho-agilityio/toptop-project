@@ -277,14 +277,19 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           platform: query.platform,
           shop: query.shop,
         }),
+        range.previous,
       ),
       loadOrderListPageForUser(userId, orderQuery),
       hasPermission(access, 'admin'),
     ]);
-    const { attention, ...summary } = overview;
+    const { attention, changes, ...summary } = overview;
     return (
       <>
-        <SalesOverview summary={summary} attention={attention} />
+        <SalesOverview
+          summary={summary}
+          attention={attention}
+          changes={changes}
+        />
         <OrderList
           key={JSON.stringify(orderQuery)}
           page={page}

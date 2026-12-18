@@ -1,4 +1,5 @@
 import type { OrderOutcome } from '@/constants';
+import type { MetricChange } from './metrics';
 import type { OrderLineRecord, OrderStatus } from './metrics';
 
 /** One placed order as the Sales overview reads it (spec m4-sales.md, Q-SAL-1). */
@@ -51,4 +52,23 @@ export type SalesOverviewSummary = {
 /** The Sales overview figures for the page: the summary plus the needs-attention counts. */
 export type SalesOverviewPage = SalesOverviewSummary & {
   attention: AttentionCounts;
+  changes: SalesOverviewChanges;
 };
+
+/** The change against the previous period for each card. A card without a previous value has no entry. */
+export type SalesOverviewCardKey =
+  | 'grossSales'
+  | 'netRevenue'
+  | 'averageOrderValue'
+  | 'totalOrders'
+  | 'completedOrders'
+  | 'cancelledOrders'
+  | 'returnedOrders'
+  | 'completionRate'
+  | 'cancellationRate'
+  | 'returnRate';
+
+/** The change against the previous period for each card. A card without a previous value has no entry. */
+export type SalesOverviewChanges = Partial<
+  Record<SalesOverviewCardKey, MetricChange>
+>;

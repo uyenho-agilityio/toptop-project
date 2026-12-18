@@ -81,6 +81,31 @@ describe('SalesOverview', () => {
     expect(screen.getByText('2')).toBeInTheDocument();
   });
 
+  it('should show the change line only on cards that have a change', () => {
+    renderWithIntl(
+      <SalesOverview
+        summary={summary}
+        attention={noAttention}
+        changes={{
+          grossSales: {
+            kind: 'percent',
+            value: 3.4,
+            direction: 'up',
+            tone: 'good',
+          },
+          returnRate: {
+            kind: 'points',
+            value: 5,
+            direction: 'up',
+            tone: 'bad',
+          },
+        }}
+      />,
+    );
+
+    expect(screen.getAllByText(en.MetricCard.vsPrevious)).toHaveLength(2);
+  });
+
   it('should link the system cancelled card to the order list', () => {
     renderWithIntl(
       <SalesOverview

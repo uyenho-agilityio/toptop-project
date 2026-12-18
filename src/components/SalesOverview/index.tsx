@@ -3,19 +3,29 @@ import { Heading } from '@/components/commons';
 import { MetricCard } from '@/components/MetricCard';
 import { useFormat } from '@/hooks';
 import { isAttentionStripHidden } from '@/utils';
-import type { AttentionCounts, SalesOverviewSummary } from '@/types';
+import type {
+  AttentionCounts,
+  SalesOverviewChanges,
+  SalesOverviewSummary,
+} from '@/types';
 import { AttentionStrip } from './attention-strip';
 
 type SalesOverviewProps = {
   summary: SalesOverviewSummary;
   attention: AttentionCounts;
+  /** The change of each card against the previous period; a card without one shows none. */
+  changes?: SalesOverviewChanges;
 };
 
 const formatPercent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 // The Sales overview (T-48, spec m4-sales.md Q-SAL-1 and Q-SAL-11). Figures come from the
 // summary and counts the server gives; nothing is calculated here.
-export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
+export const SalesOverview = ({
+  summary,
+  attention,
+  changes = {},
+}: SalesOverviewProps) => {
   const t = useTranslations('SalesOverview');
   const { formatMoneyCompact, formatNumber } = useFormat();
 
@@ -39,6 +49,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.grossSales')}
           value={summary.grossSales}
+          change={changes.grossSales}
           explanation={t('explanations.grossSales')}
           href="/sales"
           isOpen
@@ -48,6 +59,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.netRevenue')}
           value={summary.netRevenue}
+          change={changes.netRevenue}
           explanation={t('explanations.netRevenue')}
           href="/sales"
           isOpen
@@ -57,6 +69,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.averageOrderValue')}
           value={summary.averageOrderValue}
+          change={changes.averageOrderValue}
           explanation={t('explanations.averageOrderValue')}
           href="/sales"
           isOpen
@@ -66,6 +79,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.totalOrders')}
           value={summary.totalOrders}
+          change={changes.totalOrders}
           explanation={t('explanations.totalOrders')}
           href="/sales"
           isOpen
@@ -75,6 +89,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.completedOrders')}
           value={summary.completedOrders}
+          change={changes.completedOrders}
           explanation={t('explanations.completedOrders')}
           href="/sales"
           isOpen
@@ -84,6 +99,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.cancelledOrders')}
           value={summary.cancelledOrders}
+          change={changes.cancelledOrders}
           explanation={t('explanations.cancelledOrders')}
           href="/sales"
           isOpen
@@ -93,6 +109,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.returnedOrders')}
           value={summary.returnedOrders}
+          change={changes.returnedOrders}
           explanation={t('explanations.returnedOrders')}
           href="/sales"
           isOpen
@@ -102,6 +119,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.completionRate')}
           value={summary.completionRate}
+          change={changes.completionRate}
           explanation={t('explanations.completionRate')}
           href="/sales"
           isOpen
@@ -111,6 +129,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.cancellationRate')}
           value={summary.cancellationRate}
+          change={changes.cancellationRate}
           explanation={t('explanations.cancellationRate')}
           href="/sales"
           isOpen
@@ -120,6 +139,7 @@ export const SalesOverview = ({ summary, attention }: SalesOverviewProps) => {
         <MetricCard
           label={t('cards.returnRate')}
           value={summary.returnRate}
+          change={changes.returnRate}
           explanation={t('explanations.returnRate')}
           href="/sales"
           isOpen
