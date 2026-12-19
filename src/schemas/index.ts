@@ -33,3 +33,4 @@ export * from './supplier-analysis';
 export * from './order-list';
 export * from './province-search';
 export * from './cost-setting';
+export * from './cost-method';

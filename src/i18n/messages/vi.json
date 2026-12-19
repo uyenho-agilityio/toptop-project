@@ -7,7 +7,8 @@
     "notAvailable": "Chưa có dữ liệu",
     "notEntered": "Chưa nhập",
     "notSynced": "Chưa đồng bộ",
-    "noAccess": "Không có quyền xem module này"
+    "noAccess": "Không có quyền xem module này",
+    "noCost": "Chưa có giá vốn"
   },
   "SourceLabel": {
     "platform_api": "Đồng bộ từ sàn",
@@ -930,8 +931,11 @@
       "save": "Chưa lưu được. Thử lại.",
       "lot": "Nhập lô và hạn sử dụng.",
       "lotManufacturedOn": "Ngày sản xuất không được sau hạn sử dụng.",
-      "lotChoice": "Chọn lô."
+      "lotChoice": "Chọn lô.",
+      "unitCost": "Nhập giá nhập là số nguyên.",
+      "unitCostRequired": "Nhập giá nhập."
     },
+    "unitCost": "Giá nhập (VND/đơn vị)",
     "lotCode": "Mã lô",
     "expiresOn": "Hạn sử dụng",
     "manufacturedOn": "Ngày sản xuất",

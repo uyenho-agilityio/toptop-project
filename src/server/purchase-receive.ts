@@ -112,6 +112,7 @@ const receiveLine = async (
       line.skuId,
       { lotCode: input.lotCode || undefined, expiresOn: input.expiryDate },
       receivedOn,
+      line.unitPrice,
     );
   }
 

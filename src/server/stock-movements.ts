@@ -286,15 +286,22 @@ export const isLotTracked = async (context: BusinessContext, skuId: string) => {
 
 // The lot a receipt goes into (T-67, Q-TRK-2). A lot code is matched ignoring case; a new
 // code creates the lot, and a blank one is generated from the receiving day.
+// A receipt at a different unit cost than its lot creates its own lot, so each lot has one
+// cost (T-27, spec Q-ANL-1). A lot with no cost yet takes the first priced receipt (P-VAL-3).
 export const receiveIntoLot = async (
   context: BusinessContext,
   skuId: string,
   lot: LotDetails,
   receivedOn: string,
+  unitCost: number | null = null,
 ): Promise<string> => {
   const lotCode = lot.lotCode || generateLotCode(receivedOn);
   const [existing] = await context.tx
-    .select({ id: stockLot.id, expiresOn: stockLot.expiresOn })
+    .select({
+      id: stockLot.id,
+      expiresOn: stockLot.expiresOn,
+      unitCost: stockLot.unitCost,
+    })
     .from(stockLot)
     .where(
       and(
@@ -307,16 +314,57 @@ export const receiveIntoLot = async (
   if (existing) {
     if (existing.expiresOn !== lot.expiresOn)
       throw new StockMovementError(400, 'This lot has another expiry date');
-    return existing.id;
+    if (unitCost === null || existing.unitCost === unitCost) return existing.id;
+    if (existing.unitCost === null) {
+      await context.tx
+        .update(stockLot)
+        .set({ unitCost })
+        .where(
+          and(
+            eq(stockLot.businessId, context.businessId),
+            eq(stockLot.id, existing.id),
+          ),
+        );
+      return existing.id;
+    }
+    return createLotAtCost(context, skuId, lot, lotCode, unitCost);
+  }
+  return createLotAtCost(context, skuId, lot, lotCode, unitCost);
+};
+
+// A new lot for a receipt at another cost: the first free code of `<code>-2`, `<code>-3`, ...
+const createLotAtCost = async (
+  context: BusinessContext,
+  skuId: string,
+  lot: LotDetails,
+  lotCode: string,
+  unitCost: number | null,
+): Promise<string> => {
+  let code = lotCode;
+  for (let suffix = 2; ; suffix += 1) {
+    const [taken] = await context.tx
+      .select({ id: stockLot.id })
+      .from(stockLot)
+      .where(
+        and(
+          eq(stockLot.businessId, context.businessId),
+          eq(stockLot.skuId, skuId),
+          sql`lower(${stockLot.lotCode}) = lower(${code})`,
+        ),
+      )
+      .limit(1);
+    if (!taken) break;
+    code = `${lotCode}-${suffix}`;
   }
   const [created] = await context.tx
     .insert(stockLot)
     .values({
       businessId: context.businessId,
       skuId,
-      lotCode,
+      lotCode: code,
       expiresOn: lot.expiresOn,
       manufacturedOn: lot.manufacturedOn ?? null,
+      unitCost,
     })
     .returning({ id: stockLot.id });
   return created.id;
@@ -467,6 +515,7 @@ export const postManualMovementIn = async (
         parsed.skuId,
         parsed.lot,
         parsed.effectiveDate,
+        parsed.unitCost ?? null,
       )
     : null;
 
@@ -481,8 +530,13 @@ export const postManualMovementIn = async (
       note: parsed.note ?? null,
     });
 
+  // A receipt is valued at its unit cost (T-27); an outflow at the average.
   const value =
-    quantity < 0 ? await valueOutflow(context, parsed.skuId, -quantity) : null;
+    parsed.movementType === 'receipt' && parsed.unitCost !== undefined
+      ? quantity * parsed.unitCost
+      : quantity < 0
+        ? await valueOutflow(context, parsed.skuId, -quantity)
+        : null;
   const line = await insertLine(context, {
     skuId: parsed.skuId,
     movementType: parsed.movementType,

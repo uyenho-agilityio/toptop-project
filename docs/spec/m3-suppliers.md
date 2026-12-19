@@ -16,7 +16,7 @@
 | Q-PAY-2 | Button **Record payment**: amount, date, payment source (chosen from a list), note. A payment cannot exceed the amount owed. A mistake is cancelled with a reason, never deleted. The app records payments only; it does not move money. |
 | Q-PAY-3 | A due date is optional. A supplier can have a standard "credit days" value to fill it in. **Due soon**: 7 days or less before the due date. **Overdue**: past the due date with an amount still owed. |
 | Q-PAY-4 | A deposit paid before delivery is recorded on the "Waiting for delivery" record. |
-| Q-ANL-1 | **Weighted average cost**, recalculated on each receipt; a sale does not change the average. The system stores total value and quantity, not a rounded unit price. M4 uses this figure as cost of goods. |
+| Q-ANL-1 | **Cost by method, per item.** A lot-tracked item (T-68) costs each unit at its lot's unit cost: the lot keeps the unit cost of the receipt that created it, and a receipt at a different unit price creates its own lot (T-27). An item tracked by quantity only keeps the **weighted average cost**, recalculated on each receipt; a sale does not change the average. The system stores total value and quantity, not a rounded unit price. M4 uses these figures as cost of goods. Amended 2026-12-18 (T-27). |
 | Q-PERM-1 | A User with the **Inventory** permission sees quantities, lots, expiry, serials and items to reorder, but no purchase money (purchase price, cost, stock value). |
 | Q-PERM-2 | A User with the **Suppliers** permission sees suppliers, purchase records, purchase prices and payables. |
 | Q-PERM-3 | The server never sends money figures to someone without the permission. |
@@ -37,9 +37,9 @@ When `n` units leave from a stock of `q` units with total value `v`, the cost of
 | ID | Answer |
 | --- | --- |
 | P-VAL-1 | Returned goods go back at the cost recorded when they left. Damaged goods record that value as a loss. |
-| P-VAL-2 | A stock count that is more or less than the ledger is valued at the current average cost. |
+| P-VAL-2 | A stock count that is more or less than the ledger is valued at the latest receipt lot cost for a lot-tracked item, and at the current average cost for an item tracked by quantity (Q-ANL-1). Amended 2026-12-18 (T-27). |
 | P-VAL-3 | Opening stock can carry a unit cost (optional). Without one it is shown as "cost not entered" and is not counted as 0; the first receipt gives that cost to the stock that has none. |
-| P-VAL-4 | When stock is negative, the missing units take the latest average cost, and the difference is corrected at the next receipt. |
+| P-VAL-4 | When stock is negative, the missing units take the latest receipt lot cost for a lot-tracked item, and the latest average cost for an item tracked by quantity (Q-ANL-1). The difference is corrected at the next receipt. Amended 2026-12-18 (T-27). |
 | P-PAY-1 | A deposit is not counted as payable until the goods are received. If the deposit is larger than the amount received, show "Supplier holds a credit". |
 | P-PUR-1 | A "Waiting for delivery" record can be edited and cancelled. |
 

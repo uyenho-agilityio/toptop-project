@@ -26,6 +26,8 @@ export const manualMovementInputSchema = z
     lot: lotDetailsSchema.optional(),
     // The lot a count or adjustment of a lot-tracked product changes (T-68, design C4).
     lotId: z.uuid().optional(),
+    // The unit cost of a receipt, in whole VND (T-27). Every manual receipt needs it.
+    unitCost: z.number().int().min(0).optional(),
     effectiveDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -43,6 +45,12 @@ export const manualMovementInputSchema = z
         });
       return;
     }
+    if (input.movementType === 'receipt' && input.unitCost === undefined)
+      context.addIssue({
+        code: 'custom',
+        path: ['unitCost'],
+        message: 'Enter the unit cost.',
+      });
     if (input.lot && input.movementType !== 'receipt')
       context.addIssue({
         code: 'custom',

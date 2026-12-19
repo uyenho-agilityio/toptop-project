@@ -221,10 +221,11 @@ describe('outflow value', () => {
     });
   });
 
-  it('should count a receipt with no cost as units with no cost yet', async () => {
+  it('should value a manual receipt at its unit cost (T-27)', async () => {
     await postManualMovement(testDb.db, adminA, {
       skuId: SKU_ID,
       movementType: 'receipt',
+      unitCost: 100_000,
       quantity: 5,
       reasonCode: 'supplier_short',
       effectiveDate: '2026-12-01',
@@ -232,9 +233,9 @@ describe('outflow value', () => {
 
     expect(await stockFor(testDb.db, adminA, SKU_ID)).toBe(5);
     expect(await skuRow()).toMatchObject({
-      stockValue: 0,
-      unpricedQuantity: 5,
+      stockValue: 500_000,
+      unpricedQuantity: 0,
     });
-    expect(await ledgerValues()).toEqual([{ value: null }]);
+    expect(await ledgerValues()).toEqual([{ value: 500_000 }]);
   });
 });

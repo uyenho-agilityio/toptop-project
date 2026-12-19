@@ -323,6 +323,27 @@
       "when": 1797578481485,
       "tag": "0045_t26_change_log_cost_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797588754306,
+      "tag": "0046_luxuriant_hellion",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797675154306,
+      "tag": "0047_t27_lot_cost_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797675254306,
+      "tag": "0048_t27_lot_updated_at_grant",
+      "breakpoints": true
     }
   ]
 }

@@ -1210,6 +1210,28 @@ export const costSetting = pgTable(
   ],
 );
 
+// The Business cost-method setting (T-27, spec m4-profit-engine Q-PRF-4). One row per Business.
+// Lot cost is the first option; the check keeps the stored value inside the known list.
+export const costMethodSetting = pgTable(
+  'cost_method_setting',
+  {
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    method: text().notNull().default('lot_cost'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    primaryKey({ columns: [table.businessId] }),
+    check(
+      'cost_method_setting_method_check',
+      sql`${table.method} in ('lot_cost')`,
+    ),
+    businessIsolation('cost_method_setting_business_isolation'),
+  ],
+);
+
 // The stock location (T-72, spec m3-inventory Q-STK-1). Each Business has one default
 // location, hidden from the UI; every stock movement points at it.
 export const stockLocation = pgTable(
@@ -1246,6 +1268,9 @@ export const stockLot = pgTable(
     lotCode: text().notNull(),
     expiresOn: date({ mode: 'string' }).notNull(),
     manufacturedOn: date({ mode: 'string' }),
+    // Whole VND per unit, from the receipt that created the lot (T-27, spec Q-PRF-4). Null
+    // for lots created before the cost was stored: their cost is "not available yet".
+    unitCost: bigint({ mode: 'number' }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -128,6 +128,10 @@ describe('StockEntryDialog', () => {
     await user.click(screen.getByRole('combobox', { name: 'Movement' }));
     await user.click(screen.getByRole('option', { name: 'Receipt' }));
     await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '5');
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'Unit cost (VND per unit)' }),
+      '100000',
+    );
     await user.click(screen.getByRole('combobox', { name: 'Reason' }));
     await user.click(
       screen.getByRole('option', { name: 'Supplier short delivery' }),
@@ -137,6 +141,24 @@ describe('StockEntryDialog', () => {
     expect(
       await screen.findByText('Only an Admin can change stock'),
     ).toBeInTheDocument();
+  });
+
+  it('should ask for the unit cost when a receipt leaves it blank', async () => {
+    const user = userEvent.setup();
+    const fetchMock = mockPost(new Response(null, { status: 201 }));
+    renderDialog();
+
+    await user.click(screen.getByRole('combobox', { name: 'Movement' }));
+    await user.click(screen.getByRole('option', { name: 'Receipt' }));
+    await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '5');
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(
+      screen.getByRole('option', { name: 'Supplier short delivery' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Enter the unit cost.')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
@@ -196,6 +218,10 @@ describe('StockEntryDialog for a lot-tracked product', () => {
     renderLotDialog();
 
     await user.type(screen.getByRole('spinbutton', { name: 'Quantity' }), '6');
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'Unit cost (VND per unit)' }),
+      '100000',
+    );
     await user.click(screen.getByRole('combobox', { name: 'Reason' }));
     await user.click(
       screen.getByRole('option', { name: 'Supplier short delivery' }),
@@ -209,6 +235,7 @@ describe('StockEntryDialog for a lot-tracked product', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(postedBody(fetchMock)).toMatchObject({
       movementType: 'receipt',
+      unitCost: 100_000,
       quantity: 6,
       lot: { lotCode: 'LOT-N1', expiresOn: '2027-05-31' },
     });
