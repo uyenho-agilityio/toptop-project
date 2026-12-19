@@ -43,6 +43,7 @@ describe('InventoryCard lots button', () => {
         onEnterStock={() => {}}
         onAdjustStock={() => {}}
         onViewLots={onViewLots}
+        onViewHistory={() => {}}
       />,
     );
 
@@ -65,6 +66,7 @@ describe('InventoryCard reorder level', () => {
         onEnterStock={() => {}}
         onAdjustStock={() => {}}
         onViewLots={() => {}}
+        onViewHistory={() => {}}
       />,
     );
 
@@ -83,6 +85,7 @@ describe('InventoryCard expiring lot', () => {
         onEnterStock={() => {}}
         onAdjustStock={() => {}}
         onViewLots={() => {}}
+        onViewHistory={() => {}}
       />,
     );
 

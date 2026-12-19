@@ -661,6 +661,7 @@
     "beyondStock": "Đã bán vượt {count} so với tồn, kiểm tra kiểm kê",
     "zeroStock": "Hết hàng, kiểm tra kiểm kê",
     "viewLots": "Lô",
+    "viewHistory": "Xem lịch sử",
     "adjustStock": "Điều chỉnh tồn"
   },
   "Suppliers": {

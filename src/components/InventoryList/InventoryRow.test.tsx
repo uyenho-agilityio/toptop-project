@@ -45,6 +45,7 @@ const renderRow = (row: InventoryItemView, canEdit: boolean) => {
           onEnterStock={() => {}}
           onAdjustStock={onAdjustStock}
           onViewLots={onViewLots}
+          onViewHistory={() => {}}
         />
       </tbody>
     </table>,

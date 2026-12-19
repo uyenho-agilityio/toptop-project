@@ -152,6 +152,19 @@ describe('InventoryList', () => {
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
+  it('should open the stock history of an item from its row for an Admin', async () => {
+    const user = userEvent.setup();
+    renderList({ canEdit: true });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Ao so mi' }),
+    ).toBeInTheDocument();
+  });
+
   it('should show no "Enter stock" button to a User', () => {
     renderList({ canEdit: false });
 
