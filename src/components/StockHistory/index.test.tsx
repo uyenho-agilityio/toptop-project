@@ -149,4 +149,28 @@ describe('StockHistory', () => {
       ).toBe(true),
     );
   });
+
+  it('should tell the owner to refresh its stock figure after a reversal', async () => {
+    const user = userEvent.setup();
+    mockApi({ shown: 3, beyondStock: 0, movements: history });
+    const onReversed = vi.fn();
+
+    renderWithIntl(
+      <StockHistory
+        skuId="sku-1"
+        canReverse
+        version={0}
+        onReversed={onReversed}
+      />,
+    );
+    await screen.findByText('Stock: 3');
+
+    const rows = screen.getAllByRole('row').slice(1);
+    await user.click(within(rows[1]).getByRole('button', { name: 'Reverse' }));
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(screen.getByRole('option', { name: 'Lost or missing' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm reversal' }));
+
+    await waitFor(() => expect(onReversed).toHaveBeenCalledTimes(1));
+  });
 });

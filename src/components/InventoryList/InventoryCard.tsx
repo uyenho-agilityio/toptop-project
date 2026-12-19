@@ -105,14 +105,13 @@ export const InventoryCard = ({
           {tInventory('viewLots')}
         </Button>
       )}
-      {canEdit && (
-        <ItemActions
-          item={item}
-          onEdit={onEdit}
-          onToggle={onToggle}
-          onViewHistory={onViewHistory}
-        />
-      )}
+      <ItemActions
+        item={item}
+        canEdit={canEdit}
+        onEdit={onEdit}
+        onToggle={onToggle}
+        onViewHistory={onViewHistory}
+      />
     </Card>
   );
 };

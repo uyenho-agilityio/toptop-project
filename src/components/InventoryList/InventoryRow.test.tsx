@@ -53,6 +53,16 @@ const renderRow = (row: InventoryItemView, canEdit: boolean) => {
   return { onViewLots, onAdjustStock };
 };
 
+describe('InventoryRow history button', () => {
+  it('should offer the stock history of an item to a User as well as an Admin', () => {
+    renderRow(item(), false);
+
+    expect(
+      screen.getByRole('button', { name: 'View history' }),
+    ).toBeInTheDocument();
+  });
+});
+
 describe('InventoryRow lots button', () => {
   it('should offer the lots of a lot-tracked item to a User, who cannot edit', async () => {
     const { onViewLots } = renderRow(item({ trackingMode: 'lot' }), false);

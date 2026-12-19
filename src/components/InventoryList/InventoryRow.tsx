@@ -97,16 +97,15 @@ export const InventoryRow = ({
       <TableCell className="px-md py-md whitespace-nowrap">
         <ItemStatus item={item} />
       </TableCell>
-      {canEdit && (
-        <TableCell className="px-lg py-md whitespace-nowrap">
-          <ItemActions
-            item={item}
-            onEdit={onEdit}
-            onToggle={onToggle}
-            onViewHistory={onViewHistory}
-          />
-        </TableCell>
-      )}
+      <TableCell className="px-lg py-md whitespace-nowrap">
+        <ItemActions
+          item={item}
+          canEdit={canEdit}
+          onEdit={onEdit}
+          onToggle={onToggle}
+          onViewHistory={onViewHistory}
+        />
+      </TableCell>
     </TableRow>
   );
 };

@@ -35,6 +35,8 @@ type StockHistoryProps = {
   canReverse: boolean;
   /** Changing this number reloads the history, e.g. after a new movement is posted. */
   version: number;
+  /** Called after a line is reversed, so the owner can refresh the stock figure it shows. */
+  onReversed?: () => void;
 };
 
 const ALL_TYPES = '';
@@ -45,6 +47,7 @@ export const StockHistory = ({
   skuId,
   canReverse,
   version,
+  onReversed,
 }: StockHistoryProps) => {
   const t = useTranslations('StockHistory');
   const tEntry = useTranslations('StockEntry');
@@ -112,6 +115,7 @@ export const StockHistory = ({
       setReasonCode('');
       setNote('');
       await load();
+      onReversed?.();
     } catch {
       setReverseError(t('reverseError'));
     }

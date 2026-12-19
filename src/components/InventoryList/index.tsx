@@ -110,6 +110,7 @@ export const InventoryList = ({
   const handleHistoryDialogOpenChange = useCallback((isOpen: boolean) => {
     if (!isOpen) setHistoryItem(null);
   }, []);
+  const handleHistoryReversed = useCallback(() => router.refresh(), [router]);
   const handleToggleItem = useCallback(
     async (item: InventoryItemView) => {
       setIsToggleFailed(false);
@@ -222,14 +223,12 @@ export const InventoryList = ({
                   >
                     {t('columns.status')}
                   </TableHeaderCell>
-                  {canEdit && (
-                    <TableHeaderCell
-                      scope="col"
-                      className="px-lg py-md font-medium whitespace-nowrap"
-                    >
-                      {t('columns.actions')}
-                    </TableHeaderCell>
-                  )}
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium whitespace-nowrap"
+                  >
+                    {t('columns.actions')}
+                  </TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -298,6 +297,7 @@ export const InventoryList = ({
                 skuId={historyItem.id}
                 canReverse={canEdit}
                 version={0}
+                onReversed={handleHistoryReversed}
               />
             </div>
           )}
