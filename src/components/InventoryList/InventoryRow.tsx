@@ -25,6 +25,7 @@ type InventoryRowProps = {
   onAdjustStock: (item: InventoryItemView) => void;
   /** Opens the read-only lots of a lot-tracked item (T-68); anyone with inventory access. */
   onViewLots: (item: InventoryItemView) => void;
+  onViewHistory: (item: InventoryItemView) => void;
   /** False when no item has a category, so the column is left out. */
   showCategory?: boolean;
 };
@@ -39,6 +40,7 @@ export const InventoryRow = ({
   onEnterStock,
   onAdjustStock,
   onViewLots,
+  onViewHistory,
   showCategory = true,
 }: InventoryRowProps) => {
   const t = useTranslations('Inventory');
@@ -95,11 +97,15 @@ export const InventoryRow = ({
       <TableCell className="px-md py-md whitespace-nowrap">
         <ItemStatus item={item} />
       </TableCell>
-      {canEdit && (
-        <TableCell className="px-lg py-md whitespace-nowrap">
-          <ItemActions item={item} onEdit={onEdit} onToggle={onToggle} />
-        </TableCell>
-      )}
+      <TableCell className="px-lg py-md whitespace-nowrap">
+        <ItemActions
+          item={item}
+          canEdit={canEdit}
+          onEdit={onEdit}
+          onToggle={onToggle}
+          onViewHistory={onViewHistory}
+        />
+      </TableCell>
     </TableRow>
   );
 };

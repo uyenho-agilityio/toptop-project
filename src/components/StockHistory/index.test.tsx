@@ -149,4 +149,54 @@ describe('StockHistory', () => {
       ).toBe(true),
     );
   });
+
+  it('should not offer to reverse a line that is already reversed', async () => {
+    mockApi({
+      shown: 0,
+      beyondStock: 0,
+      movements: [
+        line({
+          id: 'move-3',
+          movementType: 'damage',
+          quantity: -5,
+          reasonCode: 'other',
+          note: 'Hoan phieu',
+          reversesMovementId: 'move-1',
+        }),
+        line({ id: 'move-1', movementType: 'receipt', quantity: 5 }),
+      ],
+    });
+
+    renderWithIntl(<StockHistory skuId="sku-1" canReverse version={0} />);
+    await screen.findByText('Stock: 0');
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(
+      within(rows[1]).queryByRole('button', { name: 'Reverse' }),
+    ).toBeNull();
+  });
+
+  it('should tell the owner to refresh its stock figure after a reversal', async () => {
+    const user = userEvent.setup();
+    mockApi({ shown: 3, beyondStock: 0, movements: history });
+    const onReversed = vi.fn();
+
+    renderWithIntl(
+      <StockHistory
+        skuId="sku-1"
+        canReverse
+        version={0}
+        onReversed={onReversed}
+      />,
+    );
+    await screen.findByText('Stock: 3');
+
+    const rows = screen.getAllByRole('row').slice(1);
+    await user.click(within(rows[1]).getByRole('button', { name: 'Reverse' }));
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(screen.getByRole('option', { name: 'Lost or missing' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm reversal' }));
+
+    await waitFor(() => expect(onReversed).toHaveBeenCalledTimes(1));
+  });
 });

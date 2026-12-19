@@ -661,6 +661,7 @@
     "beyondStock": "Sold {count} beyond stock, check the count",
     "zeroStock": "Out of stock, check the count",
     "viewLots": "Lots",
+    "viewHistory": "View history",
     "adjustStock": "Adjust stock"
   },
   "Suppliers": {

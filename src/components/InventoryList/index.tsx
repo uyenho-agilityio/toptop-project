@@ -29,6 +29,8 @@ import { InventoryPagination } from '@/components/InventoryPagination';
 import { InventoryFilters } from './InventoryFilters';
 import { InventoryRow } from './InventoryRow';
 import { ItemLotsDialog } from '@/components/ItemLotsDialog';
+import { StockHistory } from '@/components/StockHistory';
+import { Dialog, DialogContent } from '@/components/ui';
 
 type InventoryListProps = {
   /** The items and categories, loaded on the server for the filter in the URL. */
@@ -51,6 +53,7 @@ export const InventoryList = ({
   className,
 }: InventoryListProps) => {
   const t = useTranslations('Inventory');
+  const tDialog = useTranslations('Inventory.dialog');
   const router = useRouter();
   const [dialog, setDialog] = useState<DialogState>({
     isOpen: false,
@@ -61,6 +64,9 @@ export const InventoryList = ({
   const [stockItem, setStockItem] = useState<InventoryItemView | null>(null);
   // The lot-tracked item whose lots are shown read-only (T-68); null when closed.
   const [lotsItem, setLotsItem] = useState<InventoryItemView | null>(null);
+  const [historyItem, setHistoryItem] = useState<InventoryItemView | null>(
+    null,
+  );
 
   const handleAddClick = useCallback(
     () => setDialog({ isOpen: true, item: null }),
@@ -97,6 +103,14 @@ export const InventoryList = ({
   const handleLotsDialogOpenChange = useCallback((isOpen: boolean) => {
     if (!isOpen) setLotsItem(null);
   }, []);
+  const handleViewHistory = useCallback(
+    (item: InventoryItemView) => setHistoryItem(item),
+    [],
+  );
+  const handleHistoryDialogOpenChange = useCallback((isOpen: boolean) => {
+    if (!isOpen) setHistoryItem(null);
+  }, []);
+  const handleHistoryReversed = useCallback(() => router.refresh(), [router]);
   const handleToggleItem = useCallback(
     async (item: InventoryItemView) => {
       setIsToggleFailed(false);
@@ -209,14 +223,12 @@ export const InventoryList = ({
                   >
                     {t('columns.status')}
                   </TableHeaderCell>
-                  {canEdit && (
-                    <TableHeaderCell
-                      scope="col"
-                      className="px-lg py-md font-medium whitespace-nowrap"
-                    >
-                      {t('columns.actions')}
-                    </TableHeaderCell>
-                  )}
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium whitespace-nowrap"
+                  >
+                    {t('columns.actions')}
+                  </TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -230,6 +242,7 @@ export const InventoryList = ({
                     onEnterStock={handleEnterStock}
                     onAdjustStock={handleAdjustStock}
                     onViewLots={handleViewLots}
+                    onViewHistory={handleViewHistory}
                     showCategory={page.hasCategories}
                   />
                 ))}
@@ -248,6 +261,7 @@ export const InventoryList = ({
                   onEnterStock={handleEnterStock}
                   onAdjustStock={handleAdjustStock}
                   onViewLots={handleViewLots}
+                  onViewHistory={handleViewHistory}
                   showCategory={page.hasCategories}
                 />
               </li>
@@ -268,6 +282,27 @@ export const InventoryList = ({
         />
       )}
 
+      <Dialog
+        open={historyItem !== null}
+        onOpenChange={handleHistoryDialogOpenChange}
+      >
+        <DialogContent
+          closeLabel={tDialog('close')}
+          className="max-h-dvh overflow-y-auto"
+        >
+          {historyItem && (
+            <div className="flex flex-col gap-md">
+              <h2 className="text-lg font-semibold">{historyItem.name}</h2>
+              <StockHistory
+                skuId={historyItem.id}
+                canReverse={canEdit}
+                version={0}
+                onReversed={handleHistoryReversed}
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
       <ItemLotsDialog
         isOpen={lotsItem !== null}
         item={lotsItem}

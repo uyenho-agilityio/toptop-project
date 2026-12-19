@@ -25,6 +25,7 @@ type InventoryCardProps = {
   onAdjustStock: (item: InventoryItemView) => void;
   /** Opens the read-only lots of a lot-tracked item (T-68). */
   onViewLots: (item: InventoryItemView) => void;
+  onViewHistory: (item: InventoryItemView) => void;
   /** False when no item has a category, so the line is left out. */
   showCategory?: boolean;
 };
@@ -39,6 +40,7 @@ export const InventoryCard = ({
   onEnterStock,
   onAdjustStock,
   onViewLots,
+  onViewHistory,
   showCategory = true,
 }: InventoryCardProps) => {
   const t = useTranslations('Inventory.columns');
@@ -103,9 +105,13 @@ export const InventoryCard = ({
           {tInventory('viewLots')}
         </Button>
       )}
-      {canEdit && (
-        <ItemActions item={item} onEdit={onEdit} onToggle={onToggle} />
-      )}
+      <ItemActions
+        item={item}
+        canEdit={canEdit}
+        onEdit={onEdit}
+        onToggle={onToggle}
+        onViewHistory={onViewHistory}
+      />
     </Card>
   );
 };

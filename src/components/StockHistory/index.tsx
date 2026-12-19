@@ -35,6 +35,8 @@ type StockHistoryProps = {
   canReverse: boolean;
   /** Changing this number reloads the history, e.g. after a new movement is posted. */
   version: number;
+  /** Called after a line is reversed, so the owner can refresh the stock figure it shows. */
+  onReversed?: () => void;
 };
 
 const ALL_TYPES = '';
@@ -45,6 +47,7 @@ export const StockHistory = ({
   skuId,
   canReverse,
   version,
+  onReversed,
 }: StockHistoryProps) => {
   const t = useTranslations('StockHistory');
   const tEntry = useTranslations('StockEntry');
@@ -86,8 +89,15 @@ export const StockHistory = ({
       (fromDate === '' || line.effectiveDate >= fromDate),
   );
 
+  // A line is reversed once; the server refuses a second reversal (T-72), so the button is
+  // hidden for a line that already has a reversal line pointing at it.
+  const reversedIds = new Set(
+    (page?.movements ?? [])
+      .map(line => line.reversesMovementId)
+      .filter((id): id is string => id !== null),
+  );
   const canReverseLine = (line: StockMovementView) =>
-    canReverse && !line.reversesMovementId;
+    canReverse && !line.reversesMovementId && !reversedIds.has(line.id);
 
   const handleReverse = async (
     event: FormEvent<HTMLFormElement>,
@@ -112,6 +122,7 @@ export const StockHistory = ({
       setReasonCode('');
       setNote('');
       await load();
+      onReversed?.();
     } catch {
       setReverseError(t('reverseError'));
     }
