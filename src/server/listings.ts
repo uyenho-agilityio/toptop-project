@@ -381,6 +381,25 @@ export const changeListingLink = (
     );
   });
 
+// The active items a platform product can be linked or changed to (T-156). Every one of them,
+// not a page of the inventory, so a suggested base item is always offered in the confirm dialog.
+export const listActiveItemOptions = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+) =>
+  withBusiness(db, scope, async context => {
+    const { tx, businessId } = context;
+    if (!(await canOpenModule(context, 'inventory')))
+      throw new ListingError(403, 'No access to the inventory');
+    const rows = await tx
+      .select({ id: sku.id, code: sku.code, name: product.name })
+      .from(sku)
+      .innerJoin(product, eq(product.id, sku.productId))
+      .where(and(eq(sku.businessId, businessId), eq(sku.status, 'active')))
+      .orderBy(asc(sku.code));
+    return rows;
+  });
+
 // The platform products of one status with the items they use (Q7). A pending product shows
 // its draft item until the Admin confirms it.
 export const listPlatformListings = (

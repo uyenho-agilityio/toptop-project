@@ -10,6 +10,7 @@ import { withBusiness } from '../database/scope';
 import { listing, product, shop, sku } from '../database/tables';
 import {
   changeListingLink,
+  listActiveItemOptions,
   listPlatformListings,
   recordPlatformListings,
 } from '../listings';
@@ -325,5 +326,38 @@ describe('listPlatformListings', () => {
 
       expect(shown.has(otherSku)).toBe(false);
     });
+  });
+});
+
+describe('listActiveItemOptions', () => {
+  it('should offer every active item, not only the first page of the inventory', async () => {
+    await withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: 'Combo base' })
+        .returning({ id: product.id });
+      await tx.insert(sku).values(
+        Array.from({ length: 20 }, (_, index) => ({
+          businessId,
+          productId: created.id,
+          code: `BASE-${String(index).padStart(2, '0')}`,
+          unit: 'cai',
+          status: 'active' as const,
+        })),
+      );
+      await tx.insert(sku).values({
+        businessId,
+        productId: created.id,
+        code: 'OLD-01',
+        unit: 'cai',
+        status: 'inactive',
+      });
+    });
+
+    const options = await listActiveItemOptions(testDb.db, adminA);
+
+    expect(options).toHaveLength(21);
+    expect(options.map(option => option.code)).toContain('BASE-19');
+    expect(options.map(option => option.code)).not.toContain('OLD-01');
   });
 });

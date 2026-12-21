@@ -55,6 +55,7 @@ import {
   loadSalesOverviewForUser,
   loadInventoryPage,
   loadMovementHistory,
+  loadActiveItemOptions,
   loadPlatformListings,
   loadPurchaseItemOptions,
   loadPurchaseRecordPage,
@@ -456,7 +457,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         status,
         listPaging,
       );
-      const items = page.items.filter(item => item.status === 'active');
+      const items = await loadActiveItemOptions(access.session.user.id);
       return (
         <>
           <InventoryTabs active="platform" />
