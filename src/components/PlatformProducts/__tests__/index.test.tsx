@@ -220,4 +220,58 @@ describe('PlatformProducts', () => {
       unit: 'cai',
     });
   });
+
+  it('should show the platform stock, your stock and the difference of a product', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[{ ...linked, referenceStock: 10, appStock: 4 }]}
+        status="linked"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('Platform stock: 10')).toBeInTheDocument();
+    expect(screen.getByText('Your stock: 4')).toBeInTheDocument();
+    expect(screen.getByText('Difference: 6')).toBeInTheDocument();
+  });
+
+  it('should show a dash for a stock figure the product does not have', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[linked]}
+        status="linked"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('Platform stock: —')).toBeInTheDocument();
+    expect(screen.getByText('Your stock: —')).toBeInTheDocument();
+    expect(screen.getByText('Difference: —')).toBeInTheDocument();
+  });
+
+  it('should show the suggested combo of a pending product', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[
+          {
+            ...pending,
+            name: 'Combo 2 Vay hoa',
+            suggestedCombo: { code: 'AO-01', quantity: 2 },
+          },
+        ]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(
+      screen.getByText('Suggested combo: 2 × AO-01'),
+    ).toBeInTheDocument();
+  });
 });

@@ -834,7 +834,11 @@
     "select": "Chọn {name}",
     "confirmSelected": "Xác nhận đã chọn ({n})",
     "selectAll": "Chọn tất cả",
-    "comboNote": "Xác nhận từng cái"
+    "comboNote": "Xác nhận từng cái",
+    "referenceStock": "Tồn sàn",
+    "appStock": "Tồn của bạn",
+    "stockDifference": "Chênh lệch",
+    "suggestedCombo": "Gợi ý combo: {quantity} × {code}"
   },
   "PlatformProductConfirm": {
     "title": "Xác nhận sản phẩm sàn",
