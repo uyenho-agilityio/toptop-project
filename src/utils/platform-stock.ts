@@ -2,7 +2,7 @@
 // Each warehouse is a `warehouse_quantity/<id>` cell in the listing's raw row. A blank or
 // non-whole cell is "no figure", never 0. The figures are for comparison only.
 
-const WAREHOUSE_PREFIX = 'warehouse_quantity/';
+export const WAREHOUSE_PREFIX = 'warehouse_quantity/';
 const WHOLE_NUMBER = /^\d+$/;
 
 export const warehouseTotalOf = (

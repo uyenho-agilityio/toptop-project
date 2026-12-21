@@ -205,6 +205,20 @@ describe('importTiktokProducts: writing a file', () => {
     });
   });
 
+  it('should update a stored product whose warehouse figure changed, and keep its status', async () => {
+    await importText(csvOf([FIRST]));
+    const again = await importText(
+      csvOf([productRow({ 'warehouse_quantity/1': '90' })]),
+    );
+
+    expect(again.counts).toMatchObject({ new: 0, updated: 1, unchanged: 0 });
+    const [stored] = await rowsOf(tx => tx.select().from(listing));
+    expect(stored).toMatchObject({
+      status: 'pending',
+      raw: expect.objectContaining({ 'warehouse_quantity/1': '90' }),
+    });
+  });
+
   it('should keep a linked listing linked when its values change', async () => {
     await importText(csvOf([FIRST]));
     await rowsOf(tx =>
