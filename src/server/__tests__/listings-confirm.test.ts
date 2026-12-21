@@ -120,6 +120,54 @@ describe('confirmListings: single item', () => {
   });
 });
 
+describe('confirmListings: bulk single items', () => {
+  it('should refuse a bulk single confirmation that includes a combo, and change no row', async () => {
+    await recordPending('PLATFORM-17');
+    await recordPending('PLATFORM-18');
+    const [combo, single] = [
+      await listingStatus('PLATFORM-17'),
+      await listingStatus('PLATFORM-18'),
+    ];
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .update(listingComponent)
+        .set({ quantity: 2 })
+        .where(eq(listingComponent.listingId, combo.id)),
+    );
+
+    await expect(
+      confirmListings(testDb.db, adminA, {
+        action: 'single',
+        listingIds: [combo.id, single.id],
+        components: [],
+        unit: 'cai',
+      }),
+    ).rejects.toThrow('A combo is confirmed one by one');
+
+    expect((await listingStatus('PLATFORM-17')).status).toBe('pending');
+    expect((await listingStatus('PLATFORM-18')).status).toBe('pending');
+  });
+
+  it('should confirm several single items together in one request', async () => {
+    await recordPending('PLATFORM-19');
+    await recordPending('PLATFORM-20');
+    const [first, second] = [
+      await listingStatus('PLATFORM-19'),
+      await listingStatus('PLATFORM-20'),
+    ];
+
+    await confirmListings(testDb.db, adminA, {
+      action: 'single',
+      listingIds: [first.id, second.id],
+      components: [],
+      unit: 'cai',
+    });
+
+    expect((await listingStatus('PLATFORM-19')).status).toBe('linked');
+    expect((await listingStatus('PLATFORM-20')).status).toBe('linked');
+  });
+});
+
 describe('confirmListings: combo and link', () => {
   it('should replace the draft item with the chosen item lines and remove the draft item', async () => {
     const first = await seedItem('ITEM-A');

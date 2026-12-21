@@ -832,7 +832,9 @@
     "changeLink": "Change link",
     "sku": "Platform SKU",
     "select": "Select {name}",
-    "confirmSelected": "Confirm selected ({n})"
+    "confirmSelected": "Confirm selected ({n})",
+    "selectAll": "Select all",
+    "comboNote": "Confirm one by one"
   },
   "PlatformProductConfirm": {
     "title": "Confirm platform product",

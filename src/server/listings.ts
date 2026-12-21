@@ -10,7 +10,7 @@ import {
   LISTING_STATUS_LINKED,
   LISTING_STATUS_PENDING,
 } from '@/constants';
-import { findAutoLinkItemId, pagingFor } from '@/utils';
+import { findAutoLinkItemId, isComboLines, pagingFor } from '@/utils';
 import {
   withBusiness,
   type BusinessContext,
@@ -179,6 +179,28 @@ export const confirmListings = (
     await assertAdmin(context);
     const input = confirmListingsInputSchema.parse(rawInput);
     const { tx, businessId } = context;
+
+    // Bulk confirmation handles single items only: a combo is confirmed one by one (T-155,
+    // P-CAT-3). Checked before any row changes.
+    if (input.action === 'single' && input.listingIds.length > 1) {
+      const lines = await tx
+        .select({
+          listingId: listingComponent.listingId,
+          quantity: listingComponent.quantity,
+        })
+        .from(listingComponent)
+        .where(
+          and(
+            eq(listingComponent.businessId, businessId),
+            inArray(listingComponent.listingId, input.listingIds),
+          ),
+        );
+      for (const listingId of input.listingIds) {
+        const listingLines = lines.filter(line => line.listingId === listingId);
+        if (isComboLines(listingLines))
+          throw new ListingError(409, 'A combo is confirmed one by one');
+      }
+    }
 
     for (const listingId of input.listingIds) {
       const [pending] = await tx

@@ -53,6 +53,18 @@ const second: PlatformListingRow = {
   variation: null,
 };
 
+const combo: PlatformListingRow = {
+  id: 'listing-4',
+  platformSkuId: 'PLATFORM-43',
+  name: 'Combo hoa',
+  variation: null,
+  status: 'pending',
+  items: [
+    { code: 'AO-01', quantity: 1 },
+    { code: 'AO-02', quantity: 1 },
+  ],
+};
+
 const items = [{ id: 'sku-1', code: 'AO-01', name: 'Ao so mi' }];
 
 describe('PlatformProducts', () => {
@@ -102,6 +114,67 @@ describe('PlatformProducts', () => {
 
     expect(
       screen.queryByRole('button', { name: 'Confirm' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('should show a combo row with its checkbox disabled and a note to confirm it one by one', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[combo]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Combo hoa' }),
+    ).toBeDisabled();
+    expect(screen.getByText('Confirm one by one')).toBeInTheDocument();
+  });
+
+  it('should select only the single-item rows of the page with select all', async () => {
+    const user = userEvent.setup();
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(3)}
+        rows={[pending, combo, second]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select all' }));
+
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Vay hoa' }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Vay do' }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: 'Select Combo hoa' }),
+    ).not.toBeChecked();
+    expect(
+      screen.getByRole('button', { name: 'Confirm selected (2)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should show no select all to a User, who only reads the list', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(2)}
+        rows={[pending, second]}
+        status="pending"
+        items={items}
+        canEdit={false}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('checkbox', { name: 'Select all' }),
     ).not.toBeInTheDocument();
   });
 

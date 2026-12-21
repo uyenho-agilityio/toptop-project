@@ -832,7 +832,9 @@
     "changeLink": "Đổi liên kết",
     "sku": "SKU sàn",
     "select": "Chọn {name}",
-    "confirmSelected": "Xác nhận đã chọn ({n})"
+    "confirmSelected": "Xác nhận đã chọn ({n})",
+    "selectAll": "Chọn tất cả",
+    "comboNote": "Xác nhận từng cái"
   },
   "PlatformProductConfirm": {
     "title": "Xác nhận sản phẩm sàn",

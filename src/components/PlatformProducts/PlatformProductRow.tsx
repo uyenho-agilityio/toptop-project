@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { Button, Text } from '@/components/commons';
+import { isComboLines } from '@/utils';
 import type { PlatformListingRow } from '@/types';
 
 type PlatformProductRowProps = {
@@ -31,6 +32,7 @@ export const PlatformProductRow = ({
     () => onTogglePick(row),
     [onTogglePick, row],
   );
+  const isComboRow = isComboLines(row.items);
   const itemsText = row.items
     .map(item => `${item.code} × ${item.quantity}`)
     .join(', ');
@@ -43,6 +45,7 @@ export const PlatformProductRow = ({
             type="checkbox"
             aria-label={t('select', { name: row.name })}
             checked={isPicked}
+            disabled={isComboRow}
             onChange={handleTogglePick}
             className="mt-xs size-4 accent-primary"
           />
@@ -54,6 +57,11 @@ export const PlatformProductRow = ({
             {t('sku')}: {row.platformSkuId}
           </Text>
           <Text size="sm">{itemsText}</Text>
+          {isPickable && isComboRow && (
+            <Text size="sm" variant="muted">
+              {t('comboNote')}
+            </Text>
+          )}
         </div>
       </div>
       {canEdit && (
