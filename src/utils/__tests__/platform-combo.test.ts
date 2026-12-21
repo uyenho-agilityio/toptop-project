@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { suggestComboOf } from '../platform-combo';
+
+// A combo is suggested from a platform file only when the name says "Combo N" and the seller
+// SKU ends with "_0N", with the same N (T-156, spec m3-catalog, Q-MAP-6). The base is the
+// SKU without that suffix.
+
+describe('suggestComboOf', () => {
+  it('should suggest the base code and quantity when the name and SKU suffix agree', () => {
+    expect(suggestComboOf('Hộp kem dưỡng Combo 2', 'KEM-01_02')).toEqual({
+      baseCode: 'KEM-01',
+      quantity: 2,
+    });
+  });
+
+  it('should match the word combo in any letter case', () => {
+    expect(suggestComboOf('COMBO 2 hộp', 'XYZ_02')).toEqual({
+      baseCode: 'XYZ',
+      quantity: 2,
+    });
+  });
+
+  it('should suggest nothing when the two numbers differ', () => {
+    expect(suggestComboOf('Combo 3', 'ABC_02')).toBeNull();
+  });
+
+  it('should suggest nothing when the name has no combo word', () => {
+    expect(suggestComboOf('Kem dưỡng ẩm', 'ABC_02')).toBeNull();
+  });
+
+  it('should suggest nothing when the SKU has no suffix', () => {
+    expect(suggestComboOf('Combo 2', 'ABC')).toBeNull();
+  });
+
+  it('should read N of ten or more with its leading zero, as _010', () => {
+    expect(suggestComboOf('Combo 10', 'ABC_010')).toEqual({
+      baseCode: 'ABC',
+      quantity: 10,
+    });
+    expect(suggestComboOf('Combo 10', 'ABC_10')).toBeNull();
+  });
+
+  it('should suggest nothing when the base code would be empty', () => {
+    expect(suggestComboOf('Combo 2', '_02')).toBeNull();
+  });
+
+  it('should suggest nothing when the seller SKU is empty', () => {
+    expect(suggestComboOf('Combo 2', null)).toBeNull();
+  });
+});
