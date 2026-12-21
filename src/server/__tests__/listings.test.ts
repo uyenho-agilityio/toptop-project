@@ -190,4 +190,53 @@ describe('recordPlatformListings', () => {
       { platformSkuId: 'PLATFORM-5', status: 'pending' },
     ]);
   });
+
+  it('should create no draft item for a combo product, only a pending listing with no lines', async () => {
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-6',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+
+    const listings = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ status: listing.status })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'PLATFORM-6')),
+    );
+    expect(listings).toEqual([{ status: 'pending' }]);
+
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
+    );
+    expect(items).toHaveLength(0);
+
+    const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(listingComponent),
+    );
+    expect(lines).toHaveLength(0);
+  });
+
+  it('should keep the draft item for a product whose name and SKU suffix do not agree on a combo', async () => {
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-7',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 3',
+          variation: null,
+        },
+      ]),
+    );
+
+    const drafts = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku).where(eq(sku.status, 'draft')),
+    );
+    expect(drafts).toHaveLength(1);
+  });
 });

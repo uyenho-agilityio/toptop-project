@@ -148,6 +148,64 @@ describe('confirmListings: bulk single items', () => {
     expect((await listingStatus('PLATFORM-18')).status).toBe('pending');
   });
 
+  it('should refuse a bulk single confirmation that includes a combo with no draft item, and change no row', async () => {
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-21',
+          sellerSku: 'AO-02_02',
+          name: 'Ao Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+    await recordPending('PLATFORM-22');
+    const [combo, single] = [
+      await listingStatus('PLATFORM-21'),
+      await listingStatus('PLATFORM-22'),
+    ];
+
+    await expect(
+      confirmListings(testDb.db, adminA, {
+        action: 'single',
+        listingIds: [combo.id, single.id],
+        components: [],
+        unit: 'cai',
+      }),
+    ).rejects.toThrow('A combo is confirmed one by one');
+
+    expect((await listingStatus('PLATFORM-21')).status).toBe('pending');
+    expect((await listingStatus('PLATFORM-22')).status).toBe('pending');
+  });
+
+  it('should link a combo with no draft item to its chosen item lines, creating no item for it', async () => {
+    const base = await seedItem('AO-02');
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-23',
+          sellerSku: 'AO-02_02',
+          name: 'Ao Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+    const pending = await listingStatus('PLATFORM-23');
+
+    await confirmListings(testDb.db, adminA, {
+      action: 'combo',
+      listingIds: [pending.id],
+      components: [{ skuId: base, quantity: 2 }],
+    });
+
+    expect((await listingStatus('PLATFORM-23')).status).toBe('linked');
+    expect(await linesOf(pending.id)).toEqual([{ skuId: base, quantity: 2 }]);
+    const codes = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select({ code: sku.code }).from(sku),
+    );
+    expect(codes.map(row => row.code)).toEqual(['AO-02']);
+  });
+
   it('should confirm several single items together in one request', async () => {
     await recordPending('PLATFORM-19');
     await recordPending('PLATFORM-20');

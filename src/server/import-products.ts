@@ -37,9 +37,9 @@ import { findShop } from './shops';
 
 // The platform product file import (T-135, spec m3-catalog, Q-MAP-1, Q-MAP-3, Q-MAP-5,
 // P-CAT-1). One row is one platform SKU, keyed by shop and `sku_id`. A new SKU creates a
-// pending listing (linked at once when P-CAT-1 allows); a stored SKU is updated when a
-// value changed, and keeps its status. Price and stock are kept in the listing's raw row
-// only. Nothing is deleted here.
+// pending listing, with a draft item unless it is a suggested combo (Q-MAP-4), or linked at
+// once when P-CAT-1 allows. A stored SKU is updated when a value changed, and keeps its
+// status. Price and stock are kept in the listing's raw row only. Nothing is deleted here.
 
 type Context = BusinessContext;
 
