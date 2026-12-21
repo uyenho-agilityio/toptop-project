@@ -10,7 +10,14 @@ import {
   LISTING_STATUS_LINKED,
   LISTING_STATUS_PENDING,
 } from '@/constants';
-import { findAutoLinkItemId, isComboLines, pagingFor } from '@/utils';
+import {
+  comboStockOf,
+  findAutoLinkItemId,
+  isComboLines,
+  pagingFor,
+  suggestComboOf,
+  warehouseTotalOf,
+} from '@/utils';
 import {
   withBusiness,
   type BusinessContext,
@@ -19,7 +26,7 @@ import {
 import { assertAdmin, canOpenModule } from './module-access';
 import { listing, listingComponent, product, sku } from './database/tables';
 import { applyPendingForListing } from './order-stock';
-import { freeGeneratedCode } from './inventory-items';
+import { freeGeneratedCode, shownStockOf } from './inventory-items';
 
 // Platform products from imported orders (T-65, spec m3-catalog, Q-MAP-3, Q-MAP-4,
 // P-CAT-1). The caller runs inside the Business scope (withBusiness).
@@ -374,6 +381,25 @@ export const changeListingLink = (
     );
   });
 
+// The active items a platform product can be linked or changed to (T-156). Every one of them,
+// not a page of the inventory, so a suggested base item is always offered in the confirm dialog.
+export const listActiveItemOptions = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+) =>
+  withBusiness(db, scope, async context => {
+    const { tx, businessId } = context;
+    if (!(await canOpenModule(context, 'inventory')))
+      throw new ListingError(403, 'No access to the inventory');
+    const rows = await tx
+      .select({ id: sku.id, code: sku.code, name: product.name })
+      .from(sku)
+      .innerJoin(product, eq(product.id, sku.productId))
+      .where(and(eq(sku.businessId, businessId), eq(sku.status, 'active')))
+      .orderBy(asc(sku.code));
+    return rows;
+  });
+
 // The platform products of one status with the items they use (Q7). A pending product shows
 // its draft item until the Admin confirms it.
 export const listPlatformListings = (
@@ -402,6 +428,8 @@ export const listPlatformListings = (
         name: listing.name,
         variation: listing.variation,
         status: listing.status,
+        sellerSku: listing.sellerSku,
+        raw: listing.raw,
       })
       .from(listing)
       .where(
@@ -418,6 +446,7 @@ export const listPlatformListings = (
         : await tx
             .select({
               listingId: listingComponent.listingId,
+              skuId: listingComponent.skuId,
               code: sku.code,
               quantity: listingComponent.quantity,
             })
@@ -436,16 +465,60 @@ export const listPlatformListings = (
               ),
             );
 
-    const listed = rows.map(row => ({
-      id: row.id,
-      platformSkuId: row.platformSkuId,
-      name: row.name,
-      variation: row.variation,
-      status: row.status,
-      items: lines
-        .filter(line => line.listingId === row.id)
-        .map(line => ({ code: line.code, quantity: line.quantity })),
-    }));
+    const stock = await shownStockOf(context, [
+      ...new Set(lines.map(line => line.skuId)),
+    ]);
+    // A pending product's combo suggestion: the name and the SKU suffix agree, and the base
+    // item exists and is active (Q-MAP-6, P-CAT-1). Derived here, never stored.
+    const suggestions = rows.flatMap(row => {
+      if (row.status !== 'pending') return [];
+      const suggestion = suggestComboOf(row.name, row.sellerSku);
+      return suggestion ? [{ rowId: row.id, ...suggestion }] : [];
+    });
+    const activeCodes = new Set(
+      suggestions.length === 0
+        ? []
+        : (
+            await tx
+              .select({ code: sku.code })
+              .from(sku)
+              .where(
+                and(
+                  eq(sku.businessId, businessId),
+                  eq(sku.status, 'active'),
+                  inArray(
+                    sku.code,
+                    suggestions.map(item => item.baseCode),
+                  ),
+                ),
+              )
+          ).map(match => match.code),
+    );
+    const listed = rows.map(row => {
+      const own = lines.filter(line => line.listingId === row.id);
+      const suggestion = suggestions.find(item => item.rowId === row.id);
+      return {
+        id: row.id,
+        platformSkuId: row.platformSkuId,
+        name: row.name,
+        variation: row.variation,
+        status: row.status,
+        items: own.map(line => ({ code: line.code, quantity: line.quantity })),
+        referenceStock: warehouseTotalOf(
+          (row.raw ?? null) as Record<string, string> | null,
+        ),
+        appStock: comboStockOf(
+          own.map(line => ({
+            quantity: line.quantity,
+            stock: stock.get(line.skuId) ?? null,
+          })),
+        ),
+        suggestedCombo:
+          suggestion && activeCodes.has(suggestion.baseCode)
+            ? { code: suggestion.baseCode, quantity: suggestion.quantity }
+            : null,
+      };
+    });
     return { rows: listed, paging };
   });
 

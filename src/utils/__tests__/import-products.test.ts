@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkProductRows,
   productChangeOf,
+  warehousesTextOf,
   productLinesOf,
   type ProductLine,
   type StoredProduct,
@@ -36,6 +37,7 @@ const storedOf = (line: ProductLine): StoredProduct => ({
   sellerSku: line.sellerSku,
   price: line.price,
   status: line.status,
+  warehouses: line.warehouses,
 });
 
 describe('checkProductRows', () => {
@@ -167,5 +169,25 @@ describe('checkProductRows ids as text', () => {
       ok: false,
       problems: [{ row: 6, column: 'sku_id', reason: 'notDigits' }],
     });
+  });
+});
+
+describe('productChangeOf warehouse cells (T-156, Q6)', () => {
+  it('should mark a row updated when a warehouse cell changes', () => {
+    const line = productLinesOf([row(6)])[0];
+    const stored = {
+      ...storedOf(line),
+      warehouses: warehousesTextOf({ 'warehouse_quantity/1': '90' }),
+    };
+    expect(productChangeOf(line, stored)).toBe('updated');
+  });
+
+  it('should keep a row unchanged when the warehouse cells are the same', () => {
+    const line = productLinesOf([row(6)])[0];
+    const stored = {
+      ...storedOf(line),
+      warehouses: warehousesTextOf({ 'warehouse_quantity/1': '100' }),
+    };
+    expect(productChangeOf(line, stored)).toBe('unchanged');
   });
 });

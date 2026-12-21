@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { Button, Text } from '@/components/commons';
-import { isComboLines } from '@/utils';
+import { differenceOf, isComboLines } from '@/utils';
 import type { PlatformListingRow } from '@/types';
 
 type PlatformProductRowProps = {
@@ -36,6 +36,11 @@ export const PlatformProductRow = ({
   const itemsText = row.items
     .map(item => `${item.code} × ${item.quantity}`)
     .join(', ');
+  // Reference stock from the file, the app's stock and the difference; a dash when a figure
+  // is missing (T-156, Q-MAP-5).
+  const figureText = (value: number | null) =>
+    value === null ? '—' : `${value}`;
+  const stockDifference = differenceOf(row.referenceStock, row.appStock);
 
   return (
     <li className="flex flex-col gap-xs border-b border-border py-md md:flex-row md:items-center md:justify-between">
@@ -57,6 +62,23 @@ export const PlatformProductRow = ({
             {t('sku')}: {row.platformSkuId}
           </Text>
           <Text size="sm">{itemsText}</Text>
+          <Text size="sm">
+            {`${t('referenceStock')}: ${figureText(row.referenceStock)}`}
+          </Text>
+          <Text size="sm">
+            {`${t('appStock')}: ${figureText(row.appStock)}`}
+          </Text>
+          <Text size="sm">
+            {`${t('stockDifference')}: ${figureText(stockDifference)}`}
+          </Text>
+          {row.suggestedCombo && (
+            <Text size="sm" variant="muted">
+              {t('suggestedCombo', {
+                quantity: row.suggestedCombo.quantity,
+                code: row.suggestedCombo.code,
+              })}
+            </Text>
+          )}
           {isPickable && isComboRow && (
             <Text size="sm" variant="muted">
               {t('comboNote')}

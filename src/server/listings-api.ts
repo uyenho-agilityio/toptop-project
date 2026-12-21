@@ -8,6 +8,7 @@ import { invitationScopeFor } from './invitations';
 import {
   changeListingLink,
   confirmListings,
+  listActiveItemOptions,
   listPlatformListings,
   ListingError,
 } from './listings';
@@ -51,6 +52,12 @@ export const loadPlatformListings = (
       status,
       request,
     ),
+  );
+
+// The active items offered in the confirm dialog (T-156): all of them, not one page.
+export const loadActiveItemOptions = (userId: string) =>
+  withDb(async db =>
+    listActiveItemOptions(db, await invitationScopeFor(db, userId)),
   );
 
 // Confirms pending products (Admin only). The body is the confirm input (Q-MAP-4, Q6).

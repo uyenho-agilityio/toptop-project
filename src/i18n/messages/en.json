@@ -834,7 +834,11 @@
     "select": "Select {name}",
     "confirmSelected": "Confirm selected ({n})",
     "selectAll": "Select all",
-    "comboNote": "Confirm one by one"
+    "comboNote": "Confirm one by one",
+    "referenceStock": "Platform stock",
+    "appStock": "Your stock",
+    "stockDifference": "Difference",
+    "suggestedCombo": "Suggested combo: {quantity} × {code}"
   },
   "PlatformProductConfirm": {
     "title": "Confirm platform product",

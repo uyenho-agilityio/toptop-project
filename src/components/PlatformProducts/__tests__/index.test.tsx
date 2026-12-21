@@ -34,6 +34,9 @@ const pending: PlatformListingRow = {
   variation: 'Do',
   status: 'pending',
   items: [{ code: 'DRAFT-41', quantity: 1 }],
+  referenceStock: null,
+  appStock: null,
+  suggestedCombo: null,
 };
 
 const linked: PlatformListingRow = {
@@ -43,6 +46,9 @@ const linked: PlatformListingRow = {
   variation: null,
   status: 'linked',
   items: [{ code: 'AO-01', quantity: 2 }],
+  referenceStock: null,
+  appStock: null,
+  suggestedCombo: null,
 };
 
 const second: PlatformListingRow = {
@@ -63,6 +69,9 @@ const combo: PlatformListingRow = {
     { code: 'AO-01', quantity: 1 },
     { code: 'AO-02', quantity: 1 },
   ],
+  referenceStock: null,
+  appStock: null,
+  suggestedCombo: null,
 };
 
 const items = [{ id: 'sku-1', code: 'AO-01', name: 'Ao so mi' }];
@@ -210,5 +219,57 @@ describe('PlatformProducts', () => {
       components: [],
       unit: 'cai',
     });
+  });
+
+  it('should show the platform stock, your stock and the difference of a product', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[{ ...linked, referenceStock: 10, appStock: 4 }]}
+        status="linked"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('Platform stock: 10')).toBeInTheDocument();
+    expect(screen.getByText('Your stock: 4')).toBeInTheDocument();
+    expect(screen.getByText('Difference: 6')).toBeInTheDocument();
+  });
+
+  it('should show a dash for a stock figure the product does not have', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[linked]}
+        status="linked"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('Platform stock: —')).toBeInTheDocument();
+    expect(screen.getByText('Your stock: —')).toBeInTheDocument();
+    expect(screen.getByText('Difference: —')).toBeInTheDocument();
+  });
+
+  it('should show the suggested combo of a pending product', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[
+          {
+            ...pending,
+            name: 'Combo 2 Vay hoa',
+            suggestedCombo: { code: 'AO-01', quantity: 2 },
+          },
+        ]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByText('Suggested combo: 2 × AO-01')).toBeInTheDocument();
   });
 });

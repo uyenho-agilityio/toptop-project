@@ -131,6 +131,37 @@ const expiredSubquery = (context: Context) =>
     .groupBy(stockLot.skuId)
     .as('item_expired');
 
+// The stock each item shows, by sku id (T-156): null until its opening stock is counted.
+// Built on the same ledger and expiry subqueries as the item list.
+export const shownStockOf = async (
+  context: Context,
+  skuIds: string[],
+): Promise<Map<string, number | null>> => {
+  const shown = new Map<string, number | null>();
+  if (skuIds.length === 0) return shown;
+  const ledger = ledgerSubquery(context);
+  const expired = expiredSubquery(context);
+  const rows = await context.tx
+    .select({
+      skuId: ledger.skuId,
+      total: ledger.total,
+      counted: ledger.counted,
+      expired: expired.expired,
+    })
+    .from(ledger)
+    .leftJoin(expired, eq(expired.skuId, ledger.skuId))
+    .where(inArray(ledger.skuId, skuIds));
+  for (const row of rows) {
+    shown.set(
+      row.skuId,
+      row.counted
+        ? displayStock((row.total ?? 0) - (row.expired ?? 0)).shown
+        : null,
+    );
+  }
+  return shown;
+};
+
 type LedgerJoin = ReturnType<typeof ledgerSubquery>;
 type ExpiredJoin = ReturnType<typeof expiredSubquery>;
 

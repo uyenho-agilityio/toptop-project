@@ -15,6 +15,7 @@ import {
   productChangeOf,
   productLinesOf,
   readFileType,
+  warehousesTextOf,
   readImportRows,
   type ProductChange,
   type ProductLine,
@@ -98,6 +99,7 @@ const loadStored = async (
       sellerSku: row.sellerSku,
       price: raw?.price ?? null,
       status: raw?.product_status ?? null,
+      warehouses: warehousesTextOf(raw ?? {}),
     });
   }
   return stored;

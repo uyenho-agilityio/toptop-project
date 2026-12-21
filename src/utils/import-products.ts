@@ -8,6 +8,7 @@ import { buildCheck } from './import-check';
 import { idReasonOf } from './import-ids';
 import { storedValuesOf } from './import-buyer';
 import { parseVnd } from './vnd';
+import { WAREHOUSE_PREFIX } from './platform-stock';
 
 // Checks and classifies the rows of a TikTok Shop product file before anything is
 // written (T-135, spec m3-catalog, Q-MAP-1, Q-MAP-5). One row is one platform SKU,
@@ -20,6 +21,16 @@ const textOf = (values: Record<string, string>, column: string) =>
   (values[column] ?? '').trim();
 
 const orNull = (text: string): string | null => (text === '' ? null : text);
+
+// The warehouse cells of a row as text, sorted by column, so two rows compare by value
+// (T-156, Q6). Blank cells stay in the text: a cell that became filled is a change.
+export const warehousesTextOf = (values: Record<string, string>): string =>
+  JSON.stringify(
+    Object.keys(values)
+      .filter(column => column.startsWith(WAREHOUSE_PREFIX))
+      .sort()
+      .map(column => [column, (values[column] ?? '').trim()]),
+  );
 
 const problemsOf = (item: ImportFileRow): ImportProblem[] => {
   const problems: ImportProblem[] = [];
@@ -76,6 +87,7 @@ export type ProductLine = {
   variation: string | null;
   price: string | null;
   status: string | null;
+  warehouses: string;
   raw: Record<string, string>;
 };
 
@@ -90,6 +102,7 @@ export const productLinesOf = (rows: readonly ImportFileRow[]): ProductLine[] =>
       variation: orNull(textOf(values, 'variation_value')),
       price: orNull(textOf(values, 'price')),
       status: orNull(textOf(values, 'product_status')),
+      warehouses: warehousesTextOf(values),
       raw: storedValuesOf(values),
     };
   });
@@ -102,6 +115,7 @@ export type StoredProduct = {
   sellerSku: string | null;
   price: string | null;
   status: string | null;
+  warehouses: string;
 };
 
 export type ProductChange = 'new' | 'updated' | 'unchanged';
@@ -118,6 +132,7 @@ export const productChangeOf = (
     stored.variation === line.variation &&
     stored.sellerSku === line.sellerSku &&
     stored.price === line.price &&
-    stored.status === line.status;
+    stored.status === line.status &&
+    stored.warehouses === line.warehouses;
   return same ? 'unchanged' : 'updated';
 };
