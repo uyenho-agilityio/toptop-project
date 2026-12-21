@@ -181,6 +181,34 @@ describe('InventoryList', () => {
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
+  it('should show the new stock in the row as soon as a count is saved', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (init?.method === 'POST')
+          return Response.json({ id: 'move-1' }, { status: 201 });
+        return Response.json({
+          shown: 5,
+          beyondStock: 0,
+          movements: [],
+        });
+      }),
+    );
+    renderList({ canEdit: true });
+
+    await user.click(screen.getAllByRole('button', { name: 'Enter stock' })[0]);
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'Counted quantity' }),
+      '5',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(
+      await within(screen.getByRole('table')).findByText('5'),
+    ).toBeInTheDocument();
+  });
+
   it('should open the stock history of an item from its row for an Admin', async () => {
     const user = userEvent.setup();
     renderList({ canEdit: true });

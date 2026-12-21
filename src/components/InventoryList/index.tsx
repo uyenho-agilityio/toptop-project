@@ -3,7 +3,7 @@
 import { ExpirySettingForm } from '@/components/ExpirySettingForm';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Button,
   Card,
@@ -16,7 +16,7 @@ import {
   Text,
 } from '@/components/commons';
 import { InventoryItemDialog } from '@/components/InventoryItemDialog';
-import { updateInventoryItem } from '@/services';
+import { listStockMovements, updateInventoryItem } from '@/services';
 import type {
   InventoryItemView,
   InventoryListFilter,
@@ -43,6 +43,17 @@ type InventoryListProps = {
 
 type DialogState = { isOpen: boolean; item: InventoryItemView | null };
 
+// The stock figure an item shows right after a stock save or reversal, read from the
+// stock API before the page reloads (T-72).
+type StockFigure = Pick<
+  InventoryItemView,
+  'stock' | 'beyondStock' | 'openingStockEntered'
+>;
+type StockFigures = {
+  page: InventoryListPage;
+  items: Record<string, StockFigure>;
+};
+
 // The Inventory tab (T-64): one row per product item, with search and filters. A table
 // from md up; one card per item below it. Saves reload the page from the server, so
 // the list never shows a value the server did not confirm.
@@ -66,6 +77,41 @@ export const InventoryList = ({
   const [lotsItem, setLotsItem] = useState<InventoryItemView | null>(null);
   const [historyItem, setHistoryItem] = useState<InventoryItemView | null>(
     null,
+  );
+  // Figures read after a stock change, kept only for the page they were read for: a new page
+  // from the server drops them.
+  const [stockFigures, setStockFigures] = useState<StockFigures | null>(null);
+
+  const applyStockFigure = useCallback(
+    async (skuId: string) => {
+      try {
+        const figure = await listStockMovements(skuId);
+        setStockFigures(current => ({
+          page,
+          items: {
+            ...(current?.page === page ? current.items : {}),
+            [skuId]: {
+              stock: figure.shown,
+              beyondStock: figure.beyondStock,
+              openingStockEntered: true,
+            },
+          },
+        }));
+      } catch {
+        // The refresh below still brings the figure from the server.
+      }
+      router.refresh();
+    },
+    [page, router],
+  );
+  const items = useMemo(
+    () =>
+      page.items.map(item =>
+        stockFigures?.page === page && stockFigures.items[item.id]
+          ? { ...item, ...stockFigures.items[item.id] }
+          : item,
+      ),
+    [page, stockFigures],
   );
 
   const handleAddClick = useCallback(
@@ -95,7 +141,9 @@ export const InventoryList = ({
   const handleStockDialogOpenChange = useCallback((isOpen: boolean) => {
     if (!isOpen) setStockItem(null);
   }, []);
-  const handleStockSaved = useCallback(() => router.refresh(), [router]);
+  const handleStockSaved = useCallback(() => {
+    if (stockItem) void applyStockFigure(stockItem.id);
+  }, [stockItem, applyStockFigure]);
   const handleViewLots = useCallback(
     (item: InventoryItemView) => setLotsItem(item),
     [],
@@ -110,7 +158,9 @@ export const InventoryList = ({
   const handleHistoryDialogOpenChange = useCallback((isOpen: boolean) => {
     if (!isOpen) setHistoryItem(null);
   }, []);
-  const handleHistoryReversed = useCallback(() => router.refresh(), [router]);
+  const handleHistoryReversed = useCallback(() => {
+    if (historyItem) void applyStockFigure(historyItem.id);
+  }, [historyItem, applyStockFigure]);
   const handleToggleItem = useCallback(
     async (item: InventoryItemView) => {
       setIsToggleFailed(false);
@@ -232,7 +282,7 @@ export const InventoryList = ({
                 </TableRow>
               </TableHead>
               <TableBody>
-                {page.items.map(item => (
+                {items.map(item => (
                   <InventoryRow
                     key={item.id}
                     item={item}
@@ -251,7 +301,7 @@ export const InventoryList = ({
           </Card>
 
           <ul className="flex flex-col gap-md md:hidden">
-            {page.items.map(item => (
+            {items.map(item => (
               <li key={item.id}>
                 <InventoryCard
                   item={item}
