@@ -43,12 +43,37 @@ describe('InventoryCard lots button', () => {
         onEnterStock={() => {}}
         onAdjustStock={() => {}}
         onViewLots={onViewLots}
+        onViewHistory={() => {}}
       />,
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Lots' }));
 
     expect(onViewLots).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'sku-1' }),
+    );
+  });
+});
+
+describe('InventoryCard history button', () => {
+  it('should open the stock history of an item on a small screen', async () => {
+    const onViewHistory = vi.fn();
+    renderWithIntl(
+      <InventoryCard
+        item={item()}
+        canEdit
+        onEdit={() => {}}
+        onToggle={() => {}}
+        onEnterStock={() => {}}
+        onAdjustStock={() => {}}
+        onViewLots={() => {}}
+        onViewHistory={onViewHistory}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'View history' }));
+
+    expect(onViewHistory).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'sku-1' }),
     );
   });
@@ -65,6 +90,7 @@ describe('InventoryCard reorder level', () => {
         onEnterStock={() => {}}
         onAdjustStock={() => {}}
         onViewLots={() => {}}
+        onViewHistory={() => {}}
       />,
     );
 
@@ -83,6 +109,7 @@ describe('InventoryCard expiring lot', () => {
         onEnterStock={() => {}}
         onAdjustStock={() => {}}
         onViewLots={() => {}}
+        onViewHistory={() => {}}
       />,
     );
 

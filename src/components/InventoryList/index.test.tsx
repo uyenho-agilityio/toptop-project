@@ -69,6 +69,35 @@ const pageOf = (items: InventoryItemView[]): InventoryListPage => ({
   hasCategories: true,
 });
 
+// One receipt of 3 units, so the history dialog shows "Stock: 3" and one Reverse button.
+const mockHistoryApi = () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST')
+        return Response.json({ id: 'move-2' }, { status: 201 });
+      return Response.json({
+        shown: 3,
+        beyondStock: 0,
+        movements: [
+          {
+            id: 'move-1',
+            skuId: 'sku-1',
+            movementType: 'receipt',
+            quantity: 3,
+            reasonCode: 'supplier_short',
+            note: null,
+            effectiveDate: '2026-12-01',
+            reversesMovementId: null,
+            createdBy: 'user-a',
+            createdAt: '2026-12-01T03:00:00.000Z',
+          },
+        ],
+      });
+    }),
+  );
+};
+
 const renderList = (
   overrides: Partial<Parameters<typeof InventoryList>[0]> = {},
 ) =>
@@ -150,6 +179,127 @@ describe('InventoryList', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it('should show the new stock in the row as soon as a count is saved', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (init?.method === 'POST')
+          return Response.json({ id: 'move-1' }, { status: 201 });
+        return Response.json({
+          shown: 5,
+          beyondStock: 0,
+          movements: [],
+        });
+      }),
+    );
+    renderList({ canEdit: true });
+
+    await user.click(screen.getAllByRole('button', { name: 'Enter stock' })[0]);
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'Counted quantity' }),
+      '5',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(
+      await within(screen.getByRole('table')).findByText('5'),
+    ).toBeInTheDocument();
+  });
+
+  it('should open the stock history only once it has loaded, with a loader on its button', async () => {
+    const user = userEvent.setup();
+    let answer: (response: Response) => void = () => undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>(resolve => {
+            answer = resolve;
+          }),
+      ),
+    );
+    renderList({ canEdit: true });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(
+      screen.getAllByRole('status', { name: 'Loading history' }).length,
+    ).toBeGreaterThan(0);
+
+    answer(Response.json({ shown: 3, beyondStock: 0, movements: [] }));
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Stock: 3')).toBeInTheDocument();
+  });
+
+  it('should show an error and no dialog when the stock history cannot load', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('network down');
+      }),
+    );
+    renderList({ canEdit: true });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+
+    expect(
+      await screen.findByText('Could not load the stock history. Try again.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('should open the stock history of an item from its row for an Admin', async () => {
+    const user = userEvent.setup();
+    renderList({ canEdit: true });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Ao so mi' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should refresh the list after a line is reversed in the stock history', async () => {
+    const user = userEvent.setup();
+    refresh.mockClear();
+    mockHistoryApi();
+    renderList({ canEdit: true });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+    await screen.findByText('Stock: 3');
+    await user.click(screen.getByRole('button', { name: 'Reverse' }));
+    await user.click(screen.getByRole('combobox', { name: 'Reason' }));
+    await user.click(screen.getByRole('option', { name: 'Lost or missing' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm reversal' }));
+
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it('should show no reversal control in the stock history to a User', async () => {
+    const user = userEvent.setup();
+    mockHistoryApi();
+    renderList({ canEdit: false });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+    await screen.findByText('Stock: 3');
+
+    expect(screen.queryByRole('button', { name: 'Reverse' })).toBeNull();
   });
 
   it('should show no "Enter stock" button to a User', () => {

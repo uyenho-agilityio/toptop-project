@@ -1,7 +1,13 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+} from 'react';
 import {
   Button,
   Input,
@@ -35,6 +41,12 @@ type StockHistoryProps = {
   canReverse: boolean;
   /** Changing this number reloads the history, e.g. after a new movement is posted. */
   version: number;
+  /** Called after a line is reversed, so the owner can refresh the stock figure it shows. */
+  onReversed?: () => void;
+  /** Shown as the heading, together with the history, once the history has loaded. */
+  itemName?: string;
+  /** A history the caller has already loaded; shown at once, without a second request. */
+  initialPage?: StockHistoryPage;
 };
 
 const ALL_TYPES = '';
@@ -45,10 +57,15 @@ export const StockHistory = ({
   skuId,
   canReverse,
   version,
+  onReversed,
+  itemName,
+  initialPage,
 }: StockHistoryProps) => {
   const t = useTranslations('StockHistory');
   const tEntry = useTranslations('StockEntry');
-  const [page, setPage] = useState<StockHistoryPage | null>(null);
+  const [page, setPage] = useState<StockHistoryPage | null>(
+    initialPage ?? null,
+  );
   const [isError, setIsError] = useState(false);
   const [typeFilter, setTypeFilter] = useState<string>(ALL_TYPES);
   const [fromDate, setFromDate] = useState('');
@@ -68,9 +85,11 @@ export const StockHistory = ({
     [skuId],
   );
 
+  // The first render uses the history it was given; later versions reload it.
   useEffect(() => {
+    if (initialPage && version === 0) return;
     load();
-  }, [load, version]);
+  }, [initialPage, load, version]);
 
   const typeOptions: SelectOption[] = [
     { value: ALL_TYPES, label: t('allTypes') },
@@ -86,8 +105,15 @@ export const StockHistory = ({
       (fromDate === '' || line.effectiveDate >= fromDate),
   );
 
+  // A line is reversed once; the server refuses a second reversal (T-72), so the button is
+  // hidden for a line that already has a reversal line pointing at it.
+  const reversedIds = new Set(
+    (page?.movements ?? [])
+      .map(line => line.reversesMovementId)
+      .filter((id): id is string => id !== null),
+  );
   const canReverseLine = (line: StockMovementView) =>
-    canReverse && !line.reversesMovementId;
+    canReverse && !line.reversesMovementId && !reversedIds.has(line.id);
 
   const handleReverse = async (
     event: FormEvent<HTMLFormElement>,
@@ -112,12 +138,23 @@ export const StockHistory = ({
       setReasonCode('');
       setNote('');
       await load();
+      onReversed?.();
     } catch {
       setReverseError(t('reverseError'));
     }
   };
 
-  if (isError) return <Text variant="error">{t('loadError')}</Text>;
+  // The heading and the history appear together: nothing shows until the history has loaded.
+  const heading = itemName ? (
+    <h2 className="text-lg font-semibold">{itemName}</h2>
+  ) : null;
+  if (isError)
+    return (
+      <>
+        {heading}
+        <Text variant="error">{t('loadError')}</Text>
+      </>
+    );
   if (!page) return null;
 
   const reasonOptions: SelectOption[] = STOCK_MOVEMENT_REASONS.map(reason => ({
@@ -127,6 +164,7 @@ export const StockHistory = ({
 
   return (
     <section className="flex flex-col gap-md">
+      {heading}
       <div className="flex flex-wrap items-end gap-md">
         <Text as="p" className="text-lg font-semibold tabular-nums">
           {t('stock', { value: page.shown })}
@@ -194,75 +232,75 @@ export const StockHistory = ({
           </TableHead>
           <TableBody>
             {visible.map(line => (
-              <TableRow
-                key={line.id}
-                className="border-t border-border align-top"
-              >
-                <TableCell className="py-sm">{line.effectiveDate}</TableCell>
-                <TableCell className="py-sm">
-                  {t(`types.${line.movementType as StockMovementType}`)}
-                </TableCell>
-                <TableCell className="py-sm text-right tabular-nums">
-                  {line.quantity > 0 ? `+${line.quantity}` : `${line.quantity}`}
-                </TableCell>
-                <TableCell className="py-sm">
-                  {line.reasonCode
-                    ? tEntry(
-                        `reasons.${line.reasonCode as StockMovementReason}`,
-                      )
-                    : line.reversesMovementId
-                      ? t('reversed')
-                      : ''}
-                  {line.note && (
-                    <Text variant="muted" size="sm">
-                      {line.note}
-                    </Text>
-                  )}
-                </TableCell>
-                <TableCell className="py-sm">
-                  {canReverseLine(line) && reversingId !== line.id && (
-                    <Button
-                      variant="secondary"
-                      fill="outline"
-                      size="sm"
-                      onClick={() => {
-                        setReversingId(line.id);
-                        setReverseError(null);
-                      }}
-                    >
-                      {t('reverse')}
-                    </Button>
-                  )}
-                  {reversingId === line.id && (
-                    <form
-                      className="flex flex-col gap-sm"
-                      onSubmit={event => handleReverse(event, line.id)}
-                      noValidate
-                    >
-                      <Select
-                        aria-label={tEntry('reason')}
-                        value={reasonCode}
-                        options={[
-                          { value: '', label: tEntry('reason') },
-                          ...reasonOptions,
-                        ]}
-                        onChange={value =>
-                          setReasonCode(value as StockMovementReason)
-                        }
-                      />
-                      {reasonCode === OTHER_REASON && (
-                        <Input
-                          aria-label={tEntry('note')}
-                          value={note}
-                          onChange={event => setNote(event.target.value)}
-                        />
-                      )}
-                      {reverseError && (
-                        <Text variant="error" size="sm">
-                          {reverseError}
-                        </Text>
-                      )}
-                      <div className="flex gap-sm">
+              <Fragment key={line.id}>
+                <TableRow className="border-t border-border align-top">
+                  <TableCell className="py-sm">{line.effectiveDate}</TableCell>
+                  <TableCell className="py-sm">
+                    {t(`types.${line.movementType as StockMovementType}`)}
+                  </TableCell>
+                  <TableCell className="py-sm text-right tabular-nums">
+                    {line.quantity > 0
+                      ? `+${line.quantity}`
+                      : `${line.quantity}`}
+                  </TableCell>
+                  <TableCell className="py-sm">
+                    {line.reasonCode
+                      ? tEntry(
+                          `reasons.${line.reasonCode as StockMovementReason}`,
+                        )
+                      : line.reversesMovementId
+                        ? t('reversed')
+                        : ''}
+                    {line.note && (
+                      <Text variant="muted" size="sm">
+                        {line.note}
+                      </Text>
+                    )}
+                  </TableCell>
+                  <TableCell className="py-sm">
+                    {canReverseLine(line) && reversingId !== line.id && (
+                      <Button
+                        variant="secondary"
+                        fill="outline"
+                        size="sm"
+                        onClick={() => {
+                          setReversingId(line.id);
+                          setReverseError(null);
+                        }}
+                      >
+                        {t('reverse')}
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+                {reversingId === line.id && (
+                  <TableRow className="border-t border-border">
+                    <TableCell colSpan={5} className="py-sm">
+                      <form
+                        className="flex flex-wrap items-center gap-sm"
+                        onSubmit={event => handleReverse(event, line.id)}
+                        noValidate
+                      >
+                        <div className="min-w-56">
+                          <Select
+                            aria-label={tEntry('reason')}
+                            value={reasonCode}
+                            options={[
+                              { value: '', label: tEntry('reason') },
+                              ...reasonOptions,
+                            ]}
+                            onChange={value =>
+                              setReasonCode(value as StockMovementReason)
+                            }
+                          />
+                        </div>
+                        {reasonCode === OTHER_REASON && (
+                          <Input
+                            aria-label={tEntry('note')}
+                            value={note}
+                            onChange={event => setNote(event.target.value)}
+                          />
+                        )}
                         <Button type="submit" size="sm">
                           {t('confirmReversal')}
                         </Button>
@@ -274,11 +312,16 @@ export const StockHistory = ({
                         >
                           {tEntry('cancel')}
                         </Button>
-                      </div>
-                    </form>
-                  )}
-                </TableCell>
-              </TableRow>
+                        {reverseError && (
+                          <Text variant="error" size="sm">
+                            {reverseError}
+                          </Text>
+                        )}
+                      </form>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </Fragment>
             ))}
           </TableBody>
         </Table>
