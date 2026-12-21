@@ -150,6 +150,25 @@ describe('StockHistory', () => {
     );
   });
 
+  it('should show the item name only together with its history', async () => {
+    mockApi({ shown: 3, beyondStock: 0, movements: history });
+
+    renderWithIntl(
+      <StockHistory
+        skuId="sku-1"
+        canReverse={false}
+        version={0}
+        itemName="Ao so mi"
+      />,
+    );
+
+    expect(screen.queryByRole('heading', { name: 'Ao so mi' })).toBeNull();
+    expect(await screen.findByText('Stock: 3')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Ao so mi' }),
+    ).toBeInTheDocument();
+  });
+
   it('should not offer to reverse a line that is already reversed', async () => {
     mockApi({
       shown: 0,

@@ -291,15 +291,13 @@ export const InventoryList = ({
           className="max-h-dvh max-w-3xl overflow-y-auto"
         >
           {historyItem && (
-            <div className="flex flex-col gap-md">
-              <h2 className="text-lg font-semibold">{historyItem.name}</h2>
-              <StockHistory
-                skuId={historyItem.id}
-                canReverse={canEdit}
-                version={0}
-                onReversed={handleHistoryReversed}
-              />
-            </div>
+            <StockHistory
+              skuId={historyItem.id}
+              itemName={historyItem.name}
+              canReverse={canEdit}
+              version={0}
+              onReversed={handleHistoryReversed}
+            />
           )}
         </DialogContent>
       </Dialog>

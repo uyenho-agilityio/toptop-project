@@ -43,6 +43,8 @@ type StockHistoryProps = {
   version: number;
   /** Called after a line is reversed, so the owner can refresh the stock figure it shows. */
   onReversed?: () => void;
+  /** Shown as the heading, together with the history, once the history has loaded. */
+  itemName?: string;
 };
 
 const ALL_TYPES = '';
@@ -54,6 +56,7 @@ export const StockHistory = ({
   canReverse,
   version,
   onReversed,
+  itemName,
 }: StockHistoryProps) => {
   const t = useTranslations('StockHistory');
   const tEntry = useTranslations('StockEntry');
@@ -134,7 +137,17 @@ export const StockHistory = ({
     }
   };
 
-  if (isError) return <Text variant="error">{t('loadError')}</Text>;
+  // The heading and the history appear together: nothing shows until the history has loaded.
+  const heading = itemName ? (
+    <h2 className="text-lg font-semibold">{itemName}</h2>
+  ) : null;
+  if (isError)
+    return (
+      <>
+        {heading}
+        <Text variant="error">{t('loadError')}</Text>
+      </>
+    );
   if (!page) return null;
 
   const reasonOptions: SelectOption[] = STOCK_MOVEMENT_REASONS.map(reason => ({
@@ -144,6 +157,7 @@ export const StockHistory = ({
 
   return (
     <section className="flex flex-col gap-md">
+      {heading}
       <div className="flex flex-wrap items-end gap-md">
         <Text as="p" className="text-lg font-semibold tabular-nums">
           {t('stock', { value: page.shown })}
