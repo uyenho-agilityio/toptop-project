@@ -16,16 +16,58 @@ import {
   listingComponent,
   product,
   sku,
+  stockLocation,
   stockMovement,
   unitCostEstimate,
 } from './database/tables';
 import { assertAdmin } from './module-access';
-import { stockIn } from './stock-movements';
 
-// The estimated unit cost of an item with no receipt yet (T-157, spec m3-suppliers P-VAL-5 and
-// P-VAL-6). Created when a platform file is imported: for each item of a linked listing of the
-// shop that is tracked by quantity, has stock on hand, has no receipt yet and no open estimate.
-// A combo base item gets its listing price divided by N (the component quantity).
+// The estimated unit cost of an item with no receipt yet (T-157, spec m3-suppliers P-VAL-3,
+// P-VAL-5, P-VAL-6). Model (decision B): the estimate values the units with no cost (unpriced)
+// on import, so stock value includes it. Units valued at the estimate are the units on hand
+// that are not unpriced: `onHand - unpriced_quantity`. A change of the estimate, or the first
+// receipt, moves that value by a revaluation line (quantity 0).
+
+const onHandOf = async (context: BusinessContext, skuId: string) => {
+  const [row] = await context.tx
+    .select({
+      total: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
+    })
+    .from(stockMovement)
+    .where(
+      and(
+        eq(stockMovement.businessId, context.businessId),
+        eq(stockMovement.skuId, skuId),
+      ),
+    );
+  return Number(row?.total ?? 0);
+};
+
+const unpricedOf = async (context: BusinessContext, skuId: string) => {
+  const [row] = await context.tx
+    .select({ unpriced: sku.unpricedQuantity })
+    .from(sku)
+    .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)));
+  return row?.unpriced ?? 0;
+};
+
+const openEstimateOf = async (context: BusinessContext, skuId: string) => {
+  const [row] = await context.tx
+    .select({
+      id: unitCostEstimate.id,
+      unitCost: unitCostEstimate.unitCost,
+    })
+    .from(unitCostEstimate)
+    .where(
+      and(
+        eq(unitCostEstimate.businessId, context.businessId),
+        eq(unitCostEstimate.skuId, skuId),
+        isNull(unitCostEstimate.supersededAt),
+      ),
+    )
+    .limit(1);
+  return row;
+};
 
 const hasReceipt = async (context: BusinessContext, skuId: string) => {
   const [row] = await context.tx
@@ -42,24 +84,55 @@ const hasReceipt = async (context: BusinessContext, skuId: string) => {
   return row !== undefined;
 };
 
-const hasOpenEstimate = async (context: BusinessContext, skuId: string) => {
-  const [row] = await context.tx
-    .select({ id: unitCostEstimate.id })
-    .from(unitCostEstimate)
+// The units valued at the estimate: on hand, less the units with no cost.
+const valuedAtEstimateOf = async (context: BusinessContext, skuId: string) =>
+  Math.max(
+    0,
+    (await onHandOf(context, skuId)) - (await unpricedOf(context, skuId)),
+  );
+
+// Writes a revaluation line of the given value (quantity 0) and moves the stock value.
+const postRevaluation = async (
+  context: BusinessContext,
+  skuId: string,
+  value: number,
+  effectiveDate: string,
+) => {
+  if (value === 0) return;
+  const [location] = await context.tx
+    .select({ id: stockLocation.id })
+    .from(stockLocation)
     .where(
       and(
-        eq(unitCostEstimate.businessId, context.businessId),
-        eq(unitCostEstimate.skuId, skuId),
-        isNull(unitCostEstimate.supersededAt),
+        eq(stockLocation.businessId, context.businessId),
+        eq(stockLocation.isDefault, true),
       ),
-    )
-    .limit(1);
-  return row !== undefined;
+    );
+  await context.tx.insert(stockMovement).values({
+    businessId: context.businessId,
+    skuId,
+    locationId: location.id,
+    movementType: 'revaluation',
+    quantity: 0,
+    effectiveDate,
+    value,
+    createdBy: context.userId,
+  });
+  await context.tx
+    .update(sku)
+    .set({ stockValue: sql`${sku.stockValue} + ${value}` })
+    .where(and(eq(sku.businessId, context.businessId), eq(sku.id, skuId)));
 };
 
+const today = () => new Date().toISOString().slice(0, 10);
+
+// Creates the estimate of each item of a linked listing of the shop that is tracked by
+// quantity, has no receipt yet, no open estimate, and units with no cost (Q8, P-VAL-5). The
+// unpriced units are valued at the estimate on the spot.
 export const createEstimatesOnImport = async (
   context: BusinessContext,
   shopId: string,
+  effectiveDate: string = today(),
 ): Promise<void> => {
   const { tx, businessId, userId } = context;
   const rows = await tx
@@ -97,21 +170,49 @@ export const createEstimatesOnImport = async (
     if (row.trackingMode !== 'quantity') continue;
     const listingPrice = parseVnd(row.price ?? '');
     if (listingPrice === null) continue;
-    if ((await stockIn(context, row.skuId)) <= 0) continue;
+    const units = await unpricedOf(context, row.skuId);
+    if (units <= 0) continue;
     if (await hasReceipt(context, row.skuId)) continue;
-    if (await hasOpenEstimate(context, row.skuId)) continue;
+    if (await openEstimateOf(context, row.skuId)) continue;
 
     const divisor = row.quantity > 1 ? row.quantity : null;
+    const unitCost = estimateOf(listingPrice, divisor);
     await tx.insert(unitCostEstimate).values({
       businessId,
       skuId: row.skuId,
-      unitCost: estimateOf(listingPrice, divisor),
+      unitCost,
       source: estimateSourceOf(divisor),
       comboDivisor: divisor,
       listingPrice,
       createdBy: userId,
     });
+    await postRevaluation(context, row.skuId, units * unitCost, effectiveDate);
+    await tx
+      .update(sku)
+      .set({ unpricedQuantity: 0 })
+      .where(and(eq(sku.businessId, businessId), eq(sku.id, row.skuId)));
   }
+};
+
+// The first receipt of an item with an open estimate: the units valued at the estimate move to
+// the receipt cost, and the estimate is superseded and kept. Call before the receipt is written.
+export const revalueOnReceipt = async (
+  context: BusinessContext,
+  input: { skuId: string; unitCost: number; effectiveDate: string },
+): Promise<void> => {
+  const open = await openEstimateOf(context, input.skuId);
+  if (!open) return;
+  const valued = await valuedAtEstimateOf(context, input.skuId);
+  await postRevaluation(
+    context,
+    input.skuId,
+    valued * (input.unitCost - open.unitCost),
+    input.effectiveDate,
+  );
+  await context.tx
+    .update(unitCostEstimate)
+    .set({ supersededAt: sql`now()` })
+    .where(eq(unitCostEstimate.id, open.id));
 };
 
 export class UnitCostEstimateError extends Error {
@@ -132,7 +233,7 @@ const editInputSchema = z.object({
 export type EditEstimateInput = z.input<typeof editInputSchema>;
 
 // The Admin changes the estimate of an item (P-VAL-5). The change is written to the change
-// log in the same transaction. A change to the same figure writes nothing.
+// log, and the units valued at the estimate are revalued, in the same transaction.
 export const editEstimate = (
   db: TenantDatabase,
   scope: BusinessScope,
@@ -141,26 +242,22 @@ export const editEstimate = (
   withBusiness(db, scope, async context => {
     await assertAdmin(context);
     const parsed = editInputSchema.parse(input);
-    const { tx, businessId } = context;
-    const [open] = await tx
-      .select({ id: unitCostEstimate.id, unitCost: unitCostEstimate.unitCost })
-      .from(unitCostEstimate)
-      .where(
-        and(
-          eq(unitCostEstimate.businessId, businessId),
-          eq(unitCostEstimate.skuId, parsed.skuId),
-          isNull(unitCostEstimate.supersededAt),
-        ),
-      )
-      .limit(1);
+    const open = await openEstimateOf(context, parsed.skuId);
     if (!open)
       throw new UnitCostEstimateError(404, 'This item has no estimate');
     if (open.unitCost === parsed.unitCost) return;
 
-    await tx
+    const valued = await valuedAtEstimateOf(context, parsed.skuId);
+    await context.tx
       .update(unitCostEstimate)
       .set({ unitCost: parsed.unitCost })
       .where(eq(unitCostEstimate.id, open.id));
+    await postRevaluation(
+      context,
+      parsed.skuId,
+      valued * (parsed.unitCost - open.unitCost),
+      today(),
+    );
     await recordChange(context, {
       action: 'unit_cost_estimate.edit',
       recordType: 'unit_cost_estimate',

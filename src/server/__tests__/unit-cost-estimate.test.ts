@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createTestDb,
@@ -17,6 +17,7 @@ import {
   stockMovement,
   unitCostEstimate,
 } from '../database/tables';
+import { postManualMovement } from '../stock-movements';
 import { createEstimatesOnImport, editEstimate } from '../unit-cost-estimate';
 import { dataChangeLog } from '../database/tables';
 
@@ -94,8 +95,33 @@ const openingStock = async (skuId: string, quantity: number) => {
     effectiveDate: '2026-12-01',
     createdBy: 'user-a',
   });
+  await testDb.db
+    .update(sku)
+    .set({ unpricedQuantity: quantity })
+    .where(eq(sku.id, skuId));
   await testDb.actAsApp();
 };
+
+const itemValue = (skuId: string) =>
+  withBusiness(testDb.db, adminA, ({ tx }) =>
+    tx
+      .select({
+        stockValue: sku.stockValue,
+        unpricedQuantity: sku.unpricedQuantity,
+      })
+      .from(sku)
+      .where(eq(sku.id, skuId))
+      .then(rows => rows[0]),
+  );
+
+const revaluationValues = () =>
+  withBusiness(testDb.db, adminA, ({ tx }) =>
+    tx
+      .select({ value: stockMovement.value, quantity: stockMovement.quantity })
+      .from(stockMovement)
+      .where(eq(stockMovement.movementType, 'revaluation'))
+      .orderBy(desc(stockMovement.value)),
+  );
 
 const runImport = () =>
   withBusiness(testDb.db, adminA, context =>
@@ -136,6 +162,22 @@ beforeEach(async () => {
 });
 
 describe('createEstimatesOnImport', () => {
+  it('should value the units with no cost at the estimate on import', async () => {
+    const skuId = await seedItem('AO-05', 'quantity');
+    await openingStock(skuId, 5);
+    await seedListing('P-5', '250000', [{ skuId, quantity: 1 }]);
+
+    await runImport();
+
+    expect(await itemValue(skuId)).toEqual({
+      stockValue: 1_250_000,
+      unpricedQuantity: 0,
+    });
+    expect(await revaluationValues()).toEqual([
+      { value: 1_250_000, quantity: 0 },
+    ]);
+  });
+
   it('should estimate a quantity item from its listing price, once', async () => {
     const skuId = await seedItem('AO-01', 'quantity');
     await openingStock(skuId, 5);
@@ -207,6 +249,15 @@ describe('editEstimate', () => {
     await editEstimate(testDb.db, adminA, { skuId, unitCost: 240_000 });
     expect((await estimates())[0].unitCost).toBe(240_000);
     expect(estimate.unitCost).toBe(250_000);
+    // Five units on hand carry the estimate: the change moves their value by 5 x -10 000.
+    expect(await itemValue(skuId)).toEqual({
+      stockValue: 1_200_000,
+      unpricedQuantity: 0,
+    });
+    expect(await revaluationValues()).toEqual([
+      { value: 1_250_000, quantity: 0 },
+      { value: -50_000, quantity: 0 },
+    ]);
 
     const entries = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx
@@ -217,5 +268,36 @@ describe('editEstimate', () => {
     expect(entries).toEqual([
       { before: { unitCost: 250_000 }, after: { unitCost: 240_000 } },
     ]);
+  });
+});
+
+describe('revaluation on the first receipt', () => {
+  it('should revalue the units on hand from the estimate to the receipt cost and keep the estimate', async () => {
+    const skuId = await seedItem('AO-07', 'quantity');
+    await openingStock(skuId, 5);
+    await seedListing('P-7', '250000', [{ skuId, quantity: 1 }]);
+    await runImport();
+
+    await postManualMovement(testDb.db, adminA, {
+      skuId,
+      movementType: 'receipt',
+      unitCost: 200_000,
+      quantity: 3,
+      reasonCode: 'supplier_short',
+      effectiveDate: '2026-12-10',
+    });
+
+    // 5 units x (200 000 - 250 000) = -250 000; the 3 new units are 3 x 200 000.
+    expect(await itemValue(skuId)).toEqual({
+      stockValue: 1_600_000,
+      unpricedQuantity: 0,
+    });
+    expect(await revaluationValues()).toEqual([
+      { value: 1_250_000, quantity: 0 },
+      { value: -250_000, quantity: 0 },
+    ]);
+    const [kept] = await estimates();
+    expect(kept.unitCost).toBe(250_000);
+    expect(kept.supersededAt).not.toBeNull();
   });
 });
