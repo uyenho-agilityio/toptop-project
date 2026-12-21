@@ -4,6 +4,7 @@ import { ExpiryLots } from '@/components/ExpiryLots';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { ReorderPoint } from '@/components/ReorderPoint';
+import { UnitCostEstimate } from '@/components/UnitCostEstimate';
 import { Dialog, DialogContent } from '@/components/ui';
 import type { InventoryCategoryOption, InventoryItemView } from '@/types';
 import { InventoryItemForm } from './InventoryItemForm';
@@ -52,6 +53,12 @@ export const InventoryItemDialog = ({
         {isOpen && item && (
           <ReorderPoint itemId={item.id} canChangeWindow={canChangeWindow} />
         )}
+        {isOpen &&
+          item &&
+          item.trackingMode === 'quantity' &&
+          canChangeWindow && (
+            <UnitCostEstimate skuId={item.id} canChange={canChangeWindow} />
+          )}
         {isOpen && item && item.trackingMode === 'lot' && (
           <ExpiryLots skuId={item.id} />
         )}

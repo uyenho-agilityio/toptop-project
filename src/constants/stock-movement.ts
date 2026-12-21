@@ -9,6 +9,7 @@ export const STOCK_MOVEMENT_TYPES = [
   'damage',
   'other_issue',
   'adjustment',
+  'revaluation',
 ] as const;
 export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
 

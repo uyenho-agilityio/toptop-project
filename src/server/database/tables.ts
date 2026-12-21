@@ -322,7 +322,7 @@ export const dataChangeLog = pgTable(
     ),
     check(
       'data_change_log_record_type_check',
-      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting')`,
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting', 'unit_cost_estimate')`,
     ),
     businessRead('data_change_log_business_read'),
     businessInsert('data_change_log_business_insert'),
@@ -1348,9 +1348,48 @@ export const stockMovement = pgTable(
     unique('stock_movement_business_id_id_key').on(table.businessId, table.id),
     check(
       'stock_movement_type_check',
-      sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment', 'lot_split')`,
+      sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment', 'lot_split', 'revaluation')`,
     ),
     businessIsolation('stock_movement_business_isolation'),
+  ],
+);
+
+// The estimated unit cost of an item with no receipt yet (T-157, spec m3-suppliers P-VAL-5).
+// The first receipt sets superseded_at and the row is kept; one open estimate per item.
+export const unitCostEstimate = pgTable(
+  'unit_cost_estimate',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    skuId: uuid().notNull(),
+    // Whole VND, per unit.
+    unitCost: integer().notNull(),
+    // "from listing price" or "listing price divided by N" (P-VAL-6).
+    source: text().notNull(),
+    // N for a combo base item; null for a single listing.
+    comboDivisor: integer(),
+    // The listing price the estimate came from, kept as evidence.
+    listingPrice: integer().notNull(),
+    createdBy: text().notNull(),
+    supersededAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    check(
+      'unit_cost_estimate_source_check',
+      sql`${table.source} in ('listing_price', 'listing_price_divided')`,
+    ),
+    check('unit_cost_estimate_cost_check', sql`${table.unitCost} >= 0`),
+    uniqueIndex('unit_cost_estimate_open_key')
+      .on(table.businessId, table.skuId)
+      .where(sql`${table.supersededAt} is null`),
+    businessIsolation('unit_cost_estimate_business_isolation'),
   ],
 );
 

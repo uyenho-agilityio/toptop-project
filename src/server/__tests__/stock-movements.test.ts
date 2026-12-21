@@ -12,6 +12,8 @@ import {
   memberPermission,
   product,
   sku,
+  stockLocation,
+  stockMovement,
   user,
 } from '../database/tables';
 import {
@@ -177,6 +179,48 @@ describe('reverseMovement', () => {
 
     await expect(attempt).rejects.toMatchObject({ status: 400 });
     expect(await listMovements(testDb.db, adminA, SKU_ID)).toHaveLength(1);
+  });
+});
+
+describe('revaluation movement type (T-157)', () => {
+  const insertRevaluation = async (movementType: string) => {
+    // The default location is created by the first movement, as the app role.
+    await postManualMovement(testDb.db, adminA, receipt(1));
+    await testDb.client.exec('reset role;');
+    const [location] = await testDb.db
+      .select({ id: stockLocation.id })
+      .from(stockLocation)
+      .where(eq(stockLocation.businessId, 'biz-a'));
+    await testDb.db.insert(stockMovement).values({
+      businessId: 'biz-a',
+      skuId: SKU_ID,
+      locationId: location.id,
+      movementType,
+      quantity: 0,
+      value: -50_000,
+      effectiveDate: '2026-12-02',
+      createdBy: 'user-a',
+    });
+  };
+
+  it('should accept a revaluation line with quantity 0 and a signed value', async () => {
+    await insertRevaluation('revaluation');
+    // Read as the owner: the ledger row is checked here, not the RLS read path.
+    const rows = await testDb.db
+      .select({
+        movementType: stockMovement.movementType,
+        quantity: stockMovement.quantity,
+        value: stockMovement.value,
+      })
+      .from(stockMovement)
+      .where(eq(stockMovement.movementType, 'revaluation'));
+    expect(rows).toEqual([
+      { movementType: 'revaluation', quantity: 0, value: -50_000 },
+    ]);
+  });
+
+  it('should refuse a movement type the ledger does not know', async () => {
+    await expect(insertRevaluation('bogus_type')).rejects.toThrow();
   });
 });
 

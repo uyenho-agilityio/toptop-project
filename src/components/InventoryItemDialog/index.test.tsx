@@ -32,6 +32,7 @@ const mockFetch = (response: Response) => {
     if (url.endsWith('/window')) return Response.json({ windowDays: 30 });
     if (url.startsWith('/api/reorder-point/'))
       return Response.json(reorderFigure);
+    if (url.endsWith('/estimate')) return Response.json(null);
     return response;
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -41,10 +42,11 @@ const mockFetch = (response: Response) => {
 type FetchInit = { method?: string; body?: string };
 type FetchCall = [string, FetchInit];
 
-// The calls that change the item, in order (the reorder section's calls are not counted).
+// The calls that change the item, in order (the reorder and estimate sections' calls are not counted).
 const itemCalls = (fetchMock: ReturnType<typeof mockFetch>) =>
-  (fetchMock.mock.calls as unknown as FetchCall[]).filter(([url]) =>
-    url.startsWith('/api/inventory-items'),
+  (fetchMock.mock.calls as unknown as FetchCall[]).filter(
+    ([url]) =>
+      url.startsWith('/api/inventory-items') && !url.endsWith('/estimate'),
   );
 const itemCall = (fetchMock: ReturnType<typeof mockFetch>) =>
   itemCalls(fetchMock)[0];
@@ -366,6 +368,7 @@ describe('InventoryItemDialog', () => {
       if (url.endsWith('/window')) return Response.json({ windowDays: 30 });
       if (url.startsWith('/api/reorder-point/'))
         return Response.json(reorderFigure);
+      if (url.endsWith('/estimate')) return Response.json(null);
       return itemAnswers.shift()!;
     });
     vi.stubGlobal('fetch', fetchMock);

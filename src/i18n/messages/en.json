@@ -1515,5 +1515,15 @@
     },
     "saveFailed": "The order could not be saved",
     "close": "Close"
+  },
+  "UnitCostEstimate": {
+    "title": "Estimated unit cost",
+    "fromListingPrice": "from listing price",
+    "dividedByN": "listing price divided by {n}",
+    "none": "Not available yet",
+    "untilReceipt": "Estimate until the first receipt",
+    "field": "Estimated unit cost (VND)",
+    "save": "Save",
+    "saveError": "The estimate could not be saved"
   }
 }

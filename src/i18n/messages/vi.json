@@ -1515,5 +1515,15 @@
     },
     "saveFailed": "Không lưu được đơn",
     "close": "Đóng"
+  },
+  "UnitCostEstimate": {
+    "title": "Giá vốn ước tính",
+    "fromListingPrice": "theo giá niêm yết",
+    "dividedByN": "giá niêm yết chia {n}",
+    "none": "Chưa có giá vốn",
+    "untilReceipt": "Ước tính cho đến phiếu nhập đầu tiên",
+    "field": "Giá vốn ước tính (VND)",
+    "save": "Lưu",
+    "saveError": "Không lưu được giá vốn ước tính"
   }
 }

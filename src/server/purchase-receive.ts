@@ -6,6 +6,7 @@ import type { ReceiveRecordInput } from '@/schemas';
 import type { BusinessScope, PurchaseRecordView } from '@/types';
 import { checkSerialEntry, priceUnits } from '@/utils';
 import { recordChange } from './change-log';
+import { revalueOnReceipt } from './unit-cost-estimate';
 import {
   withBusiness,
   type BusinessContext,
@@ -117,6 +118,12 @@ const receiveLine = async (
   }
 
   if (stockQuantity > 0) {
+    // The first receipt revalues the units carrying an estimate (T-157).
+    await revalueOnReceipt(context, {
+      skuId: line.skuId,
+      unitCost: line.unitPrice,
+      effectiveDate: receivedOn,
+    });
     const [state] = await context.tx
       .select({
         stockValue: sku.stockValue,

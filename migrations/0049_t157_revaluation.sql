@@ -1,0 +1,2 @@
+ALTER TABLE "stock_movement" DROP CONSTRAINT "stock_movement_type_check";--> statement-breakpoint
+ALTER TABLE "stock_movement" ADD CONSTRAINT "stock_movement_type_check" CHECK ("stock_movement"."movement_type" in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment', 'lot_split', 'revaluation'));

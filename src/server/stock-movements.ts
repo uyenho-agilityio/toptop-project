@@ -18,6 +18,7 @@ import {
   type BusinessContext,
   type TenantDatabase,
 } from './database';
+import { revalueOnReceipt } from './unit-cost-estimate';
 import {
   orderLine,
   product,
@@ -528,6 +529,14 @@ export const postManualMovementIn = async (
       quantity: -quantity,
       reasonCode: parsed.reasonCode ?? null,
       note: parsed.note ?? null,
+    });
+
+  // The first receipt of an item with an estimate revalues the units it carried (T-157).
+  if (parsed.movementType === 'receipt' && parsed.unitCost !== undefined)
+    await revalueOnReceipt(context, {
+      skuId: parsed.skuId,
+      unitCost: parsed.unitCost,
+      effectiveDate: parsed.effectiveDate,
     });
 
   // A receipt is valued at its unit cost (T-27); an outflow at the average.
