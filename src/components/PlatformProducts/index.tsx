@@ -2,9 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
 import { PlatformProductConfirm } from '@/components/PlatformProductConfirm';
+import { isComboLines } from '@/utils';
 import type { InventoryPaging, PlatformListingRow } from '@/types';
 import { InventoryPagination } from '@/components/InventoryPagination';
 import { PlatformProductRow } from './PlatformProductRow';
@@ -39,6 +40,16 @@ export const PlatformProducts = ({
   const [isBulkOpen, setIsBulkOpen] = useState(false);
   const isPickable = canEdit && status === 'pending';
   const bulkRows = rows.filter(row => picked.includes(row.id));
+  // Select all covers the single-item rows of this page only (T-155, P-CAT-3, P-CAT-4).
+  const pickableIds = useMemo(
+    () =>
+      rows
+        .filter(row => isPickable && !isComboLines(row.items))
+        .map(row => row.id),
+    [rows, isPickable],
+  );
+  const isAllPicked =
+    pickableIds.length > 0 && pickableIds.every(id => picked.includes(id));
 
   const handleOpen = useCallback(
     (row: PlatformListingRow) => setSelected(row),
@@ -52,6 +63,15 @@ export const PlatformProducts = ({
           : [...current, row.id],
       ),
     [],
+  );
+  const handleTogglePickAll = useCallback(
+    () =>
+      setPicked(current =>
+        isAllPicked
+          ? current.filter(id => !pickableIds.includes(id))
+          : [...new Set([...current, ...pickableIds])],
+      ),
+    [isAllPicked, pickableIds],
   );
   const handleOpenBulk = useCallback(() => setIsBulkOpen(true), []);
   const handleClose = useCallback((isOpen: boolean) => {
@@ -99,6 +119,18 @@ export const PlatformProducts = ({
         <Button size="sm" onClick={handleOpenBulk}>
           {t('confirmSelected', { n: bulkRows.length })}
         </Button>
+      )}
+      {pickableIds.length > 0 && (
+        <label className="flex items-center gap-sm">
+          <input
+            type="checkbox"
+            aria-label={t('selectAll')}
+            checked={isAllPicked}
+            onChange={handleTogglePickAll}
+            className="size-4 accent-primary"
+          />
+          <Text size="sm">{t('selectAll')}</Text>
+        </label>
       )}
       {rows.length === 0 ? (
         <Text size="sm">{t('empty')}</Text>
