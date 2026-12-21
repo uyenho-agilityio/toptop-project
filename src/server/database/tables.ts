@@ -1348,7 +1348,7 @@ export const stockMovement = pgTable(
     unique('stock_movement_business_id_id_key').on(table.businessId, table.id),
     check(
       'stock_movement_type_check',
-      sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment', 'lot_split')`,
+      sql`${table.movementType} in ('count', 'receipt', 'sale', 'cancel_restock', 'return_restock', 'damage', 'other_issue', 'adjustment', 'lot_split', 'revaluation')`,
     ),
     businessIsolation('stock_movement_business_isolation'),
   ],
