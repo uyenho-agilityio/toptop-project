@@ -1354,6 +1354,45 @@ export const stockMovement = pgTable(
   ],
 );
 
+// The estimated unit cost of an item with no receipt yet (T-157, spec m3-suppliers P-VAL-5).
+// The first receipt sets superseded_at and the row is kept; one open estimate per item.
+export const unitCostEstimate = pgTable(
+  'unit_cost_estimate',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    skuId: uuid().notNull(),
+    // Whole VND, per unit.
+    unitCost: integer().notNull(),
+    // "from listing price" or "listing price divided by N" (P-VAL-6).
+    source: text().notNull(),
+    // N for a combo base item; null for a single listing.
+    comboDivisor: integer(),
+    // The listing price the estimate came from, kept as evidence.
+    listingPrice: integer().notNull(),
+    createdBy: text().notNull(),
+    supersededAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.skuId],
+      foreignColumns: [sku.businessId, sku.id],
+    }).onDelete('restrict'),
+    check(
+      'unit_cost_estimate_source_check',
+      sql`${table.source} in ('listing_price', 'listing_price_divided')`,
+    ),
+    check('unit_cost_estimate_cost_check', sql`${table.unitCost} >= 0`),
+    uniqueIndex('unit_cost_estimate_open_key')
+      .on(table.businessId, table.skuId)
+      .where(sql`${table.supersededAt} is null`),
+    businessIsolation('unit_cost_estimate_business_isolation'),
+  ],
+);
+
 // A return waiting for receipt (T-73, spec m3-inventory Q-STK-5, P-STK-2). The deduction
 // stays until the Admin chooses Sellable, which posts a return line. One open row per order
 // line and SKU; the state moves once, from awaiting to a choice.
