@@ -14,6 +14,7 @@ import {
   recordPlatformListings,
 } from '../listings';
 import { postManualMovement } from '../stock-movements';
+import { shownStockOf } from '../inventory-items';
 
 const PAGE = { page: 1, pageSize: 15 };
 
@@ -23,6 +24,7 @@ const PAGE = { page: 1, pageSize: 15 };
 let testDb: TestDb;
 
 const adminA = { businessId: 'biz-a', userId: 'user-a' };
+const adminB = { businessId: 'biz-b', userId: 'user-b' };
 
 let shopA = '';
 
@@ -284,6 +286,44 @@ describe('listPlatformListings', () => {
       expect(
         rows.find(row => row.platformSkuId === 'PLATFORM-51'),
       ).toMatchObject({ suggestedCombo: null });
+    });
+  });
+
+  describe('shown stock is Business-scoped (T-156)', () => {
+    it('should not read another Business stock when asked for its item', async () => {
+      const otherSku = await withBusiness(
+        testDb.db,
+        adminB,
+        async ({ tx, businessId }) => {
+          const [created] = await tx
+            .insert(product)
+            .values({ businessId, name: 'Bo' })
+            .returning({ id: product.id });
+          const [row] = await tx
+            .insert(sku)
+            .values({
+              businessId,
+              productId: created.id,
+              code: 'B-01',
+              unit: 'cai',
+              status: 'active',
+            })
+            .returning({ id: sku.id });
+          return row.id;
+        },
+      );
+      await postManualMovement(testDb.db, adminB, {
+        skuId: otherSku,
+        movementType: 'count',
+        quantity: 9,
+        effectiveDate: '2026-12-01',
+      });
+
+      const shown = await withBusiness(testDb.db, adminA, context =>
+        shownStockOf(context, [otherSku]),
+      );
+
+      expect(shown.has(otherSku)).toBe(false);
     });
   });
 });
