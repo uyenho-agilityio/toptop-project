@@ -28,6 +28,7 @@ import {
 } from './database';
 import { recordChange } from './change-log';
 import { importBatch, listing } from './database/tables';
+import { createEstimatesOnImport } from './unit-cost-estimate';
 import { assertAdmin } from './module-access';
 import { ImportError, type ImportOrdersInput } from './import-orders';
 import { requireShopConfirmed } from './import-shop-owner';
@@ -241,6 +242,9 @@ export const importTiktokProducts = (
           ),
         );
     }
+
+    // Estimated unit cost for items with no receipt yet (T-157, P-VAL-5).
+    await createEstimatesOnImport(context, input.shopId);
 
     await recordChange(context, {
       action: IMPORT_ACTION,
