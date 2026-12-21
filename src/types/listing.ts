@@ -15,4 +15,8 @@ export type PlatformListingRow = {
   variation: string | null;
   status: string;
   items: { code: string; quantity: number }[];
+  // Reference figures from the file and the app's stock (T-156, Q-MAP-5). Null means no figure.
+  referenceStock: number | null;
+  appStock: number | null;
+  suggestedCombo: { code: string; quantity: number } | null;
 };

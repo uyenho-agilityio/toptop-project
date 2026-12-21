@@ -1,13 +1,19 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { and, eq } from 'drizzle-orm';
 import {
   createTestDb,
   seedTwoBusinesses,
   type TestDb,
 } from '../database/__tests__/test-db';
 import { withBusiness } from '../database/scope';
-import { product, shop, sku } from '../database/tables';
-import { listPlatformListings, recordPlatformListings } from '../listings';
+import { listing, product, shop, sku } from '../database/tables';
+import {
+  changeListingLink,
+  listPlatformListings,
+  recordPlatformListings,
+} from '../listings';
+import { postManualMovement } from '../stock-movements';
 
 const PAGE = { page: 1, pageSize: 15 };
 
@@ -87,6 +93,9 @@ describe('listPlatformListings', () => {
         variation: null,
         status: 'linked',
         items: [{ code: 'AO-01', quantity: 1 }],
+        referenceStock: null,
+        appStock: null,
+        suggestedCombo: null,
       },
     ]);
   });
@@ -102,5 +111,131 @@ describe('listPlatformListings', () => {
     expect(rows.map(row => [row.platformSkuId, row.status])).toEqual([
       ['PLATFORM-41', 'pending'],
     ]);
+  });
+
+  describe('reference stock, app stock and combo suggestion (T-156)', () => {
+    const listingIdOf = (platformSkuId: string) =>
+      withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+        const [row] = await tx
+          .select({ id: listing.id })
+          .from(listing)
+          .where(
+            and(
+              eq(listing.businessId, businessId),
+              eq(listing.platformSkuId, platformSkuId),
+            ),
+          );
+        return row.id;
+      });
+
+    const skuIdOf = (code: string) =>
+      withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+        const [row] = await tx
+          .select({ id: sku.id })
+          .from(sku)
+          .where(and(eq(sku.businessId, businessId), eq(sku.code, code)));
+        return row.id;
+      });
+
+    const setRaw = (platformSkuId: string, raw: Record<string, string>) =>
+      withBusiness(testDb.db, adminA, ({ tx, businessId }) =>
+        tx
+          .update(listing)
+          .set({ raw })
+          .where(
+            and(
+              eq(listing.businessId, businessId),
+              eq(listing.platformSkuId, platformSkuId),
+            ),
+          ),
+      );
+
+    it('should show the warehouse total as the reference figure, never the listing price', async () => {
+      await setRaw('PLATFORM-40', {
+        price: '4500000',
+        'warehouse_quantity/1': '7',
+        'warehouse_quantity/2': '3',
+      });
+      await postManualMovement(testDb.db, adminA, {
+        skuId: await skuIdOf('AO-01'),
+        movementType: 'count',
+        quantity: 4,
+        effectiveDate: '2026-12-01',
+      });
+
+      const { rows } = await listPlatformListings(
+        testDb.db,
+        adminA,
+        'linked',
+        PAGE,
+      );
+
+      expect(rows[0]).toMatchObject({ referenceStock: 10, appStock: 4 });
+    });
+
+    it('should show no figure for a product with no warehouse cell and no counted stock', async () => {
+      const { rows } = await listPlatformListings(
+        testDb.db,
+        adminA,
+        'pending',
+        PAGE,
+      );
+
+      expect(rows[0]).toMatchObject({ referenceStock: null, appStock: null });
+    });
+
+    it('should suggest a combo when the name says Combo N and the SKU ends _0N, with one matching item', async () => {
+      await withBusiness(testDb.db, adminA, context =>
+        recordPlatformListings(context, shopA, [
+          {
+            platformSkuId: 'PLATFORM-42',
+            sellerSku: 'AO-01_02',
+            name: 'Combo 2 Ao',
+            variation: null,
+          },
+        ]),
+      );
+
+      const { rows } = await listPlatformListings(
+        testDb.db,
+        adminA,
+        'pending',
+        PAGE,
+      );
+
+      expect(rows.find(row => row.platformSkuId === 'PLATFORM-42')).toMatchObject(
+        { suggestedCombo: { code: 'AO-01', quantity: 2 } },
+      );
+      expect(rows.find(row => row.platformSkuId === 'PLATFORM-41')).toMatchObject(
+        { suggestedCombo: null },
+      );
+    });
+
+    it('should give a combo the number of combos its base item can make', async () => {
+      await postManualMovement(testDb.db, adminA, {
+        skuId: await skuIdOf('AO-01'),
+        movementType: 'count',
+        quantity: 5,
+        effectiveDate: '2026-12-01',
+      });
+      await changeListingLink(
+        testDb.db,
+        adminA,
+        await listingIdOf('PLATFORM-40'),
+        [{ skuId: await skuIdOf('AO-01'), quantity: 2 }],
+      );
+
+      const { rows } = await listPlatformListings(
+        testDb.db,
+        adminA,
+        'linked',
+        PAGE,
+      );
+
+      expect(rows[0]).toMatchObject({
+        items: [{ code: 'AO-01', quantity: 2 }],
+        appStock: 2,
+      });
+    });
   });
 });

@@ -22,6 +22,9 @@ const pending: PlatformListingRow = {
   variation: 'Do',
   status: 'pending',
   items: [{ code: 'DRAFT-41', quantity: 1 }],
+  referenceStock: null,
+  appStock: null,
+  suggestedCombo: null,
 };
 
 const items = [
