@@ -270,8 +270,6 @@ describe('PlatformProducts', () => {
       />,
     );
 
-    expect(
-      screen.getByText('Suggested combo: 2 × AO-01'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Suggested combo: 2 × AO-01')).toBeInTheDocument();
   });
 });

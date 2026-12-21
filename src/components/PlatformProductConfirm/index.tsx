@@ -39,9 +39,26 @@ export const PlatformProductConfirm = ({
   onSaved,
 }: ConfirmProps) => {
   const t = useTranslations('PlatformProductConfirm');
-  const [action, setAction] = useState<Action>('single');
+  // A suggested combo (T-156, Q-MAP-6) opens as a combo with its base item and quantity filled
+  // in; the Admin can change them, and nothing is saved until the Admin confirms. The parent
+  // remounts this dialog for each product, so the start values are read once, on open.
+  const suggested =
+    bulkRows.length === 0 ? (row?.suggestedCombo ?? null) : null;
+  const suggestedBase = suggested
+    ? items.find(option => option.code === suggested.code)
+    : undefined;
+  const [action, setAction] = useState<Action>(suggested ? 'combo' : 'single');
   const [unit, setUnit] = useState('');
-  const [lines, setLines] = useState<Line[]>([EMPTY_LINE]);
+  const [lines, setLines] = useState<Line[]>(
+    suggested
+      ? [
+          {
+            skuId: suggestedBase?.id ?? '',
+            quantity: String(suggested.quantity),
+          },
+        ]
+      : [EMPTY_LINE],
+  );
   const [failure, setFailure] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 

@@ -203,12 +203,12 @@ describe('listPlatformListings', () => {
         PAGE,
       );
 
-      expect(rows.find(row => row.platformSkuId === 'PLATFORM-42')).toMatchObject(
-        { suggestedCombo: { code: 'AO-01', quantity: 2 } },
-      );
-      expect(rows.find(row => row.platformSkuId === 'PLATFORM-41')).toMatchObject(
-        { suggestedCombo: null },
-      );
+      expect(
+        rows.find(row => row.platformSkuId === 'PLATFORM-42'),
+      ).toMatchObject({ suggestedCombo: { code: 'AO-01', quantity: 2 } });
+      expect(
+        rows.find(row => row.platformSkuId === 'PLATFORM-41'),
+      ).toMatchObject({ suggestedCombo: null });
     });
 
     it('should give a combo the number of combos its base item can make', async () => {

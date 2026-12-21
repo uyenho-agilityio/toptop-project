@@ -151,6 +151,7 @@ export const PlatformProducts = ({
       )}
       {rows.length > 0 && <InventoryPagination paging={paging} />}
       <PlatformProductConfirm
+        key={selected?.id ?? (isBulkOpen ? 'bulk' : 'closed')}
         isOpen={selected !== null || isBulkOpen}
         row={selected}
         bulkRows={isBulkOpen ? bulkRows : []}

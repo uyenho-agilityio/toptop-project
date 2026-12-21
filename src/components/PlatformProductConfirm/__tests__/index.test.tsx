@@ -92,4 +92,33 @@ describe('PlatformProductConfirm', () => {
       components: [{ skuId: 'sku-1', quantity: 2 }],
     });
   });
+
+  it('should open a suggested combo with its base item and quantity filled in', async () => {
+    const fetchMock = mockFetch();
+    const user = userEvent.setup();
+    renderWithIntl(
+      <PlatformProductConfirm
+        isOpen
+        row={{
+          ...pending,
+          name: 'Combo 2 Vay hoa',
+          suggestedCombo: { code: 'AO-01', quantity: 2 },
+        }}
+        items={items}
+        onOpenChange={vi.fn()}
+        onSaved={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText('Quantity 1')).toHaveValue(2);
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body)).toEqual({
+      action: 'combo',
+      listingIds: ['listing-1'],
+      components: [{ skuId: 'sku-1', quantity: 2 }],
+    });
+  });
 });
