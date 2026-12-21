@@ -322,7 +322,7 @@ export const dataChangeLog = pgTable(
     ),
     check(
       'data_change_log_record_type_check',
-      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting')`,
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting', 'unit_cost_estimate')`,
     ),
     businessRead('data_change_log_business_read'),
     businessInsert('data_change_log_business_insert'),

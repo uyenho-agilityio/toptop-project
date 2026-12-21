@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createTestDb,
@@ -16,7 +17,8 @@ import {
   stockMovement,
   unitCostEstimate,
 } from '../database/tables';
-import { createEstimatesOnImport } from '../unit-cost-estimate';
+import { createEstimatesOnImport, editEstimate } from '../unit-cost-estimate';
+import { dataChangeLog } from '../database/tables';
 
 // The estimated unit cost of an item with no receipt yet (T-157, spec m3-suppliers P-VAL-5,
 // P-VAL-6). Expected figures are worked out by hand from the listing prices below.
@@ -191,5 +193,29 @@ describe('createEstimatesOnImport', () => {
     await runImport();
 
     expect(await estimates()).toEqual([]);
+  });
+});
+
+describe('editEstimate', () => {
+  it('should change the unit cost and write one change-log entry with the old and new figures', async () => {
+    const skuId = await seedItem('AO-09', 'quantity');
+    await openingStock(skuId, 5);
+    await seedListing('P-9', '250000', [{ skuId, quantity: 1 }]);
+    await runImport();
+    const [estimate] = await estimates();
+
+    await editEstimate(testDb.db, adminA, { skuId, unitCost: 240_000 });
+    expect((await estimates())[0].unitCost).toBe(240_000);
+    expect(estimate.unitCost).toBe(250_000);
+
+    const entries = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ before: dataChangeLog.before, after: dataChangeLog.after })
+        .from(dataChangeLog)
+        .where(eq(dataChangeLog.recordType, 'unit_cost_estimate')),
+    );
+    expect(entries).toEqual([
+      { before: { unitCost: 250_000 }, after: { unitCost: 240_000 } },
+    ]);
   });
 });

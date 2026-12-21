@@ -13,6 +13,7 @@ export const CHANGE_RECORD_TYPES = [
   'supplier',
   'purchase_record',
   'cost_setting',
+  'unit_cost_estimate',
 ] as const;
 
 export type ChangeRecordType = (typeof CHANGE_RECORD_TYPES)[number];

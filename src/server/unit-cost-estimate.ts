@@ -1,9 +1,16 @@
 import 'server-only';
 
 import { and, eq, isNull, sql } from 'drizzle-orm';
+import { z } from 'zod';
 import { LISTING_STATUS_LINKED } from '@/constants';
+import type { BusinessScope } from '@/types';
 import { estimateOf, estimateSourceOf, parseVnd } from '@/utils';
-import type { BusinessContext } from './database/scope';
+import { recordChange } from './change-log';
+import {
+  type BusinessContext,
+  type TenantDatabase,
+  withBusiness,
+} from './database/scope';
 import {
   listing,
   listingComponent,
@@ -12,6 +19,7 @@ import {
   stockMovement,
   unitCostEstimate,
 } from './database/tables';
+import { assertAdmin } from './module-access';
 import { stockIn } from './stock-movements';
 
 // The estimated unit cost of an item with no receipt yet (T-157, spec m3-suppliers P-VAL-5 and
@@ -105,3 +113,59 @@ export const createEstimatesOnImport = async (
     });
   }
 };
+
+export class UnitCostEstimateError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'UnitCostEstimateError';
+  }
+}
+
+const editInputSchema = z.object({
+  skuId: z.uuid(),
+  unitCost: z.number().int().min(0),
+});
+
+export type EditEstimateInput = z.input<typeof editInputSchema>;
+
+// The Admin changes the estimate of an item (P-VAL-5). The change is written to the change
+// log in the same transaction. A change to the same figure writes nothing.
+export const editEstimate = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  input: EditEstimateInput,
+): Promise<void> =>
+  withBusiness(db, scope, async context => {
+    await assertAdmin(context);
+    const parsed = editInputSchema.parse(input);
+    const { tx, businessId } = context;
+    const [open] = await tx
+      .select({ id: unitCostEstimate.id, unitCost: unitCostEstimate.unitCost })
+      .from(unitCostEstimate)
+      .where(
+        and(
+          eq(unitCostEstimate.businessId, businessId),
+          eq(unitCostEstimate.skuId, parsed.skuId),
+          isNull(unitCostEstimate.supersededAt),
+        ),
+      )
+      .limit(1);
+    if (!open)
+      throw new UnitCostEstimateError(404, 'This item has no estimate');
+    if (open.unitCost === parsed.unitCost) return;
+
+    await tx
+      .update(unitCostEstimate)
+      .set({ unitCost: parsed.unitCost })
+      .where(eq(unitCostEstimate.id, open.id));
+    await recordChange(context, {
+      action: 'unit_cost_estimate.edit',
+      recordType: 'unit_cost_estimate',
+      recordId: open.id,
+      before: { unitCost: open.unitCost },
+      after: { unitCost: parsed.unitCost },
+    });
+  });
