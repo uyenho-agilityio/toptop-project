@@ -238,4 +238,52 @@ describe('listPlatformListings', () => {
       });
     });
   });
+
+  describe('combo suggestion with no usable base item (T-156)', () => {
+    it('should suggest nothing when the base code matches no item or only an inactive one', async () => {
+      await withBusiness(testDb.db, adminA, async context => {
+        await context.tx
+          .insert(product)
+          .values({ businessId: context.businessId, name: 'Bo' })
+          .returning({ id: product.id })
+          .then(async ([created]) => {
+            await context.tx.insert(sku).values({
+              businessId: context.businessId,
+              productId: created.id,
+              code: 'BO-01',
+              unit: 'cai',
+              status: 'inactive',
+            });
+          });
+        await recordPlatformListings(context, shopA, [
+          {
+            platformSkuId: 'PLATFORM-50',
+            sellerSku: 'BO-01_02',
+            name: 'Combo 2 Bo',
+            variation: null,
+          },
+          {
+            platformSkuId: 'PLATFORM-51',
+            sellerSku: 'NOPE_02',
+            name: 'Combo 2 Nope',
+            variation: null,
+          },
+        ]);
+      });
+
+      const { rows } = await listPlatformListings(
+        testDb.db,
+        adminA,
+        'pending',
+        PAGE,
+      );
+
+      expect(
+        rows.find(row => row.platformSkuId === 'PLATFORM-50'),
+      ).toMatchObject({ suggestedCombo: null });
+      expect(
+        rows.find(row => row.platformSkuId === 'PLATFORM-51'),
+      ).toMatchObject({ suggestedCombo: null });
+    });
+  });
 });
