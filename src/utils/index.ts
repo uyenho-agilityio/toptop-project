@@ -11,6 +11,7 @@ export * from './sales-overview';
 export * from './sales-attention';
 export * from './sales-changes';
 export * from './paths';
+export * from './platform-stock';
 export * from './period';
 export * from './calendar';
 export * from './messages';
