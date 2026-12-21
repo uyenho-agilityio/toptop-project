@@ -53,9 +53,12 @@ export const InventoryItemDialog = ({
         {isOpen && item && (
           <ReorderPoint itemId={item.id} canChangeWindow={canChangeWindow} />
         )}
-        {isOpen && item && item.trackingMode === 'quantity' && (
-          <UnitCostEstimate skuId={item.id} canChange={canChangeWindow} />
-        )}
+        {isOpen &&
+          item &&
+          item.trackingMode === 'quantity' &&
+          canChangeWindow && (
+            <UnitCostEstimate skuId={item.id} canChange={canChangeWindow} />
+          )}
         {isOpen && item && item.trackingMode === 'lot' && (
           <ExpiryLots skuId={item.id} />
         )}

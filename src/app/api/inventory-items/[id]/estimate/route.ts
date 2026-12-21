@@ -6,10 +6,10 @@ import {
 
 type ItemContext = { params: Promise<{ id: string }> };
 
-// The estimated unit cost of one inventory item (T-157). Reading needs the inventory view;
-// changing it is Admin only.
+// The estimated unit cost of one inventory item (T-157). The cost is money data: reading and
+// changing it are both Admin only.
 export const GET = withAccess<ItemContext>(
-  { module: 'inventory' },
+  'admin',
   async (_request, context, access) => {
     const { id } = await context.params;
     return getUnitCostEstimateRoute(access.session.user.id, id);

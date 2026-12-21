@@ -212,7 +212,12 @@ export const revalueOnReceipt = async (
   await context.tx
     .update(unitCostEstimate)
     .set({ supersededAt: sql`now()` })
-    .where(eq(unitCostEstimate.id, open.id));
+    .where(
+      and(
+        eq(unitCostEstimate.businessId, context.businessId),
+        eq(unitCostEstimate.id, open.id),
+      ),
+    );
 };
 
 export class UnitCostEstimateError extends Error {
@@ -252,7 +257,12 @@ export const editEstimate = (
     await context.tx
       .update(unitCostEstimate)
       .set({ unitCost: parsed.unitCost })
-      .where(eq(unitCostEstimate.id, open.id));
+      .where(
+        and(
+          eq(unitCostEstimate.businessId, context.businessId),
+          eq(unitCostEstimate.id, open.id),
+        ),
+      );
     await postRevaluation(
       context,
       parsed.skuId,
@@ -268,11 +278,13 @@ export const editEstimate = (
     });
   });
 
-// The open estimate of an item, for the Admin to see on the item (P-VAL-5), or null.
+// The open estimate of an item, for the Admin to see on the item (P-VAL-5), or null. The cost
+// is money data, so a User is refused here as well as at the route.
 export const getEstimateOf = async (
   context: BusinessContext,
   skuId: string,
 ): Promise<UnitCostEstimateView | null> => {
+  await assertAdmin(context);
   const [row] = await context.tx
     .select({
       unitCost: unitCostEstimate.unitCost,

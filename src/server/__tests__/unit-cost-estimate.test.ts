@@ -10,13 +10,16 @@ import { withBusiness } from '../database/scope';
 import {
   listing,
   listingComponent,
+  member,
   product,
   shop,
   sku,
   stockLocation,
   stockMovement,
   unitCostEstimate,
+  user,
 } from '../database/tables';
+import { ModuleAccessError } from '../module-access';
 import { postManualMovement } from '../stock-movements';
 import {
   createEstimatesOnImport,
@@ -375,5 +378,37 @@ describe('getEstimateOf', () => {
         getEstimateOf(context, skuId),
       ),
     ).toBeNull();
+  });
+});
+
+describe('the Admin only rule', () => {
+  const userU = { businessId: 'biz-a', userId: 'user-u' };
+
+  beforeEach(async () => {
+    await testDb.client.exec('reset role;');
+    await testDb.db
+      .insert(user)
+      .values({ id: 'user-u', name: 'User U', email: 'user-u@example.com' });
+    await testDb.db.insert(member).values({
+      id: 'member-u',
+      organizationId: 'biz-a',
+      userId: 'user-u',
+      role: 'user',
+    });
+    await testDb.actAsApp();
+  });
+
+  it('should refuse a User the read of the estimate', async () => {
+    const skuId = await seedItem('AO-09', 'quantity');
+    await expect(
+      withBusiness(testDb.db, userU, context => getEstimateOf(context, skuId)),
+    ).rejects.toBeInstanceOf(ModuleAccessError);
+  });
+
+  it('should refuse a User the change of the estimate', async () => {
+    const skuId = await seedItem('AO-10', 'quantity');
+    await expect(
+      editEstimate(testDb.db, userU, { skuId, unitCost: 1 }),
+    ).rejects.toBeInstanceOf(ModuleAccessError);
   });
 });
