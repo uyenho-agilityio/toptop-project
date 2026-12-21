@@ -304,6 +304,48 @@ describe('revaluation on the first receipt', () => {
     expect(kept.unitCost).toBe(250_000);
     expect(kept.supersededAt).not.toBeNull();
   });
+
+  it('should keep the cost of units sold before the first receipt when the units on hand are revalued', async () => {
+    const skuId = await seedItem('AO-08', 'quantity');
+    await openingStock(skuId, 5);
+    await seedListing('P-8', '250000', [{ skuId, quantity: 1 }]);
+    await runImport();
+
+    await postManualMovement(testDb.db, adminA, {
+      skuId,
+      movementType: 'damage',
+      reasonCode: 'damaged_in_transit',
+      quantity: -2,
+      effectiveDate: '2026-12-08',
+    });
+    await postManualMovement(testDb.db, adminA, {
+      skuId,
+      movementType: 'receipt',
+      unitCost: 200_000,
+      quantity: 3,
+      reasonCode: 'supplier_short',
+      effectiveDate: '2026-12-10',
+    });
+
+    // The 2 damaged units left at the estimate: 2 x 250 000 = -500 000, and that line stays as booked.
+    const damaged = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ value: stockMovement.value })
+        .from(stockMovement)
+        .where(eq(stockMovement.movementType, 'damage')),
+    );
+    expect(damaged).toEqual([{ value: -500_000 }]);
+    // Revaluation covers the 3 units left on hand: 3 x (200 000 - 250 000) = -150 000.
+    // Stock: 1 250 000 - 500 000 + 3 x 200 000 - 150 000 = 1 200 000.
+    expect(await revaluationValues()).toEqual([
+      { value: 1_250_000, quantity: 0 },
+      { value: -150_000, quantity: 0 },
+    ]);
+    expect(await itemValue(skuId)).toEqual({
+      stockValue: 1_200_000,
+      unpricedQuantity: 0,
+    });
+  });
 });
 
 describe('getEstimateOf', () => {
