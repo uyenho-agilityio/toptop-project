@@ -288,7 +288,7 @@ export const InventoryList = ({
       >
         <DialogContent
           closeLabel={tDialog('close')}
-          className="max-h-dvh overflow-y-auto"
+          className="max-h-dvh max-w-3xl overflow-y-auto"
         >
           {historyItem && (
             <div className="flex flex-col gap-md">
