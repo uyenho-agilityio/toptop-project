@@ -3,7 +3,7 @@ import 'server-only';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { LISTING_STATUS_LINKED } from '@/constants';
-import type { BusinessScope } from '@/types';
+import type { BusinessScope, UnitCostEstimateView } from '@/types';
 import { estimateOf, estimateSourceOf, parseVnd } from '@/utils';
 import { recordChange } from './change-log';
 import {
@@ -230,7 +230,8 @@ const editInputSchema = z.object({
   unitCost: z.number().int().min(0),
 });
 
-export type EditEstimateInput = z.input<typeof editInputSchema>;
+// The input comes from the request, so it is untrusted until the schema has parsed it.
+export type EditEstimateInput = { skuId: string; unitCost: unknown };
 
 // The Admin changes the estimate of an item (P-VAL-5). The change is written to the change
 // log, and the units valued at the estimate are revalued, in the same transaction.
@@ -266,3 +267,33 @@ export const editEstimate = (
       after: { unitCost: parsed.unitCost },
     });
   });
+
+// The open estimate of an item, for the Admin to see on the item (P-VAL-5), or null.
+export const getEstimateOf = async (
+  context: BusinessContext,
+  skuId: string,
+): Promise<UnitCostEstimateView | null> => {
+  const [row] = await context.tx
+    .select({
+      unitCost: unitCostEstimate.unitCost,
+      source: unitCostEstimate.source,
+      comboDivisor: unitCostEstimate.comboDivisor,
+      listingPrice: unitCostEstimate.listingPrice,
+    })
+    .from(unitCostEstimate)
+    .where(
+      and(
+        eq(unitCostEstimate.businessId, context.businessId),
+        eq(unitCostEstimate.skuId, skuId),
+        isNull(unitCostEstimate.supersededAt),
+      ),
+    )
+    .limit(1);
+  if (!row) return null;
+  return {
+    unitCost: row.unitCost,
+    source: row.source as UnitCostEstimateView['source'],
+    comboDivisor: row.comboDivisor,
+    listingPrice: row.listingPrice,
+  };
+};

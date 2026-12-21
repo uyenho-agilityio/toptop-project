@@ -18,7 +18,11 @@ import {
   unitCostEstimate,
 } from '../database/tables';
 import { postManualMovement } from '../stock-movements';
-import { createEstimatesOnImport, editEstimate } from '../unit-cost-estimate';
+import {
+  createEstimatesOnImport,
+  editEstimate,
+  getEstimateOf,
+} from '../unit-cost-estimate';
 import { dataChangeLog } from '../database/tables';
 
 // The estimated unit cost of an item with no receipt yet (T-157, spec m3-suppliers P-VAL-5,
@@ -299,5 +303,35 @@ describe('revaluation on the first receipt', () => {
     const [kept] = await estimates();
     expect(kept.unitCost).toBe(250_000);
     expect(kept.supersededAt).not.toBeNull();
+  });
+});
+
+describe('getEstimateOf', () => {
+  it('should return the open estimate with its source and the listing price it came from', async () => {
+    const skuId = await seedItem('AO-11', 'quantity');
+    await openingStock(skuId, 3);
+    await seedListing('P-11', '300000', [{ skuId, quantity: 3 }]);
+    await runImport();
+
+    expect(
+      await withBusiness(testDb.db, adminA, context =>
+        getEstimateOf(context, skuId),
+      ),
+    ).toEqual({
+      unitCost: 100_000,
+      source: 'listing_price_divided',
+      comboDivisor: 3,
+      listingPrice: 300_000,
+    });
+  });
+
+  it('should return nothing for an item with no open estimate', async () => {
+    const skuId = await seedItem('AO-12', 'quantity');
+
+    expect(
+      await withBusiness(testDb.db, adminA, context =>
+        getEstimateOf(context, skuId),
+      ),
+    ).toBeNull();
   });
 });
