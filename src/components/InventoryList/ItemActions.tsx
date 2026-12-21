@@ -12,6 +12,8 @@ type ItemActionsProps = {
   onEdit: (item: InventoryItemView) => void;
   onToggle: (item: InventoryItemView) => void;
   onViewHistory: (item: InventoryItemView) => void;
+  /** True while this item's stock history is loading; the history button shows a loader. */
+  isHistoryLoading?: boolean;
 };
 
 // The actions on one item. The Admin edits it or deactivates it (or reactivates an inactive
@@ -22,6 +24,7 @@ export const ItemActions = ({
   onEdit,
   onToggle,
   onViewHistory,
+  isHistoryLoading = false,
 }: ItemActionsProps) => {
   const t = useTranslations('Inventory');
   const handleEdit = useCallback(() => onEdit(item), [item, onEdit]);
@@ -48,6 +51,8 @@ export const ItemActions = ({
         fill="ghost"
         size="sm"
         onClick={handleHistory}
+        isLoading={isHistoryLoading}
+        loadingLabel={t('historyLoading')}
       >
         {t('viewHistory')}
       </Button>

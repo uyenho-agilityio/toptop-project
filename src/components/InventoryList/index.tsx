@@ -16,7 +16,11 @@ import {
   Text,
 } from '@/components/commons';
 import { InventoryItemDialog } from '@/components/InventoryItemDialog';
-import { listStockMovements, updateInventoryItem } from '@/services';
+import {
+  listStockMovements,
+  type StockHistoryPage,
+  updateInventoryItem,
+} from '@/services';
 import type {
   InventoryItemView,
   InventoryListFilter,
@@ -54,6 +58,9 @@ type StockFigures = {
   items: Record<string, StockFigure>;
 };
 
+// The item whose stock history is open, with the history it was loaded with (T-72).
+type HistoryView = { item: InventoryItemView; page: StockHistoryPage };
+
 // The Inventory tab (T-64): one row per product item, with search and filters. A table
 // from md up; one card per item below it. Saves reload the page from the server, so
 // the list never shows a value the server did not confirm.
@@ -75,9 +82,12 @@ export const InventoryList = ({
   const [stockItem, setStockItem] = useState<InventoryItemView | null>(null);
   // The lot-tracked item whose lots are shown read-only (T-68); null when closed.
   const [lotsItem, setLotsItem] = useState<InventoryItemView | null>(null);
-  const [historyItem, setHistoryItem] = useState<InventoryItemView | null>(
-    null,
-  );
+  // The item whose stock history is open, with its history loaded before the dialog opens
+  // (T-72); null when closed. The dialog never opens on a half-loaded history.
+  const [history, setHistory] = useState<HistoryView | null>(null);
+  // The item whose history is loading, so its button shows a loader; null when none is.
+  const [historyLoadingId, setHistoryLoadingId] = useState<string | null>(null);
+  const [isHistoryFailed, setIsHistoryFailed] = useState(false);
   // Figures read after a stock change, kept only for the page they were read for: a new page
   // from the server drops them.
   const [stockFigures, setStockFigures] = useState<StockFigures | null>(null);
@@ -151,16 +161,29 @@ export const InventoryList = ({
   const handleLotsDialogOpenChange = useCallback((isOpen: boolean) => {
     if (!isOpen) setLotsItem(null);
   }, []);
+  // Reads the history first; the dialog opens only when it is in hand, so no empty dialog shows.
+  const loadHistory = useCallback(async (item: InventoryItemView) => {
+    setIsHistoryFailed(false);
+    setHistoryLoadingId(item.id);
+    try {
+      const historyPage = await listStockMovements(item.id);
+      setHistory({ item, page: historyPage });
+    } catch {
+      setIsHistoryFailed(true);
+    } finally {
+      setHistoryLoadingId(null);
+    }
+  }, []);
   const handleViewHistory = useCallback(
-    (item: InventoryItemView) => setHistoryItem(item),
-    [],
+    (item: InventoryItemView) => void loadHistory(item),
+    [loadHistory],
   );
   const handleHistoryDialogOpenChange = useCallback((isOpen: boolean) => {
-    if (!isOpen) setHistoryItem(null);
+    if (!isOpen) setHistory(null);
   }, []);
   const handleHistoryReversed = useCallback(() => {
-    if (historyItem) void applyStockFigure(historyItem.id);
-  }, [historyItem, applyStockFigure]);
+    if (history) void applyStockFigure(history.item.id);
+  }, [history, applyStockFigure]);
   const handleToggleItem = useCallback(
     async (item: InventoryItemView) => {
       setIsToggleFailed(false);
@@ -200,6 +223,12 @@ export const InventoryList = ({
         filter={filter}
         showCategory={page.hasCategories}
       />
+
+      {isHistoryFailed && (
+        <Text variant="error" size="sm" role="alert">
+          {t('historyFailed')}
+        </Text>
+      )}
 
       {isToggleFailed && (
         <Text variant="error" size="sm" role="alert">
@@ -293,6 +322,7 @@ export const InventoryList = ({
                     onAdjustStock={handleAdjustStock}
                     onViewLots={handleViewLots}
                     onViewHistory={handleViewHistory}
+                    isHistoryLoading={historyLoadingId === item.id}
                     showCategory={page.hasCategories}
                   />
                 ))}
@@ -312,6 +342,7 @@ export const InventoryList = ({
                   onAdjustStock={handleAdjustStock}
                   onViewLots={handleViewLots}
                   onViewHistory={handleViewHistory}
+                  isHistoryLoading={historyLoadingId === item.id}
                   showCategory={page.hasCategories}
                 />
               </li>
@@ -333,19 +364,20 @@ export const InventoryList = ({
       )}
 
       <Dialog
-        open={historyItem !== null}
+        open={history !== null}
         onOpenChange={handleHistoryDialogOpenChange}
       >
         <DialogContent
           closeLabel={tDialog('close')}
           className="max-h-dvh max-w-3xl overflow-y-auto"
         >
-          {historyItem && (
+          {history && (
             <StockHistory
-              skuId={historyItem.id}
-              itemName={historyItem.name}
+              skuId={history.item.id}
+              itemName={history.item.name}
               canReverse={canEdit}
               version={0}
+              initialPage={history.page}
               onReversed={handleHistoryReversed}
             />
           )}

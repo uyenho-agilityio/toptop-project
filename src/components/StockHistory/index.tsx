@@ -45,6 +45,8 @@ type StockHistoryProps = {
   onReversed?: () => void;
   /** Shown as the heading, together with the history, once the history has loaded. */
   itemName?: string;
+  /** A history the caller has already loaded; shown at once, without a second request. */
+  initialPage?: StockHistoryPage;
 };
 
 const ALL_TYPES = '';
@@ -57,10 +59,13 @@ export const StockHistory = ({
   version,
   onReversed,
   itemName,
+  initialPage,
 }: StockHistoryProps) => {
   const t = useTranslations('StockHistory');
   const tEntry = useTranslations('StockEntry');
-  const [page, setPage] = useState<StockHistoryPage | null>(null);
+  const [page, setPage] = useState<StockHistoryPage | null>(
+    initialPage ?? null,
+  );
   const [isError, setIsError] = useState(false);
   const [typeFilter, setTypeFilter] = useState<string>(ALL_TYPES);
   const [fromDate, setFromDate] = useState('');
@@ -80,9 +85,11 @@ export const StockHistory = ({
     [skuId],
   );
 
+  // The first render uses the history it was given; later versions reload it.
   useEffect(() => {
+    if (initialPage && version === 0) return;
     load();
-  }, [load, version]);
+  }, [initialPage, load, version]);
 
   const typeOptions: SelectOption[] = [
     { value: ALL_TYPES, label: t('allTypes') },

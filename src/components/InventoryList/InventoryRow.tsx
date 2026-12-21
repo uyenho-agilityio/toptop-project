@@ -26,6 +26,8 @@ type InventoryRowProps = {
   /** Opens the read-only lots of a lot-tracked item (T-68); anyone with inventory access. */
   onViewLots: (item: InventoryItemView) => void;
   onViewHistory: (item: InventoryItemView) => void;
+  /** True while this item's stock history is loading. */
+  isHistoryLoading?: boolean;
   /** False when no item has a category, so the column is left out. */
   showCategory?: boolean;
 };
@@ -41,6 +43,7 @@ export const InventoryRow = ({
   onAdjustStock,
   onViewLots,
   onViewHistory,
+  isHistoryLoading,
   showCategory = true,
 }: InventoryRowProps) => {
   const t = useTranslations('Inventory');
@@ -104,6 +107,7 @@ export const InventoryRow = ({
           onEdit={onEdit}
           onToggle={onToggle}
           onViewHistory={onViewHistory}
+          isHistoryLoading={isHistoryLoading}
         />
       </TableCell>
     </TableRow>

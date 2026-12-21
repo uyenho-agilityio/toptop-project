@@ -169,6 +169,26 @@ describe('StockHistory', () => {
     ).toBeInTheDocument();
   });
 
+  it('should show a history passed in without loading it again', () => {
+    const fetchMock = mockApi({ shown: 3, beyondStock: 0, movements: history });
+
+    renderWithIntl(
+      <StockHistory
+        skuId="sku-1"
+        canReverse={false}
+        version={0}
+        itemName="Ao so mi"
+        initialPage={{ shown: 3, beyondStock: 0, movements: history }}
+      />,
+    );
+
+    expect(screen.getByText('Stock: 3')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Ao so mi' }),
+    ).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('should not offer to reverse a line that is already reversed', async () => {
     mockApi({
       shown: 0,

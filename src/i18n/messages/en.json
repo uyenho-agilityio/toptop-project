@@ -662,6 +662,8 @@
     "zeroStock": "Out of stock, check the count",
     "viewLots": "Lots",
     "viewHistory": "View history",
+    "historyLoading": "Loading history",
+    "historyFailed": "Could not load the stock history. Try again.",
     "adjustStock": "Adjust stock"
   },
   "Suppliers": {

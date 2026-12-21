@@ -26,6 +26,8 @@ type InventoryCardProps = {
   /** Opens the read-only lots of a lot-tracked item (T-68). */
   onViewLots: (item: InventoryItemView) => void;
   onViewHistory: (item: InventoryItemView) => void;
+  /** True while this item's stock history is loading. */
+  isHistoryLoading?: boolean;
   /** False when no item has a category, so the line is left out. */
   showCategory?: boolean;
 };
@@ -41,6 +43,7 @@ export const InventoryCard = ({
   onAdjustStock,
   onViewLots,
   onViewHistory,
+  isHistoryLoading,
   showCategory = true,
 }: InventoryCardProps) => {
   const t = useTranslations('Inventory.columns');
@@ -111,6 +114,7 @@ export const InventoryCard = ({
         onEdit={onEdit}
         onToggle={onToggle}
         onViewHistory={onViewHistory}
+        isHistoryLoading={isHistoryLoading}
       />
     </Card>
   );

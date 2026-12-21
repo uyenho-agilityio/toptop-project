@@ -662,6 +662,8 @@
     "zeroStock": "Hết hàng, kiểm tra kiểm kê",
     "viewLots": "Lô",
     "viewHistory": "Xem lịch sử",
+    "historyLoading": "Đang tải lịch sử",
+    "historyFailed": "Chưa tải được lịch sử tồn. Hãy thử lại.",
     "adjustStock": "Điều chỉnh tồn"
   },
   "Suppliers": {

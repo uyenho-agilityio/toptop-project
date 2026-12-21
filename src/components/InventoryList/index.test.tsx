@@ -209,6 +209,55 @@ describe('InventoryList', () => {
     ).toBeInTheDocument();
   });
 
+  it('should open the stock history only once it has loaded, with a loader on its button', async () => {
+    const user = userEvent.setup();
+    let answer: (response: Response) => void = () => undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>(resolve => {
+            answer = resolve;
+          }),
+      ),
+    );
+    renderList({ canEdit: true });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(
+      screen.getAllByRole('status', { name: 'Loading history' }).length,
+    ).toBeGreaterThan(0);
+
+    answer(Response.json({ shown: 3, beyondStock: 0, movements: [] }));
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Stock: 3')).toBeInTheDocument();
+  });
+
+  it('should show an error and no dialog when the stock history cannot load', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('network down');
+      }),
+    );
+    renderList({ canEdit: true });
+
+    await user.click(
+      screen.getAllByRole('button', { name: 'View history' })[0],
+    );
+
+    expect(
+      await screen.findByText('Could not load the stock history. Try again.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('should open the stock history of an item from its row for an Admin', async () => {
     const user = userEvent.setup();
     renderList({ canEdit: true });
