@@ -27,8 +27,9 @@
 | Q-MAP-1 | A platform product is identified by shop + the platform's SKU ID. The seller's own SKU code is not a key, because it can be empty or duplicated. |
 | Q-MAP-2 | A link has one to many lines of "inventory item × quantity": single units, multi-unit packs, mixed combos, free gifts. |
 | Q-MAP-3 | Two sources bring platform products into the app: order files (already in M2) and the **platform product file** (T-135). Same rule for both: a match is linked; no match creates a "Pending confirmation" item. |
-| Q-MAP-4 | The app creates products and items in the state **Pending confirmation** from the name, variant and code in the file. The Admin confirms "single item" or "combo of item X × N". Choosing combo removes the auto-created item. |
-| Q-MAP-5 | Stock and price figures in platform files are not used as stock or cost. |
+| Q-MAP-4 | The app creates products and items in the state **Pending confirmation** from the name, variant and code in the file. The Admin confirms "single item" or "combo of item X × N". Choosing combo removes the auto-created item. | Amended 2026-12-21: bulk confirm covers single items only (P-CAT-3).
+| Q-MAP-5 | Stock in a platform file is a **reference figure only**: it is shown next to the app's own stock and never creates a stock movement, receipt or purchase. The listing price is used only as an **estimated unit cost**, labelled "from listing price", editable by the Admin (P-VAL-5). Amended 2026-12-21 (T-156, T-157). |
+| Q-MAP-6 | A combo is suggested from a platform file only when the name says "Combo N" and the seller SKU ends with "_0N", with the same N in both. The suggestion is the base item (the seller SKU without the suffix) times N; the Admin confirms it. Added 2026-12-21 (T-156). |
 | Q-TPL-2 | Template files (CSV and .xlsx) for: products and items, opening stock, purchase records. Templates for cost and expenses come in M4. |
 
 ## Behaviour
@@ -72,6 +73,8 @@ Downloaded from the import screen. The same validation rules as the manual entry
 | --- | --- |
 | P-CAT-1 | Automatic linking happens only when the seller's SKU code matches exactly one item and that code appears on only one platform product. Otherwise the product stays "Pending confirmation". |
 | P-CAT-2 | Changing a link does not recalculate old orders. To correct old figures, the Admin recounts stock. |
+| P-CAT-3 | Bulk confirm handles single items only. A row that is a suggested combo is confirmed one by one. Added 2026-12-21 (T-155). |
+| P-CAT-4 | "Select all" on the pending list selects the rows on the current page only (list pagination rule). Added 2026-12-21 (T-155). |
 
 ## Acceptance criteria
 

@@ -11,7 +11,7 @@
 | Q-STK-1 | Each Business has one stock pool. The database has a stock-location table with one default row per Business, hidden from the UI. |
 | Q-STK-2 | Stock is the sum of the **stock ledger** lines. The stock figure is never edited directly. |
 | Q-STK-3 | **An order deducts stock at once.** A platform product not yet confirmed deducts when it is confirmed. The Inventory tab warns "N items awaiting confirmation, M orders not yet deducted". Exception: a serial item deducts only when its serials are assigned (Q-TRK-5). Changed 2026-12-15. |
-| Q-STK-4 | **A stock count is a checkpoint.** Orders older than the checkpoint stay in history but do not change the counted figure. Orders not yet shipped at the count still deduct. Recounting creates a new checkpoint and an adjustment line. |
+| Q-STK-4 | **A stock count is a checkpoint.** Orders older than the checkpoint stay in history but do not change the counted figure. Orders not yet shipped at the count still deduct. Recounting creates a new checkpoint and an adjustment line. | Added 2026-12-21: the Admin may also correct the unit cost of units on hand at a count (P-STK-4).
 | Q-STK-5 | Stock is added back only when a cancellation or return is finished and the goods are back. Cancelled before shipping: added back automatically. Cancelled or returned after shipping: goes to "Returns awaiting receipt"; the Admin chooses **Sellable** (added back), **Damaged** or **Not received** (not added). |
 | Q-STK-6 | There is no switch to turn automatic stock deduction off. |
 | Q-STK-7 | An item never counted shows **"Opening stock not entered"** with a "Enter stock" button (Users see no button). The top of the tab counts the items missing stock and offers "Bulk entry". No negative figure or warning is shown for these items. |
@@ -30,7 +30,7 @@
 
 ### Receipts, issues, adjustments (T-72)
 
-Movement types: opening stock or stock count, receipt, sale, cancellation added back, return added back, damage, other issue, adjustment. A movement entered by the Admin needs a reason from a list (with "Other" and a note). A posted movement is never edited or deleted; a mistake is fixed with an opposite line.
+Movement types: opening stock or stock count, receipt, sale, cancellation added back, return added back, damage, other issue, adjustment. Added 2026-12-21: revaluation (a change of value only, for units on hand, quantity 0). A movement entered by the Admin needs a reason from a list (with "Other" and a note). A posted movement is never edited or deleted; a mistake is fixed with an opposite line.
 
 ### Stock deduction from orders (T-73)
 
@@ -64,6 +64,7 @@ Lists items out of stock or at their reorder point, with the quantity on order a
 | P-STK-1 | Ledger keeps the true figure even when negative, but **the screen and dashboard never show a negative**: the item shows 0 with a warning "Sold N beyond stock, check the count"; total quantity and value count that item as 0; a separate figure "Items sold beyond stock" links to resolve them. Creating a catch-up receipt or recounting clears the warning. |
 | P-STK-2 | "Waiting too long" means more than 7 days. |
 | P-STK-3 | Changing the tracking mode when stock exists requires entering lots or serials for the stock on hand. |
+| P-STK-4 | A unit-cost correction at a stock count writes a **revaluation** line for the units on hand at that moment. Units already sold keep their cost. A count that changes price and quantity writes both lines in one transaction. Added 2026-12-21 (T-158). |
 
 ## Acceptance criteria
 
