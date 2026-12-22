@@ -367,4 +367,24 @@ describe('listActiveItemOptions', () => {
     expect(options.map(option => option.code)).toContain('BASE-19');
     expect(options.map(option => option.code)).not.toContain('OLD-01');
   });
+
+  it('should offer a draft item too, since the create action makes drafts that a link can use', async () => {
+    await withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: 'ColosBaby Bio Gold' })
+        .returning({ id: product.id });
+      await tx.insert(sku).values({
+        businessId,
+        productId: created.id,
+        code: 'DRAFT-01',
+        unit: '-',
+        status: 'draft',
+      });
+    });
+
+    const options = await listActiveItemOptions(testDb.db, adminA);
+
+    expect(options.map(option => option.code)).toContain('DRAFT-01');
+  });
 });

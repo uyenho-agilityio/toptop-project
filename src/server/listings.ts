@@ -9,6 +9,7 @@ import {
   LISTING_NAME_MAX_LENGTH,
   LISTING_STATUS_LINKED,
   LISTING_STATUS_PENDING,
+  PRODUCT_LINES,
 } from '@/constants';
 import {
   comboStockOf,
@@ -415,7 +416,8 @@ export const changeListingLink = (
     );
   });
 
-// The active items a platform product can be linked or changed to (T-156). Every one of them,
+// The items a platform product can be linked or changed to: active items and drafts, the drafts the
+// create action makes (Q-MAP-4, T-156). Every one of them,
 // not a page of the inventory, so a suggested base item is always offered in the confirm dialog.
 export const listActiveItemOptions = (
   db: TenantDatabase,
@@ -429,7 +431,12 @@ export const listActiveItemOptions = (
       .select({ id: sku.id, code: sku.code, name: product.name })
       .from(sku)
       .innerJoin(product, eq(product.id, sku.productId))
-      .where(and(eq(sku.businessId, businessId), eq(sku.status, 'active')))
+      .where(
+        and(
+          eq(sku.businessId, businessId),
+          inArray(sku.status, ['active', 'draft']),
+        ),
+      )
       .orderBy(asc(sku.code));
     return rows;
   });
@@ -631,6 +638,9 @@ const planCreateItems = async (context: BusinessContext) => {
 
   // The lines to create or reuse, each with the pending products that link to its item.
   const groups = new Map<string, CreateCandidate[]>();
+  for (const line of PRODUCT_LINES) {
+    if (line.alwaysCreate) groups.set(line.name, []);
+  }
   let unmatched = 0;
   let comboKept = 0;
   for (const row of candidates) {

@@ -104,7 +104,7 @@ describe('previewCreateItems', () => {
 
     expect(preview).toEqual({
       pending: 4,
-      toDraft: 1,
+      toDraft: 4,
       unmatched: 1,
       comboKept: 1,
       linked: 0,
@@ -125,14 +125,14 @@ describe('createItemsFromListings', () => {
       createItemsFromListings(context),
     );
 
-    expect(result).toEqual({ created: 1, linked: 2 });
+    expect(result).toEqual({ created: 4, linked: 2 });
     const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx
         .select({ name: product.name, status: sku.status })
         .from(sku)
         .innerJoin(product, eq(product.id, sku.productId)),
     );
-    expect(items).toEqual([{ name: 'ColosBaby Gold', status: 'draft' }]);
+    expect(items).toContainEqual({ name: 'ColosBaby Gold', status: 'draft' });
 
     const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx
@@ -164,7 +164,7 @@ describe('createItemsFromListings', () => {
       createItemsFromListings(context),
     );
 
-    expect(result).toEqual({ created: 0, linked: 1 });
+    expect(result).toEqual({ created: 3, linked: 1 });
     const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx.select().from(listingComponent),
     );
@@ -172,7 +172,7 @@ describe('createItemsFromListings', () => {
     const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx.select().from(sku),
     );
-    expect(items).toHaveLength(1);
+    expect(items).toHaveLength(4);
   });
 
   it('should link a combo with a pack number to its product line item, with that quantity', async () => {
@@ -189,7 +189,7 @@ describe('createItemsFromListings', () => {
       createItemsFromListings(context),
     );
 
-    expect(result).toEqual({ created: 1, linked: 1 });
+    expect(result).toEqual({ created: 4, linked: 1 });
     const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx
         .select({
@@ -219,6 +219,30 @@ describe('createItemsFromListings', () => {
     const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
       tx.select().from(sku),
     );
-    expect(items).toHaveLength(1);
+    expect(items).toHaveLength(4);
+  });
+
+  it('should create a draft item for each product line flagged to always have one, even with no platform product', async () => {
+    const preview = await withBusiness(testDb.db, adminA, context =>
+      previewCreateItems(context),
+    );
+    expect(preview.toDraft).toBe(3);
+
+    const result = await withBusiness(testDb.db, adminA, context =>
+      createItemsFromListings(context),
+    );
+
+    expect(result).toEqual({ created: 3, linked: 0 });
+    const names = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ name: product.name })
+        .from(product)
+        .orderBy(asc(product.name)),
+    );
+    expect(names.map(row => row.name)).toEqual([
+      'ColosBaby Bio Gold',
+      'ColosBaby Gold D3K2',
+      'ColosBaby IQ Gold',
+    ]);
   });
 });
