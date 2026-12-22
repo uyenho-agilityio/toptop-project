@@ -123,13 +123,17 @@ export type PlatformFigures = {
   cancelled: number;
   returned: number;
   failedDelivery: number;
-  platformFees: number;
-  costOfGoods: number;
-  returnCost: number;
+  // Null when a cost is not known yet: the rate and the profit are then not shown.
+  platformFees: number | null;
+  costOfGoods: number | null;
+  returnCost: number | null;
 };
 
 const ratio = (part: number, whole: number) =>
   whole === 0 ? null : part / whole;
+
+const ratioOrNull = (part: number | null, whole: number) =>
+  part === null ? null : ratio(part, whole);
 
 // Platform comparison (Q-SAL-5). Shown only with two or more platforms.
 export const platformComparison = (rows: readonly PlatformFigures[]) => {
@@ -137,7 +141,11 @@ export const platformComparison = (rows: readonly PlatformFigures[]) => {
 
   return rows.map(row => {
     const contributionProfit =
-      row.revenue - row.platformFees - row.costOfGoods - row.returnCost;
+      row.platformFees === null ||
+      row.costOfGoods === null ||
+      row.returnCost === null
+        ? null
+        : row.revenue - row.platformFees - row.costOfGoods - row.returnCost;
 
     return {
       platform: row.platform,
@@ -147,10 +155,13 @@ export const platformComparison = (rows: readonly PlatformFigures[]) => {
       cancelRate: ratio(row.cancelled, row.orders),
       returnRate: ratio(row.returned, row.orders),
       failedDeliveryRate: ratio(row.failedDelivery, row.orders),
-      feeRate: ratio(row.platformFees, row.revenue),
-      costOfGoodsRate: ratio(row.costOfGoods, row.revenue),
+      feeRate: ratioOrNull(row.platformFees, row.revenue),
+      costOfGoodsRate: ratioOrNull(row.costOfGoods, row.revenue),
       contributionProfit,
-      contributionMargin: ratio(contributionProfit, row.revenue),
+      contributionMargin:
+        contributionProfit === null
+          ? null
+          : ratio(contributionProfit, row.revenue),
     };
   });
 };

@@ -11,6 +11,8 @@ import {
   itemProfit,
   type ListingLink,
   splitByLine,
+  platformComparison,
+  type PlatformFigures,
   UNLINKED_ITEM_NAME,
 } from '@/utils';
 import { withBusiness, type TenantDatabase } from './database';
@@ -46,6 +48,11 @@ export class SalesByItemForbiddenError extends Error {
     this.name = 'SalesByItemForbiddenError';
   }
 }
+
+export type SalesByItemPage = {
+  items: SalesByItemRow[];
+  platforms: ReturnType<typeof platformComparison>;
+};
 
 export type SalesByItemRow = {
   itemId: string | null;
@@ -94,7 +101,7 @@ export const loadSalesByItem = async (
   scope: BusinessScope,
   range: SalesByItemRange,
   filters: SalesByItemFilters,
-): Promise<{ items: SalesByItemRow[] }> => {
+): Promise<SalesByItemPage> => {
   // The grant is read outside the transaction, as the Sales overview does (T-48).
   const canReadSales = await isBusinessPermitted(db, scope, {
     module: 'sales',
@@ -130,7 +137,7 @@ export const loadSalesByItem = async (
           filters.shop ? eq(salesOrder.shopId, filters.shop) : undefined,
         ),
       );
-    if (orders.length === 0) return { items: [] };
+    if (orders.length === 0) return { items: [], platforms: [] };
     const orderIds = orders.map(order => order.id);
     const shopIds = [...new Set(orders.map(order => order.shopId))];
 
@@ -298,6 +305,34 @@ export const loadSalesByItem = async (
       ]),
     );
 
+    // Stock sale value of each order line (T-27); a line with no sale movement has no cost.
+    const cogsByLine = new Map<string, number>();
+    for (const movement of movements) {
+      if (movement.orderLineId === null || movement.value === null) continue;
+      cogsByLine.set(
+        movement.orderLineId,
+        (cogsByLine.get(movement.orderLineId) ?? 0) - movement.value,
+      );
+    }
+    // The per-platform figures for the comparison table (Q-SAL-5).
+    const platformRows = new Map<string, Omit<PlatformFigures, 'platform'>>();
+    const platformOf = (code: string) => {
+      const existing = platformRows.get(code);
+      if (existing) return existing;
+      const created = {
+        revenue: 0,
+        orders: 0,
+        cancelled: 0,
+        returned: 0,
+        failedDelivery: 0,
+        platformFees: 0 as number | null,
+        costOfGoods: 0 as number | null,
+        returnCost: 0 as number | null,
+      };
+      platformRows.set(code, created);
+      return created;
+    };
+
     const linesByOrder = new Map<string, typeof lines>();
     for (const line of lines) {
       linesByOrder.set(line.salesOrderId, [
@@ -405,6 +440,7 @@ export const loadSalesByItem = async (
         : 0;
 
       const isValid = order.outcome === 'valid';
+
       const orderCost = {
         platformFee: valueOf(costs.platformFee),
         transactionFee: valueOf(costs.transactionFee),
@@ -413,6 +449,42 @@ export const loadSalesByItem = async (
         affiliate: valueOf(costs.affiliate),
         returnCost: returnCostOrder,
       };
+
+      const platformFigures = platformOf(order.platform);
+      platformFigures.orders += 1;
+      if (
+        order.outcome === 'buyer_cancel' ||
+        order.outcome === 'seller_cancel'
+      ) {
+        platformFigures.cancelled += 1;
+      }
+      if (order.outcome === 'return_refund') platformFigures.returned += 1;
+      if (order.outcome === 'failed_delivery')
+        platformFigures.failedDelivery += 1;
+      if (isValid) platformFigures.revenue += orderValue;
+      const addNullable = (current: number | null, value: number | null) =>
+        current === null || value === null ? null : current + value;
+      platformFigures.platformFees = addNullable(
+        platformFigures.platformFees,
+        orderCost.platformFee,
+      );
+      platformFigures.returnCost = addNullable(
+        platformFigures.returnCost,
+        orderCost.returnCost,
+      );
+      const orderCogs = isValid
+        ? orderLines.reduce<number | null>(
+            (acc, line) =>
+              acc === null || !cogsByLine.has(line.id)
+                ? null
+                : acc + (cogsByLine.get(line.id) ?? 0),
+            0,
+          )
+        : 0;
+      platformFigures.costOfGoods = addNullable(
+        platformFigures.costOfGoods,
+        orderCogs,
+      );
 
       orderLines.forEach((line, lineIndex) => {
         const link = linkByShopSku.get(keyOf(order.shopId, line.sku));
@@ -532,6 +604,16 @@ export const loadSalesByItem = async (
       };
     });
 
-    return { items: items.sort((a, b) => b.revenue - a.revenue) };
+    const platforms = platformComparison(
+      [...platformRows.entries()].map(([platform, figures]) => ({
+        platform,
+        ...figures,
+      })),
+    );
+
+    return {
+      items: items.sort((a, b) => b.revenue - a.revenue),
+      platforms,
+    };
   });
 };

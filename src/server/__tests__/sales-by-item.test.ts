@@ -233,4 +233,49 @@ describe('loadSalesByItem', () => {
 
     expect(page.items).toEqual([]);
   }, 60_000);
+
+  it('should give one comparison row per platform, with no contribution while a fee is unknown', async () => {
+    const SHOP_SHOPEE = '00000000-0000-4000-8000-0000000000a2';
+    await testDb.db.insert(shop).values({
+      id: SHOP_SHOPEE,
+      businessId: 'biz-a',
+      name: 'Shop Shopee',
+      platformCode: 'shopee',
+      sourceCode: 'manual_entry',
+    });
+    const [order] = await testDb.db
+      .insert(salesOrder)
+      .values({
+        businessId: 'biz-a',
+        shopId: SHOP_SHOPEE,
+        platformOrderId: 'S-1',
+        orderTime: new Date('2026-11-13T10:00:00+07:00'),
+        status: 'completed',
+        outcome: 'valid',
+        sourceCode: 'import_file',
+      })
+      .returning();
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-a',
+      salesOrderId: order.id,
+      lineNo: 1,
+      sku: 'P-1',
+      quantity: 2,
+      unitPrice: 100_000,
+      sourceCode: 'import_file',
+    });
+
+    await testDb.actAsApp();
+    const page = await loadSalesByItem(testDb.db, scopeSales, range, {});
+
+    expect(page.platforms).toHaveLength(2);
+    const shopee = page.platforms.find(row => row.platform === 'shopee');
+    expect(shopee).toMatchObject({
+      revenue: 200_000,
+      orders: 1,
+      contributionProfit: null,
+    });
+    const tiktok = page.platforms.find(row => row.platform === 'tiktok_shop');
+    expect(tiktok).toMatchObject({ revenue: 1_300_000, orders: 1 });
+  }, 60_000);
 });
