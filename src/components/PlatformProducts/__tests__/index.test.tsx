@@ -322,4 +322,22 @@ describe('PlatformProducts', () => {
       screen.queryByRole('checkbox', { name: 'Select Vay hoa' }),
     ).not.toBeInTheDocument();
   });
+
+  it('should still offer the create-items action when the Business has no item yet, since it creates them', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[pending]}
+        status="pending"
+        items={[]}
+        canEdit
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    ).toBeInTheDocument();
+  });
 });

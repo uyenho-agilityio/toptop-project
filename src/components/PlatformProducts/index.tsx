@@ -119,7 +119,9 @@ export const PlatformProducts = ({
             {t('tabLinked')}
           </Button>
         </div>
-        {isPickable && <PlatformCreateItems onSaved={handleSaved} />}
+        {canEdit && status === 'pending' && (
+          <PlatformCreateItems onSaved={handleSaved} />
+        )}
       </div>
       {isPickable && bulkRows.length > 0 && (
         <Button size="sm" onClick={handleOpenBulk}>
