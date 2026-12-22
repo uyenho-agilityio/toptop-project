@@ -39,7 +39,9 @@ export const PlatformProducts = ({
   const [selected, setSelected] = useState<PlatformListingRow | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [isBulkOpen, setIsBulkOpen] = useState(false);
-  const isPickable = canEdit && status === 'pending';
+  // Nothing can be linked before the Business has an item, so the actions wait for one.
+  const hasItems = items.length > 0;
+  const isPickable = canEdit && status === 'pending' && hasItems;
   const bulkRows = rows.filter(row => picked.includes(row.id));
   // Select all covers the single-item rows of this page only (T-155, P-CAT-3, P-CAT-4).
   const pickableIds = useMemo(
@@ -145,6 +147,7 @@ export const PlatformProducts = ({
               key={row.id}
               row={row}
               canEdit={canEdit}
+              hasItems={hasItems}
               isPickable={isPickable}
               isPicked={picked.includes(row.id)}
               onOpen={handleOpen}

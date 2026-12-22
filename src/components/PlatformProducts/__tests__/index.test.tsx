@@ -305,4 +305,21 @@ describe('PlatformProducts', () => {
       }),
     ).not.toBeInTheDocument();
   });
+
+  it('should disable the confirm action of a pending product when the Business has no item yet', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[pending]}
+        status="pending"
+        items={[]}
+        canEdit
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+    expect(
+      screen.queryByRole('checkbox', { name: 'Select Vay hoa' }),
+    ).not.toBeInTheDocument();
+  });
 });
