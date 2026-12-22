@@ -126,7 +126,7 @@ export const recordPlatformListings = async (
       .where(
         and(eq(listing.businessId, businessId), isNotNull(listing.sellerSku)),
       )
-  ).map(row => row.sellerSku ?? '');
+  ).map(row => row.sellerSku?.trim() ?? '');
   const listingCodes = [...savedCodes, ...fresh.map(codeOf)];
 
   const items = await tx

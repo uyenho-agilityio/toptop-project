@@ -388,3 +388,48 @@ describe('recordPlatformListings', () => {
     expect(lines).toHaveLength(0);
   });
 });
+
+describe('recordPlatformListings: saved seller codes', () => {
+  it('should leave a combo pending when a saved listing holds the same seller SKU with stray spaces', async () => {
+    await withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: 'Ao so mi' })
+        .returning({ id: product.id });
+      await tx.insert(sku).values({
+        businessId,
+        productId: created.id,
+        code: 'AO-01',
+        unit: 'cai',
+        status: 'active',
+      });
+      await tx.insert(listing).values({
+        businessId,
+        shopId: shopA,
+        platformSkuId: 'PLATFORM-14',
+        sellerSku: ' AO-01_02 ',
+        name: 'Ao so mi Combo 2',
+        status: 'pending',
+      });
+    });
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-15',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+
+    const status = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ status: listing.status })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'PLATFORM-15')),
+    );
+    expect(status).toEqual([{ status: 'pending' }]);
+  });
+});
