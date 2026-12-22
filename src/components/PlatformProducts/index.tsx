@@ -120,7 +120,10 @@ export const PlatformProducts = ({
           </Button>
         </div>
         {canEdit && status === 'pending' && (
-          <PlatformCreateItems onSaved={handleSaved} />
+          <PlatformCreateItems
+            onSaved={handleSaved}
+            isDisabled={paging.total === 0}
+          />
         )}
       </div>
       {isPickable && bulkRows.length > 0 && (

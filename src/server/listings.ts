@@ -430,7 +430,13 @@ export const listActiveItemOptions = (
     const rows = await tx
       .select({ id: sku.id, code: sku.code, name: product.name })
       .from(sku)
-      .innerJoin(product, eq(product.id, sku.productId))
+      .innerJoin(
+        product,
+        and(
+          eq(product.businessId, sku.businessId),
+          eq(product.id, sku.productId),
+        ),
+      )
       .where(
         and(
           eq(sku.businessId, businessId),
@@ -628,7 +634,13 @@ const planCreateItems = async (context: BusinessContext) => {
   const existing = await tx
     .select({ name: product.name, skuId: sku.id })
     .from(sku)
-    .innerJoin(product, eq(product.id, sku.productId))
+    .innerJoin(
+      product,
+      and(
+        eq(product.businessId, sku.businessId),
+        eq(product.id, sku.productId),
+      ),
+    )
     .where(and(eq(sku.businessId, businessId), ne(sku.status, 'inactive')))
     .orderBy(asc(sku.code));
   const existingByName = new Map<string, string>();

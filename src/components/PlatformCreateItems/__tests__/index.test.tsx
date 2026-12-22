@@ -156,4 +156,14 @@ describe('PlatformCreateItems', () => {
       await screen.findByRole('button', { name: 'Create items' }),
     ).toBeEnabled();
   });
+
+  it('should disable the open action when there is no pending platform product', () => {
+    renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} isDisabled />);
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    ).toBeDisabled();
+  });
 });

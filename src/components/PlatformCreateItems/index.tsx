@@ -23,11 +23,16 @@ const BACKUP_FILE = { kind: 'inventory_items', source: 'items' } as const;
 type PlatformCreateItemsProps = {
   /** Called after the run, so the list can reload from the server. */
   onSaved: () => void;
+  /** True when no platform product is pending, so there is nothing to create from (Q-MAP-4). */
+  isDisabled?: boolean;
 };
 
 // The create action (Q-MAP-4): the shop owner creates items for the pending platform
 // products once, after a backup. The dialog shows the counts first and asks for the run.
-export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
+export const PlatformCreateItems = ({
+  onSaved,
+  isDisabled = false,
+}: PlatformCreateItemsProps) => {
   const t = useTranslations('PlatformCreateItems');
   const tTemplates = useTranslations('ImportTemplates');
   const [isOpen, setIsOpen] = useState(false);
@@ -97,7 +102,7 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
         variant="secondary"
         className="ml-auto"
         onClick={handleOpen}
-        disabled={isLoading}
+        disabled={isLoading || isDisabled}
       >
         {t('open')}
       </Button>

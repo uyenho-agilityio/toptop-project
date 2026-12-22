@@ -340,4 +340,22 @@ describe('PlatformProducts', () => {
       }),
     ).toBeInTheDocument();
   });
+
+  it('should disable the create-items action when no product is pending', () => {
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(0)}
+        rows={[]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    ).toBeDisabled();
+  });
 });
