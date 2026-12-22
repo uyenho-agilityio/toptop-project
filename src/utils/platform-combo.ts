@@ -5,6 +5,8 @@
 import { COMBO_MAX_QUANTITY } from '@/constants';
 
 // The pack words that mark a combo in the name: "Combo N" and, for milk packs, "Lốc N" (Q-MAP-6).
+// These words and the SKU suffix rule fit the current milk shops only. For another shop or industry,
+// update this pattern to that shop's naming; a name it does not match stays with the Admin.
 const COMBO_IN_NAME = /(?:combo|lốc)\s+(\d+)/i;
 
 export type ComboSuggestion = { baseCode: string; quantity: number };
