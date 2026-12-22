@@ -312,4 +312,38 @@ describe('loadSalesByItem', () => {
 
     expect(page.items).toEqual([]);
   }, 60_000);
+
+  it('should not list an item for an unclassified order', async () => {
+    const [unclassified] = await testDb.db
+      .insert(salesOrder)
+      .values({
+        businessId: 'biz-a',
+        shopId: SHOP_TIKTOK,
+        platformOrderId: 'U-1',
+        orderTime: new Date('2026-11-15T10:00:00+07:00'),
+        status: 'completed',
+        outcome: 'unclassified',
+        sourceCode: 'import_file',
+      })
+      .returning();
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-a',
+      salesOrderId: unclassified.id,
+      lineNo: 1,
+      sku: 'Z-8',
+      quantity: 1,
+      unitPrice: 150_000,
+      sourceCode: 'import_file',
+    });
+
+    await testDb.actAsApp();
+    const page = await loadSalesByItem(
+      testDb.db,
+      scopeSales,
+      { from: '2026-11-15', to: '2026-11-15' },
+      {},
+    );
+
+    expect(page.items).toEqual([]);
+  }, 60_000);
 });

@@ -475,6 +475,11 @@ export const loadSalesByItem = async (
         orderCogs,
       );
 
+      // Only valid sales, returns and failed deliveries, or an order with a settlement, make
+      // item figures. Other outcomes (unclassified, cancelled) are counted in the platform only.
+      const hasItemFigures = isValid || isReturnOrder || settledRows.length > 0;
+      if (!hasItemFigures) continue;
+
       orderLines.forEach((line, lineIndex) => {
         const link = linkByShopSku.get(keyOf(order.shopId, line.sku));
         const targets =
