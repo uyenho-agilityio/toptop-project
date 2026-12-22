@@ -16,7 +16,7 @@ export const suggestComboOf = (
   const match = COMBO_IN_NAME.exec(name);
   if (!match) return null;
   const quantity = Number(match[1]);
-  // A combo needs at least one unit, and a count above the limit is not suggested (Q-MAP-7).
+  // A combo needs at least one unit and must fit the quantity column (Q-MAP-7).
   if (quantity < 1 || quantity > COMBO_MAX_QUANTITY) return null;
   const suffix = `_0${quantity}`;
   const code = sellerSku.trim();

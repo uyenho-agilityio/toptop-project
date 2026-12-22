@@ -52,8 +52,15 @@ describe('suggestComboOf', () => {
     expect(suggestComboOf('Combo 0', 'ABC_00')).toBeNull();
   });
 
-  it('should suggest nothing when N is above the combo limit', () => {
-    expect(suggestComboOf('Combo 1000', 'ABC_01000')).toBeNull();
+  it('should suggest any N of one or more, such as 1000, for a shop that packs that many', () => {
+    expect(suggestComboOf('Combo 1000', 'ABC_01000')).toEqual({
+      baseCode: 'ABC',
+      quantity: 1000,
+    });
+  });
+
+  it('should suggest nothing when N does not fit the quantity column', () => {
+    expect(suggestComboOf('Combo 2147483648', 'ABC_02147483648')).toBeNull();
     expect(
       suggestComboOf('Combo 99999999999999', 'ABC_099999999999999'),
     ).toBeNull();

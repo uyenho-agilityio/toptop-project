@@ -8,5 +8,6 @@ export const LISTING_STATUS_LINKED = 'linked';
 // The longest product name the app keeps (the product name check in tables.ts).
 export const LISTING_NAME_MAX_LENGTH = 120;
 
-// The most units a combo may take (Q-MAP-7). A larger N is not suggested, so the row stays for the Admin.
-export const COMBO_MAX_QUANTITY = 999;
+// The largest combo quantity the app can store: the integer limit of the quantity column (Q-MAP-7).
+// No business limit: a shop may pack any number of units into one combo.
+export const COMBO_MAX_QUANTITY = 2_147_483_647;
