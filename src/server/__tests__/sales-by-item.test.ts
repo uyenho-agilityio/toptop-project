@@ -6,6 +6,7 @@ import {
   type TestDb,
 } from '../database/__tests__/test-db';
 import {
+  costSetting,
   listing,
   listingComponent,
   member,
@@ -111,6 +112,12 @@ beforeEach(async () => {
     skuId: SKU_AO,
     quantity: 1,
   });
+  // Packaging is entered as 0 for TikTok Shop, so the profit is known (spec Q-PRF-3).
+  await testDb.db.insert(costSetting).values({
+    businessId: 'biz-a',
+    platform: 'tiktok_shop',
+    packagingPerOrder: 0,
+  });
   await testDb.db.insert(stockLocation).values({
     id: LOCATION,
     businessId: 'biz-a',
@@ -213,5 +220,17 @@ describe('loadSalesByItem', () => {
       platformFees: 46_154,
       profit: null,
     });
+  }, 60_000);
+
+  it('should not count the orders of another Business', async () => {
+    await testDb.actAsApp();
+    const page = await loadSalesByItem(
+      testDb.db,
+      { businessId: 'biz-b', userId: 'user-b' },
+      range,
+      {},
+    );
+
+    expect(page.items).toEqual([]);
   }, 60_000);
 });

@@ -5,13 +5,18 @@ import { APP_UTC_OFFSET, LISTING_STATUS_LINKED } from '@/constants';
 import type { BusinessScope } from '@/types';
 import {
   addDays,
+  computeOrderCosts,
+  type CostRates,
+  type CostValue,
   itemProfit,
+  type ListingLink,
   splitByLine,
   UNLINKED_ITEM_NAME,
-  type ListingLink,
 } from '@/utils';
 import { withBusiness, type TenantDatabase } from './database';
 import {
+  affiliateLine,
+  costSetting,
   listing,
   listingComponent,
   orderLine,
@@ -25,9 +30,11 @@ import {
 import { isBusinessPermitted } from './permissions';
 
 // The Platforms tab read (T-50): sales grouped by inventory item (design-t50.md round 5).
-// Revenue and platform fees follow each line; the fee of an order is split over its lines
-// by line value (splitByLine). Cost of goods is the stock sale value of each item (T-27).
-// Return costs and ad spend are not in this read yet.
+// Per order, costs come from the settlement and affiliate files when they exist, else from the
+// Admin's rates (computeOrderCosts, spec Q-PRF-2). Each order cost is split over its lines by
+// line value (splitByLine). Cost of goods is the stock sale value of each item (T-27).
+// Revenue counts valid orders only; a return or failed delivery carries its return cost only
+// (spec Q-PRF-5). Ad spend is not in this read yet and the profit is labelled "before ads".
 
 export type SalesByItemRange = { from: string; to: string };
 
@@ -47,8 +54,10 @@ export type SalesByItemRow = {
   revenue: number;
   platformFees: number | null;
   costOfGoods: number | null;
+  returnCost: number | null;
   profit: number | null;
   margin: number | null;
+  beforeAds: true;
 };
 
 // The start of a Vietnam day as an instant. Vietnam has no daylight saving time.
@@ -56,6 +65,29 @@ const dayStart = (day: string) => new Date(`${day}T00:00:00${APP_UTC_OFFSET}`);
 
 const lineValueOf = (unitPrice: number, quantity: number, discount: number) =>
   unitPrice * quantity - discount;
+
+const keyOf = (shopId: string, platformOrderId: string) =>
+  `${shopId}:${platformOrderId}`;
+
+// Splits one amount over its weights. A zero total gives the last line the whole amount,
+// so no line divides by zero and the total never drifts.
+const shareOf = (total: number, weights: readonly number[]) => {
+  const sum = weights.reduce((acc, weight) => acc + weight, 0);
+  if (sum === 0) {
+    return weights.map((_, index) =>
+      index === weights.length - 1 ? total : 0,
+    );
+  }
+  return splitByLine(total, weights);
+};
+
+// Null when any part is not known yet: a sum is never shown as if it were complete.
+const sumOrNull = (values: readonly (number | null)[]) =>
+  values.some(value => value === null)
+    ? null
+    : values.reduce<number>((acc, value) => acc + (value ?? 0), 0);
+
+const valueOf = (cost: CostValue) => cost.value;
 
 export const loadSalesByItem = async (
   db: TenantDatabase,
@@ -76,6 +108,8 @@ export const loadSalesByItem = async (
         shopId: salesOrder.shopId,
         platformOrderId: salesOrder.platformOrderId,
         outcome: salesOrder.outcome,
+        sourceCode: salesOrder.sourceCode,
+        platform: shop.platformCode,
       })
       .from(salesOrder)
       .innerJoin(
@@ -98,7 +132,9 @@ export const loadSalesByItem = async (
       );
     if (orders.length === 0) return { items: [] };
     const orderIds = orders.map(order => order.id);
+    const shopIds = [...new Set(orders.map(order => order.shopId))];
 
+    // Line order fixes the remainder of each split (splitByLine gives it to the last line).
     const lines = await tx
       .select({
         id: orderLine.id,
@@ -115,10 +151,9 @@ export const loadSalesByItem = async (
           inArray(orderLine.salesOrderId, orderIds),
         ),
       )
-      // Line order fixes the remainder of the fee split (splitByLine gives it to the last line).
       .orderBy(orderLine.salesOrderId, orderLine.lineNo);
+    const lineIds = lines.map(line => line.id);
 
-    const shopIds = [...new Set(orders.map(order => order.shopId))];
     const listingRows = await tx
       .select({
         id: listing.id,
@@ -173,147 +208,285 @@ export const loadSalesByItem = async (
       .select({
         shopId: settlementLine.shopId,
         platformOrderId: settlementLine.platformOrderId,
+        netAmount: settlementLine.netAmount,
         platformFee: settlementLine.platformFee,
+        transactionFee: settlementLine.transactionFee,
+        shippingFee: settlementLine.shippingFee,
+        withheldTax: settlementLine.withheldTax,
       })
       .from(settlementLine)
-      .where(eq(settlementLine.businessId, businessId));
-
-    const movements = await tx
-      .select({
-        orderLineId: stockMovement.orderLineId,
-        skuId: stockMovement.skuId,
-        value: stockMovement.value,
-      })
-      .from(stockMovement)
       .where(
         and(
-          eq(stockMovement.businessId, businessId),
-          eq(stockMovement.movementType, 'sale'),
+          eq(settlementLine.businessId, businessId),
+          eq(settlementLine.settlementStatus, 'settled'),
+          inArray(settlementLine.shopId, shopIds),
         ),
       );
 
-    // Lines of valid orders only: a cancelled or returned order has no revenue (Q-PRF-5).
-    const validOrderIds = new Set(
-      orders.filter(order => order.outcome === 'valid').map(order => order.id),
-    );
-
-    const listingLinks: ListingLink[] = listingRows.map(row => ({
-      platformSku: row.platformSkuId,
-      linked: row.status === LISTING_STATUS_LINKED,
-      components: components
-        .filter(component => component.listingId === row.id)
-        .map(component => ({
-          itemId: component.skuId,
-          itemName: `${component.productName} ${component.code}`,
-          quantity: component.quantity,
-        })),
-    }));
-
-    const validLines = lines.filter(line =>
-      validOrderIds.has(line.salesOrderId),
-    );
-
-    // Per order: its fee (signed in the settlement, a positive cost here) split over its lines
-    // by line value. An order with no settlement line has no fee figure: null.
-    const feeByOrder = new Map<string, number>();
-    for (const settlement of settlements) {
-      const order = orders.find(
-        candidate =>
-          candidate.shopId === settlement.shopId &&
-          candidate.platformOrderId === settlement.platformOrderId,
-      );
-      if (!order || settlement.platformFee === null) continue;
-      feeByOrder.set(
-        order.id,
-        (feeByOrder.get(order.id) ?? 0) - settlement.platformFee,
-      );
-    }
-
-    const feeByLine = new Map<string, number | null>();
-    for (const orderId of validOrderIds) {
-      const orderLines = validLines.filter(
-        line => line.salesOrderId === orderId,
-      );
-      const fee = feeByOrder.get(orderId);
-      const shares = splitByLine(
-        fee ?? 0,
-        orderLines.map(line =>
-          lineValueOf(line.unitPrice, line.quantity, line.discount),
+    const affiliates = await tx
+      .select({
+        shopId: affiliateLine.shopId,
+        platformOrderId: affiliateLine.platformOrderId,
+        commissionActual: affiliateLine.commissionActual,
+      })
+      .from(affiliateLine)
+      .where(
+        and(
+          eq(affiliateLine.businessId, businessId),
+          inArray(affiliateLine.shopId, shopIds),
         ),
       );
-      orderLines.forEach((line, index) =>
-        feeByLine.set(line.id, fee === undefined ? null : shares[index]),
-      );
+
+    const rateRows = await tx
+      .select()
+      .from(costSetting)
+      .where(eq(costSetting.businessId, businessId));
+
+    const movements = lineIds.length
+      ? await tx
+          .select({
+            orderLineId: stockMovement.orderLineId,
+            skuId: stockMovement.skuId,
+            value: stockMovement.value,
+          })
+          .from(stockMovement)
+          .where(
+            and(
+              eq(stockMovement.businessId, businessId),
+              eq(stockMovement.movementType, 'sale'),
+              inArray(stockMovement.orderLineId, lineIds),
+            ),
+          )
+      : [];
+
+    // A listing links a platform SKU of one shop to inventory items through its components
+    // (the same rule as the stock deduction, order-stock.ts).
+    const linkByShopSku = new Map<string, ListingLink>(
+      listingRows.map(row => [
+        keyOf(row.shopId, row.platformSkuId),
+        {
+          platformSku: row.platformSkuId,
+          linked: row.status === LISTING_STATUS_LINKED,
+          components: components
+            .filter(component => component.listingId === row.id)
+            .map(component => ({
+              itemId: component.skuId,
+              itemName: `${component.productName} ${component.code}`,
+              quantity: component.quantity,
+            })),
+        },
+      ]),
+    );
+
+    const ratesByPlatform = new Map<string, CostRates>(
+      rateRows.map(row => [
+        row.platform,
+        {
+          totalRate: row.totalRate,
+          split:
+            row.splitPlatformFeeRate === null
+              ? null
+              : {
+                  platformFeeRate: row.splitPlatformFeeRate,
+                  transactionFeeRate: row.splitTransactionFeeRate ?? 0,
+                  transactionFeeFixed: row.splitTransactionFeeFixed ?? 0,
+                  otherFeeRate: row.splitOtherFeeRate ?? 0,
+                },
+          shippingPerOrder: row.shippingPerOrder,
+          packagingPerOrder: row.packagingPerOrder,
+        },
+      ]),
+    );
+
+    const linesByOrder = new Map<string, typeof lines>();
+    for (const line of lines) {
+      linesByOrder.set(line.salesOrderId, [
+        ...(linesByOrder.get(line.salesOrderId) ?? []),
+        line,
+      ]);
     }
 
-    // The item of each line, with its share of the line's revenue and fee by units.
-    const rowsByItem = new Map<string | null, SalesByItemRow>();
-    for (const line of validLines) {
-      const lineRevenue = lineValueOf(
-        line.unitPrice,
-        line.quantity,
-        line.discount,
-      );
-      const lineFee = feeByLine.get(line.id) ?? null;
-      const links = listingLinks.find(
-        candidate => candidate.platformSku === line.sku && candidate.linked,
-      );
-      const targets = links
-        ? links.components.map(component => ({
-            itemId: component.itemId,
-            itemName: component.itemName,
-            units: line.quantity * component.quantity,
-          }))
-        : [
-            {
-              itemId: null,
-              itemName: UNLINKED_ITEM_NAME,
-              units: line.quantity,
-            },
-          ];
+    type Accumulator = {
+      itemName: string;
+      units: number;
+      revenue: number;
+      platformFee: number | null;
+      transactionFee: number | null;
+      shipping: number | null;
+      packaging: number | null;
+      affiliate: number | null;
+      returnCost: number | null;
+    };
+    const rows = new Map<string | null, Accumulator>();
+    const rowFor = (itemId: string | null, itemName: string) => {
+      const existing = rows.get(itemId);
+      if (existing) return existing;
+      const created: Accumulator = {
+        itemName,
+        units: 0,
+        revenue: 0,
+        platformFee: 0,
+        transactionFee: 0,
+        shipping: 0,
+        packaging: 0,
+        affiliate: 0,
+        returnCost: 0,
+      };
+      rows.set(itemId, created);
+      return created;
+    };
 
-      const revenueShares = splitByLine(
-        lineRevenue,
-        targets.map(target => target.units),
+    for (const order of orders) {
+      const orderLines = linesByOrder.get(order.id) ?? [];
+      if (orderLines.length === 0) continue;
+      const lineValues = orderLines.map(line =>
+        lineValueOf(line.unitPrice, line.quantity, line.discount),
       );
-      const feeShares =
-        lineFee === null
-          ? targets.map(() => null)
-          : splitByLine(
-              lineFee,
-              targets.map(target => target.units),
-            );
+      const orderValue = lineValues.reduce((acc, value) => acc + value, 0);
 
-      targets.forEach((target, index) => {
-        const row = rowsByItem.get(target.itemId) ?? {
-          itemId: target.itemId,
-          itemName: target.itemName,
-          units: 0,
-          revenue: 0,
-          platformFees: 0,
-          costOfGoods: null,
-          profit: null,
-          margin: null,
-        };
-        row.units += target.units;
-        row.revenue += revenueShares[index];
-        const fee = feeShares[index];
-        row.platformFees =
-          fee === null || row.platformFees === null
+      const key = keyOf(order.shopId, order.platformOrderId);
+      const settledRows = settlements.filter(
+        row => keyOf(row.shopId, row.platformOrderId ?? '') === key,
+      );
+      const settlement =
+        settledRows.length === 0
+          ? null
+          : {
+              platformFee: settledRows.reduce(
+                (acc, row) => acc + (row.platformFee ?? 0),
+                0,
+              ),
+              transactionFee: settledRows.reduce(
+                (acc, row) => acc + (row.transactionFee ?? 0),
+                0,
+              ),
+              shippingFee: settledRows.reduce(
+                (acc, row) => acc + (row.shippingFee ?? 0),
+                0,
+              ),
+              withheldTax: settledRows.reduce(
+                (acc, row) => acc + (row.withheldTax ?? 0),
+                0,
+              ),
+            };
+      const affiliateRows = affiliates.filter(
+        row => keyOf(row.shopId, row.platformOrderId) === key,
+      );
+      const affiliate =
+        affiliateRows.length === 0
+          ? null
+          : {
+              commissionActual: affiliateRows.reduce(
+                (acc, row) => acc + (row.commissionActual ?? 0),
+                0,
+              ),
+            };
+
+      const costs = computeOrderCosts({
+        order: {
+          value: orderValue,
+          lineValues,
+          manual: order.sourceCode === 'manual_entry',
+        },
+        settlement,
+        affiliate,
+        rates: ratesByPlatform.get(order.platform) ?? null,
+      });
+
+      // Return cost: the settled total of a return or failed delivery, a cost when negative
+      // (spec Q-PRF-5). A buyer cancel has no return cost.
+      const isReturnOrder =
+        order.outcome === 'return_refund' ||
+        order.outcome === 'failed_delivery';
+      const returnCostOrder: number | null = isReturnOrder
+        ? settledRows.length === 0
+          ? null
+          : -settledRows.reduce((acc, row) => acc + (row.netAmount ?? 0), 0)
+        : 0;
+
+      const isValid = order.outcome === 'valid';
+      const orderCost = {
+        platformFee: valueOf(costs.platformFee),
+        transactionFee: valueOf(costs.transactionFee),
+        shipping: valueOf(costs.shipping),
+        packaging: valueOf(costs.packaging),
+        affiliate: valueOf(costs.affiliate),
+        returnCost: returnCostOrder,
+      };
+
+      orderLines.forEach((line, lineIndex) => {
+        const link = linkByShopSku.get(keyOf(order.shopId, line.sku));
+        const targets =
+          link?.linked && link.components.length > 0
+            ? link.components.map(component => ({
+                itemId: component.itemId,
+                itemName: component.itemName,
+                units: line.quantity * component.quantity,
+              }))
+            : [
+                {
+                  itemId: null,
+                  itemName: UNLINKED_ITEM_NAME,
+                  units: line.quantity,
+                },
+              ];
+        const weights = targets.map(target => target.units);
+
+        // This line's part of an order amount, then split over the line's items by units.
+        const partOf = (orderAmount: number | null) =>
+          orderAmount === null
             ? null
-            : row.platformFees + fee;
-        rowsByItem.set(target.itemId, row);
+            : shareOf(shareOf(orderAmount, lineValues)[lineIndex], weights);
+        const revenuePart = isValid ? lineValues[lineIndex] : 0;
+        const revenueParts = shareOf(revenuePart, weights);
+        const partsByCost = {
+          platformFee: partOf(orderCost.platformFee),
+          transactionFee: partOf(orderCost.transactionFee),
+          shipping: partOf(orderCost.shipping),
+          packaging: partOf(orderCost.packaging),
+          affiliate: partOf(orderCost.affiliate),
+          returnCost: partOf(orderCost.returnCost),
+        };
+
+        targets.forEach((target, index) => {
+          const row = rowFor(target.itemId, target.itemName);
+          row.units += isValid ? target.units : 0;
+          row.revenue += revenueParts[index];
+          const add = (
+            field:
+              | 'platformFee'
+              | 'transactionFee'
+              | 'shipping'
+              | 'packaging'
+              | 'affiliate'
+              | 'returnCost',
+          ) => {
+            const parts = partsByCost[field];
+            const current = row[field];
+            row[field] =
+              parts === null || current === null
+                ? null
+                : current + parts[index];
+          };
+          add('platformFee');
+          add('transactionFee');
+          add('shipping');
+          add('packaging');
+          add('affiliate');
+          add('returnCost');
+        });
       });
     }
 
-    // Cost of goods: the stock sale value of each item's units (T-27). An item with no sale
-    // movement has no cost figure, so its profit is not computed.
+    // Cost of goods of each item: the stock sale value of its units (T-27). Units with no sale
+    // movement leave the cost unknown.
+    const lineIdSet = new Set(lineIds);
     const costBySku = new Map<string, number>();
     for (const movement of movements) {
       if (
         movement.orderLineId === null ||
-        movement.value === null ||
-        !validLines.some(line => line.id === movement.orderLineId)
+        !lineIdSet.has(movement.orderLineId) ||
+        movement.value === null
       ) {
         continue;
       }
@@ -323,26 +496,42 @@ export const loadSalesByItem = async (
       );
     }
 
-    const items = [...rowsByItem.values()].map(row => {
-      const cost =
-        row.itemId === null ? null : (costBySku.get(row.itemId) ?? null);
-      const withCost = { ...row, costOfGoods: cost };
-      if (withCost.platformFees === null || cost === null) {
-        return { ...withCost, profit: null, margin: null };
-      }
+    const items: SalesByItemRow[] = [...rows.entries()].map(([itemId, row]) => {
+      const costOfGoods =
+        itemId === null ? null : (costBySku.get(itemId) ?? null);
+      const known = sumOrNull([
+        row.platformFee,
+        row.transactionFee,
+        row.shipping,
+        row.packaging,
+        row.affiliate,
+        row.returnCost,
+        costOfGoods,
+      ]);
       const result = itemProfit({
         revenue: row.revenue,
-        platformFee: withCost.platformFees,
-        transactionFee: 0,
-        shipping: 0,
-        packaging: 0,
-        affiliate: 0,
-        costOfGoods: cost,
-        returnCost: 0,
+        platformFee: row.platformFee ?? 0,
+        transactionFee: row.transactionFee ?? 0,
+        shipping: row.shipping ?? 0,
+        packaging: row.packaging ?? 0,
+        affiliate: row.affiliate ?? 0,
+        costOfGoods,
+        returnCost: row.returnCost ?? 0,
       });
-      return { ...withCost, profit: result.profit, margin: result.margin };
+      return {
+        itemId,
+        itemName: row.itemName,
+        units: row.units,
+        revenue: row.revenue,
+        platformFees: row.platformFee,
+        costOfGoods,
+        returnCost: row.returnCost,
+        profit: known === null ? null : result.profit,
+        margin: known === null ? null : result.margin,
+        beforeAds: true,
+      };
     });
 
-    return { items };
+    return { items: items.sort((a, b) => b.revenue - a.revenue) };
   });
 };
