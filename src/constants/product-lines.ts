@@ -4,6 +4,8 @@
 export type ProductLine = { name: string; keywords: readonly string[] };
 
 export const PRODUCT_LINES: readonly ProductLine[] = [
+  // Ready-to-drink milk: its own line, listed before the powder line it shares a brand with.
+  { name: 'ColosBaby Gold sữa nước 110ml', keywords: ['sữa pha sẵn', '110ml'] },
   { name: 'ColosBaby Gold', keywords: ['colosbaby gold'] },
   { name: 'ColosBaby Lactoferrin', keywords: ['lactoferrin'] },
   { name: 'ColosBaby Bio Gold', keywords: ['bio gold'] },
