@@ -29,6 +29,7 @@ import {
   type TenantDatabase,
 } from './database';
 import { assertAdmin, canOpenModule } from './module-access';
+import { openStockFromListing } from './listing-opening-stock';
 import { listing, listingComponent, product, sku } from './database/tables';
 import { applyPendingForListing } from './order-stock';
 import { freeGeneratedCode, shownStockOf } from './inventory-items';
@@ -358,6 +359,8 @@ export const confirmListings = (
         .where(
           and(eq(listing.businessId, businessId), eq(listing.id, listingId)),
         );
+
+      await openStockFromListing(context, listingId);
       // The orders already imported for this product deduct now (T-73, Q-STK-3).
       await applyPendingForListing(
         context,
