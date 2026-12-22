@@ -13,6 +13,7 @@ import {
   product,
   shop,
   sku,
+  stockMovement,
 } from '../database/tables';
 import {
   createItemsFromListings,
@@ -151,7 +152,7 @@ describe('createItemsFromListings', () => {
       ['P-2', 1],
     ]);
     expect(lines[0].skuId).toBe(lines[1].skuId);
-    expect(await statusOf('P-1')).toBe('pending');
+    expect(await statusOf('P-1')).toBe('linked');
     expect(await statusOf('P-3')).toBe('pending');
   });
 
@@ -290,5 +291,55 @@ describe('createItemsFromListings', () => {
 
     expect(preview.toDraft).toBe(3);
     expect(preview.toLink).toBe(1);
+  });
+
+  it('should mark each product it links as linked and take its platform stock as the opening count', async () => {
+    await importLines([
+      { platformSkuId: 'P-1', sellerSku: null, name: 'ColosBaby Gold 0+ lon' },
+      { platformSkuId: 'P-2', sellerSku: null, name: 'Combo ColosBaby Gold' },
+    ]);
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .update(listing)
+        .set({ raw: { 'warehouse_quantity/Kho HN': '10' } })
+        .where(eq(listing.platformSkuId, 'P-1')),
+    );
+
+    await withBusiness(testDb.db, adminA, context =>
+      createItemsFromListings(context),
+    );
+
+    expect(await statusOf('P-1')).toBe('linked');
+    expect(await statusOf('P-2')).toBe('pending');
+    const counts = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ quantity: stockMovement.quantity })
+        .from(stockMovement)
+        .where(eq(stockMovement.movementType, 'count')),
+    );
+    expect(counts.map(row => row.quantity)).toEqual([10]);
+  });
+
+  it('should link a product that already has its link from an earlier run and is still pending', async () => {
+    await importLines([
+      { platformSkuId: 'P-1', sellerSku: null, name: 'ColosBaby Gold 0+ lon' },
+    ]);
+    await withBusiness(testDb.db, adminA, context =>
+      createItemsFromListings(context),
+    );
+    // The earlier run left the link in place but the product still pending.
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .update(listing)
+        .set({ status: 'pending' })
+        .where(eq(listing.platformSkuId, 'P-1')),
+    );
+
+    const result = await withBusiness(testDb.db, adminA, context =>
+      createItemsFromListings(context),
+    );
+
+    expect(result.linked).toBe(1);
+    expect(await statusOf('P-1')).toBe('linked');
   });
 });

@@ -677,6 +677,7 @@ const planCreateItems = async (context: BusinessContext) => {
   const newLines = [...groups.keys()].filter(line => !existingByName.has(line));
   return {
     pending: pending.length,
+    pendingWithLines: [...withLines],
     linked: linkedCount,
     unmatched,
     comboKept,
@@ -700,6 +701,17 @@ export const previewCreateItems = async (context: BusinessContext) => {
     comboKept: plan.comboKept,
     linked: plan.linked,
   };
+};
+
+// Marks a pending product linked and takes its platform stock as the opening count of its items
+// (Q-MAP-4, Q-MAP-5). The run links the products it can; the rest stay pending.
+const markLinked = async (context: BusinessContext, listingId: string) => {
+  const { tx, businessId } = context;
+  await tx
+    .update(listing)
+    .set({ status: LISTING_STATUS_LINKED })
+    .where(and(eq(listing.businessId, businessId), eq(listing.id, listingId)));
+  await openStockFromListing(context, listingId);
 };
 
 // Runs the create action: adds one draft item per new product line, and links the pending
@@ -733,7 +745,12 @@ export const createItemsFromListings = async (context: BusinessContext) => {
     skuOfLine.set(line, draft.id);
   }
 
+  // A pending product that already has its link from an earlier run is linked now (Q-MAP-4).
   let linked = 0;
+  for (const listingId of plan.pendingWithLines) {
+    await markLinked(context, listingId);
+    linked++;
+  }
   for (const [line, rows] of plan.groups) {
     const skuId = skuOfLine.get(line);
     if (skuId === undefined) continue;
@@ -744,6 +761,7 @@ export const createItemsFromListings = async (context: BusinessContext) => {
         skuId,
         quantity: row.quantity,
       });
+      await markLinked(context, row.id);
       linked++;
     }
   }
