@@ -20,6 +20,7 @@ vi.mock('@/utils', async importOriginal => ({
 const preview = {
   pending: 5,
   toDraft: 3,
+  toLink: 4,
   unmatched: 1,
   comboKept: 2,
   linked: 4,
@@ -116,6 +117,7 @@ describe('PlatformCreateItems', () => {
     vi.mocked(previewCreateItems).mockResolvedValueOnce({
       pending: 2,
       toDraft: 0,
+      toLink: 0,
       unmatched: 0,
       comboKept: 2,
       linked: 0,
@@ -131,5 +133,27 @@ describe('PlatformCreateItems', () => {
     expect(
       await screen.findByRole('button', { name: 'Create items' }),
     ).toBeDisabled();
+  });
+
+  it('should enable the create action when no draft is new but pending products can be linked', async () => {
+    vi.mocked(previewCreateItems).mockResolvedValueOnce({
+      pending: 2,
+      toDraft: 0,
+      toLink: 2,
+      unmatched: 0,
+      comboKept: 0,
+      linked: 0,
+    });
+    renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Create items' }),
+    ).toBeEnabled();
   });
 });

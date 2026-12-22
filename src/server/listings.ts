@@ -677,6 +677,10 @@ export const previewCreateItems = async (context: BusinessContext) => {
   return {
     pending: plan.pending,
     toDraft: plan.newLines.length,
+    toLink: [...plan.groups.values()].reduce(
+      (total, rows) => total + rows.length,
+      0,
+    ),
     unmatched: plan.unmatched,
     comboKept: plan.comboKept,
     linked: plan.linked,

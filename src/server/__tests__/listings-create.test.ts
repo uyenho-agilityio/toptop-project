@@ -105,6 +105,7 @@ describe('previewCreateItems', () => {
     expect(preview).toEqual({
       pending: 4,
       toDraft: 4,
+      toLink: 2,
       unmatched: 1,
       comboKept: 1,
       linked: 0,
@@ -274,5 +275,20 @@ describe('createItemsFromListings', () => {
       name: 'ColosBaby Lactoferrin',
       unit: 'lon',
     });
+  });
+
+  it('should count the pending products it would link, even when no item is new', async () => {
+    await seedItem('ColosBaby Gold', 'CB-01');
+    await importLines([
+      { platformSkuId: 'P-1', sellerSku: null, name: 'ColosBaby Gold 0+ lon' },
+      { platformSkuId: 'P-2', sellerSku: null, name: 'Ao so mi' },
+    ]);
+
+    const preview = await withBusiness(testDb.db, adminA, context =>
+      previewCreateItems(context),
+    );
+
+    expect(preview.toDraft).toBe(3);
+    expect(preview.toLink).toBe(1);
   });
 });
