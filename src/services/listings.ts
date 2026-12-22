@@ -19,8 +19,7 @@ export const changeListingLink = (
 export type CreateItemsPreview = {
   pending: number;
   toDraft: number;
-  toLink: number;
-  waitForBase: number;
+  unmatched: number;
   comboKept: number;
   linked: number;
 };

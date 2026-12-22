@@ -88,7 +88,7 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
     }
   }, [tTemplates]);
 
-  const canCreate = preview !== null && preview.toDraft + preview.toLink > 0;
+  const canCreate = preview !== null && preview.toDraft > 0;
 
   return (
     <>

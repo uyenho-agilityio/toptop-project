@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { suggestComboOf, hasComboWords } from '../platform-combo';
+import {
+  comboQuantityOf,
+  suggestComboOf,
+  hasComboWords,
+} from '../platform-combo';
 
 // A combo is suggested from a platform file only when the name says "Combo N" and the seller
 // SKU ends with "_0N", with the same N (T-156, spec m3-catalog, Q-MAP-6). The base is the
@@ -97,7 +101,15 @@ describe('hasComboWords', () => {
     expect(hasComboWords('Oggi Combo 2 Lon Oggi Cam 900g')).toBe(true);
     expect(hasComboWords('GĐ0 combo 2')).toBe(true);
     expect(hasComboWords('Lốc 6 sữa')).toBe(true);
+    expect(hasComboWords('Combo ColosBaby Gold')).toBe(true);
+    expect(hasComboWords('combo Colosbaby Gold Tổng Hợp')).toBe(true);
     expect(hasComboWords('Thùng 48 hộp')).toBe(false);
     expect(hasComboWords('Oggi Gold 900g')).toBe(false);
+  });
+
+  it('should read the pack quantity of a combo name or variation, and return null when it has no number', () => {
+    expect(comboQuantityOf('Combo 2 ColosBaby Gold')).toBe(2);
+    expect(comboQuantityOf('ColosBaby Gold', 'Lốc 6')).toBe(6);
+    expect(comboQuantityOf('Combo ColosBaby Gold')).toBeNull();
   });
 });

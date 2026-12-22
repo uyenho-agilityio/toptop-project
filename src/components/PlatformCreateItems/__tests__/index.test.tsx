@@ -20,8 +20,7 @@ vi.mock('@/utils', async importOriginal => ({
 const preview = {
   pending: 5,
   toDraft: 3,
-  toLink: 1,
-  waitForBase: 1,
+  unmatched: 1,
   comboKept: 2,
   linked: 4,
 };
@@ -117,9 +116,8 @@ describe('PlatformCreateItems', () => {
     vi.mocked(previewCreateItems).mockResolvedValueOnce({
       pending: 2,
       toDraft: 0,
-      toLink: 0,
-      waitForBase: 2,
-      comboKept: 0,
+      unmatched: 0,
+      comboKept: 2,
       linked: 0,
     });
     renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);

@@ -8,11 +8,12 @@ import { COMBO_MAX_QUANTITY } from '@/constants';
 // These words and the SKU suffix rule fit the current milk shops only. For another shop or industry,
 // update this pattern to that shop's naming; a name it does not match stays with the Admin.
 const COMBO_IN_NAME = /(?:combo|lốc)\s+(\d+)/i;
+// The pack word alone, with or without a number: a name with it is a combo (Q-MAP-4).
+const COMBO_WORD = /(?:combo|lốc)/i;
 
 // Whether a name or a variation carries a pack word. A product with one is a combo, so it never
 // becomes an item of its own (Q-MAP-4): it is linked to its base item or stays pending.
-export const hasComboWords = (text: string): boolean =>
-  COMBO_IN_NAME.test(text);
+export const hasComboWords = (text: string): boolean => COMBO_WORD.test(text);
 
 export type ComboSuggestion = { baseCode: string; quantity: number };
 
@@ -32,4 +33,19 @@ export const suggestComboOf = (
   const baseCode = code.slice(0, -suffix.length);
   if (baseCode === '') return null;
   return { baseCode, quantity };
+};
+
+// The pack quantity of a combo: the N of "Combo N" or "Lốc N" in the name, else in the variation.
+// Null when neither has a number in range, so the combo stays pending (Q-MAP-7).
+export const comboQuantityOf = (
+  name: string,
+  variation: string | null = null,
+): number | null => {
+  for (const text of [name, variation ?? '']) {
+    const match = COMBO_IN_NAME.exec(text);
+    if (!match) continue;
+    const quantity = Number(match[1]);
+    if (quantity >= 1 && quantity <= COMBO_MAX_QUANTITY) return quantity;
+  }
+  return null;
 };
