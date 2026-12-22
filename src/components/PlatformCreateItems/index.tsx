@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
-import { Button, Heading, Text } from '@/components/commons';
+import { Button, Heading, LoadingIndicator, Text } from '@/components/commons';
 import { Dialog, DialogContent } from '@/components/ui';
 import { TEMPLATE_FILE_NAMES } from '@/constants';
 import {
@@ -56,9 +56,14 @@ export const PlatformCreateItems = ({
     }
   }, []);
 
-  const handleOpenChange = useCallback((nextOpen: boolean) => {
-    setIsOpen(nextOpen);
-  }, []);
+  const handleOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      // The dialog cannot close while the items are being created.
+      if (!nextOpen && isRunning) return;
+      setIsOpen(nextOpen);
+    },
+    [isRunning],
+  );
 
   const handleCreate = useCallback(async () => {
     setIsRunning(true);
@@ -127,7 +132,7 @@ export const PlatformCreateItems = ({
               size="sm"
               variant="secondary"
               onClick={handleExport}
-              disabled={isExporting}
+              disabled={isExporting || isRunning}
             >
               {t('exportBackup')}
             </Button>
@@ -135,6 +140,7 @@ export const PlatformCreateItems = ({
               size="sm"
               variant="secondary"
               onClick={() => handleOpenChange(false)}
+              disabled={isRunning}
             >
               {t('cancel')}
             </Button>
@@ -143,7 +149,11 @@ export const PlatformCreateItems = ({
               onClick={handleCreate}
               disabled={!canCreate || isRunning}
             >
-              {t('confirm')}
+              {isRunning ? (
+                <LoadingIndicator label={t('creating')} size="sm" />
+              ) : (
+                t('confirm')
+              )}
             </Button>
           </div>
         </DialogContent>

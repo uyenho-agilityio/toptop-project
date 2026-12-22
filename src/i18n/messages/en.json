@@ -1561,6 +1561,7 @@
     "failed": "Could not create items. Try again.",
     "close": "Close",
     "exportBackup": "Export backup",
-    "previewFailed": "Could not load the counts. Try again."
+    "previewFailed": "Could not load the counts. Try again.",
+    "creating": "Creating items..."
   }
 }

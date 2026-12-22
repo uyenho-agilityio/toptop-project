@@ -1561,6 +1561,7 @@
     "failed": "Không tạo được hàng hoá. Thử lại.",
     "close": "Đóng",
     "exportBackup": "Xuất sao lưu",
-    "previewFailed": "Không tải được số liệu. Thử lại."
+    "previewFailed": "Không tải được số liệu. Thử lại.",
+    "creating": "Đang tạo hàng hoá..."
   }
 }

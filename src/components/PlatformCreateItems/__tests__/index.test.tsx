@@ -166,4 +166,31 @@ describe('PlatformCreateItems', () => {
       }),
     ).toBeDisabled();
   });
+
+  it('should lock every action in the dialog and show a loading indicator while the items are created', async () => {
+    vi.mocked(previewCreateItems).mockResolvedValueOnce({
+      pending: 5,
+      toDraft: 3,
+      toLink: 4,
+      unmatched: 1,
+      comboKept: 2,
+      linked: 4,
+    });
+    vi.mocked(createItems).mockReturnValueOnce(new Promise(() => {}));
+    renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Create items' }),
+    );
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Export backup' }),
+    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  });
 });
