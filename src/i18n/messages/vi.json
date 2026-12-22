@@ -1466,6 +1466,42 @@
       "notAvailable": "Chưa có dữ liệu"
     }
   },
+  "SalesPlatforms": {
+    "title": "Nền tảng",
+    "itemsTitle": "Doanh thu và lãi theo mặt hàng",
+    "platformsTitle": "So sánh nền tảng",
+    "chartTitle": "Doanh thu theo mặt hàng",
+    "filteredTo": "Đang lọc",
+    "clearFilter": "Bỏ lọc",
+    "notAvailable": "Chưa có",
+    "beforeAds": "Trước quảng cáo",
+    "columns": {
+      "item": "Mặt hàng",
+      "units": "Số lượng",
+      "revenue": "Doanh thu",
+      "platformFees": "Phí sàn",
+      "costOfGoods": "Giá vốn",
+      "returnCost": "Chi phí hoàn",
+      "profit": "Lãi ròng",
+      "margin": "Biên lợi nhuận"
+    },
+    "platformColumns": {
+      "platform": "Nền tảng",
+      "orders": "Đơn",
+      "averageOrderValue": "Giá trị đơn trung bình",
+      "cancelRate": "Tỷ lệ hủy",
+      "returnRate": "Tỷ lệ hoàn",
+      "failedRate": "Tỷ lệ giao thất bại",
+      "feeRate": "Phí sàn trên doanh thu",
+      "costOfGoodsRate": "Giá vốn trên doanh thu",
+      "contribution": "Lãi đóng góp",
+      "contributionMargin": "Biên lãi đóng góp"
+    },
+    "platforms": {
+      "tiktok_shop": "TikTok Shop",
+      "shopee": "Shopee"
+    }
+  },
   "ProvinceSummary": {
     "title": "Theo tỉnh",
     "description": "Giao thất bại và hoàn hàng theo tỉnh nhận hàng, chỉ đơn TikTok Shop.",
@@ -1494,6 +1530,7 @@
   },
   "OrderList": {
     "byProvince": "Theo tỉnh",
+    "byPlatform": "Theo nền tảng",
     "all": "Tất cả",
     "search": "Tìm kiếm",
     "searchPlaceholder": "Mã đơn, SKU hoặc sản phẩm",

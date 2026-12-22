@@ -2,7 +2,7 @@ import 'server-only';
 
 import { and, eq, gte, inArray, lt } from 'drizzle-orm';
 import { APP_UTC_OFFSET, LISTING_STATUS_LINKED } from '@/constants';
-import type { BusinessScope } from '@/types';
+import type { BusinessScope, SalesByItemPage, SalesByItemRow } from '@/types';
 import {
   addDays,
   computeOrderCosts,
@@ -15,7 +15,9 @@ import {
   type PlatformFigures,
   UNLINKED_ITEM_NAME,
 } from '@/utils';
-import { withBusiness, type TenantDatabase } from './database';
+import { createDb, withBusiness, type TenantDatabase } from './database';
+import { getServerEnv } from './env';
+import { invitationScopeFor } from './invitations';
 import {
   affiliateLine,
   costSetting,
@@ -48,24 +50,6 @@ export class SalesByItemForbiddenError extends Error {
     this.name = 'SalesByItemForbiddenError';
   }
 }
-
-export type SalesByItemPage = {
-  items: SalesByItemRow[];
-  platforms: ReturnType<typeof platformComparison>;
-};
-
-export type SalesByItemRow = {
-  itemId: string | null;
-  itemName: string;
-  units: number;
-  revenue: number;
-  platformFees: number | null;
-  costOfGoods: number | null;
-  returnCost: number | null;
-  profit: number | null;
-  margin: number | null;
-  beforeAds: true;
-};
 
 // The start of a Vietnam day as an instant. Vietnam has no daylight saving time.
 const dayStart = (day: string) => new Date(`${day}T00:00:00${APP_UTC_OFFSET}`);
@@ -617,3 +601,18 @@ export const loadSalesByItem = async (
     };
   });
 };
+
+const withDb = <T>(run: (db: ReturnType<typeof createDb>) => Promise<T>) => {
+  const env = getServerEnv();
+  return run(createDb(env.DATABASE_URL));
+};
+
+/** The Platforms tab read for the signed-in person's Business. */
+export const loadSalesByItemForUser = (
+  userId: string,
+  range: SalesByItemRange,
+  filters: SalesByItemFilters,
+): Promise<SalesByItemPage> =>
+  withDb(async db =>
+    loadSalesByItem(db, await invitationScopeFor(db, userId), range, filters),
+  );

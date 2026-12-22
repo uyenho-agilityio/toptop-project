@@ -83,3 +83,4 @@ export * from './supplier-analysis';
 export * from './order-list';
 export * from './order-detail';
 export * from './unit-cost-estimate';
+export * from './sales-by-item';

@@ -1466,6 +1466,42 @@
       "notAvailable": "Not available yet"
     }
   },
+  "SalesPlatforms": {
+    "title": "Platforms",
+    "itemsTitle": "Revenue and profit by item",
+    "platformsTitle": "Platform comparison",
+    "chartTitle": "Revenue by item",
+    "filteredTo": "Filtered to",
+    "clearFilter": "Clear filter",
+    "notAvailable": "Not available yet",
+    "beforeAds": "Before ads",
+    "columns": {
+      "item": "Item",
+      "units": "Units",
+      "revenue": "Revenue",
+      "platformFees": "Platform fees",
+      "costOfGoods": "Cost of goods",
+      "returnCost": "Return costs",
+      "profit": "Net profit",
+      "margin": "Margin"
+    },
+    "platformColumns": {
+      "platform": "Platform",
+      "orders": "Orders",
+      "averageOrderValue": "Average order value",
+      "cancelRate": "Cancel rate",
+      "returnRate": "Return rate",
+      "failedRate": "Failed delivery",
+      "feeRate": "Fees over revenue",
+      "costOfGoodsRate": "Cost of goods over revenue",
+      "contribution": "Contribution profit",
+      "contributionMargin": "Contribution margin"
+    },
+    "platforms": {
+      "tiktok_shop": "TikTok Shop",
+      "shopee": "Shopee"
+    }
+  },
   "ProvinceSummary": {
     "title": "By province",
     "description": "Failed deliveries and returns by recipient province, TikTok Shop orders only.",
@@ -1494,6 +1530,7 @@
   },
   "OrderList": {
     "byProvince": "By province",
+    "byPlatform": "By platform",
     "all": "All",
     "search": "Search",
     "searchPlaceholder": "Order ID, SKU or product",
