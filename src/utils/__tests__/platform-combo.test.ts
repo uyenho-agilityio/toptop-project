@@ -83,3 +83,11 @@ describe('suggestComboOf: pack words', () => {
     expect(suggestComboOf('Sữa tươi Lốc 6 hộp', 'SUA-01_02')).toBeNull();
   });
 });
+
+describe('suggestComboOf: a carton is one item', () => {
+  it('should suggest nothing for a carton of 48 with a _01 suffix, since it is one unit, not a combo', () => {
+    expect(
+      suggestComboOf('Sữa nước 110ml, thùng 48 hộp', 'SUA-02_01'),
+    ).toBeNull();
+  });
+});
