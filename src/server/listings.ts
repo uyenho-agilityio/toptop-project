@@ -5,6 +5,7 @@ import { confirmListingsInputSchema, listingComponentSchema } from '@/schemas';
 import { z } from 'zod';
 import type { BusinessScope, PageRequest, PlatformListingPage } from '@/types';
 import {
+  LISTING_DRAFT_UNIT,
   LISTING_NAME_MAX_LENGTH,
   LISTING_STATUS_LINKED,
   LISTING_STATUS_PENDING,
@@ -550,6 +551,176 @@ export const listPlatformListings = (
     });
     return { rows: listed, paging };
   });
+
+// The create action (Q-MAP-4, Q-MAP-7): the shop owner runs it once, after import. It plans
+// the pending platform products that have no item yet: a single product gets a draft item,
+// a combo whose base item exists is linked to it times N, and a combo with no base item stays
+// pending. Linked and confirmed products are never changed, so a second run adds nothing.
+type CreateCandidate = {
+  id: string;
+  shopId: string;
+  platformSkuId: string;
+  sellerSku: string | null;
+  name: string;
+};
+
+const planCreateItems = async (context: BusinessContext) => {
+  await assertAdmin(context);
+  const { tx, businessId } = context;
+
+  const pending = await tx
+    .select({
+      id: listing.id,
+      shopId: listing.shopId,
+      platformSkuId: listing.platformSkuId,
+      sellerSku: listing.sellerSku,
+      name: listing.name,
+    })
+    .from(listing)
+    .where(
+      and(
+        eq(listing.businessId, businessId),
+        eq(listing.status, LISTING_STATUS_PENDING),
+      ),
+    );
+  const linkedCount = (
+    await tx
+      .select({ id: listing.id })
+      .from(listing)
+      .where(
+        and(
+          eq(listing.businessId, businessId),
+          eq(listing.status, LISTING_STATUS_LINKED),
+        ),
+      )
+  ).length;
+
+  const pendingIds = pending.map(row => row.id);
+  const withLines = new Set(
+    pendingIds.length === 0
+      ? []
+      : (
+          await tx
+            .select({ listingId: listingComponent.listingId })
+            .from(listingComponent)
+            .where(
+              and(
+                eq(listingComponent.businessId, businessId),
+                inArray(listingComponent.listingId, pendingIds),
+              ),
+            )
+        ).map(row => row.listingId),
+  );
+  const candidates: CreateCandidate[] = pending.filter(
+    row => !withLines.has(row.id),
+  );
+
+  const items = await tx
+    .select({ id: sku.id, code: sku.code, status: sku.status })
+    .from(sku)
+    .where(and(eq(sku.businessId, businessId), ne(sku.status, 'inactive')));
+  const allCodes = (
+    await tx
+      .select({ sellerSku: listing.sellerSku })
+      .from(listing)
+      .where(eq(listing.businessId, businessId))
+  ).map(row => row.sellerSku?.trim() ?? '');
+
+  const toDraft: CreateCandidate[] = [];
+  const toLink: { row: CreateCandidate; skuId: string; quantity: number }[] =
+    [];
+  let waitForBase = 0;
+  for (const row of candidates) {
+    const combo = suggestComboOf(row.name, row.sellerSku);
+    if (combo === null) {
+      toDraft.push(row);
+      continue;
+    }
+    const base = items.filter(
+      item => item.status === 'active' && item.code === combo.baseCode,
+    );
+    const code = row.sellerSku?.trim() ?? '';
+    const codeCount = allCodes.filter(other => other === code).length;
+    if (base.length === 1 && codeCount === 1)
+      toLink.push({ row, skuId: base[0].id, quantity: combo.quantity });
+    else waitForBase++;
+  }
+
+  return {
+    pending: pending.length,
+    linked: linkedCount,
+    toDraft,
+    toLink,
+    waitForBase,
+  };
+};
+
+// The counts the Admin sees before the create action runs (Q-MAP-4).
+export const previewCreateItems = async (context: BusinessContext) => {
+  const plan = await planCreateItems(context);
+  return {
+    pending: plan.pending,
+    toDraft: plan.toDraft.length,
+    toLink: plan.toLink.length,
+    waitForBase: plan.waitForBase,
+    linked: plan.linked,
+  };
+};
+
+// Runs the create action: adds draft items and combo links, changes nothing else.
+export const createItemsFromListings = async (context: BusinessContext) => {
+  const plan = await planCreateItems(context);
+  const { tx, businessId } = context;
+
+  for (const item of plan.toLink) {
+    await tx.insert(listingComponent).values({
+      businessId,
+      listingId: item.row.id,
+      skuId: item.skuId,
+      quantity: item.quantity,
+    });
+    await tx
+      .update(listing)
+      .set({ status: LISTING_STATUS_LINKED })
+      .where(
+        and(eq(listing.businessId, businessId), eq(listing.id, item.row.id)),
+      );
+    await applyPendingForListing(
+      context,
+      item.row.shopId,
+      item.row.platformSkuId,
+    );
+  }
+
+  for (const row of plan.toDraft) {
+    const code = await freeGeneratedCode(context);
+    const [created] = await tx
+      .insert(product)
+      .values({
+        businessId,
+        name: row.name.slice(0, LISTING_NAME_MAX_LENGTH),
+      })
+      .returning({ id: product.id });
+    const [draft] = await tx
+      .insert(sku)
+      .values({
+        businessId,
+        productId: created.id,
+        code,
+        unit: LISTING_DRAFT_UNIT,
+        status: 'draft',
+      })
+      .returning({ id: sku.id });
+    await tx.insert(listingComponent).values({
+      businessId,
+      listingId: row.id,
+      skuId: draft.id,
+      quantity: 1,
+    });
+  }
+
+  return { created: plan.toDraft.length, linked: plan.toLink.length };
+};
 
 // Hand-entered order lines (T-65, O1): the code the Admin typed is the platform SKU ID. A code
 // that matches exactly one active item links to that item with the line quantity; any other
