@@ -115,3 +115,42 @@ export const itemProfit = (input: ItemCostInput) => {
     beforeAds: true,
   };
 };
+
+export type PlatformFigures = {
+  platform: string;
+  revenue: number;
+  orders: number;
+  cancelled: number;
+  returned: number;
+  failedDelivery: number;
+  platformFees: number;
+  costOfGoods: number;
+  returnCost: number;
+};
+
+const ratio = (part: number, whole: number) =>
+  whole === 0 ? null : part / whole;
+
+// Platform comparison (Q-SAL-5). Shown only with two or more platforms.
+export const platformComparison = (rows: readonly PlatformFigures[]) => {
+  if (rows.length < 2) return [];
+
+  return rows.map(row => {
+    const contributionProfit =
+      row.revenue - row.platformFees - row.costOfGoods - row.returnCost;
+
+    return {
+      platform: row.platform,
+      revenue: row.revenue,
+      orders: row.orders,
+      averageOrderValue: ratio(row.revenue, row.orders),
+      cancelRate: ratio(row.cancelled, row.orders),
+      returnRate: ratio(row.returned, row.orders),
+      failedDeliveryRate: ratio(row.failedDelivery, row.orders),
+      feeRate: ratio(row.platformFees, row.revenue),
+      costOfGoodsRate: ratio(row.costOfGoods, row.revenue),
+      contributionProfit,
+      contributionMargin: ratio(contributionProfit, row.revenue),
+    };
+  });
+};
