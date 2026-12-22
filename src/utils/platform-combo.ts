@@ -4,7 +4,8 @@
 
 import { COMBO_MAX_QUANTITY } from '@/constants';
 
-const COMBO_IN_NAME = /combo\s+(\d+)/i;
+// The pack words that mark a combo in the name: "Combo N" and, for milk packs, "Lốc N" (Q-MAP-6).
+const COMBO_IN_NAME = /(?:combo|lốc)\s+(\d+)/i;
 
 export type ComboSuggestion = { baseCode: string; quantity: number };
 

@@ -66,3 +66,20 @@ describe('suggestComboOf', () => {
     ).toBeNull();
   });
 });
+
+describe('suggestComboOf: pack words', () => {
+  it('should read "Lốc N" as a combo of N, with the same suffix rule', () => {
+    expect(suggestComboOf('Sữa tươi Lốc 6 hộp', 'SUA-01_06')).toEqual({
+      baseCode: 'SUA-01',
+      quantity: 6,
+    });
+    expect(suggestComboOf('Sữa tươi LỐC 12 hộp', 'SUA-01_012')).toEqual({
+      baseCode: 'SUA-01',
+      quantity: 12,
+    });
+  });
+
+  it('should suggest nothing when the pack count and the SKU suffix differ', () => {
+    expect(suggestComboOf('Sữa tươi Lốc 6 hộp', 'SUA-01_02')).toBeNull();
+  });
+});
