@@ -1562,6 +1562,7 @@
     "cancel": "Cancel",
     "failed": "Could not create items. Try again.",
     "close": "Close",
-    "exportBackup": "Export backup"
+    "exportBackup": "Export backup",
+    "previewFailed": "Could not load the counts. Try again."
   }
 }

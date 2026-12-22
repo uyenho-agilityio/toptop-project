@@ -94,4 +94,47 @@ describe('PlatformCreateItems', () => {
       'toptop-platform-listings-template.csv',
     ]);
   });
+
+  it('should open the dialog only once the preview is ready, so it does not flicker', async () => {
+    let resolvePreview: (value: typeof preview) => void = () => undefined;
+    vi.mocked(previewCreateItems).mockReturnValueOnce(
+      new Promise(resolve => {
+        resolvePreview = resolve;
+      }),
+    );
+    renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    resolvePreview(preview);
+
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('Products waiting: 5')).toBeTruthy();
+  });
+
+  it('should disable the create action when no pending product can be created', async () => {
+    vi.mocked(previewCreateItems).mockResolvedValueOnce({
+      pending: 2,
+      toDraft: 0,
+      toLink: 0,
+      waitForBase: 2,
+      linked: 0,
+    });
+    renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Create items' }),
+    ).toBeDisabled();
+  });
 });

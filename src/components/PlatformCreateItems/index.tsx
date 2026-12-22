@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Button, Heading, Text } from '@/components/commons';
 import { Dialog, DialogContent } from '@/components/ui';
 import { TEMPLATE_FILE_NAMES, type TemplateKind } from '@/constants';
@@ -35,28 +35,22 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [preview, setPreview] = useState<CreateItemsPreview | null>(null);
   const [isFailed, setIsFailed] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    let isCancelled = false;
-    previewCreateItems()
-      .then(result => {
-        if (!isCancelled) setPreview(result);
-      })
-      .catch(() => {
-        if (!isCancelled) setIsFailed(true);
-      });
-    return () => {
-      isCancelled = true;
-    };
-  }, [isOpen]);
-
-  const handleOpen = useCallback(() => {
-    setPreview(null);
+  // The dialog opens only when the counts are in, so it never shows an empty state first.
+  const handleOpen = useCallback(async () => {
     setIsFailed(false);
-    setIsOpen(true);
+    setIsLoading(true);
+    try {
+      setPreview(await previewCreateItems());
+      setIsOpen(true);
+    } catch {
+      setIsFailed(true);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
@@ -98,11 +92,20 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
     }
   }, [tTemplates]);
 
+  const canCreate = preview !== null && preview.toDraft + preview.toLink > 0;
+
   return (
     <>
-      <Button size="sm" variant="secondary" onClick={handleOpen}>
+      <Button
+        size="sm"
+        variant="secondary"
+        className="self-start"
+        onClick={handleOpen}
+        disabled={isLoading}
+      >
         {t('open')}
       </Button>
+      {isFailed && !isOpen && <Text size="sm">{t('previewFailed')}</Text>}
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="flex flex-col gap-md" closeLabel={t('close')}>
           <Heading level={3}>{t('title')}</Heading>
@@ -145,7 +148,7 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
             <Button
               size="sm"
               onClick={handleCreate}
-              disabled={preview === null || isRunning}
+              disabled={!canCreate || isRunning}
             >
               {t('confirm')}
             </Button>
