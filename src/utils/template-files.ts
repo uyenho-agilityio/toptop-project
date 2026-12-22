@@ -87,9 +87,15 @@ const GUIDE_COLUMN_WIDTHS = [
 export const templateWorkbook = (
   kind: TemplateKind,
   texts: TemplateTexts,
+  rows: TemplateRow[] = [],
 ): ArrayBuffer => {
   const book = XLSX.utils.book_new();
-  const template = XLSX.utils.aoa_to_sheet([templateHeaders(kind, texts)]);
+  const cellsOf = (row: TemplateRow) =>
+    TEMPLATE_COLUMNS[kind].map(column => row[column.key] ?? '');
+  const template = XLSX.utils.aoa_to_sheet([
+    templateHeaders(kind, texts),
+    ...rows.map(cellsOf),
+  ]);
   const guide = XLSX.utils.aoa_to_sheet(guideRows(kind, texts));
   guide['!cols'] = GUIDE_COLUMN_WIDTHS;
   XLSX.utils.book_append_sheet(book, template, TEMPLATE_SHEET_NAME);

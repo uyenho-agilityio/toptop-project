@@ -11,7 +11,10 @@ import {
   previewCreateItems,
   type CreateItemsPreview,
 } from '@/services';
-import { saveFile, templateCsv, templateTextsOf } from '@/utils';
+import { saveFile, templateTextsOf, templateWorkbook } from '@/utils';
+
+const XLSX_MIME_TYPE =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 // The two backup files: the items, and the platform products with their links (Q-TPL-3).
 const BACKUP_FILES: {
@@ -79,10 +82,10 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
       for (const { kind, source } of BACKUP_FILES) {
         const { rows } = await exportListings(source);
         saveFile(
-          new Blob([templateCsv(kind, texts, rows)], {
-            type: 'text/csv;charset=utf-8',
+          new Blob([templateWorkbook(kind, texts, rows)], {
+            type: XLSX_MIME_TYPE,
           }),
-          `${TEMPLATE_FILE_NAMES[kind]}.csv`,
+          `${TEMPLATE_FILE_NAMES[kind]}.xlsx`,
         );
       }
     } catch {
@@ -99,7 +102,7 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
       <Button
         size="sm"
         variant="secondary"
-        className="self-start"
+        className="ml-auto"
         onClick={handleOpen}
         disabled={isLoading}
       >

@@ -71,7 +71,7 @@ describe('PlatformCreateItems', () => {
     expect(createItems).toHaveBeenCalledTimes(1);
   });
 
-  it('should save the backup as two CSV files, the items and the platform products', async () => {
+  it('should save the backup as two XLSX files, the items and the platform products', async () => {
     vi.mocked(exportListings)
       .mockResolvedValueOnce({ rows: [{ name: 'Ao', code: 'AO-01' }] })
       .mockResolvedValueOnce({ rows: [{ platformSkuId: 'P-1', name: 'Ao' }] });
@@ -90,8 +90,8 @@ describe('PlatformCreateItems', () => {
     expect(exportListings).toHaveBeenNthCalledWith(1, 'items');
     expect(exportListings).toHaveBeenNthCalledWith(2, 'platform');
     expect(vi.mocked(saveFile).mock.calls.map(call => call[1])).toEqual([
-      'toptop-inventory-items-template.csv',
-      'toptop-platform-listings-template.csv',
+      'toptop-inventory-items-template.xlsx',
+      'toptop-platform-listings-template.xlsx',
     ]);
   });
 

@@ -100,6 +100,18 @@ describe('formatTextOf', () => {
   });
 });
 
+describe('templateWorkbook with rows', () => {
+  it('should write the header row and then one row per data row in the template sheet', () => {
+    const bytes = templateWorkbook('platform_listings', texts, [
+      { platformSkuId: 'PLATFORM-41', name: 'Ao so mi', quantity: '2' },
+    ]);
+
+    const rows = sheetRows(bytes, 'Template');
+    expect(rows[0]).toEqual(templateHeaders('platform_listings', texts));
+    expect(rows[1].slice(0, 3)).toEqual(['PLATFORM-41', '', 'Ao so mi']);
+  });
+});
+
 describe('templateCsv', () => {
   it('should write a byte order mark, the header row and nothing else', () => {
     for (const kind of TEMPLATE_KINDS) {
