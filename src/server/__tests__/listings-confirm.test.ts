@@ -179,7 +179,6 @@ describe('confirmListings: bulk single items', () => {
   });
 
   it('should link a combo with no draft item to its chosen item lines, creating no item for it', async () => {
-    const base = await seedItem('AO-02');
     await withBusiness(testDb.db, adminA, context =>
       recordPlatformListings(context, shopA, [
         {
@@ -190,6 +189,8 @@ describe('confirmListings: bulk single items', () => {
         },
       ]),
     );
+    // Seeded after the combo is recorded, so no base item exists yet and the combo stays pending (Q-MAP-7).
+    const base = await seedItem('AO-02');
     const pending = await listingStatus('PLATFORM-23');
 
     await confirmListings(testDb.db, adminA, {

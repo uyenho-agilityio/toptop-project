@@ -239,4 +239,101 @@ describe('recordPlatformListings', () => {
     );
     expect(drafts).toHaveLength(1);
   });
+
+  it('should link a combo product to its base item times N when that item exists, creating no item', async () => {
+    const itemId = await withBusiness(
+      testDb.db,
+      adminA,
+      async ({ tx, businessId }) => {
+        const [created] = await tx
+          .insert(product)
+          .values({ businessId, name: 'Ao so mi' })
+          .returning({ id: product.id });
+        const [item] = await tx
+          .insert(sku)
+          .values({
+            businessId,
+            productId: created.id,
+            code: 'AO-01',
+            unit: 'cai',
+            status: 'active',
+          })
+          .returning({ id: sku.id });
+        return item.id;
+      },
+    );
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-8',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+
+    const linked = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          status: listing.status,
+          skuId: listingComponent.skuId,
+          quantity: listingComponent.quantity,
+        })
+        .from(listing)
+        .innerJoin(listingComponent, eq(listingComponent.listingId, listing.id))
+        .where(eq(listing.platformSkuId, 'PLATFORM-8')),
+    );
+    expect(linked).toEqual([{ status: 'linked', skuId: itemId, quantity: 2 }]);
+
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
+    );
+    expect(items).toHaveLength(1);
+  });
+
+  it('should not link a combo to an item of another business that has the same code', async () => {
+    await withBusiness(
+      testDb.db,
+      { businessId: 'biz-b', userId: 'user-b' },
+      async ({ tx, businessId }) => {
+        const [created] = await tx
+          .insert(product)
+          .values({ businessId, name: 'Ao so mi B' })
+          .returning({ id: product.id });
+        await tx.insert(sku).values({
+          businessId,
+          productId: created.id,
+          code: 'AO-01',
+          unit: 'cai',
+          status: 'active',
+        });
+      },
+    );
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-9',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+
+    const listings = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ status: listing.status })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'PLATFORM-9')),
+    );
+    expect(listings).toEqual([{ status: 'pending' }]);
+
+    const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(listingComponent),
+    );
+    expect(lines).toHaveLength(0);
+  });
 });

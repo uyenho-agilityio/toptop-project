@@ -130,11 +130,42 @@ export const recordPlatformListings = async (
   const listingCodes = [...savedCodes, ...fresh.map(codeOf)];
 
   const items = await tx
-    .select({ id: sku.id, code: sku.code })
+    .select({ id: sku.id, code: sku.code, status: sku.status })
     .from(sku)
     .where(and(eq(sku.businessId, businessId), ne(sku.status, 'inactive')));
 
   for (const line of fresh) {
+    // A combo whose base item exists and is the only active item with its code is linked to it
+    // times N, with no new item (Q-MAP-7). Checked before the P-CAT-1 match.
+    const combo = suggestComboOf(line.name, line.sellerSku);
+    const comboBase =
+      combo === null
+        ? []
+        : items.filter(
+            item => item.status === 'active' && item.code === combo.baseCode,
+          );
+    if (combo !== null && comboBase.length === 1) {
+      const [linked] = await tx
+        .insert(listing)
+        .values({
+          businessId,
+          shopId,
+          platformSkuId: line.platformSkuId,
+          sellerSku: line.sellerSku,
+          name: nameOf(line),
+          variation: line.variation,
+          status: LISTING_STATUS_LINKED,
+        })
+        .returning({ id: listing.id });
+      await tx.insert(listingComponent).values({
+        businessId,
+        listingId: linked.id,
+        skuId: comboBase[0].id,
+        quantity: combo.quantity,
+      });
+      continue;
+    }
+
     const sellerCode = codeOf(line);
     const matchedId =
       sellerCode === ''
