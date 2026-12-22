@@ -678,3 +678,22 @@ export const assignSerialsFor = (
   withBusiness(db, scope, context =>
     assignSerials(context, { orderLineId, ...input }),
   );
+
+// Whether the Business has a product that tracks serials, so the serial box is shown (T-136).
+export const hasSerialProductsFor = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+) =>
+  withBusiness(db, scope, async ({ tx, businessId }) => {
+    const rows = await tx
+      .select({ id: product.id })
+      .from(product)
+      .where(
+        and(
+          eq(product.businessId, businessId),
+          eq(product.trackingMode, 'serial'),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  });

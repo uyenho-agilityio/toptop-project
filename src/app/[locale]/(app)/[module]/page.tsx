@@ -62,6 +62,7 @@ import {
   loadReorderList,
   loadStockAgeReport,
   loadStockReport,
+  loadHasSerialProducts,
   loadWaitingReturns,
   loadOverviewForUser,
   loadVariableCostsForUser,
@@ -493,10 +494,14 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         </>
       );
     }
+    // The serial box appears only when the Business tracks serials (T-136).
+    const hasSerialProducts = await loadHasSerialProducts(
+      access.session.user.id,
+    );
     return (
       <>
         <InventoryTabs active="items" />
-        <SerialLookup />
+        {hasSerialProducts && <SerialLookup />}
         <WaitingSerials />
         <InventoryList page={page} filter={filter} canEdit={canEdit} />
       </>
