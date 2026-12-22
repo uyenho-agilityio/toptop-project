@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useState } from 'react';
+import { type MouseEvent, useCallback, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -67,6 +67,24 @@ export const SalesPlatforms = ({ page }: SalesPlatformsProps) => {
     [],
   );
 
+  const handleClearFilter = useCallback(() => setSelected(null), []);
+
+  // The chart and the item buttons carry their key in data-key, so one handler serves them all.
+  const handleItemClick = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      const key = event.currentTarget.dataset.key;
+      if (key) handleSelect(key);
+    },
+    [handleSelect],
+  );
+
+  const handleBarClick = useCallback(
+    (entry: { payload?: { key?: string } }) => {
+      if (entry.payload?.key) handleSelect(entry.payload.key);
+    },
+    [handleSelect],
+  );
+
   const visible =
     selected === null
       ? page.items
@@ -87,7 +105,7 @@ export const SalesPlatforms = ({ page }: SalesPlatformsProps) => {
             <button
               type="button"
               className="underline"
-              onClick={() => setSelected(null)}
+              onClick={handleClearFilter}
             >
               {t('clearFilter')}
             </button>
@@ -99,12 +117,7 @@ export const SalesPlatforms = ({ page }: SalesPlatformsProps) => {
               <XAxis dataKey="name" />
               <YAxis />
               <Tooltip />
-              <Bar
-                dataKey="revenue"
-                onClick={(entry: { payload?: { key?: string } }) => {
-                  if (entry.payload?.key) handleSelect(entry.payload.key);
-                }}
-              />
+              <Bar dataKey="revenue" onClick={handleBarClick} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -128,6 +141,9 @@ export const SalesPlatforms = ({ page }: SalesPlatformsProps) => {
                 {t('columns.returnCost')}
               </TableHeaderCell>
               <TableHeaderCell scope="col">
+                {t('columns.adSpend')}
+              </TableHeaderCell>
+              <TableHeaderCell scope="col">
                 {`${t('columns.profit')} (${t('beforeAds')})`}
               </TableHeaderCell>
               <TableHeaderCell scope="col">
@@ -142,7 +158,8 @@ export const SalesPlatforms = ({ page }: SalesPlatformsProps) => {
                   <button
                     type="button"
                     aria-pressed={selected === selectedKey(row)}
-                    onClick={() => handleSelect(selectedKey(row))}
+                    data-key={selectedKey(row)}
+                    onClick={handleItemClick}
                     className="text-left underline-offset-2 hover:underline"
                   >
                     {row.itemName}
@@ -159,6 +176,8 @@ export const SalesPlatforms = ({ page }: SalesPlatformsProps) => {
                 <TableCell>
                   {moneyOrFallback(row.returnCost, locale, fallback)}
                 </TableCell>
+                {/* No ads file is imported yet, so the ad spend of an item is not known. */}
+                <TableCell>{fallback}</TableCell>
                 <TableCell>
                   {moneyOrFallback(row.profit, locale, fallback)}
                 </TableCell>
