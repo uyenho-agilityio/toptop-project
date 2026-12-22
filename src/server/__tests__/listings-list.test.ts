@@ -196,6 +196,13 @@ describe('listPlatformListings', () => {
             name: 'Combo 2 Ao',
             variation: null,
           },
+          // A second product with the same seller SKU keeps the combo pending (P-CAT-1, Q-MAP-7).
+          {
+            platformSkuId: 'PLATFORM-43',
+            sellerSku: 'AO-01_02',
+            name: 'Combo 2 Ao',
+            variation: 'Xanh',
+          },
         ]),
       );
 
