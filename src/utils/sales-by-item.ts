@@ -76,3 +76,42 @@ export const groupLinesByItem = (
 
   return [...rows.values()];
 };
+
+export type ItemCostInput = {
+  revenue: number;
+  platformFee: number;
+  transactionFee: number;
+  shipping: number;
+  packaging: number;
+  affiliate: number;
+  costOfGoods: number | null;
+  returnCost: number;
+};
+
+// Net profit of one item before ads (Q-SAL-4, Q-PRF-11). Every cost is a positive amount.
+export const itemProfit = (input: ItemCostInput) => {
+  if (input.costOfGoods === null) {
+    return {
+      profit: null,
+      margin: null,
+      beforeAds: true,
+      reason: 'noCost' as const,
+    };
+  }
+
+  const costs =
+    input.platformFee +
+    input.transactionFee +
+    input.shipping +
+    input.packaging +
+    input.affiliate +
+    input.costOfGoods +
+    input.returnCost;
+  const profit = input.revenue - costs;
+
+  return {
+    profit,
+    margin: input.revenue === 0 ? null : profit / input.revenue,
+    beforeAds: true,
+  };
+};
