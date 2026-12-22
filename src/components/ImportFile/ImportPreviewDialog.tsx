@@ -93,7 +93,7 @@ export const ImportPreviewDialog = ({
             </DialogDescription>
           </div>
 
-          {preview?.settlementRows && (
+          {preview?.settlementRows && preview.settlementRows.length > 0 && (
             <div className="max-h-80 overflow-y-auto">
               <Table className="w-full text-left text-sm">
                 <TableHead className="bg-background text-muted-foreground text-xs">
@@ -154,7 +154,7 @@ export const ImportPreviewDialog = ({
               </Table>
             </div>
           )}
-          {preview && !preview.settlementRows && (
+          {preview && !preview.settlementRows && preview.rows.length > 0 && (
             <div className="max-h-80 overflow-y-auto">
               <Table className="w-full text-left text-sm">
                 <TableHead className="bg-background text-muted-foreground text-xs">
