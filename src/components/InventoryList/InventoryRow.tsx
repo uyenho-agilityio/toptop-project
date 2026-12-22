@@ -30,6 +30,7 @@ type InventoryRowProps = {
   isHistoryLoading?: boolean;
   /** False when no item has a category, so the column is left out. */
   showCategory?: boolean;
+  showVariant?: boolean;
 };
 
 // One item in the table (md and wider): the nine columns of T-64, then the Admin's
@@ -45,6 +46,7 @@ export const InventoryRow = ({
   onViewHistory,
   isHistoryLoading,
   showCategory = true,
+  showVariant = true,
 }: InventoryRowProps) => {
   const t = useTranslations('Inventory');
   return (
@@ -67,9 +69,11 @@ export const InventoryRow = ({
           </Button>
         )}
       </TableCell>
-      <TableCell className="px-md py-md whitespace-nowrap">
-        <ItemVariant item={item} />
-      </TableCell>
+      {showVariant && (
+        <TableCell className="px-md py-md whitespace-nowrap">
+          <ItemVariant item={item} />
+        </TableCell>
+      )}
       <TableCell className="px-md py-md tabular-nums whitespace-nowrap">
         <Text as="span" size="sm">
           {item.code}

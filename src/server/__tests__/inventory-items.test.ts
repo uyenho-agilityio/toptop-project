@@ -505,6 +505,32 @@ describe('updateInventoryItem tracking mode by a User (T-67)', () => {
   });
 });
 
+describe('listInventoryItems variant flag', () => {
+  it('should report no variants when no product has a variant name', async () => {
+    await createInventoryItem(testDb.db, adminA, newItem({ code: 'AO-01' }));
+
+    const page = await listInventoryItems(testDb.db, adminA);
+
+    expect(page.hasVariants).toBe(false);
+  });
+
+  it('should report variants once a product has a variant name', async () => {
+    await createInventoryItem(
+      testDb.db,
+      adminA,
+      newItem({
+        code: 'AO-01',
+        optionNames: ['Mau'],
+        optionValues: ['Do'],
+      }),
+    );
+
+    const page = await listInventoryItems(testDb.db, adminA);
+
+    expect(page.hasVariants).toBe(true);
+  });
+});
+
 describe('listInventoryItems category flag', () => {
   it('should report no categories when no item has one', async () => {
     await createInventoryItem(testDb.db, adminA, newItem({ code: 'AO-01' }));

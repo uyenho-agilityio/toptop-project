@@ -835,6 +835,17 @@ export const listInventoryItems = (
       )
       .limit(1);
     const hasCategories = Boolean(filter.category) || Boolean(categorised);
+    const [withVariants] = await context.tx
+      .select({ id: product.id })
+      .from(product)
+      .where(
+        and(
+          eq(product.businessId, context.businessId),
+          sql`cardinality(${product.optionNames}) > 0`,
+        ),
+      )
+      .limit(1);
+    const hasVariants = Boolean(withVariants);
 
     const { page: pageNumber, pageCount, from, to } = paged;
     return {
@@ -849,5 +860,6 @@ export const listInventoryItems = (
       },
       categories,
       hasCategories,
+      hasVariants,
     };
   });

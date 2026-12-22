@@ -30,6 +30,7 @@ type InventoryCardProps = {
   isHistoryLoading?: boolean;
   /** False when no item has a category, so the line is left out. */
   showCategory?: boolean;
+  showVariant?: boolean;
 };
 
 // One item on a phone (below md): the same values as the table row, stacked with their
@@ -45,6 +46,7 @@ export const InventoryCard = ({
   onViewHistory,
   isHistoryLoading,
   showCategory = true,
+  showVariant = true,
 }: InventoryCardProps) => {
   const t = useTranslations('Inventory.columns');
   const tInventory = useTranslations('Inventory');
@@ -63,10 +65,14 @@ export const InventoryCard = ({
         <ItemStatus item={item} />
       </div>
       <dl className="grid grid-cols-2 gap-sm text-sm">
-        <dt className="text-muted-foreground">{t('variant')}</dt>
-        <dd>
-          <ItemVariant item={item} />
-        </dd>
+        {showVariant && (
+          <>
+            <dt className="text-muted-foreground">{t('variant')}</dt>
+            <dd>
+              <ItemVariant item={item} />
+            </dd>
+          </>
+        )}
         <dt className="text-muted-foreground">{t('code')}</dt>
         <dd className="tabular-nums">{item.code}</dd>
         {showCategory && (

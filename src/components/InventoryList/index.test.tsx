@@ -67,6 +67,7 @@ const pageOf = (items: InventoryItemView[]): InventoryListPage => ({
   },
   categories: [{ id: 'category-1', name: 'Ao' }],
   hasCategories: true,
+  hasVariants: true,
 });
 
 // One receipt of 3 units, so the history dialog shows "Stock: 3" and one Reverse button.
@@ -438,6 +439,18 @@ describe('InventoryList', () => {
         body: expect.stringContaining('"status":"active"'),
       }),
     );
+  });
+});
+
+describe('InventoryList variant column', () => {
+  it('should hide the variant column when no product has a variant', () => {
+    renderList({
+      page: { ...pageOf([jeans]), hasVariants: false },
+    });
+
+    expect(
+      screen.queryByRole('columnheader', { name: 'Variant' }),
+    ).not.toBeInTheDocument();
   });
 });
 
