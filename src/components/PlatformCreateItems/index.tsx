@@ -129,6 +129,11 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
                   {t('waitForBase', { n: preview.waitForBase })}
                 </Text>
               </li>
+              <li>
+                <Text size="sm">
+                  {t('comboKept', { n: preview.comboKept })}
+                </Text>
+              </li>
             </ul>
           )}
           {isFailed && <Text size="sm">{t('failed')}</Text>}

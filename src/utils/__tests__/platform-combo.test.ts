@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suggestComboOf } from '../platform-combo';
+import { suggestComboOf, hasComboWords } from '../platform-combo';
 
 // A combo is suggested from a platform file only when the name says "Combo N" and the seller
 // SKU ends with "_0N", with the same N (T-156, spec m3-catalog, Q-MAP-6). The base is the
@@ -89,5 +89,15 @@ describe('suggestComboOf: a carton is one item', () => {
     expect(
       suggestComboOf('Sữa nước 110ml, thùng 48 hộp', 'SUA-02_01'),
     ).toBeNull();
+  });
+});
+
+describe('hasComboWords', () => {
+  it('should find a pack word in a name or a variation, with or without a number', () => {
+    expect(hasComboWords('Oggi Combo 2 Lon Oggi Cam 900g')).toBe(true);
+    expect(hasComboWords('GĐ0 combo 2')).toBe(true);
+    expect(hasComboWords('Lốc 6 sữa')).toBe(true);
+    expect(hasComboWords('Thùng 48 hộp')).toBe(false);
+    expect(hasComboWords('Oggi Gold 900g')).toBe(false);
   });
 });

@@ -9,6 +9,11 @@ import { COMBO_MAX_QUANTITY } from '@/constants';
 // update this pattern to that shop's naming; a name it does not match stays with the Admin.
 const COMBO_IN_NAME = /(?:combo|lốc)\s+(\d+)/i;
 
+// Whether a name or a variation carries a pack word. A product with one is a combo, so it never
+// becomes an item of its own (Q-MAP-4): it is linked to its base item or stays pending.
+export const hasComboWords = (text: string): boolean =>
+  COMBO_IN_NAME.test(text);
+
 export type ComboSuggestion = { baseCode: string; quantity: number };
 
 export const suggestComboOf = (

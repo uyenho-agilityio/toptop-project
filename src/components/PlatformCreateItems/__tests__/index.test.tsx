@@ -22,6 +22,7 @@ const preview = {
   toDraft: 3,
   toLink: 1,
   waitForBase: 1,
+  comboKept: 2,
   linked: 4,
 };
 
@@ -52,6 +53,7 @@ describe('PlatformCreateItems', () => {
       screen.getByText('Combos waiting for their base item: 1'),
     ).toBeTruthy();
     expect(screen.getByText(/export a backup first/i)).toBeTruthy();
+    expect(screen.getByText('Combos kept pending, no item: 2')).toBeTruthy();
   });
 
   it('should run the create action on confirm, then tell the screen it was saved', async () => {
@@ -123,6 +125,7 @@ describe('PlatformCreateItems', () => {
       toDraft: 0,
       toLink: 0,
       waitForBase: 2,
+      comboKept: 0,
       linked: 0,
     });
     renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);

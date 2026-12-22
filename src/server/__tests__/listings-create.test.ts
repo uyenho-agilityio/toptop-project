@@ -109,6 +109,7 @@ describe('previewCreateItems', () => {
       toDraft: 1,
       toLink: 1,
       waitForBase: 1,
+      comboKept: 0,
       linked: 0,
     });
   });
@@ -170,5 +171,50 @@ describe('createItemsFromListings', () => {
       tx.select().from(sku),
     );
     expect(items).toHaveLength(1);
+  });
+
+  it('should never make an item of a combo, even with no seller SKU, and keep it pending', async () => {
+    await importLines([
+      {
+        platformSkuId: 'P-7',
+        sellerSku: null,
+        name: 'Oggi Combo 2 Lon Oggi Cam 900g',
+      },
+    ]);
+
+    const preview = await withBusiness(testDb.db, adminA, context =>
+      previewCreateItems(context),
+    );
+    await withBusiness(testDb.db, adminA, context =>
+      createItemsFromListings(context),
+    );
+
+    expect(preview.toDraft).toBe(0);
+    expect(preview.comboKept).toBe(1);
+    expect(await statusOf('P-7')).toBe('pending');
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
+    );
+    expect(items).toHaveLength(0);
+  });
+
+  it('should make a draft item of a single product whose variation has no pack word', async () => {
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'P-8',
+          sellerSku: null,
+          name: 'Sua tuoi 1L',
+          variation: 'Hop',
+        },
+      ]),
+    );
+
+    const preview = await withBusiness(testDb.db, adminA, context =>
+      previewCreateItems(context),
+    );
+
+    expect(preview.toDraft).toBe(1);
+    expect(preview.comboKept).toBe(0);
   });
 });

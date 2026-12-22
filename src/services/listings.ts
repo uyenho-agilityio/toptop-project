@@ -21,6 +21,7 @@ export type CreateItemsPreview = {
   toDraft: number;
   toLink: number;
   waitForBase: number;
+  comboKept: number;
   linked: number;
 };
 

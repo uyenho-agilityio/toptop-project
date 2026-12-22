@@ -13,6 +13,7 @@ import {
 import {
   comboStockOf,
   findAutoLinkItemId,
+  hasComboWords,
   isComboLines,
   pagingFor,
   suggestComboOf,
@@ -562,6 +563,7 @@ type CreateCandidate = {
   platformSkuId: string;
   sellerSku: string | null;
   name: string;
+  variation: string | null;
 };
 
 const planCreateItems = async (context: BusinessContext) => {
@@ -575,6 +577,7 @@ const planCreateItems = async (context: BusinessContext) => {
       platformSkuId: listing.platformSkuId,
       sellerSku: listing.sellerSku,
       name: listing.name,
+      variation: listing.variation,
     })
     .from(listing)
     .where(
@@ -627,13 +630,19 @@ const planCreateItems = async (context: BusinessContext) => {
   ).map(row => row.sellerSku?.trim() ?? '');
 
   const toDraft: CreateCandidate[] = [];
+  let comboKept = 0;
   const toLink: { row: CreateCandidate; skuId: string; quantity: number }[] =
     [];
   let waitForBase = 0;
   for (const row of candidates) {
     const combo = suggestComboOf(row.name, row.sellerSku);
     if (combo === null) {
-      toDraft.push(row);
+      // A product with a pack word in its name or variation is a combo: it has no item of its
+      // own, so it stays pending for the Admin (Q-MAP-6, Q-MAP-4).
+      const isCombo =
+        hasComboWords(row.name) || hasComboWords(row.variation ?? '');
+      if (isCombo) comboKept++;
+      else toDraft.push(row);
       continue;
     }
     const base = items.filter(
@@ -652,6 +661,7 @@ const planCreateItems = async (context: BusinessContext) => {
     toDraft,
     toLink,
     waitForBase,
+    comboKept,
   };
 };
 
@@ -663,6 +673,7 @@ export const previewCreateItems = async (context: BusinessContext) => {
     toDraft: plan.toDraft.length,
     toLink: plan.toLink.length,
     waitForBase: plan.waitForBase,
+    comboKept: plan.comboKept,
     linked: plan.linked,
   };
 };
