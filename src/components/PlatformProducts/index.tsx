@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
+import { PlatformCreateItems } from '@/components/PlatformCreateItems';
 import { PlatformProductConfirm } from '@/components/PlatformProductConfirm';
 import { isComboLines } from '@/utils';
 import type { InventoryPaging, PlatformListingRow } from '@/types';
@@ -115,6 +116,7 @@ export const PlatformProducts = ({
           {t('tabLinked')}
         </Button>
       </div>
+      {isPickable && <PlatformCreateItems onSaved={handleSaved} />}
       {isPickable && bulkRows.length > 0 && (
         <Button size="sm" onClick={handleOpenBulk}>
           {t('confirmSelected', { n: bulkRows.length })}

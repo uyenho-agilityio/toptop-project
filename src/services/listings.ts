@@ -14,3 +14,20 @@ export const changeListingLink = (
     `/api/listings/${encodeURIComponent(listingId)}`,
     { components },
   );
+
+// The create action (Q-MAP-4): the preview counts, then the run (Admin only).
+export type CreateItemsPreview = {
+  pending: number;
+  toDraft: number;
+  toLink: number;
+  waitForBase: number;
+  linked: number;
+};
+
+export const previewCreateItems = () =>
+  httpClient.get<CreateItemsPreview>('/api/listings/create-items');
+
+export const createItems = () =>
+  httpClient.post<{ created: number; linked: number }>(
+    '/api/listings/create-items',
+  );

@@ -790,3 +790,12 @@ export const recordTypedLines = async (
     await addPendingListing(context, shopId, platform);
   }
 };
+
+// The create action for the database scope (Q-MAP-4): the preview and the run, Admin only.
+export const previewCreateItemsFor = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+) => withBusiness(db, scope, context => previewCreateItems(context));
+
+export const createItemsFor = (db: TenantDatabase, scope: BusinessScope) =>
+  withBusiness(db, scope, context => createItemsFromListings(context));

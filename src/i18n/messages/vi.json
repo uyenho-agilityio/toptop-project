@@ -1525,5 +1525,18 @@
     "field": "Giá vốn ước tính (VND)",
     "save": "Lưu",
     "saveError": "Không lưu được giá vốn ước tính"
+  },
+  "PlatformCreateItems": {
+    "open": "Tạo hàng hoá từ sản phẩm đang chờ",
+    "title": "Tạo hàng hoá từ sản phẩm đang chờ",
+    "backupNotice": "Trước khi tạo hàng hoá, hãy xuất bản sao lưu để có thể khôi phục hàng hoá và sản phẩm sàn. Thao tác này chỉ thêm mới: hàng hoá hiện có và sản phẩm đã liên kết không bị thay đổi.",
+    "waiting": "Sản phẩm đang chờ: {n}",
+    "toDraft": "Hàng hoá nháp sẽ tạo mới: {n}",
+    "toLink": "Combo sẽ liên kết với hàng hoá: {n}",
+    "waitForBase": "Combo chờ hàng hoá gốc: {n}",
+    "confirm": "Tạo hàng hoá",
+    "cancel": "Huỷ",
+    "failed": "Không tạo được hàng hoá. Thử lại.",
+    "close": "Đóng"
   }
 }

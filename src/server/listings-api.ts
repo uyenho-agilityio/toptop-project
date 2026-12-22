@@ -8,6 +8,8 @@ import { invitationScopeFor } from './invitations';
 import {
   changeListingLink,
   confirmListings,
+  createItemsFor,
+  previewCreateItemsFor,
   listActiveItemOptions,
   listPlatformListings,
   ListingError,
@@ -91,3 +93,22 @@ export const changeListingLinkRoute = (
     );
     return json({ ok: true });
   });
+
+// The create action (Q-MAP-4, Admin only): the preview before the run, then the run.
+export const previewCreateItemsRoute = (userId: string) =>
+  answer(async () =>
+    json(
+      await withDb(async db =>
+        previewCreateItemsFor(db, await invitationScopeFor(db, userId)),
+      ),
+    ),
+  );
+
+export const createItemsRoute = (userId: string) =>
+  answer(async () =>
+    json(
+      await withDb(async db =>
+        createItemsFor(db, await invitationScopeFor(db, userId)),
+      ),
+    ),
+  );

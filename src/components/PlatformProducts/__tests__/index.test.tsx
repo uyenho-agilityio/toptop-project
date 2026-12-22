@@ -272,4 +272,37 @@ describe('PlatformProducts', () => {
 
     expect(screen.getByText('Suggested combo: 2 × AO-01')).toBeInTheDocument();
   });
+
+  it('should offer the create-items action to the Admin on the pending tab only', () => {
+    const { unmount } = renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[pending]}
+        status="pending"
+        items={items}
+        canEdit
+      />,
+    );
+    expect(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    ).toBeInTheDocument();
+    unmount();
+
+    renderWithIntl(
+      <PlatformProducts
+        paging={onePage(1)}
+        rows={[linked]}
+        status="linked"
+        items={items}
+        canEdit
+      />,
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    ).not.toBeInTheDocument();
+  });
 });
