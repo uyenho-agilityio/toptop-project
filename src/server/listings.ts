@@ -5,7 +5,6 @@ import { confirmListingsInputSchema, listingComponentSchema } from '@/schemas';
 import { z } from 'zod';
 import type { BusinessScope, PageRequest, PlatformListingPage } from '@/types';
 import {
-  LISTING_DRAFT_UNIT,
   LISTING_NAME_MAX_LENGTH,
   LISTING_STATUS_LINKED,
   LISTING_STATUS_PENDING,
@@ -47,50 +46,22 @@ const nameOf = (line: PlatformLine) =>
 // shop is kept as it is: a second import creates no item and no second listing. A new
 // product is linked to its item when P-CAT-1 allows it, counting the seller codes of the
 // whole batch, so two new products that share a code are both left pending.
-// A new platform product with no item yet: a pending listing (Q-MAP-4). A product with one
-// unit also gets a draft item, which is the listing's one line until the Admin confirms it. A
-// suggested combo (Q-MAP-6) gets no item: its lines come when the Admin confirms it as a combo.
+// A new platform product with no item yet is a pending listing with no item (Q-MAP-4).
+// The shop creates the items later with the create action, not during import.
 const addPendingListing = async (
   context: BusinessContext,
   shopId: string,
   line: PlatformLine,
 ) => {
   const { tx, businessId } = context;
-  const [pending] = await tx
-    .insert(listing)
-    .values({
-      businessId,
-      shopId,
-      platformSkuId: line.platformSkuId,
-      sellerSku: line.sellerSku,
-      name: nameOf(line),
-      variation: line.variation,
-      status: LISTING_STATUS_PENDING,
-    })
-    .returning({ id: listing.id });
-  if (suggestComboOf(line.name, line.sellerSku) !== null) return;
-
-  const code = await freeGeneratedCode(context);
-  const [created] = await tx
-    .insert(product)
-    .values({ businessId, name: nameOf(line) })
-    .returning({ id: product.id });
-  const [draft] = await tx
-    .insert(sku)
-    .values({
-      businessId,
-      productId: created.id,
-      code,
-      unit: LISTING_DRAFT_UNIT,
-      status: 'draft',
-    })
-    .returning({ id: sku.id });
-  // The draft item is the pending listing's one line, so confirming knows which item to keep or replace.
-  await tx.insert(listingComponent).values({
+  await tx.insert(listing).values({
     businessId,
-    listingId: pending.id,
-    skuId: draft.id,
-    quantity: 1,
+    shopId,
+    platformSkuId: line.platformSkuId,
+    sellerSku: line.sellerSku,
+    name: nameOf(line),
+    variation: line.variation,
+    status: LISTING_STATUS_PENDING,
   });
 };
 

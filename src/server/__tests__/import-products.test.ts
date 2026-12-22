@@ -155,11 +155,13 @@ describe('importTiktokProducts: writing a file', () => {
     });
   });
 
-  it('should create only the draft item that each pending listing holds, ', async () => {
+  it('should create no item when a platform product is imported, only the pending listing', async () => {
     await importText(csvOf([FIRST]));
     const items = await rowsOf(tx => tx.select().from(sku));
-    expect(items).toHaveLength(1);
-    expect(items[0].status).toBe('draft');
+    expect(items).toHaveLength(0);
+    const listings = await rowsOf(tx => tx.select().from(listing));
+    expect(listings).toHaveLength(1);
+    expect(listings[0].status).toBe('pending');
   });
 
   it('should refuse a file for a shop that is not on TikTok Shop', async () => {
@@ -190,7 +192,7 @@ describe('importTiktokProducts: writing a file', () => {
       unchanged: 2,
     });
     expect(await rowsOf(tx => tx.select().from(listing))).toHaveLength(2);
-    expect(await rowsOf(tx => tx.select().from(sku))).toHaveLength(2);
+    expect(await rowsOf(tx => tx.select().from(sku))).toHaveLength(0);
   });
 
   it('should update a stored product whose price changed, and keep its status', async () => {

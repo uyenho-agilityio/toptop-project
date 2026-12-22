@@ -49,7 +49,7 @@ beforeEach(async () => {
 });
 
 describe('recordPlatformListings', () => {
-  it('should create a pending listing with a draft item for a platform product that matches no item', async () => {
+  it('should create a pending listing with no item for a platform product that matches no item', async () => {
     await withBusiness(testDb.db, adminA, context =>
       recordPlatformListings(context, shopA, [
         {
@@ -68,10 +68,10 @@ describe('recordPlatformListings', () => {
       ['PLATFORM-1', 'pending'],
     ]);
 
-    const drafts = await withBusiness(testDb.db, adminA, ({ tx }) =>
-      tx.select().from(sku).where(eq(sku.status, 'draft')),
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
     );
-    expect(drafts).toHaveLength(1);
+    expect(items).toHaveLength(0);
   });
 
   it('should link a platform product to the one item whose code matches its seller SKU', async () => {
@@ -222,7 +222,7 @@ describe('recordPlatformListings', () => {
     expect(lines).toHaveLength(0);
   });
 
-  it('should keep the draft item for a product whose name and SKU suffix do not agree on a combo', async () => {
+  it('should leave a product whose name and SKU suffix disagree pending, with no item', async () => {
     await withBusiness(testDb.db, adminA, context =>
       recordPlatformListings(context, shopA, [
         {
@@ -234,10 +234,10 @@ describe('recordPlatformListings', () => {
       ]),
     );
 
-    const drafts = await withBusiness(testDb.db, adminA, ({ tx }) =>
-      tx.select().from(sku).where(eq(sku.status, 'draft')),
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
     );
-    expect(drafts).toHaveLength(1);
+    expect(items).toHaveLength(0);
   });
 
   it('should link a combo product to its base item times N when that item exists, creating no item', async () => {

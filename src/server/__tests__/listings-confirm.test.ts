@@ -122,18 +122,21 @@ describe('confirmListings: single item', () => {
 
 describe('confirmListings: bulk single items', () => {
   it('should refuse a bulk single confirmation that includes a combo, and change no row', async () => {
-    await recordPending('PLATFORM-17');
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-17',
+          sellerSku: 'AO-17_02',
+          name: 'Ao Combo 2',
+          variation: null,
+        },
+      ]),
+    );
     await recordPending('PLATFORM-18');
     const [combo, single] = [
       await listingStatus('PLATFORM-17'),
       await listingStatus('PLATFORM-18'),
     ];
-    await withBusiness(testDb.db, adminA, ({ tx }) =>
-      tx
-        .update(listingComponent)
-        .set({ quantity: 2 })
-        .where(eq(listingComponent.listingId, combo.id)),
-    );
 
     await expect(
       confirmListings(testDb.db, adminA, {
