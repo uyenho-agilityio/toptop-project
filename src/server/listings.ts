@@ -5,7 +5,6 @@ import { confirmListingsInputSchema, listingComponentSchema } from '@/schemas';
 import { z } from 'zod';
 import type { BusinessScope, PageRequest, PlatformListingPage } from '@/types';
 import {
-  LISTING_DRAFT_UNIT,
   LISTING_NAME_MAX_LENGTH,
   LISTING_STATUS_LINKED,
   LISTING_STATUS_PENDING,
@@ -18,6 +17,7 @@ import {
   productLineOf,
   comboQuantityOf,
   isComboLines,
+  draftUnitOf,
   lineOfText,
   pagingFor,
   suggestComboOf,
@@ -702,7 +702,12 @@ export const createItemsFromListings = async (context: BusinessContext) => {
         businessId,
         productId: created.id,
         code,
-        unit: LISTING_DRAFT_UNIT,
+        unit: draftUnitOf(
+          (plan.groups.get(line) ?? []).flatMap(row => [
+            row.name,
+            row.variation ?? '',
+          ]),
+        ),
         status: 'draft',
       })
       .returning({ id: sku.id });

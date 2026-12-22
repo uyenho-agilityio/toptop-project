@@ -1,4 +1,8 @@
-import { PRODUCT_LINES } from '@/constants';
+import {
+  LISTING_DRAFT_UNIT,
+  LISTING_PACK_UNITS,
+  PRODUCT_LINES,
+} from '@/constants';
 import { hasComboWords } from './platform-combo';
 
 // The product line a text names (see PRODUCT_LINES), whatever its pack words. Null when no
@@ -15,3 +19,13 @@ export const lineOfText = (text: string): string | null => {
 // line of its own: it is linked to its line item through its pack quantity (Q-MAP-4, Q-MAP-7).
 export const productLineOf = (name: string): string | null =>
   hasComboWords(name) ? null : lineOfText(name);
+
+// The unit of a draft item: the unit of the first pack word found in its platform names ("thùng",
+// "lốc"), else the default can unit. A carton is thùng, a lốc is lốc, a can is lon.
+export const draftUnitOf = (texts: readonly string[]): string => {
+  const lowered = texts.map(text => text.toLowerCase());
+  const pack = LISTING_PACK_UNITS.find(({ word }) =>
+    lowered.some(text => text.includes(word)),
+  );
+  return pack?.unit ?? LISTING_DRAFT_UNIT;
+};

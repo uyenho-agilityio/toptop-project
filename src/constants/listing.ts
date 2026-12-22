@@ -1,6 +1,12 @@
 // Platform links (T-65, spec m3-catalog). A draft item has no unit until the Admin enters
 // one on the confirmation screen (D1); this placeholder keeps the row valid until then.
-export const LISTING_DRAFT_UNIT = '-';
+// The unit of a draft item when no pack word in its platform names says otherwise: a can of milk.
+export const LISTING_DRAFT_UNIT = 'lon';
+// The pack words a platform name may carry, and the unit they name for the draft (Q-MAP-4).
+export const LISTING_PACK_UNITS = [
+  { word: 'thùng', unit: 'thùng' },
+  { word: 'lốc', unit: 'lốc' },
+] as const;
 
 export const LISTING_STATUS_PENDING = 'pending';
 export const LISTING_STATUS_LINKED = 'linked';

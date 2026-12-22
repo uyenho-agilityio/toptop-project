@@ -245,4 +245,34 @@ describe('createItemsFromListings', () => {
       'ColosBaby IQ Gold',
     ]);
   });
+
+  it('should give a draft the unit of its platform name: a carton is thùng, a can is lon', async () => {
+    await importLines([
+      {
+        platformSkuId: 'P-1',
+        sellerSku: null,
+        name: 'Thùng 48 Hộp Sữa pha sẵn ColosBaby 110ml',
+      },
+      { platformSkuId: 'P-2', sellerSku: null, name: 'Lactoferrin 400g lon' },
+    ]);
+
+    await withBusiness(testDb.db, adminA, context =>
+      createItemsFromListings(context),
+    );
+
+    const units = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ name: product.name, unit: sku.unit })
+        .from(sku)
+        .innerJoin(product, eq(product.id, sku.productId)),
+    );
+    expect(units).toContainEqual({
+      name: 'ColosBaby Gold sữa nước 110ml',
+      unit: 'thùng',
+    });
+    expect(units).toContainEqual({
+      name: 'ColosBaby Lactoferrin',
+      unit: 'lon',
+    });
+  });
 });

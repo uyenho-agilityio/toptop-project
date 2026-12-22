@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineOfText, productLineOf } from '../product-line';
+import { draftUnitOf, lineOfText, productLineOf } from '../product-line';
 
 // The match of a platform product name to a product line of the shop (the constant of the
 // product lines). A name with no keyword of a line matches nothing and stays with the Admin.
@@ -28,5 +28,14 @@ describe('productLineOf', () => {
       lineOfText('Thùng 48 Hộp Sữa pha sẵn ColosBaby 110ml - Thùng 48 hộp'),
     ).toBe('ColosBaby Gold sữa nước 110ml');
     expect(lineOfText('ColosBaby Gold 0+ lon 900g')).toBe('ColosBaby Gold');
+  });
+
+  it('should give a draft the unit its platform names carry: thùng, lốc, otherwise lon', () => {
+    expect(draftUnitOf(['Thùng 48 Hộp Sữa pha sẵn ColosBaby 110ml'])).toBe(
+      'thùng',
+    );
+    expect(draftUnitOf(['Lốc 6 ColosBaby Gold'])).toBe('lốc');
+    expect(draftUnitOf(['ColosBaby Gold 0+ lon 900g'])).toBe('lon');
+    expect(draftUnitOf([])).toBe('lon');
   });
 });
