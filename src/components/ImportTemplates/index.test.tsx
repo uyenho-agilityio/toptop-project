@@ -60,10 +60,10 @@ describe('ImportTemplates', () => {
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole('button', { name: 'Download CSV' }),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
     expect(
       screen.getAllByRole('button', { name: 'Download Excel' }),
-    ).toHaveLength(3);
+    ).toHaveLength(4);
   });
 
   it('should save the products template as CSV with the English header row', async () => {
@@ -77,7 +77,7 @@ describe('ImportTemplates', () => {
     expect(file.name).toBe('toptop-inventory-items-template.csv');
     expect(file.blob.type).toBe('text/csv;charset=utf-8');
     expect(await csvText(file.blob)).toBe(
-      '﻿Name,Unit,Category,SKU code,Selling price\r\n',
+      '﻿Name,Unit,Category,SKU code,Selling price,Status\r\n',
     );
   });
 

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
+import { PlatformCreateItems } from '@/components/PlatformCreateItems';
 import { PlatformProductConfirm } from '@/components/PlatformProductConfirm';
 import { isComboLines } from '@/utils';
 import type { InventoryPaging, PlatformListingRow } from '@/types';
@@ -38,7 +39,9 @@ export const PlatformProducts = ({
   const [selected, setSelected] = useState<PlatformListingRow | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [isBulkOpen, setIsBulkOpen] = useState(false);
-  const isPickable = canEdit && status === 'pending';
+  // Nothing can be linked before the Business has an item, so the actions wait for one.
+  const hasItems = items.length > 0;
+  const isPickable = canEdit && status === 'pending' && hasItems;
   const bulkRows = rows.filter(row => picked.includes(row.id));
   // Select all covers the single-item rows of this page only (T-155, P-CAT-3, P-CAT-4).
   const pickableIds = useMemo(
@@ -99,21 +102,29 @@ export const PlatformProducts = ({
     <Card className="flex flex-col gap-md">
       <Heading level={2}>{t('title')}</Heading>
       <Text size="sm">{t('description')}</Text>
-      <div className="flex gap-sm">
-        <Button
-          variant={status === 'pending' ? 'primary' : 'secondary'}
-          size="sm"
-          onClick={handleShowPending}
-        >
-          {t('tabPending')}
-        </Button>
-        <Button
-          variant={status === 'linked' ? 'primary' : 'secondary'}
-          size="sm"
-          onClick={handleShowLinked}
-        >
-          {t('tabLinked')}
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <div className="flex gap-sm">
+          <Button
+            variant={status === 'pending' ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={handleShowPending}
+          >
+            {t('tabPending')}
+          </Button>
+          <Button
+            variant={status === 'linked' ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={handleShowLinked}
+          >
+            {t('tabLinked')}
+          </Button>
+        </div>
+        {canEdit && status === 'pending' && (
+          <PlatformCreateItems
+            onSaved={handleSaved}
+            isDisabled={paging.total === 0}
+          />
+        )}
       </div>
       {isPickable && bulkRows.length > 0 && (
         <Button size="sm" onClick={handleOpenBulk}>
@@ -141,6 +152,7 @@ export const PlatformProducts = ({
               key={row.id}
               row={row}
               canEdit={canEdit}
+              hasItems={hasItems}
               isPickable={isPickable}
               isPicked={picked.includes(row.id)}
               onOpen={handleOpen}

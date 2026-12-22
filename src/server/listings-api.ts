@@ -6,8 +6,15 @@ import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
 import {
+  EXPORT_KINDS,
+  exportRowsFor,
+  type ExportKind,
+} from './listings-export';
+import {
   changeListingLink,
   confirmListings,
+  createItemsFor,
+  previewCreateItemsFor,
   listActiveItemOptions,
   listPlatformListings,
   ListingError,
@@ -90,4 +97,40 @@ export const changeListingLinkRoute = (
       ),
     );
     return json({ ok: true });
+  });
+
+// The create action (Q-MAP-4, Admin only): the preview before the run, then the run.
+export const previewCreateItemsRoute = (userId: string) =>
+  answer(async () =>
+    json(
+      await withDb(async db =>
+        previewCreateItemsFor(db, await invitationScopeFor(db, userId)),
+      ),
+    ),
+  );
+
+export const createItemsRoute = (userId: string) =>
+  answer(async () =>
+    json(
+      await withDb(async db =>
+        createItemsFor(db, await invitationScopeFor(db, userId)),
+      ),
+    ),
+  );
+
+// The export of the items or the platform products (Q-TPL-3, Admin only): the rows of the
+// layout, which the screen writes as a file.
+export const exportListingsRoute = (userId: string, request: Request) =>
+  answer(async () => {
+    const kind = new URL(request.url).searchParams.get('kind');
+    if (!EXPORT_KINDS.some(value => value === kind))
+      return json({ error: 'Choose items or platform' }, 400);
+    const rows = await withDb(async db =>
+      exportRowsFor(
+        db,
+        await invitationScopeFor(db, userId),
+        kind as ExportKind,
+      ),
+    );
+    return json({ rows });
   });

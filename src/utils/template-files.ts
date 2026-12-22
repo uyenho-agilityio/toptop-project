@@ -41,10 +41,23 @@ export const templateHeaders = (
 const csvCell = (value: string) =>
   /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 
-// The CSV template: UTF-8 with a byte order mark so Excel reads the text, and the
-// header row only.
-export const templateCsv = (kind: TemplateKind, texts: TemplateTexts): string =>
-  `${BOM}${templateHeaders(kind, texts).map(csvCell).join(',')}${LINE_END}`;
+// One data row of a template: the cell text by column key. A missing cell is empty.
+export type TemplateRow = Partial<Record<TemplateColumnKey, string>>;
+
+// The CSV template: UTF-8 with a byte order mark so Excel reads the text, the header row,
+// then one line per data row (the export of Q-TPL-3 uses the same layout).
+export const templateCsv = (
+  kind: TemplateKind,
+  texts: TemplateTexts,
+  rows: TemplateRow[] = [],
+): string => {
+  const cellsOf = (row: TemplateRow) =>
+    TEMPLATE_COLUMNS[kind].map(column => row[column.key] ?? '');
+  const lines = [templateHeaders(kind, texts), ...rows.map(cellsOf)].map(
+    cells => cells.map(csvCell).join(','),
+  );
+  return `${BOM}${lines.join(LINE_END)}${LINE_END}`;
+};
 
 // The Guide sheet: one line per column with its meaning, format and whether it is
 // required (spec m2-import-entry, Q-TPL-1).
@@ -74,9 +87,15 @@ const GUIDE_COLUMN_WIDTHS = [
 export const templateWorkbook = (
   kind: TemplateKind,
   texts: TemplateTexts,
+  rows: TemplateRow[] = [],
 ): ArrayBuffer => {
   const book = XLSX.utils.book_new();
-  const template = XLSX.utils.aoa_to_sheet([templateHeaders(kind, texts)]);
+  const cellsOf = (row: TemplateRow) =>
+    TEMPLATE_COLUMNS[kind].map(column => row[column.key] ?? '');
+  const template = XLSX.utils.aoa_to_sheet([
+    templateHeaders(kind, texts),
+    ...rows.map(cellsOf),
+  ]);
   const guide = XLSX.utils.aoa_to_sheet(guideRows(kind, texts));
   guide['!cols'] = GUIDE_COLUMN_WIDTHS;
   XLSX.utils.book_append_sheet(book, template, TEMPLATE_SHEET_NAME);

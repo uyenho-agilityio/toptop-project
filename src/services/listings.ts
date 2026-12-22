@@ -14,3 +14,29 @@ export const changeListingLink = (
     `/api/listings/${encodeURIComponent(listingId)}`,
     { components },
   );
+
+// The create action (Q-MAP-4): the preview counts, then the run (Admin only).
+export type CreateItemsPreview = {
+  pending: number;
+  toDraft: number;
+  toLink: number;
+  unmatched: number;
+  comboKept: number;
+  linked: number;
+};
+
+export const previewCreateItems = () =>
+  httpClient.get<CreateItemsPreview>('/api/listings/create-items');
+
+export const createItems = () =>
+  httpClient.post<{ created: number; linked: number }>(
+    '/api/listings/create-items',
+  );
+
+// The export of the items or the platform products (Q-TPL-3): the rows, Admin only.
+export type ExportRows = Record<string, string>[];
+
+export const exportListings = (kind: 'items' | 'platform') =>
+  httpClient.get<{ rows: ExportRows }>(
+    `/api/listings/export?kind=${encodeURIComponent(kind)}`,
+  );

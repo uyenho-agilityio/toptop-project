@@ -16,12 +16,15 @@ type DialogContentProps = React.ComponentProps<
   typeof DialogPrimitive.Content
 > & {
   closeLabel: string;
+  /** Disables the close button, for a dialog that must stay open until its work ends. */
+  isCloseDisabled?: boolean;
 };
 
 const DialogContent = ({
   className,
   children,
   closeLabel,
+  isCloseDisabled = false,
   ...props
 }: DialogContentProps) => (
   <DialogPrimitive.Portal>
@@ -35,7 +38,10 @@ const DialogContent = ({
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-4 right-4 rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none">
+      <DialogPrimitive.Close
+        disabled={isCloseDisabled}
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring absolute top-4 right-4 rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none"
+      >
         <XIcon className="size-4" aria-hidden />
         <span className="sr-only">{closeLabel}</span>
       </DialogPrimitive.Close>

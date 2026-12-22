@@ -252,12 +252,14 @@ export const InventoryList = ({
                   >
                     {t('columns.name')}
                   </TableHeaderCell>
-                  <TableHeaderCell
-                    scope="col"
-                    className="px-md py-md font-medium whitespace-nowrap"
-                  >
-                    {t('columns.variant')}
-                  </TableHeaderCell>
+                  {page.hasVariants && (
+                    <TableHeaderCell
+                      scope="col"
+                      className="px-md py-md font-medium whitespace-nowrap"
+                    >
+                      {t('columns.variant')}
+                    </TableHeaderCell>
+                  )}
                   <TableHeaderCell
                     scope="col"
                     className="px-md py-md font-medium whitespace-nowrap"
@@ -324,6 +326,7 @@ export const InventoryList = ({
                     onViewHistory={handleViewHistory}
                     isHistoryLoading={historyLoadingId === item.id}
                     showCategory={page.hasCategories}
+                    showVariant={page.hasVariants}
                   />
                 ))}
               </TableBody>
@@ -344,6 +347,7 @@ export const InventoryList = ({
                   onViewHistory={handleViewHistory}
                   isHistoryLoading={historyLoadingId === item.id}
                   showCategory={page.hasCategories}
+                  showVariant={page.hasVariants}
                 />
               </li>
             ))}

@@ -13,6 +13,7 @@ import {
   product,
   shop,
   sku,
+  stockMovement,
 } from '../database/tables';
 import { confirmListings, recordPlatformListings } from '../listings';
 import { member, user } from '../database/tables';
@@ -46,6 +47,16 @@ const seedItem = (code: string) =>
       })
       .returning({ id: sku.id });
     return item.id;
+  });
+
+// The id of the platform product with this platform SKU ID, in Business A.
+const idOf = (platformSkuId: string) =>
+  withBusiness(testDb.db, adminA, async ({ tx }) => {
+    const [row] = await tx
+      .select({ id: listing.id })
+      .from(listing)
+      .where(eq(listing.platformSkuId, platformSkuId));
+    return row;
   });
 
 // Records one platform product with no item of its code: it becomes pending.
@@ -122,18 +133,21 @@ describe('confirmListings: single item', () => {
 
 describe('confirmListings: bulk single items', () => {
   it('should refuse a bulk single confirmation that includes a combo, and change no row', async () => {
-    await recordPending('PLATFORM-17');
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-17',
+          sellerSku: 'AO-17_02',
+          name: 'Ao Combo 2',
+          variation: null,
+        },
+      ]),
+    );
     await recordPending('PLATFORM-18');
     const [combo, single] = [
       await listingStatus('PLATFORM-17'),
       await listingStatus('PLATFORM-18'),
     ];
-    await withBusiness(testDb.db, adminA, ({ tx }) =>
-      tx
-        .update(listingComponent)
-        .set({ quantity: 2 })
-        .where(eq(listingComponent.listingId, combo.id)),
-    );
 
     await expect(
       confirmListings(testDb.db, adminA, {
@@ -179,7 +193,6 @@ describe('confirmListings: bulk single items', () => {
   });
 
   it('should link a combo with no draft item to its chosen item lines, creating no item for it', async () => {
-    const base = await seedItem('AO-02');
     await withBusiness(testDb.db, adminA, context =>
       recordPlatformListings(context, shopA, [
         {
@@ -190,6 +203,8 @@ describe('confirmListings: bulk single items', () => {
         },
       ]),
     );
+    // Seeded after the combo is recorded, so no base item exists yet and the combo stays pending (Q-MAP-7).
+    const base = await seedItem('AO-02');
     const pending = await listingStatus('PLATFORM-23');
 
     await confirmListings(testDb.db, adminA, {
@@ -389,5 +404,82 @@ describe('confirmListings: combo and link', () => {
       ),
     ).rejects.toMatchObject({ status: 403 });
     expect((await listingStatus('PLATFORM-16')).status).toBe('pending');
+  });
+
+  it('should take the platform stock of a confirmed link as the opening count of an item that has none, once', async () => {
+    await recordPending('PLATFORM-OPEN-1');
+    const first = await idOf('PLATFORM-OPEN-1');
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .update(listing)
+        .set({
+          raw: {
+            'warehouse_quantity/Kho HN': '10',
+            'warehouse_quantity/Kho HCM': '5',
+          },
+        })
+        .where(eq(listing.id, first.id)),
+    );
+    await confirmListings(testDb.db, adminA, {
+      action: 'single',
+      listingIds: [first.id],
+      components: [],
+      unit: 'cai',
+    });
+
+    const counts = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          quantity: stockMovement.quantity,
+          skuId: stockMovement.skuId,
+        })
+        .from(stockMovement)
+        .where(eq(stockMovement.movementType, 'count')),
+    );
+    expect(counts).toHaveLength(1);
+    expect(counts[0].quantity).toBe(15);
+
+    await recordPending('PLATFORM-OPEN-2');
+    const second = await idOf('PLATFORM-OPEN-2');
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .update(listing)
+        .set({ raw: { 'warehouse_quantity/Kho HN': '7' } })
+        .where(eq(listing.id, second.id)),
+    );
+    await confirmListings(testDb.db, adminA, {
+      action: 'link',
+      listingIds: [second.id],
+      components: [{ skuId: counts[0].skuId, quantity: 1 }],
+    });
+
+    const afterSecond = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ quantity: stockMovement.quantity })
+        .from(stockMovement)
+        .where(eq(stockMovement.movementType, 'count')),
+    );
+    expect(afterSecond).toHaveLength(1);
+  });
+
+  it('should confirm a link with no stock figure in its platform row and post no count', async () => {
+    await recordPending('PLATFORM-OPEN-3');
+    const pending = await idOf('PLATFORM-OPEN-3');
+
+    await confirmListings(testDb.db, adminA, {
+      action: 'single',
+      listingIds: [pending.id],
+      components: [],
+      unit: 'cai',
+    });
+
+    const counts = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select()
+        .from(stockMovement)
+        .where(eq(stockMovement.movementType, 'count')),
+    );
+    expect(counts).toHaveLength(0);
+    expect((await listingStatus('PLATFORM-OPEN-3')).status).toBe('linked');
   });
 });

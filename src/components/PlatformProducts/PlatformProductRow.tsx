@@ -9,6 +9,8 @@ import type { PlatformListingRow } from '@/types';
 type PlatformProductRowProps = {
   row: PlatformListingRow;
   canEdit: boolean;
+  /** False when the Business has no item yet: nothing can be linked, so the action is disabled. */
+  hasItems: boolean;
   /** Pending products of an Admin can be picked for a bulk confirmation. */
   isPickable: boolean;
   isPicked: boolean;
@@ -21,6 +23,7 @@ type PlatformProductRowProps = {
 export const PlatformProductRow = ({
   row,
   canEdit,
+  hasItems,
   isPickable,
   isPicked,
   onOpen,
@@ -87,7 +90,12 @@ export const PlatformProductRow = ({
         </div>
       </div>
       {canEdit && (
-        <Button variant="secondary" size="sm" onClick={handleOpen}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={handleOpen}
+          disabled={!hasItems}
+        >
           {row.status === 'pending' ? t('confirm') : t('changeLink')}
         </Button>
       )}

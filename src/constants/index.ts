@@ -27,6 +27,7 @@ export * from './supplier';
 export * from './template';
 export * from './product-attributes';
 export * from './listing';
+export * from './product-lines';
 export * from './reorder';
 export * from './stock-movement';
 export * from './stock-return';

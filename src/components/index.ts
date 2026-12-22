@@ -46,6 +46,7 @@ export * from './ImportTabs';
 export * from './Payables';
 export * from './SupplierDialog';
 export * from './PlatformProducts';
+export * from './PlatformCreateItems';
 export * from './PlatformProductConfirm';
 export * from './InventoryTabs';
 export * from './ReorderPoint';

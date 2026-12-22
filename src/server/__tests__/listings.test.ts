@@ -49,7 +49,7 @@ beforeEach(async () => {
 });
 
 describe('recordPlatformListings', () => {
-  it('should create a pending listing with a draft item for a platform product that matches no item', async () => {
+  it('should create a pending listing with no item for a platform product that matches no item', async () => {
     await withBusiness(testDb.db, adminA, context =>
       recordPlatformListings(context, shopA, [
         {
@@ -68,10 +68,10 @@ describe('recordPlatformListings', () => {
       ['PLATFORM-1', 'pending'],
     ]);
 
-    const drafts = await withBusiness(testDb.db, adminA, ({ tx }) =>
-      tx.select().from(sku).where(eq(sku.status, 'draft')),
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
     );
-    expect(drafts).toHaveLength(1);
+    expect(items).toHaveLength(0);
   });
 
   it('should link a platform product to the one item whose code matches its seller SKU', async () => {
@@ -222,7 +222,7 @@ describe('recordPlatformListings', () => {
     expect(lines).toHaveLength(0);
   });
 
-  it('should keep the draft item for a product whose name and SKU suffix do not agree on a combo', async () => {
+  it('should leave a product whose name and SKU suffix disagree pending, with no item', async () => {
     await withBusiness(testDb.db, adminA, context =>
       recordPlatformListings(context, shopA, [
         {
@@ -234,9 +234,202 @@ describe('recordPlatformListings', () => {
       ]),
     );
 
-    const drafts = await withBusiness(testDb.db, adminA, ({ tx }) =>
-      tx.select().from(sku).where(eq(sku.status, 'draft')),
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
     );
-    expect(drafts).toHaveLength(1);
+    expect(items).toHaveLength(0);
+  });
+
+  it('should link a combo product to its base item times N when that item exists, creating no item', async () => {
+    const itemId = await withBusiness(
+      testDb.db,
+      adminA,
+      async ({ tx, businessId }) => {
+        const [created] = await tx
+          .insert(product)
+          .values({ businessId, name: 'Ao so mi' })
+          .returning({ id: product.id });
+        const [item] = await tx
+          .insert(sku)
+          .values({
+            businessId,
+            productId: created.id,
+            code: 'AO-01',
+            unit: 'cai',
+            status: 'active',
+          })
+          .returning({ id: sku.id });
+        return item.id;
+      },
+    );
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-8',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+
+    const linked = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          status: listing.status,
+          skuId: listingComponent.skuId,
+          quantity: listingComponent.quantity,
+        })
+        .from(listing)
+        .innerJoin(listingComponent, eq(listingComponent.listingId, listing.id))
+        .where(eq(listing.platformSkuId, 'PLATFORM-8')),
+    );
+    expect(linked).toEqual([{ status: 'linked', skuId: itemId, quantity: 2 }]);
+
+    const items = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(sku),
+    );
+    expect(items).toHaveLength(1);
+  });
+
+  it('should not link a combo to an item of another business that has the same code', async () => {
+    await withBusiness(
+      testDb.db,
+      { businessId: 'biz-b', userId: 'user-b' },
+      async ({ tx, businessId }) => {
+        const [created] = await tx
+          .insert(product)
+          .values({ businessId, name: 'Ao so mi B' })
+          .returning({ id: product.id });
+        await tx.insert(sku).values({
+          businessId,
+          productId: created.id,
+          code: 'AO-01',
+          unit: 'cai',
+          status: 'active',
+        });
+      },
+    );
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-9',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+
+    const listings = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ status: listing.status })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'PLATFORM-9')),
+    );
+    expect(listings).toEqual([{ status: 'pending' }]);
+
+    const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(listingComponent),
+    );
+    expect(lines).toHaveLength(0);
+  });
+
+  it('should leave a combo pending when its seller SKU appears on two platform products', async () => {
+    await withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: 'Ao so mi' })
+        .returning({ id: product.id });
+      await tx.insert(sku).values({
+        businessId,
+        productId: created.id,
+        code: 'AO-01',
+        unit: 'cai',
+        status: 'active',
+      });
+    });
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-12',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: 'Do',
+        },
+        {
+          platformSkuId: 'PLATFORM-13',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: 'Xanh',
+        },
+      ]),
+    );
+
+    const statuses = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          platformSkuId: listing.platformSkuId,
+          status: listing.status,
+        })
+        .from(listing),
+    );
+    expect(statuses).toEqual([
+      { platformSkuId: 'PLATFORM-12', status: 'pending' },
+      { platformSkuId: 'PLATFORM-13', status: 'pending' },
+    ]);
+
+    const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(listingComponent),
+    );
+    expect(lines).toHaveLength(0);
+  });
+});
+
+describe('recordPlatformListings: saved seller codes', () => {
+  it('should leave a combo pending when a saved listing holds the same seller SKU with stray spaces', async () => {
+    await withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: 'Ao so mi' })
+        .returning({ id: product.id });
+      await tx.insert(sku).values({
+        businessId,
+        productId: created.id,
+        code: 'AO-01',
+        unit: 'cai',
+        status: 'active',
+      });
+      await tx.insert(listing).values({
+        businessId,
+        shopId: shopA,
+        platformSkuId: 'PLATFORM-14',
+        sellerSku: ' AO-01_02 ',
+        name: 'Ao so mi Combo 2',
+        status: 'pending',
+      });
+    });
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-15',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: null,
+        },
+      ]),
+    );
+
+    const status = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ status: listing.status })
+        .from(listing)
+        .where(eq(listing.platformSkuId, 'PLATFORM-15')),
+    );
+    expect(status).toEqual([{ status: 'pending' }]);
   });
 });

@@ -745,6 +745,10 @@
       "purchase_records": {
         "title": "Phiếu nhập hàng",
         "description": "Mỗi dòng là một dòng hàng. Các dòng cùng mã phiếu tạo thành một phiếu nhập."
+      },
+      "platform_listings": {
+        "title": "Sản phẩm sàn và liên kết hàng hoá",
+        "description": "Một dòng cho mỗi liên kết hàng hoá của từng sản phẩm sàn. Sản phẩm chưa có hàng hoá thì mã hàng hoá để trống. Dùng để xuất trước khi tạo hàng hoá."
       }
     },
     "columns": {
@@ -803,6 +807,26 @@
       "unitPrice": {
         "header": "Đơn giá",
         "meaning": "Giá mỗi đơn vị theo VND nguyên, như đã trả cho nhà cung cấp."
+      },
+      "status": {
+        "header": "Trạng thái",
+        "meaning": "Trạng thái hàng hoá: active, inactive hoặc draft. Để trống thì là hàng đang dùng."
+      },
+      "platformSkuId": {
+        "header": "Mã sản phẩm sàn",
+        "meaning": "Mã sản phẩm trong file sản phẩm sàn."
+      },
+      "sellerSku": {
+        "header": "Mã SKU của shop",
+        "meaning": "Mã SKU của shop trong file sản phẩm sàn. Để trống nếu không có."
+      },
+      "variation": {
+        "header": "Phân loại",
+        "meaning": "Tên phân loại của sản phẩm sàn. Để trống nếu không có."
+      },
+      "listingStatus": {
+        "header": "Trạng thái sản phẩm sàn",
+        "meaning": "pending (đang chờ hàng hoá) hoặc linked (đã liên kết)."
       }
     },
     "formats": {
@@ -1525,5 +1549,19 @@
     "field": "Giá vốn ước tính (VND)",
     "save": "Lưu",
     "saveError": "Không lưu được giá vốn ước tính"
+  },
+  "PlatformCreateItems": {
+    "open": "Tạo hàng hoá từ sản phẩm đang chờ",
+    "title": "Tạo hàng hoá từ sản phẩm đang chờ",
+    "backupNotice": "Trước khi tạo hàng hoá, hãy xuất bản sao lưu để có thể khôi phục hàng hoá và sản phẩm sàn. Thao tác này chỉ thêm mới: hàng hoá hiện có và sản phẩm đã liên kết không bị thay đổi.",
+    "waiting": "Sản phẩm đang chờ: {n}",
+    "toDraft": "Hàng hoá nháp sẽ tạo mới: {n}",
+    "confirm": "Tạo hàng hoá",
+    "cancel": "Huỷ",
+    "failed": "Không tạo được hàng hoá. Thử lại.",
+    "close": "Đóng",
+    "exportBackup": "Xuất sao lưu",
+    "previewFailed": "Không tải được số liệu. Thử lại.",
+    "creating": "Đang tạo hàng hoá..."
   }
 }

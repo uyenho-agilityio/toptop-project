@@ -8,6 +8,7 @@ import { invitationScopeFor } from './invitations';
 import { ModuleAccessError } from './module-access';
 import {
   assignSerialsFor,
+  hasSerialProductsFor,
   listWaitingSerialLinesFor,
   lookupSerialFor,
   SerialError,
@@ -91,3 +92,9 @@ export const listWaitingSerialsRoute = (userId: string) =>
     const units = lines.reduce((total, line) => total + line.unassigned, 0);
     return json({ lines, units });
   });
+
+// Whether the Business has a product that tracks serials: the serial box is shown only then.
+export const loadHasSerialProducts = (userId: string) =>
+  withDb(async db =>
+    hasSerialProductsFor(db, await invitationScopeFor(db, userId)),
+  );
