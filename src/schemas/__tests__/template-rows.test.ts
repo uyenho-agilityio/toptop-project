@@ -19,6 +19,7 @@ const validRows: Record<TemplateKind, Record<string, string>> = {
     category: 'Ao',
     code: 'AO-01',
     sellingPrice: '150.000',
+    status: 'active',
   },
   opening_stock: { itemCode: 'AO-01', quantity: '12', unitCost: '' },
   purchase_records: {
@@ -30,6 +31,15 @@ const validRows: Record<TemplateKind, Record<string, string>> = {
     quantity: '10',
     purchaseUnit: '',
     unitPrice: '80.000',
+  },
+  platform_listings: {
+    platformSkuId: 'PLATFORM-41',
+    sellerSku: 'AO-01_02',
+    name: 'Ao so mi Combo 2',
+    variation: 'Do',
+    listingStatus: 'linked',
+    itemCode: 'AO-01',
+    quantity: '2',
   },
 };
 

@@ -4,60 +4,22 @@ import { useTranslations } from 'next-intl';
 import { useCallback, type MouseEvent } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
 import {
-  TEMPLATE_COLUMN_KEYS,
   TEMPLATE_FILE_NAMES,
-  TEMPLATE_FORMATS,
   TEMPLATE_KINDS,
   type TemplateKind,
 } from '@/constants';
-import { templateCsv, templateWorkbook, type TemplateTexts } from '@/utils';
+import {
+  saveFile,
+  templateCsv,
+  templateTextsOf,
+  templateWorkbook,
+} from '@/utils';
 
 const XLSX_MIME_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-type Translate = (key: string, values?: Record<string, string>) => string;
-
-// The texts of the templates in the active language. A format text keeps its `{max}`
-// placeholder: it is passed as a value, so the message reads through unchanged and
-// `formatTextOf` fills in each column's limit.
-const templateTextsOf = (t: Translate): TemplateTexts => ({
-  columns: Object.fromEntries(
-    TEMPLATE_COLUMN_KEYS.map(key => [
-      key,
-      {
-        header: t(`columns.${key}.header`),
-        meaning: t(`columns.${key}.meaning`),
-      },
-    ]),
-  ) as TemplateTexts['columns'],
-  formats: Object.fromEntries(
-    TEMPLATE_FORMATS.map(format => [
-      format,
-      t(`formats.${format}`, { max: '{max}' }),
-    ]),
-  ) as TemplateTexts['formats'],
-  guide: {
-    column: t('guide.column'),
-    required: t('guide.required'),
-    format: t('guide.format'),
-    meaning: t('guide.meaning'),
-  },
-  yes: t('yes'),
-  no: t('no'),
-});
-
 const isTemplateKind = (value: string | undefined): value is TemplateKind =>
   TEMPLATE_KINDS.some(kind => kind === value);
-
-// Saves a file the browser made, under the given name.
-const saveFile = (blob: Blob, name: string) => {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-};
 
 // The template files on the import page (T-39, spec m3-catalog, Q-TPL-2): empty CSV and
 // .xlsx files with the header row in the active language. Each button names its

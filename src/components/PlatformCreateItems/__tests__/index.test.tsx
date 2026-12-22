@@ -1,13 +1,20 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createItems, previewCreateItems } from '@/services';
+import { createItems, exportListings, previewCreateItems } from '@/services';
+import { saveFile } from '@/utils';
 import { renderWithIntl } from '../../__tests__/intl';
 import { PlatformCreateItems } from '..';
 
 vi.mock('@/services', () => ({
   previewCreateItems: vi.fn(),
   createItems: vi.fn(),
+  exportListings: vi.fn(),
+}));
+
+vi.mock('@/utils', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/utils')>()),
+  saveFile: vi.fn(),
 }));
 
 const preview = {
@@ -62,5 +69,29 @@ describe('PlatformCreateItems', () => {
 
     await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
     expect(createItems).toHaveBeenCalledTimes(1);
+  });
+
+  it('should save the backup as two CSV files, the items and the platform products', async () => {
+    vi.mocked(exportListings)
+      .mockResolvedValueOnce({ rows: [{ name: 'Ao', code: 'AO-01' }] })
+      .mockResolvedValueOnce({ rows: [{ platformSkuId: 'P-1', name: 'Ao' }] });
+    renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Create items from pending products',
+      }),
+    );
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Export backup' }),
+    );
+
+    await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(2));
+    expect(exportListings).toHaveBeenNthCalledWith(1, 'items');
+    expect(exportListings).toHaveBeenNthCalledWith(2, 'platform');
+    expect(vi.mocked(saveFile).mock.calls.map(call => call[1])).toEqual([
+      'toptop-inventory-items-template.csv',
+      'toptop-platform-listings-template.csv',
+    ]);
   });
 });

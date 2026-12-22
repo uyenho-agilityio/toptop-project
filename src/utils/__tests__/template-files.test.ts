@@ -111,6 +111,16 @@ describe('templateCsv', () => {
     }
   });
 
+  it('should write one line per data row, its cells in the column order, quoting a cell with a comma', () => {
+    const csv = templateCsv('platform_listings', texts, [
+      { platformSkuId: 'PLATFORM-41', name: 'Ao, do', quantity: '2' },
+    ]);
+
+    const lines = csv.slice(1).split('\r\n');
+    expect(lines[1]).toBe('PLATFORM-41,,"Ao, do",,,,2');
+    expect(lines[2]).toBe('');
+  });
+
   it('should quote a header that holds a comma or a quote', () => {
     const csv = templateCsv('inventory_items', {
       ...texts,

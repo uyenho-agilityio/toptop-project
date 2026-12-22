@@ -34,6 +34,8 @@ export * from './stock-cost';
 export * from './import-format';
 export * from './import-header';
 export * from './csv-rows';
+export * from './template-texts';
+export * from './save-file';
 export * from './import-duplicates';
 export * from './import-products';
 export * from './import-rows';

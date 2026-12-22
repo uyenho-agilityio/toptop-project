@@ -4,8 +4,23 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Heading, Text } from '@/components/commons';
 import { Dialog, DialogContent } from '@/components/ui';
-import { createItems, previewCreateItems } from '@/services';
-import type { CreateItemsPreview } from '@/services';
+import { TEMPLATE_FILE_NAMES, type TemplateKind } from '@/constants';
+import {
+  createItems,
+  exportListings,
+  previewCreateItems,
+  type CreateItemsPreview,
+} from '@/services';
+import { saveFile, templateCsv, templateTextsOf } from '@/utils';
+
+// The two backup files: the items, and the platform products with their links (Q-TPL-3).
+const BACKUP_FILES: {
+  kind: TemplateKind;
+  source: 'items' | 'platform';
+}[] = [
+  { kind: 'inventory_items', source: 'items' },
+  { kind: 'platform_listings', source: 'platform' },
+];
 
 type PlatformCreateItemsProps = {
   /** Called after the run, so the list can reload from the server. */
@@ -16,10 +31,12 @@ type PlatformCreateItemsProps = {
 // products once, after a backup. The dialog shows the counts first and asks for the run.
 export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
   const t = useTranslations('PlatformCreateItems');
+  const tTemplates = useTranslations('ImportTemplates');
   const [isOpen, setIsOpen] = useState(false);
   const [preview, setPreview] = useState<CreateItemsPreview | null>(null);
   const [isFailed, setIsFailed] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -60,6 +77,27 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
     }
   }, [onSaved]);
 
+  const handleExport = useCallback(async () => {
+    setIsExporting(true);
+    setIsFailed(false);
+    try {
+      const texts = templateTextsOf(tTemplates);
+      for (const { kind, source } of BACKUP_FILES) {
+        const { rows } = await exportListings(source);
+        saveFile(
+          new Blob([templateCsv(kind, texts, rows)], {
+            type: 'text/csv;charset=utf-8',
+          }),
+          `${TEMPLATE_FILE_NAMES[kind]}.csv`,
+        );
+      }
+    } catch {
+      setIsFailed(true);
+    } finally {
+      setIsExporting(false);
+    }
+  }, [tTemplates]);
+
   return (
     <>
       <Button size="sm" variant="secondary" onClick={handleOpen}>
@@ -89,6 +127,14 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
           )}
           {isFailed && <Text size="sm">{t('failed')}</Text>}
           <div className="flex justify-end gap-sm">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={handleExport}
+              disabled={isExporting}
+            >
+              {t('exportBackup')}
+            </Button>
             <Button
               size="sm"
               variant="secondary"
