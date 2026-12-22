@@ -113,7 +113,11 @@ export const PlatformCreateItems = ({
       </Button>
       {isFailed && !isOpen && <Text size="sm">{t('previewFailed')}</Text>}
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-        <DialogContent className="flex flex-col gap-md" closeLabel={t('close')}>
+        <DialogContent
+          className="flex flex-col gap-md"
+          closeLabel={t('close')}
+          isCloseDisabled={isRunning}
+        >
           <Heading level={3}>{t('title')}</Heading>
           <Text size="sm">{t('backupNotice')}</Text>
           {preview !== null && (

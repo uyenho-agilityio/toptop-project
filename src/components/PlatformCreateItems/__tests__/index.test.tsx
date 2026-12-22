@@ -192,5 +192,6 @@ describe('PlatformCreateItems', () => {
       screen.getByRole('button', { name: 'Export backup' }),
     ).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
   });
 });
