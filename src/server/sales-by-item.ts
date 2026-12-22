@@ -425,12 +425,17 @@ export const loadSalesByItem = async (
 
       const isValid = order.outcome === 'valid';
 
+      // A cancelled order carries no estimated fee; only a settlement can show a fee on it.
+      const isCancelled =
+        order.outcome === 'buyer_cancel' || order.outcome === 'seller_cancel';
+      const chargesFees = !isCancelled || settledRows.length > 0;
+      const feeOf = (cost: CostValue) => (chargesFees ? valueOf(cost) : 0);
       const orderCost = {
-        platformFee: valueOf(costs.platformFee),
-        transactionFee: valueOf(costs.transactionFee),
-        shipping: valueOf(costs.shipping),
-        packaging: valueOf(costs.packaging),
-        affiliate: valueOf(costs.affiliate),
+        platformFee: feeOf(costs.platformFee),
+        transactionFee: feeOf(costs.transactionFee),
+        shipping: feeOf(costs.shipping),
+        packaging: feeOf(costs.packaging),
+        affiliate: feeOf(costs.affiliate),
         returnCost: returnCostOrder,
       };
 
@@ -552,41 +557,56 @@ export const loadSalesByItem = async (
       );
     }
 
-    const items: SalesByItemRow[] = [...rows.entries()].map(([itemId, row]) => {
-      const costOfGoods =
-        itemId === null ? null : (costBySku.get(itemId) ?? null);
-      const known = sumOrNull([
+    // An item with no units, no revenue and no cost (only cancelled orders) is not listed.
+    const hasFigures = (row: Accumulator) =>
+      row.units !== 0 ||
+      row.revenue !== 0 ||
+      [
         row.platformFee,
         row.transactionFee,
         row.shipping,
         row.packaging,
         row.affiliate,
         row.returnCost,
-        costOfGoods,
-      ]);
-      const result = itemProfit({
-        revenue: row.revenue,
-        platformFee: row.platformFee ?? 0,
-        transactionFee: row.transactionFee ?? 0,
-        shipping: row.shipping ?? 0,
-        packaging: row.packaging ?? 0,
-        affiliate: row.affiliate ?? 0,
-        costOfGoods,
-        returnCost: row.returnCost ?? 0,
+      ].some(value => value !== 0);
+
+    const items: SalesByItemRow[] = [...rows.entries()]
+      .filter(([, row]) => hasFigures(row))
+      .map(([itemId, row]) => {
+        const costOfGoods =
+          itemId === null ? null : (costBySku.get(itemId) ?? null);
+        const known = sumOrNull([
+          row.platformFee,
+          row.transactionFee,
+          row.shipping,
+          row.packaging,
+          row.affiliate,
+          row.returnCost,
+          costOfGoods,
+        ]);
+        const result = itemProfit({
+          revenue: row.revenue,
+          platformFee: row.platformFee ?? 0,
+          transactionFee: row.transactionFee ?? 0,
+          shipping: row.shipping ?? 0,
+          packaging: row.packaging ?? 0,
+          affiliate: row.affiliate ?? 0,
+          costOfGoods,
+          returnCost: row.returnCost ?? 0,
+        });
+        return {
+          itemId,
+          itemName: row.itemName,
+          units: row.units,
+          revenue: row.revenue,
+          platformFees: row.platformFee,
+          costOfGoods,
+          returnCost: row.returnCost,
+          profit: known === null ? null : result.profit,
+          margin: known === null ? null : result.margin,
+          beforeAds: true,
+        };
       });
-      return {
-        itemId,
-        itemName: row.itemName,
-        units: row.units,
-        revenue: row.revenue,
-        platformFees: row.platformFee,
-        costOfGoods,
-        returnCost: row.returnCost,
-        profit: known === null ? null : result.profit,
-        margin: known === null ? null : result.margin,
-        beforeAds: true,
-      };
-    });
 
     const platforms = platformComparison(
       [...platformRows.entries()].map(([platform, figures]) => ({

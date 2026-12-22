@@ -278,4 +278,38 @@ describe('loadSalesByItem', () => {
     const tiktok = page.platforms.find(row => row.platform === 'tiktok_shop');
     expect(tiktok).toMatchObject({ revenue: 1_300_000, orders: 1 });
   }, 60_000);
+
+  it('should not list an item when the period has only cancelled orders', async () => {
+    const [cancelled] = await testDb.db
+      .insert(salesOrder)
+      .values({
+        businessId: 'biz-a',
+        shopId: SHOP_TIKTOK,
+        platformOrderId: 'C-1',
+        orderTime: new Date('2026-11-14T10:00:00+07:00'),
+        status: 'cancelled',
+        outcome: 'buyer_cancel',
+        sourceCode: 'import_file',
+      })
+      .returning();
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-a',
+      salesOrderId: cancelled.id,
+      lineNo: 1,
+      sku: 'Z-7',
+      quantity: 1,
+      unitPrice: 200_000,
+      sourceCode: 'import_file',
+    });
+
+    await testDb.actAsApp();
+    const page = await loadSalesByItem(
+      testDb.db,
+      scopeSales,
+      { from: '2026-11-14', to: '2026-11-14' },
+      {},
+    );
+
+    expect(page.items).toEqual([]);
+  }, 60_000);
 });
