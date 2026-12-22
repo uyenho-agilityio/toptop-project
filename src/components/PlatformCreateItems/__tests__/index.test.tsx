@@ -48,12 +48,8 @@ describe('PlatformCreateItems', () => {
 
     expect(await screen.findByText('Products waiting: 5')).toBeTruthy();
     expect(screen.getByText('New draft items: 3')).toBeTruthy();
-    expect(screen.getByText('Combos linked to an item: 1')).toBeTruthy();
-    expect(
-      screen.getByText('Combos waiting for their base item: 1'),
-    ).toBeTruthy();
     expect(screen.getByText(/export a backup first/i)).toBeTruthy();
-    expect(screen.getByText('Combos kept pending, no item: 2')).toBeTruthy();
+    expect(screen.queryByText(/Combo/)).toBeNull();
   });
 
   it('should run the create action on confirm, then tell the screen it was saved', async () => {
@@ -73,10 +69,10 @@ describe('PlatformCreateItems', () => {
     expect(createItems).toHaveBeenCalledTimes(1);
   });
 
-  it('should save the backup as two XLSX files, the items and the platform products', async () => {
-    vi.mocked(exportListings)
-      .mockResolvedValueOnce({ rows: [{ name: 'Ao', code: 'AO-01' }] })
-      .mockResolvedValueOnce({ rows: [{ platformSkuId: 'P-1', name: 'Ao' }] });
+  it('should save the backup as one XLSX file of the items, not the platform products', async () => {
+    vi.mocked(exportListings).mockResolvedValueOnce({
+      rows: [{ name: 'Ao', code: 'AO-01' }],
+    });
     renderWithIntl(<PlatformCreateItems onSaved={vi.fn()} />);
     await userEvent.click(
       screen.getByRole('button', {
@@ -88,13 +84,11 @@ describe('PlatformCreateItems', () => {
       await screen.findByRole('button', { name: 'Export backup' }),
     );
 
-    await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(2));
-    expect(exportListings).toHaveBeenNthCalledWith(1, 'items');
-    expect(exportListings).toHaveBeenNthCalledWith(2, 'platform');
-    expect(vi.mocked(saveFile).mock.calls.map(call => call[1])).toEqual([
+    await waitFor(() => expect(saveFile).toHaveBeenCalledTimes(1));
+    expect(exportListings).toHaveBeenCalledWith('items');
+    expect(vi.mocked(saveFile).mock.calls[0][1]).toBe(
       'toptop-inventory-items-template.xlsx',
-      'toptop-platform-listings-template.xlsx',
-    ]);
+    );
   });
 
   it('should open the dialog only once the preview is ready, so it does not flicker', async () => {

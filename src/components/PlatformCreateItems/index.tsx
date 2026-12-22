@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { Button, Heading, Text } from '@/components/commons';
 import { Dialog, DialogContent } from '@/components/ui';
-import { TEMPLATE_FILE_NAMES, type TemplateKind } from '@/constants';
+import { TEMPLATE_FILE_NAMES } from '@/constants';
 import {
   createItems,
   exportListings,
@@ -16,14 +16,9 @@ import { saveFile, templateTextsOf, templateWorkbook } from '@/utils';
 const XLSX_MIME_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-// The two backup files: the items, and the platform products with their links (Q-TPL-3).
-const BACKUP_FILES: {
-  kind: TemplateKind;
-  source: 'items' | 'platform';
-}[] = [
-  { kind: 'inventory_items', source: 'items' },
-  { kind: 'platform_listings', source: 'platform' },
-];
+// The backup is the items already standardised in the Inventory tab. The platform file can
+// always be exported again from TikTok, so the platform products are not backed up.
+const BACKUP_FILE = { kind: 'inventory_items', source: 'items' } as const;
 
 type PlatformCreateItemsProps = {
   /** Called after the run, so the list can reload from the server. */
@@ -79,15 +74,13 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
     setIsFailed(false);
     try {
       const texts = templateTextsOf(tTemplates);
-      for (const { kind, source } of BACKUP_FILES) {
-        const { rows } = await exportListings(source);
-        saveFile(
-          new Blob([templateWorkbook(kind, texts, rows)], {
-            type: XLSX_MIME_TYPE,
-          }),
-          `${TEMPLATE_FILE_NAMES[kind]}.xlsx`,
-        );
-      }
+      const { rows } = await exportListings(BACKUP_FILE.source);
+      saveFile(
+        new Blob([templateWorkbook(BACKUP_FILE.kind, texts, rows)], {
+          type: XLSX_MIME_TYPE,
+        }),
+        `${TEMPLATE_FILE_NAMES[BACKUP_FILE.kind]}.xlsx`,
+      );
     } catch {
       setIsFailed(true);
     } finally {
@@ -120,19 +113,6 @@ export const PlatformCreateItems = ({ onSaved }: PlatformCreateItemsProps) => {
               </li>
               <li>
                 <Text size="sm">{t('toDraft', { n: preview.toDraft })}</Text>
-              </li>
-              <li>
-                <Text size="sm">{t('toLink', { n: preview.toLink })}</Text>
-              </li>
-              <li>
-                <Text size="sm">
-                  {t('waitForBase', { n: preview.waitForBase })}
-                </Text>
-              </li>
-              <li>
-                <Text size="sm">
-                  {t('comboKept', { n: preview.comboKept })}
-                </Text>
               </li>
             </ul>
           )}

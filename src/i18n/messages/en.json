@@ -1556,14 +1556,11 @@
     "backupNotice": "Before you create items, export a backup first, so the items and platform products can be restored. This action only adds: existing items and linked products are not changed.",
     "waiting": "Products waiting: {n}",
     "toDraft": "New draft items: {n}",
-    "toLink": "Combos linked to an item: {n}",
-    "waitForBase": "Combos waiting for their base item: {n}",
     "confirm": "Create items",
     "cancel": "Cancel",
     "failed": "Could not create items. Try again.",
     "close": "Close",
     "exportBackup": "Export backup",
-    "previewFailed": "Could not load the counts. Try again.",
-    "comboKept": "Combos kept pending, no item: {n}"
+    "previewFailed": "Could not load the counts. Try again."
   }
 }
