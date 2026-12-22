@@ -47,4 +47,15 @@ describe('suggestComboOf', () => {
   it('should suggest nothing when the seller SKU is empty', () => {
     expect(suggestComboOf('Combo 2', null)).toBeNull();
   });
+
+  it('should suggest nothing when N is zero, since a combo needs at least one unit', () => {
+    expect(suggestComboOf('Combo 0', 'ABC_00')).toBeNull();
+  });
+
+  it('should suggest nothing when N is above the combo limit', () => {
+    expect(suggestComboOf('Combo 1000', 'ABC_01000')).toBeNull();
+    expect(
+      suggestComboOf('Combo 99999999999999', 'ABC_099999999999999'),
+    ).toBeNull();
+  });
 });

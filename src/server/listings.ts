@@ -137,6 +137,7 @@ export const recordPlatformListings = async (
   for (const line of fresh) {
     // A combo whose base item exists and is the only active item with its code is linked to it
     // times N, with no new item (Q-MAP-7). Checked before the P-CAT-1 match.
+    // P-CAT-1 still applies: the seller SKU must appear on this one platform product only.
     const combo = suggestComboOf(line.name, line.sellerSku);
     const comboBase =
       combo === null
@@ -144,7 +145,10 @@ export const recordPlatformListings = async (
         : items.filter(
             item => item.status === 'active' && item.code === combo.baseCode,
           );
-    if (combo !== null && comboBase.length === 1) {
+    const sellerCodeCount = listingCodes.filter(
+      code => code === codeOf(line),
+    ).length;
+    if (combo !== null && comboBase.length === 1 && sellerCodeCount === 1) {
       const [linked] = await tx
         .insert(listing)
         .values({

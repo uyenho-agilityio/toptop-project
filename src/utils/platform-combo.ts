@@ -2,6 +2,8 @@
 // The name says "Combo N" and the seller SKU ends with "_0N", with the same N. The base
 // code is the SKU without that suffix. Derived when reading; nothing is stored.
 
+import { COMBO_MAX_QUANTITY } from '@/constants';
+
 const COMBO_IN_NAME = /combo\s+(\d+)/i;
 
 export type ComboSuggestion = { baseCode: string; quantity: number };
@@ -14,6 +16,8 @@ export const suggestComboOf = (
   const match = COMBO_IN_NAME.exec(name);
   if (!match) return null;
   const quantity = Number(match[1]);
+  // A combo needs at least one unit, and a count above the limit is not suggested (Q-MAP-7).
+  if (quantity < 1 || quantity > COMBO_MAX_QUANTITY) return null;
   const suffix = `_0${quantity}`;
   const code = sellerSku.trim();
   if (!code.endsWith(suffix)) return null;

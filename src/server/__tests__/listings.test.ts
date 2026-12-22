@@ -336,4 +336,55 @@ describe('recordPlatformListings', () => {
     );
     expect(lines).toHaveLength(0);
   });
+
+  it('should leave a combo pending when its seller SKU appears on two platform products', async () => {
+    await withBusiness(testDb.db, adminA, async ({ tx, businessId }) => {
+      const [created] = await tx
+        .insert(product)
+        .values({ businessId, name: 'Ao so mi' })
+        .returning({ id: product.id });
+      await tx.insert(sku).values({
+        businessId,
+        productId: created.id,
+        code: 'AO-01',
+        unit: 'cai',
+        status: 'active',
+      });
+    });
+
+    await withBusiness(testDb.db, adminA, context =>
+      recordPlatformListings(context, shopA, [
+        {
+          platformSkuId: 'PLATFORM-12',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: 'Do',
+        },
+        {
+          platformSkuId: 'PLATFORM-13',
+          sellerSku: 'AO-01_02',
+          name: 'Ao so mi Combo 2',
+          variation: 'Xanh',
+        },
+      ]),
+    );
+
+    const statuses = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          platformSkuId: listing.platformSkuId,
+          status: listing.status,
+        })
+        .from(listing),
+    );
+    expect(statuses).toEqual([
+      { platformSkuId: 'PLATFORM-12', status: 'pending' },
+      { platformSkuId: 'PLATFORM-13', status: 'pending' },
+    ]);
+
+    const lines = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.select().from(listingComponent),
+    );
+    expect(lines).toHaveLength(0);
+  });
 });
