@@ -100,23 +100,25 @@ export const PlatformProducts = ({
     <Card className="flex flex-col gap-md">
       <Heading level={2}>{t('title')}</Heading>
       <Text size="sm">{t('description')}</Text>
-      <div className="flex gap-sm">
-        <Button
-          variant={status === 'pending' ? 'primary' : 'secondary'}
-          size="sm"
-          onClick={handleShowPending}
-        >
-          {t('tabPending')}
-        </Button>
-        <Button
-          variant={status === 'linked' ? 'primary' : 'secondary'}
-          size="sm"
-          onClick={handleShowLinked}
-        >
-          {t('tabLinked')}
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <div className="flex gap-sm">
+          <Button
+            variant={status === 'pending' ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={handleShowPending}
+          >
+            {t('tabPending')}
+          </Button>
+          <Button
+            variant={status === 'linked' ? 'primary' : 'secondary'}
+            size="sm"
+            onClick={handleShowLinked}
+          >
+            {t('tabLinked')}
+          </Button>
+        </div>
+        {isPickable && <PlatformCreateItems onSaved={handleSaved} />}
       </div>
-      {isPickable && <PlatformCreateItems onSaved={handleSaved} />}
       {isPickable && bulkRows.length > 0 && (
         <Button size="sm" onClick={handleOpenBulk}>
           {t('confirmSelected', { n: bulkRows.length })}
