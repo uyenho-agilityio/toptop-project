@@ -47,14 +47,29 @@ const nameOf = (line: PlatformLine) =>
 // shop is kept as it is: a second import creates no item and no second listing. A new
 // product is linked to its item when P-CAT-1 allows it, counting the seller codes of the
 // whole batch, so two new products that share a code are both left pending.
-// A new platform product with no item yet: a draft item and a pending listing that holds it
-// as its one line, until the Admin confirms (Q-MAP-4).
+// A new platform product with no item yet: a pending listing (Q-MAP-4). A product with one
+// unit also gets a draft item, which is the listing's one line until the Admin confirms it. A
+// suggested combo (Q-MAP-6) gets no item: its lines come when the Admin confirms it as a combo.
 const addPendingListing = async (
   context: BusinessContext,
   shopId: string,
   line: PlatformLine,
 ) => {
   const { tx, businessId } = context;
+  const [pending] = await tx
+    .insert(listing)
+    .values({
+      businessId,
+      shopId,
+      platformSkuId: line.platformSkuId,
+      sellerSku: line.sellerSku,
+      name: nameOf(line),
+      variation: line.variation,
+      status: LISTING_STATUS_PENDING,
+    })
+    .returning({ id: listing.id });
+  if (suggestComboOf(line.name, line.sellerSku) !== null) return;
+
   const code = await freeGeneratedCode(context);
   const [created] = await tx
     .insert(product)
@@ -70,18 +85,6 @@ const addPendingListing = async (
       status: 'draft',
     })
     .returning({ id: sku.id });
-  const [pending] = await tx
-    .insert(listing)
-    .values({
-      businessId,
-      shopId,
-      platformSkuId: line.platformSkuId,
-      sellerSku: line.sellerSku,
-      name: nameOf(line),
-      variation: line.variation,
-      status: LISTING_STATUS_PENDING,
-    })
-    .returning({ id: listing.id });
   // The draft item is the pending listing's one line, so confirming knows which item to keep or replace.
   await tx.insert(listingComponent).values({
     businessId,
@@ -174,8 +177,9 @@ export class ListingError extends Error {
 }
 
 // Confirms pending platform products (Q-MAP-4, Q6). "Single item" keeps the draft item with
-// the Admin's unit. "Combo" and "Link to an existing item" replace the draft item with the
-// chosen item lines and remove the draft item, which has no history (Q-CAT-6). The new lines
+// the Admin's unit, or creates the item when the product has none (a combo or a backfilled
+// product). "Combo" and "Link to an existing item" replace any draft item with the chosen
+// item lines and remove that draft item, which has no history (Q-CAT-6). The new lines
 // affect new orders only; the stock of waiting orders is deducted by T-73 (Q1).
 export const confirmListings = (
   db: TenantDatabase,
@@ -188,8 +192,22 @@ export const confirmListings = (
     const { tx, businessId } = context;
 
     // Bulk confirmation handles single items only: a combo is confirmed one by one (T-155,
-    // P-CAT-3). Checked before any row changes.
+    // P-CAT-3). A combo may have no lines yet (Q-MAP-4), so the name and SKU suffix count too.
+    // Checked before any row changes.
     if (input.action === 'single' && input.listingIds.length > 1) {
+      const rows = await tx
+        .select({
+          id: listing.id,
+          name: listing.name,
+          sellerSku: listing.sellerSku,
+        })
+        .from(listing)
+        .where(
+          and(
+            eq(listing.businessId, businessId),
+            inArray(listing.id, input.listingIds),
+          ),
+        );
       const lines = await tx
         .select({
           listingId: listingComponent.listingId,
@@ -203,8 +221,13 @@ export const confirmListings = (
           ),
         );
       for (const listingId of input.listingIds) {
+        const row = rows.find(item => item.id === listingId);
         const listingLines = lines.filter(line => line.listingId === listingId);
-        if (isComboLines(listingLines))
+        const isCombo =
+          isComboLines(listingLines) ||
+          (row !== undefined &&
+            suggestComboOf(row.name, row.sellerSku) !== null);
+        if (isCombo)
           throw new ListingError(409, 'A combo is confirmed one by one');
       }
     }
@@ -253,8 +276,8 @@ export const confirmListings = (
           throw new ListingError(400, 'A single item needs a unit of measure');
         const [draftLine] = draftLines;
         if (draftLine === undefined) {
-          // A pending product from the pre-M3 backfill has no draft item yet: its item is
-          // created now, with the Admin's unit (T-65, Q3).
+          // A pending product with no draft item (from the pre-M3 backfill, or a suggested combo
+          // the Admin confirms as a single item) gets its item now, with the Admin's unit (T-65, Q3).
           const code = await freeGeneratedCode(context);
           const [created] = await tx
             .insert(product)
