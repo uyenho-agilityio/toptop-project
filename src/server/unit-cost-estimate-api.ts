@@ -7,6 +7,7 @@ import { getServerEnv } from './env';
 import { InvitationError, invitationScopeFor } from './invitations';
 import { ModuleAccessError } from './module-access';
 import {
+  createEstimate,
   editEstimate,
   getEstimateOf,
   UnitCostEstimateError,
@@ -68,5 +69,28 @@ export const setUnitCostEstimateRoute = (
           getEstimateOf(context, skuId),
         ),
       ),
+    );
+  });
+
+export const createUnitCostEstimateRoute = (
+  userId: string,
+  skuId: string,
+  request: Request,
+) =>
+  answer(async () => {
+    const body = await request.json().catch(() => null);
+    await withDb(async db =>
+      createEstimate(db, await invitationScopeFor(db, userId), {
+        skuId,
+        unitCost: (body as { unitCost?: unknown } | null)?.unitCost,
+      }),
+    );
+    return json(
+      await withDb(async db =>
+        withBusiness(db, await invitationScopeFor(db, userId), context =>
+          getEstimateOf(context, skuId),
+        ),
+      ),
+      201,
     );
   });

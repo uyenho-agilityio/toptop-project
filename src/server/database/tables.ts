@@ -1370,8 +1370,8 @@ export const unitCostEstimate = pgTable(
     source: text().notNull(),
     // N for a combo base item; null for a single listing.
     comboDivisor: integer(),
-    // The listing price the estimate came from, kept as evidence.
-    listingPrice: integer().notNull(),
+    // The listing price the estimate came from, kept as evidence; null for a manual estimate.
+    listingPrice: integer(),
     createdBy: text().notNull(),
     supersededAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
@@ -1383,7 +1383,7 @@ export const unitCostEstimate = pgTable(
     }).onDelete('restrict'),
     check(
       'unit_cost_estimate_source_check',
-      sql`${table.source} in ('listing_price', 'listing_price_divided')`,
+      sql`${table.source} in ('listing_price', 'listing_price_divided', 'manual')`,
     ),
     check('unit_cost_estimate_cost_check', sql`${table.unitCost} >= 0`),
     uniqueIndex('unit_cost_estimate_open_key')

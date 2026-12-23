@@ -153,3 +153,32 @@ describe('receipt into a lot with no cost yet', () => {
     expect(row.unitCost).toBe(500_000);
   });
 });
+
+describe('sale of a quantity-tracked item with no stock on hand', () => {
+  it('should return null (cost unknown) instead of 0 when nothing is priced', async () => {
+    await testDb.client.exec('reset role;');
+    await testDb.db.insert(product).values({
+      id: '00000000-0000-4000-8000-0000000000e5',
+      businessId: 'biz-a',
+      name: 'Sua bot',
+      trackingMode: 'quantity',
+    });
+    await testDb.db.insert(sku).values({
+      id: '00000000-0000-4000-8000-0000000000e6',
+      businessId: 'biz-a',
+      productId: '00000000-0000-4000-8000-0000000000e5',
+      code: 'BOT-01',
+      unit: 'hop',
+    });
+
+    await testDb.actAsApp();
+    const value = await withBusiness(testDb.db, adminA, context =>
+      saleValueOfPiece(context, '00000000-0000-4000-8000-0000000000e6', {
+        lotId: null,
+        quantity: 2,
+      }),
+    );
+
+    expect(value).toBeNull();
+  }, 60_000);
+});

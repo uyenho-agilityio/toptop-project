@@ -55,5 +55,6 @@ export * from './ReorderList';
 export * from './SupplierAnalysis';
 export * from './WaitingSerials';
 export * from './ProvinceSummary';
+export * from './SalesPlatforms';
 export * from './SalesOverview';
 export * from './CostSettings';

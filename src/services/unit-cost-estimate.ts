@@ -9,6 +9,12 @@ export const getUnitCostEstimate = (skuId: string) =>
     `/api/inventory-items/${skuId}/estimate`,
   );
 
+export const createUnitCostEstimate = (skuId: string, unitCost: number) =>
+  httpClient.post<UnitCostEstimateView | null>(
+    `/api/inventory-items/${skuId}/estimate`,
+    { unitCost },
+  );
+
 export const setUnitCostEstimate = (skuId: string, unitCost: number) =>
   httpClient.put<UnitCostEstimateView | null>(
     `/api/inventory-items/${skuId}/estimate`,

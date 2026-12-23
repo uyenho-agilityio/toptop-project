@@ -130,12 +130,18 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
 
   return (
     <Card className="flex flex-col gap-md">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-md">
         <Link
           href="/sales/provinces"
           className="text-sm font-medium text-primary"
         >
           {t('byProvince')}
+        </Link>
+        <Link
+          href="/sales/platforms"
+          className="text-sm font-medium text-primary"
+        >
+          {t('byPlatform')}
         </Link>
       </div>
       <OrderListFilters query={query} />

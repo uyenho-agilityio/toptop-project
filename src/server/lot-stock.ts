@@ -19,6 +19,7 @@ import {
   insertLine,
   isLotTracked,
   postLineValue,
+  stockIn,
   valueOutflow,
 } from './stock-movements';
 
@@ -200,6 +201,8 @@ export const saleValueOfPiece = async (
       await latestLotCostOf(context, skuId),
     );
   }
+  // No stock on hand: nothing is priced, so the cost is unknown, not 0 (never a false 0).
+  if ((await stockIn(context, skuId)) <= 0) return null;
   return valueOutflow(context, skuId, piece.quantity);
 };
 

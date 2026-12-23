@@ -3,7 +3,11 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Heading, Text } from '@/components/commons';
-import { getUnitCostEstimate, setUnitCostEstimate } from '@/services';
+import {
+  createUnitCostEstimate,
+  getUnitCostEstimate,
+  setUnitCostEstimate,
+} from '@/services';
 import type { UnitCostEstimateView } from '@/types';
 import { formatMoney } from '@/utils';
 
@@ -49,13 +53,17 @@ export const UnitCostEstimate = ({
 
   const handleSave = useCallback(async () => {
     try {
-      const saved = await setUnitCostEstimate(skuId, Number(draft));
+      const unitCost = Number(draft);
+      const saved =
+        estimate === null
+          ? await createUnitCostEstimate(skuId, unitCost)
+          : await setUnitCostEstimate(skuId, unitCost);
       setEstimate(saved);
       setIsError(false);
     } catch {
       setIsError(true);
     }
-  }, [skuId, draft]);
+  }, [skuId, draft, estimate]);
 
   if (estimate === undefined) return null;
 
@@ -74,9 +82,10 @@ export const UnitCostEstimate = ({
             {formatMoney(estimate.unitCost, locale as 'en' | 'vi')}
           </Text>
           <Text size="sm" className="text-muted-foreground">
-            {estimate.source === 'listing_price_divided'
-              ? t('dividedByN', { n: estimate.comboDivisor ?? 1 })
-              : t('fromListingPrice')}
+            {estimate.source === 'listing_price_divided' &&
+              t('dividedByN', { n: estimate.comboDivisor ?? 1 })}
+            {estimate.source === 'listing_price' && t('fromListingPrice')}
+            {estimate.source === 'manual' && t('enteredByHand')}
           </Text>
           <Text size="sm" className="text-muted-foreground">
             {t('untilReceipt')}
