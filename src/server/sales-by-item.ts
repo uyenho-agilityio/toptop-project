@@ -98,6 +98,7 @@ export const loadSalesByItem = async (
         id: salesOrder.id,
         shopId: salesOrder.shopId,
         platformOrderId: salesOrder.platformOrderId,
+        status: salesOrder.status,
         outcome: salesOrder.outcome,
         sourceCode: salesOrder.sourceCode,
         platform: shop.platformCode,
@@ -423,7 +424,8 @@ export const loadSalesByItem = async (
           : -settledRows.reduce((acc, row) => acc + (row.netAmount ?? 0), 0)
         : 0;
 
-      const isValid = order.outcome === 'valid';
+      // A valid sale is a completed order (the Sales overview uses the same status, Q-ENG-4).
+      const isValid = order.status === 'completed';
 
       // A cancelled order carries no estimated fee; only a settlement can show a fee on it.
       const isCancelled =
