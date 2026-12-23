@@ -17,7 +17,7 @@ import {
 } from '@/components/commons';
 import { usePathname, useRouter } from '@/i18n';
 import type { Locale, SlowProductsPage } from '@/types';
-import { addDays, formatMoney, formatNumber } from '@/utils';
+import { addDays, FIRST_SLOW_AS_OF, formatMoney, formatNumber } from '@/utils';
 
 type SlowProductsProps = {
   page: SlowProductsPage;
@@ -39,11 +39,14 @@ export const SlowProducts = ({ page, asOf, today }: SlowProductsProps) => {
 
   const handleDayChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
+      const day = event.target.value;
+      // Typing a year passes through partly typed days: only a complete, real day moves the page.
+      if (day < FIRST_SLOW_AS_OF || day > today) return;
       const next = new URLSearchParams(params.toString());
-      next.set('asOf', event.target.value);
+      next.set('asOf', day);
       router.push(`${pathname}?${next.toString()}`);
     },
-    [params, pathname, router],
+    [params, pathname, router, today],
   );
 
   const windows = {

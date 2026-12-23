@@ -1,15 +1,17 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SlowProductRow, SlowProductsPage } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
 import { SlowProducts } from '.';
+
+const pushMock = vi.fn();
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('period=weekly'),
 }));
 
 vi.mock('@/i18n', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: pushMock }),
   usePathname: () => '/sales',
 }));
 
@@ -18,6 +20,7 @@ vi.mock('@/i18n', () => ({
 
 afterEach(() => {
   cleanup();
+  pushMock.mockReset();
 });
 
 const row = (overrides: Partial<SlowProductRow>): SlowProductRow => ({
@@ -100,5 +103,31 @@ describe('SlowProducts', () => {
         'Window: 2026-10-13 to 2026-11-11. Previous: 2026-09-13 to 2026-10-12.',
       ),
     ).toBeTruthy();
+  });
+
+  it('should move the windows to the chosen day', () => {
+    renderWithIntl(
+      <SlowProducts page={{ rows: [] }} asOf="2026-12-23" today="2026-12-23" />,
+    );
+
+    fireEvent.change(screen.getByLabelText('As of'), {
+      target: { value: '2026-11-20' },
+    });
+
+    expect(pushMock).toHaveBeenCalledWith(
+      '/sales?period=weekly&asOf=2026-11-20',
+    );
+  });
+
+  it('should not move the windows while the year is still being typed', () => {
+    renderWithIntl(
+      <SlowProducts page={{ rows: [] }} asOf="2026-12-23" today="2026-12-23" />,
+    );
+
+    fireEvent.change(screen.getByLabelText('As of'), {
+      target: { value: '0006-11-20' },
+    });
+
+    expect(pushMock).not.toHaveBeenCalled();
   });
 });

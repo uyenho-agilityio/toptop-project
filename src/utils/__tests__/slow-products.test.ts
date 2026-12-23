@@ -212,4 +212,8 @@ describe('resolveSlowAsOf', () => {
   it('should return today when the day is in the future', () => {
     expect(resolveSlowAsOf('2026-12-24', TODAY)).toBe(TODAY);
   });
+
+  it('should return today when the year is before 2000 (a partly typed year)', () => {
+    expect(resolveSlowAsOf('0006-11-20', TODAY)).toBe(TODAY);
+  });
 });
