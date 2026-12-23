@@ -5,6 +5,7 @@ import { type MouseEvent, useCallback, useState } from 'react';
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -27,7 +28,7 @@ import type {
   SalesByItemPage,
   SalesByItemRow,
 } from '@/types';
-import { formatMoney, formatNumber } from '@/utils';
+import { formatMoney, formatMoneyCompact, formatNumber } from '@/utils';
 
 type SalesPlatformsProps = {
   page: SalesByItemPage;
@@ -114,10 +115,32 @@ export const SalesPlatforms = ({ page }: SalesPlatformsProps) => {
         <div className="h-64 w-full" aria-label={t('chartTitle')}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData}>
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="revenue" onClick={handleBarClick} />
+              <CartesianGrid vertical={false} stroke="var(--border)" />
+              <XAxis
+                dataKey="name"
+                tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={{ stroke: 'var(--border)' }}
+              />
+              <YAxis
+                width={72}
+                tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={value =>
+                  formatMoneyCompact(Number(value), locale)
+                }
+              />
+              <Tooltip
+                formatter={value => formatMoney(Number(value), locale)}
+              />
+              <Bar
+                dataKey="revenue"
+                name={t('columns.revenue')}
+                fill="var(--chart-1)"
+                radius={[4, 4, 0, 0]}
+                onClick={handleBarClick}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
