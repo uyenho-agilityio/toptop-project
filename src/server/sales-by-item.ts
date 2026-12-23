@@ -550,12 +550,18 @@ export const loadSalesByItem = async (
     // movement leave the cost unknown.
     const lineIdSet = new Set(lineIds);
     const costBySku = new Map<string, number>();
+    // A sale valued at 0 was made before the item had stock, so its cost is not known (T-50).
+    const unknownCostSkus = new Set<string>();
     for (const movement of movements) {
       if (
         movement.orderLineId === null ||
         !lineIdSet.has(movement.orderLineId) ||
         movement.value === null
       ) {
+        continue;
+      }
+      if (movement.value === 0) {
+        unknownCostSkus.add(movement.skuId);
         continue;
       }
       costBySku.set(
@@ -581,7 +587,9 @@ export const loadSalesByItem = async (
       .filter(([, row]) => hasFigures(row))
       .map(([itemId, row]) => {
         const costOfGoods =
-          itemId === null ? null : (costBySku.get(itemId) ?? null);
+          itemId === null || unknownCostSkus.has(itemId)
+            ? null
+            : (costBySku.get(itemId) ?? null);
         const known = sumOrNull([
           row.platformFee,
           row.transactionFee,
