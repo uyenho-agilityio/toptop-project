@@ -2,6 +2,7 @@ import 'server-only';
 
 import { eq } from 'drizzle-orm';
 import {
+  MATRIX_MARGIN_TARGET_DEFAULT,
   ABC_A_SHARE_DEFAULT,
   ABC_B_SHARE_DEFAULT,
   PROBLEM_COVER_DAYS_DEFAULT,
@@ -15,6 +16,7 @@ import {
 import type {
   AbcThresholds,
   BusinessScope,
+  MatrixThresholds,
   ProblemThresholds,
   SlowThresholds,
 } from '@/types';
@@ -71,5 +73,20 @@ export const loadProblemThresholds = (
       dropRate: row?.problemDropRate ?? PROBLEM_DROP_RATE_DEFAULT,
       returnRate: row?.problemReturnRate ?? PROBLEM_RETURN_RATE_DEFAULT,
       coverDays: row?.problemCoverDays ?? PROBLEM_COVER_DAYS_DEFAULT,
+    };
+  });
+
+// The growth and margin matrix target (T-142, spec Q-SAL-8). A Business with no row gets 10%.
+export const loadMatrixThresholds = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+): Promise<MatrixThresholds> =>
+  withBusiness(db, scope, async context => {
+    const [row] = await context.tx
+      .select()
+      .from(threshold)
+      .where(eq(threshold.businessId, context.businessId));
+    return {
+      marginTarget: row?.marginTarget ?? MATRIX_MARGIN_TARGET_DEFAULT,
     };
   });

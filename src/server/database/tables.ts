@@ -1227,6 +1227,7 @@ export const threshold = pgTable(
     problemCoverDays: integer().notNull().default(7),
     abcAShare: doublePrecision().notNull().default(0.8),
     abcBShare: doublePrecision().notNull().default(0.15),
+    marginTarget: doublePrecision().notNull().default(0.1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -1243,6 +1244,7 @@ export const threshold = pgTable(
       'threshold_abc_check',
       sql`(${table.abcAShare} between 0 and 1) and (${table.abcBShare} between 0 and 1) and ${table.abcAShare} + ${table.abcBShare} <= 1`,
     ),
+    check('threshold_margin_check', sql`${table.marginTarget} between 0 and 1`),
     businessIsolation('threshold_business_isolation'),
   ],
 );

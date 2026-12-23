@@ -1,0 +1,2 @@
+ALTER TABLE "threshold" ADD COLUMN "margin_target" double precision DEFAULT 0.1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "threshold" ADD CONSTRAINT "threshold_margin_check" CHECK ("threshold"."margin_target" between 0 and 1);
