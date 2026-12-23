@@ -106,12 +106,13 @@ describe('top products row-level security', () => {
   it('should count only the own Business in both rankings', async () => {
     const page = await loadTopProducts(testDb.db, scopeA, range, {}, 10);
 
-    // Business B's SKU (9 units, 900,000) stays hidden from Business A.
-    expect(page.byRevenue.map(row => [row.sku, row.revenue])).toEqual([
-      ['A-SKU', 100_000],
+    // Business B's SKU (9 units, 900,000) stays hidden from Business A. A-SKU has no listing,
+    // so it is the unlinked row (design-t51.md round 7).
+    expect(page.byRevenue.map(row => [row.itemName, row.revenue])).toEqual([
+      ['Chưa liên kết', 100_000],
     ]);
-    expect(page.byQuantity.map(row => [row.sku, row.quantity])).toEqual([
-      ['A-SKU', 1],
+    expect(page.byQuantity.map(row => [row.itemName, row.quantity])).toEqual([
+      ['Chưa liên kết', 1],
     ]);
   });
 });

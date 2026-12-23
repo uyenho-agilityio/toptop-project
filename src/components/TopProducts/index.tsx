@@ -30,16 +30,12 @@ const SIZE_OPTIONS = [
   { value: '20', label: '20' },
 ];
 
-// The product cell: the product name, then its platform SKU and shop in a smaller line.
-const ProductCell = ({ row }: { row: TopProductRow }) => (
-  <div className="flex flex-col">
-    <span>{row.productName}</span>
-    <span className="text-xs text-muted-foreground">{row.sku}</span>
-    <span className="text-xs text-muted-foreground">{row.shopName}</span>
-  </div>
+// The item cell: the base item's name (the combo's base items are counted in their own rows).
+const ItemCell = ({ row }: { row: TopProductRow }) => (
+  <span>{row.itemName}</span>
 );
 
-// The top-selling products (T-51): the top N by net revenue and by quantity, side by side.
+// The top-selling base items (T-51): the top N by net revenue and by quantity, side by side.
 // N is in the URL (`top`, 5, 10 or 20) and the page loads the lists for it from the server.
 export const TopProducts = ({ page }: TopProductsProps) => {
   const t = useTranslations('TopProducts');
@@ -102,7 +98,7 @@ export const TopProducts = ({ page }: TopProductsProps) => {
                 {page.byRevenue.map(row => (
                   <TableRow key={row.key}>
                     <TableCell>
-                      <ProductCell row={row} />
+                      <ItemCell row={row} />
                     </TableCell>
                     <TableCell>{formatMoney(row.revenue, locale)}</TableCell>
                   </TableRow>
@@ -127,7 +123,7 @@ export const TopProducts = ({ page }: TopProductsProps) => {
                 {page.byQuantity.map(row => (
                   <TableRow key={row.key}>
                     <TableCell>
-                      <ProductCell row={row} />
+                      <ItemCell row={row} />
                     </TableCell>
                     <TableCell>{formatNumber(row.quantity, locale)}</TableCell>
                   </TableRow>

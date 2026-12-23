@@ -2,20 +2,17 @@ import { describe, expect, it } from 'vitest';
 import type { TopProductRow } from '@/types';
 import { rankTopProducts } from '../top-products';
 
-// Hand-worked examples (design-t51.md round 5, Gate 1): rank by net revenue or by quantity,
-// cut to N, ties by SKU A to Z, a SKU with no valid sale is left out.
+// Hand-worked examples (design-t51.md round 7, Gate 1 revision 2): rank base items by revenue
+// or by quantity, cut to N, ties by item name A to Z, an item with no quantity is left out.
 
 const row = (
-  sku: string,
+  itemName: string,
   revenue: number,
   quantity: number,
-  shopId = 'shop-1',
 ): TopProductRow => ({
-  key: `${shopId}:${sku}`,
-  shopId,
-  shopName: 'Shop 1',
-  sku,
-  productName: `Product ${sku}`,
+  key: itemName,
+  itemId: itemName,
+  itemName,
   revenue,
   quantity,
 });
@@ -26,7 +23,7 @@ describe('rankTopProducts', () => {
 
     const ranked = rankTopProducts(rows, 'revenue', 10);
 
-    expect(ranked.map(item => item.sku)).toEqual(['A', 'C', 'B']);
+    expect(ranked.map(item => item.itemName)).toEqual(['A', 'C', 'B']);
   });
 
   it('should sort by quantity descending when the metric is quantity', () => {
@@ -34,7 +31,7 @@ describe('rankTopProducts', () => {
 
     const ranked = rankTopProducts(rows, 'quantity', 10);
 
-    expect(ranked.map(item => item.sku)).toEqual(['A', 'C', 'B']);
+    expect(ranked.map(item => item.itemName)).toEqual(['A', 'C', 'B']);
   });
 
   it('should keep only the first N rows', () => {
@@ -45,32 +42,17 @@ describe('rankTopProducts', () => {
       row('D', 1, 1),
     ];
 
-    expect(rankTopProducts(rows, 'revenue', 2).map(item => item.sku)).toEqual([
-      'A',
-      'B',
-    ]);
+    expect(
+      rankTopProducts(rows, 'revenue', 2).map(item => item.itemName),
+    ).toEqual(['A', 'B']);
   });
 
-  it('should order equal values by SKU A to Z', () => {
+  it('should order equal values by item name A to Z', () => {
     const rows = [row('Z', 100, 3), row('M', 100, 3), row('A', 100, 3)];
 
     const ranked = rankTopProducts(rows, 'revenue', 10);
 
-    expect(ranked.map(item => item.sku)).toEqual(['A', 'M', 'Z']);
-  });
-
-  it('should order the same SKU on two shops by shop name when values are equal', () => {
-    const rows = [
-      { ...row('A', 100, 3, 'shop-2'), shopName: 'Shop Shopee' },
-      { ...row('A', 100, 3, 'shop-1'), shopName: 'Shop TikTok' },
-    ];
-
-    const ranked = rankTopProducts(rows, 'revenue', 10);
-
-    expect(ranked.map(item => item.shopName)).toEqual([
-      'Shop Shopee',
-      'Shop TikTok',
-    ]);
+    expect(ranked.map(item => item.itemName)).toEqual(['A', 'M', 'Z']);
   });
 
   it('should leave out a row with no quantity sold', () => {
@@ -78,7 +60,7 @@ describe('rankTopProducts', () => {
 
     const ranked = rankTopProducts(rows, 'revenue', 10);
 
-    expect(ranked.map(item => item.sku)).toEqual(['B']);
+    expect(ranked.map(item => item.itemName)).toEqual(['B']);
   });
 
   it('should keep a row with a sale of value 0 but a quantity', () => {
@@ -86,7 +68,7 @@ describe('rankTopProducts', () => {
 
     const ranked = rankTopProducts(rows, 'revenue', 10);
 
-    expect(ranked.map(item => item.sku)).toEqual(['B', 'A']);
+    expect(ranked.map(item => item.itemName)).toEqual(['B', 'A']);
   });
 
   it('should not change the rows it is given', () => {
@@ -94,6 +76,6 @@ describe('rankTopProducts', () => {
 
     rankTopProducts(rows, 'revenue', 10);
 
-    expect(rows.map(item => item.sku)).toEqual(['B', 'A']);
+    expect(rows.map(item => item.itemName)).toEqual(['B', 'A']);
   });
 });

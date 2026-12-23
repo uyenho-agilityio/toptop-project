@@ -32,13 +32,11 @@ afterEach(() => {
 });
 
 const row = (overrides: Partial<TopProductRow>): TopProductRow => ({
-  key: 'shop-1:P-1',
-  shopId: 'shop-1',
-  shopName: 'Shop TikTok',
-  sku: 'P-1',
-  productName: 'Ao trang',
-  revenue: 1_000_000,
-  quantity: 2,
+  key: 'item:ao',
+  itemId: 'ao',
+  itemName: 'Ao AO-1',
+  quantity: 5,
+  revenue: 1_950_000,
   ...overrides,
 });
 
@@ -46,41 +44,69 @@ const page: TopProductsPage = {
   byRevenue: [
     row({}),
     row({
-      key: 'shop-1:P-2',
-      sku: 'P-2',
-      productName: 'Quan den',
-      revenue: 600_000,
-      quantity: 2,
+      key: 'item:quan',
+      itemId: 'quan',
+      itemName: 'Quan QUAN-1',
+      revenue: 900_000,
+      quantity: 3,
     }),
   ],
   byQuantity: [
-    row({
-      key: 'shop-1:P-2',
-      sku: 'P-2',
-      productName: 'Quan den',
-      revenue: 600_000,
-      quantity: 2,
-    }),
     row({}),
+    row({
+      key: 'item:quan',
+      itemId: 'quan',
+      itemName: 'Quan QUAN-1',
+      revenue: 900_000,
+      quantity: 3,
+    }),
   ],
 };
 
 describe('TopProducts', () => {
-  it('should show both rankings with the product name, SKU and shop of each row', () => {
+  it('should show both rankings with the item name of each row', () => {
     renderWithIntl(<TopProducts page={page} />);
 
     expect(screen.getByText('Top products by revenue')).toBeTruthy();
     expect(screen.getByText('Top products by quantity')).toBeTruthy();
-    expect(screen.getAllByText('Ao trang')).toHaveLength(2);
-    expect(screen.getAllByText('P-2')).toHaveLength(2);
-    expect(screen.getAllByText('Shop TikTok')).toHaveLength(4);
+    expect(screen.getAllByText('Ao AO-1')).toHaveLength(2);
+    expect(screen.getAllByText('Quan QUAN-1')).toHaveLength(2);
   });
 
-  it('should show the revenue of the revenue list and the quantity of the quantity list', () => {
+  it('should show the revenue in the revenue list and the quantity in the quantity list', () => {
     renderWithIntl(<TopProducts page={page} />);
 
-    expect(screen.getByText(/1,000,000/)).toBeTruthy();
-    expect(screen.getByText(/600,000/)).toBeTruthy();
+    expect(screen.getByText(/1,950,000/)).toBeTruthy();
+    expect(screen.getByText(/900,000/)).toBeTruthy();
+    expect(screen.getAllByText('5')).toHaveLength(1);
+    expect(screen.getAllByText('3')).toHaveLength(1);
+  });
+
+  it('should show the unlinked row with its own name', () => {
+    renderWithIntl(
+      <TopProducts
+        page={{
+          byRevenue: [
+            row({
+              itemId: null,
+              itemName: 'Chưa liên kết',
+              revenue: 100_000,
+              quantity: 1,
+            }),
+          ],
+          byQuantity: [
+            row({
+              itemId: null,
+              itemName: 'Chưa liên kết',
+              revenue: 100_000,
+              quantity: 1,
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getAllByText('Chưa liên kết')).toHaveLength(2);
   });
 
   it('should show the chosen list size in the size select', () => {

@@ -1,19 +1,33 @@
 import 'server-only';
 
 import { and, eq, gte, inArray, lt } from 'drizzle-orm';
-import { APP_UTC_OFFSET } from '@/constants';
+import { APP_UTC_OFFSET, LISTING_STATUS_LINKED } from '@/constants';
 import type { BusinessScope, TopProductRow, TopProductsPage } from '@/types';
-import { addDays, isEndedOrder, rankTopProducts } from '@/utils';
+import {
+  addDays,
+  isEndedOrder,
+  rankTopProducts,
+  UNLINKED_ITEM_NAME,
+} from '@/utils';
 import { createDb, withBusiness, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
-import { orderLine, salesOrder, shop } from './database/tables';
+import {
+  listing,
+  listingComponent,
+  orderLine,
+  product,
+  salesOrder,
+  shop,
+  sku,
+} from './database/tables';
 import { isBusinessPermitted } from './permissions';
 
-// The top-selling products lists (T-51). Rows are grouped by shop and platform SKU (Gate 1).
-// Only valid orders count (Q-ENG-4): cancelled and returned orders are left out, and
-// in-progress orders count, as in the Sales overview net revenue. Each row takes the product
-// name of its lowest-numbered line that has one (ties by name, A to Z).
+// The top-selling base items (T-51, design-t51.md round 7). A platform SKU is linked to inventory
+// items through its listing, as in T-50: a combo line counts its base items (line quantity ×
+// component quantity). A combo with more than one base item splits its line value by the units of
+// each component. A platform SKU with no linked listing goes to one row, "Chưa liên kết".
+// Only valid orders count (Q-ENG-4): cancelled and returned orders are left out.
 
 export type TopProductsRange = { from: string; to: string };
 
@@ -30,8 +44,30 @@ export class TopProductsForbiddenError extends Error {
 const dayStart = (day: string) => new Date(`${day}T00:00:00${APP_UTC_OFFSET}`);
 
 const EMPTY_PAGE: TopProductsPage = { byRevenue: [], byQuantity: [] };
+const UNLINKED_KEY = 'unlinked';
 
-/** Top products by net revenue and by quantity, for a scope. Refuses a scope without the Sales grant. */
+type Accumulator = {
+  itemId: string | null;
+  itemName: string;
+  quantity: number;
+  revenue: number;
+};
+
+const addTo = (
+  rows: Map<string, Accumulator>,
+  key: string,
+  itemId: string | null,
+  itemName: string,
+  quantity: number,
+  revenue: number,
+) => {
+  const row = rows.get(key) ?? { itemId, itemName, quantity: 0, revenue: 0 };
+  row.quantity += quantity;
+  row.revenue += revenue;
+  rows.set(key, row);
+};
+
+/** Top base items by net revenue and by quantity, for a scope. Refuses a scope without the Sales grant. */
 export const loadTopProducts = async (
   db: TenantDatabase,
   scope: BusinessScope,
@@ -49,7 +85,6 @@ export const loadTopProducts = async (
       .select({
         id: salesOrder.id,
         shopId: salesOrder.shopId,
-        shopName: shop.name,
         status: salesOrder.status,
       })
       .from(salesOrder)
@@ -77,9 +112,7 @@ export const loadTopProducts = async (
     const lines = await tx
       .select({
         salesOrderId: orderLine.salesOrderId,
-        lineNo: orderLine.lineNo,
         sku: orderLine.sku,
-        productName: orderLine.productName,
         quantity: orderLine.quantity,
         unitPrice: orderLine.unitPrice,
         discount: orderLine.discount,
@@ -95,41 +128,126 @@ export const loadTopProducts = async (
         ),
       );
 
+    const shopIds = [...new Set(validOrders.map(order => order.shopId))];
+    const listings = await tx
+      .select({
+        id: listing.id,
+        shopId: listing.shopId,
+        platformSkuId: listing.platformSkuId,
+        status: listing.status,
+      })
+      .from(listing)
+      .where(
+        and(
+          eq(listing.businessId, businessId),
+          inArray(listing.shopId, shopIds),
+        ),
+      );
+    const components = listings.length
+      ? await tx
+          .select({
+            listingId: listingComponent.listingId,
+            skuId: listingComponent.skuId,
+            quantity: listingComponent.quantity,
+            code: sku.code,
+            productName: product.name,
+          })
+          .from(listingComponent)
+          .innerJoin(
+            sku,
+            and(
+              eq(sku.businessId, listingComponent.businessId),
+              eq(sku.id, listingComponent.skuId),
+            ),
+          )
+          .innerJoin(
+            product,
+            and(
+              eq(product.businessId, sku.businessId),
+              eq(product.id, sku.productId),
+            ),
+          )
+          .where(
+            and(
+              eq(listingComponent.businessId, businessId),
+              inArray(
+                listingComponent.listingId,
+                listings.map(row => row.id),
+              ),
+            ),
+          )
+      : [];
+
     const orderById = new Map(validOrders.map(order => [order.id, order]));
-    const rowByKey = new Map<string, TopProductRow>();
-    const nameLineNoByKey = new Map<string, number>();
+    const componentsByListing = new Map<string, typeof components>();
+    for (const component of components) {
+      componentsByListing.set(component.listingId, [
+        ...(componentsByListing.get(component.listingId) ?? []),
+        component,
+      ]);
+    }
+    const linkByShopSku = new Map<string, string>();
+    for (const row of listings) {
+      if (row.status === LISTING_STATUS_LINKED) {
+        linkByShopSku.set(`${row.shopId}:${row.platformSkuId}`, row.id);
+      }
+    }
+
+    const rows = new Map<string, Accumulator>();
     for (const line of lines) {
       const order = orderById.get(line.salesOrderId);
       if (!order) continue;
-      const key = `${order.shopId}:${line.sku}`;
-      const row = rowByKey.get(key) ?? {
-        key,
-        shopId: order.shopId,
-        shopName: order.shopName,
-        sku: line.sku,
-        productName: line.sku,
-        revenue: 0,
-        quantity: 0,
-      };
-      row.revenue += line.unitPrice * line.quantity - line.discount;
-      row.quantity += line.quantity;
-      const nameLineNo = nameLineNoByKey.get(key) ?? Number.POSITIVE_INFINITY;
-      // Lowest line number wins; on a tie the name that sorts first, so the read is stable.
-      const isNewName =
-        line.productName !== null &&
-        (line.lineNo < nameLineNo ||
-          (line.lineNo === nameLineNo && line.productName < row.productName));
-      if (line.productName && isNewName) {
-        row.productName = line.productName;
-        nameLineNoByKey.set(key, line.lineNo);
+      const value = line.unitPrice * line.quantity - line.discount;
+      const listingId = linkByShopSku.get(`${order.shopId}:${line.sku}`);
+      const linked = listingId
+        ? (componentsByListing.get(listingId) ?? [])
+        : [];
+
+      if (linked.length === 0) {
+        addTo(
+          rows,
+          UNLINKED_KEY,
+          null,
+          UNLINKED_ITEM_NAME,
+          line.quantity,
+          value,
+        );
+        continue;
       }
-      rowByKey.set(key, row);
+
+      // Units per component; the line value follows the units, the last component takes the rest.
+      const unitsOf = linked.map(
+        component => line.quantity * component.quantity,
+      );
+      const totalUnits = unitsOf.reduce((total, units) => total + units, 0);
+      let remaining = value;
+      linked.forEach((component, index) => {
+        const isLast = index === linked.length - 1;
+        const share = isLast
+          ? remaining
+          : Math.floor((value * unitsOf[index]) / totalUnits);
+        remaining -= share;
+        addTo(
+          rows,
+          `item:${component.skuId}`,
+          component.skuId,
+          `${component.productName} ${component.code}`,
+          unitsOf[index],
+          share,
+        );
+      });
     }
 
-    const rows = [...rowByKey.values()];
+    const list: TopProductRow[] = [...rows.entries()].map(([key, row]) => ({
+      key,
+      itemId: row.itemId,
+      itemName: row.itemName,
+      quantity: row.quantity,
+      revenue: row.revenue,
+    }));
     return {
-      byRevenue: rankTopProducts(rows, 'revenue', limit),
-      byQuantity: rankTopProducts(rows, 'quantity', limit),
+      byRevenue: rankTopProducts(list, 'revenue', limit),
+      byQuantity: rankTopProducts(list, 'quantity', limit),
     };
   });
 };
@@ -139,7 +257,7 @@ const withDb = <T>(run: (db: ReturnType<typeof createDb>) => Promise<T>) => {
   return run(createDb(env.DATABASE_URL));
 };
 
-/** The top-products lists for the signed-in person's Business. */
+/** The top base items for the signed-in person's Business. */
 export const loadTopProductsForUser = (
   userId: string,
   range: TopProductsRange,
