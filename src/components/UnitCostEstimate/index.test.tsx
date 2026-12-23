@@ -74,4 +74,31 @@ describe('UnitCostEstimate', () => {
     expect(init.method).toBe('PUT');
     expect(JSON.parse(String(init.body))).toEqual({ unitCost: 240000 });
   });
+
+  it('should create the first estimate by hand when the item has none', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        return Response.json({
+          unitCost: JSON.parse(String(init.body)).unitCost,
+          source: 'manual',
+          comboDivisor: null,
+          listingPrice: null,
+        });
+      }
+      return Response.json(null);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderWithIntl(<UnitCostEstimate skuId="item-1" canChange />);
+    const field = await screen.findByLabelText('Estimated unit cost (VND)');
+    await user.type(field, '200000');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const init = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(String(init.body))).toEqual({ unitCost: 200000 });
+    expect(await screen.findByText('entered by hand')).toBeInTheDocument();
+  });
 });

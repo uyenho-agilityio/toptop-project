@@ -1581,6 +1581,7 @@
   "UnitCostEstimate": {
     "title": "Estimated unit cost",
     "fromListingPrice": "from listing price",
+    "enteredByHand": "entered by hand",
     "dividedByN": "listing price divided by {n}",
     "none": "Not available yet",
     "untilReceipt": "Estimate until the first receipt",

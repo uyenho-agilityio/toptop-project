@@ -1,4 +1,5 @@
 import {
+  createUnitCostEstimateRoute,
   getUnitCostEstimateRoute,
   setUnitCostEstimateRoute,
   withAccess,
@@ -21,5 +22,13 @@ export const PUT = withAccess<ItemContext>(
   async (request, context, access) => {
     const { id } = await context.params;
     return setUnitCostEstimateRoute(access.session.user.id, id, request);
+  },
+);
+
+export const POST = withAccess<ItemContext>(
+  'admin',
+  async (request, context, access) => {
+    const { id } = await context.params;
+    return createUnitCostEstimateRoute(access.session.user.id, id, request);
   },
 );

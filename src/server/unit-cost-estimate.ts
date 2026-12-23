@@ -278,6 +278,81 @@ export const editEstimate = (
     });
   });
 
+const createInputSchema = z.object({
+  skuId: z.uuid(),
+  unitCost: z.number().int().min(0),
+});
+
+// The Admin enters the first estimate of an item tracked by quantity that has no receipt yet, by
+// hand (P-VAL-5). The units on hand with no cost are valued at it, in the same transaction.
+export const createEstimate = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+  input: EditEstimateInput,
+): Promise<void> =>
+  withBusiness(db, scope, async context => {
+    await assertAdmin(context);
+    const parsed = createInputSchema.parse(input);
+    if (await openEstimateOf(context, parsed.skuId))
+      throw new UnitCostEstimateError(409, 'This item already has an estimate');
+    if (await hasReceipt(context, parsed.skuId))
+      throw new UnitCostEstimateError(409, 'This item already has a receipt');
+
+    const [row] = await context.tx
+      .select({ trackingMode: product.trackingMode })
+      .from(sku)
+      .innerJoin(
+        product,
+        and(
+          eq(product.businessId, sku.businessId),
+          eq(product.id, sku.productId),
+        ),
+      )
+      .where(
+        and(eq(sku.businessId, context.businessId), eq(sku.id, parsed.skuId)),
+      );
+    if (!row) throw new UnitCostEstimateError(404, 'Item not found');
+    if (row.trackingMode !== 'quantity')
+      throw new UnitCostEstimateError(
+        400,
+        'Only an item tracked by quantity can carry an estimate',
+      );
+
+    const units = await unpricedOf(context, parsed.skuId);
+    const [created] = await context.tx
+      .insert(unitCostEstimate)
+      .values({
+        businessId: context.businessId,
+        skuId: parsed.skuId,
+        unitCost: parsed.unitCost,
+        source: 'manual',
+        comboDivisor: null,
+        listingPrice: null,
+        createdBy: context.userId,
+      })
+      .returning({ id: unitCostEstimate.id });
+    await postRevaluation(
+      context,
+      parsed.skuId,
+      units * parsed.unitCost,
+      today(),
+    );
+    if (units > 0)
+      await context.tx
+        .update(sku)
+        .set({ unpricedQuantity: 0 })
+        .where(
+          and(eq(sku.businessId, context.businessId), eq(sku.id, parsed.skuId)),
+        );
+    await recordChange(context, {
+      action: 'unit_cost_estimate.create',
+      recordType: 'unit_cost_estimate',
+      recordId: created.id,
+      before: null,
+      after: { unitCost: parsed.unitCost, source: 'manual' },
+    });
+  });
+
 // The open estimate of an item, for the Admin to see on the item (P-VAL-5), or null. The cost
 // is money data, so a User is refused here as well as at the route.
 export const getEstimateOf = async (

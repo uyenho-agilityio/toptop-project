@@ -22,6 +22,7 @@ import {
 import { ModuleAccessError } from '../module-access';
 import { postManualMovement } from '../stock-movements';
 import {
+  createEstimate,
   createEstimatesOnImport,
   editEstimate,
   getEstimateOf,
@@ -410,5 +411,58 @@ describe('the Admin only rule', () => {
     await expect(
       editEstimate(testDb.db, userU, { skuId, unitCost: 1 }),
     ).rejects.toBeInstanceOf(ModuleAccessError);
+  });
+
+  it('should refuse a User the creation of an estimate', async () => {
+    const skuId = await seedItem('AO-14', 'quantity');
+
+    await expect(
+      createEstimate(testDb.db, userU, { skuId, unitCost: 100 }),
+    ).rejects.toBeInstanceOf(ModuleAccessError);
+  });
+});
+
+describe('createEstimate', () => {
+  it('should create the first estimate by hand, value the units with no cost, and write one change-log entry', async () => {
+    const skuId = await seedItem('AO-11', 'quantity');
+    await openingStock(skuId, 4);
+
+    await createEstimate(testDb.db, adminA, { skuId, unitCost: 200_000 });
+
+    expect(await estimates()).toEqual([
+      expect.objectContaining({
+        skuId,
+        unitCost: 200_000,
+        source: 'manual',
+      }),
+    ]);
+    expect(await itemValue(skuId)).toEqual({
+      stockValue: 800_000,
+      unpricedQuantity: 0,
+    });
+    const entries = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({ action: dataChangeLog.action })
+        .from(dataChangeLog)
+        .where(eq(dataChangeLog.recordType, 'unit_cost_estimate')),
+    );
+    expect(entries).toEqual([{ action: 'unit_cost_estimate.create' }]);
+  });
+
+  it('should refuse a second estimate for an item that already has one', async () => {
+    const skuId = await seedItem('AO-12', 'quantity');
+    await createEstimate(testDb.db, adminA, { skuId, unitCost: 100 });
+
+    await expect(
+      createEstimate(testDb.db, adminA, { skuId, unitCost: 200 }),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('should refuse an estimate for a lot-tracked item', async () => {
+    const skuId = await seedItem('AO-13', 'lot');
+
+    await expect(
+      createEstimate(testDb.db, adminA, { skuId, unitCost: 100 }),
+    ).rejects.toMatchObject({ status: 400 });
   });
 });

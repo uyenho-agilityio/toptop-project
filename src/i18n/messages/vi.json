@@ -1581,6 +1581,7 @@
   "UnitCostEstimate": {
     "title": "Giá vốn ước tính",
     "fromListingPrice": "theo giá niêm yết",
+    "enteredByHand": "nhập tay",
     "dividedByN": "giá niêm yết chia {n}",
     "none": "Chưa có giá vốn",
     "untilReceipt": "Ước tính cho đến phiếu nhập đầu tiên",
