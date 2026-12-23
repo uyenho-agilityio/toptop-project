@@ -1,6 +1,11 @@
 import 'server-only';
 
-import type { BusinessScope, MatrixClassification } from '@/types';
+import type {
+  BusinessScope,
+  GrowthMatrixPage,
+  InventoryPaging,
+  PageRequest,
+} from '@/types';
 import { classifyMatrix } from '@/utils';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
@@ -29,13 +34,37 @@ export type GrowthMatrixRanges = {
   previous: SalesByItemRange;
 };
 
+// The page of the list of items not plotted (list-pagination rule), sliced on the server.
+const pagingOf = (
+  total: number,
+  request: PageRequest,
+): { paging: InventoryPaging; offset: number } => {
+  const pageSize = request.pageSize;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, request.page), pageCount);
+  const offset = (page - 1) * pageSize;
+  const shown = Math.max(0, Math.min(pageSize, total - offset));
+  return {
+    offset,
+    paging: {
+      page,
+      pageSize,
+      pageCount,
+      total,
+      from: total === 0 ? 0 : offset + 1,
+      to: total === 0 ? 0 : offset + shown,
+    },
+  };
+};
+
 /** The growth and margin matrix for a scope, over the chosen period and the previous one. */
 export const loadGrowthMatrix = async (
   db: TenantDatabase,
   scope: BusinessScope,
   ranges: GrowthMatrixRanges,
   filters: SalesByItemFilters,
-): Promise<MatrixClassification> => {
+  request: PageRequest,
+): Promise<GrowthMatrixPage> => {
   const canReadSales = await isBusinessPermitted(db, scope, {
     module: 'sales',
   });
@@ -45,7 +74,7 @@ export const loadGrowthMatrix = async (
   const current = await loadSalesByItem(db, scope, ranges.current, filters);
   const previous = await loadSalesByItem(db, scope, ranges.previous, filters);
 
-  return classifyMatrix(
+  const { dots, excluded } = classifyMatrix(
     current.items.map(row => ({
       itemId: row.itemId,
       itemName: row.itemName,
@@ -56,6 +85,17 @@ export const loadGrowthMatrix = async (
     previous.items.map(row => ({ itemId: row.itemId, revenue: row.revenue })),
     thresholds,
   );
+  const { paging, offset } = pagingOf(excluded.length, request);
+  return {
+    from: ranges.current.from,
+    to: ranges.current.to,
+    previousFrom: ranges.previous.from,
+    previousTo: ranges.previous.to,
+    marginTarget: thresholds.marginTarget,
+    dots,
+    excluded: excluded.slice(offset, offset + paging.pageSize),
+    excludedPaging: paging,
+  };
 };
 
 const withDb = <T>(run: (db: ReturnType<typeof createDb>) => Promise<T>) => {
@@ -68,7 +108,14 @@ export const loadGrowthMatrixForUser = (
   userId: string,
   ranges: GrowthMatrixRanges,
   filters: SalesByItemFilters,
-): Promise<MatrixClassification> =>
+  request: PageRequest,
+): Promise<GrowthMatrixPage> =>
   withDb(async db =>
-    loadGrowthMatrix(db, await invitationScopeFor(db, userId), ranges, filters),
+    loadGrowthMatrix(
+      db,
+      await invitationScopeFor(db, userId),
+      ranges,
+      filters,
+      request,
+    ),
   );

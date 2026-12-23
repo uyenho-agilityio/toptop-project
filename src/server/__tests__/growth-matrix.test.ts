@@ -246,12 +246,14 @@ beforeEach(async () => {
   });
 }, 60_000);
 
-const loadFor = (scope = scopeSales) =>
+const FIRST_PAGE = { page: 1, pageSize: 15 };
+const loadFor = (scope = scopeSales, request = FIRST_PAGE) =>
   loadGrowthMatrix(
     testDb.db,
     scope,
     { current: CURRENT, previous: PREVIOUS },
     {},
+    request,
   );
 
 describe('loadGrowthMatrix', () => {
@@ -287,6 +289,20 @@ describe('loadGrowthMatrix', () => {
         { itemId: null, itemName: 'Chưa liên kết', reason: 'unlinked' },
       ]),
     );
+  }, 60_000);
+
+  it('should page the list of items not plotted on the server, two in all with one per page', async () => {
+    await testDb.actAsApp();
+    const page = await loadFor(scopeSales, { page: 2, pageSize: 1 });
+
+    expect(page.excluded).toHaveLength(1);
+    expect(page.excludedPaging).toMatchObject({
+      page: 2,
+      pageCount: 2,
+      total: 2,
+      from: 2,
+      to: 2,
+    });
   }, 60_000);
 
   it('should not count the orders of another Business', async () => {

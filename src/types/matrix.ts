@@ -1,3 +1,5 @@
+import type { InventoryPaging } from './inventory';
+
 // The growth and margin matrix (T-142, spec m4-sales Q-SAL-8). A null figure means not known yet.
 
 export type MatrixThresholds = { marginTarget: number };
@@ -36,4 +38,16 @@ export type MatrixExcluded = {
 export type MatrixClassification = {
   dots: MatrixDot[];
   excluded: MatrixExcluded[];
+};
+
+// The page the matrix shows: the dots, and the items not plotted for the current page of the list.
+export type GrowthMatrixPage = {
+  from: string;
+  to: string;
+  previousFrom: string;
+  previousTo: string;
+  marginTarget: number;
+  dots: MatrixDot[];
+  excluded: MatrixExcluded[];
+  excludedPaging: InventoryPaging;
 };

@@ -1576,7 +1576,8 @@
       "valid": "Valid order"
     },
     "saveFailed": "The order could not be saved",
-    "close": "Close"
+    "close": "Close",
+    "byMatrix": "By growth and margin"
   },
   "UnitCostEstimate": {
     "title": "Estimated unit cost",
@@ -1686,5 +1687,33 @@
     },
     "empty": "No stock items with sales in this period.",
     "excludedTitle": "Zero or negative revenue ({count})"
+  },
+  "GrowthMatrix": {
+    "title": "Growth and margin matrix",
+    "window": "{from} to {to} vs {previousFrom} to {previousTo}",
+    "beforeAds": "Net margin is before ads: the ads file does not name the product yet.",
+    "empty": "No items can be plotted in this period.",
+    "quadrantsLabel": "Quadrants",
+    "quadrantCount": "{name}: {count}",
+    "quadrants": {
+      "star": "Star",
+      "cash_cow": "Cash cow",
+      "question_mark": "Question mark",
+      "review": "Review"
+    },
+    "reasons": {
+      "no_sales": "No sales in this period",
+      "unlinked": "Not linked to an item",
+      "no_cost": "No cost of goods",
+      "cost_incomplete": "Cost not complete yet",
+      "no_previous_sales": "No sales in the previous period"
+    },
+    "excludedTitle": "Not plotted ({count})",
+    "columns": {
+      "product": "Product",
+      "reason": "Reason"
+    },
+    "axisGrowth": "Revenue growth",
+    "axisMargin": "Net margin"
   }
 }
