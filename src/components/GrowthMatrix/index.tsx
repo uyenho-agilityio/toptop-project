@@ -24,6 +24,7 @@ import {
   Text,
 } from '@/components/commons';
 import { InventoryPagination } from '@/components/InventoryPagination';
+import { GrowthMatrixTooltip } from './GrowthMatrixTooltip';
 import type { GrowthMatrixPage, MatrixQuadrant } from '@/types';
 
 type GrowthMatrixProps = {
@@ -98,7 +99,7 @@ export const GrowthMatrix = ({ page }: GrowthMatrixProps) => {
                 <ZAxis type="number" dataKey="revenue" range={[60, 600]} />
                 <ReferenceLine x={0} stroke="currentColor" />
                 <ReferenceLine y={page.marginTarget} stroke="currentColor" />
-                <Tooltip />
+                <Tooltip content={<GrowthMatrixTooltip />} />
                 <Scatter data={page.dots} fill="currentColor" name="SKU" />
               </ScatterChart>
             </ResponsiveContainer>

@@ -1714,6 +1714,11 @@
       "reason": "Reason"
     },
     "axisGrowth": "Revenue growth",
-    "axisMargin": "Net margin"
+    "axisMargin": "Net margin",
+    "tooltip": {
+      "growth": "Growth: {value}",
+      "margin": "Net margin: {value}",
+      "revenue": "Revenue: {value}"
+    }
   }
 }

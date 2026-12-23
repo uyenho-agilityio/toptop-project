@@ -141,7 +141,7 @@ describe('classifyMatrix', () => {
     ]);
   });
 
-  it('should sort dots and excluded items by revenue, then name', () => {
+  it('should sort dots by revenue, then name', () => {
     const { dots } = classifyMatrix(
       [
         figures({ itemId: 'p', itemName: 'P', revenue: 100, margin: 0.2 }),

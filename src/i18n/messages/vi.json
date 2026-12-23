@@ -1714,6 +1714,11 @@
       "reason": "Lý do"
     },
     "axisGrowth": "Tăng trưởng doanh thu",
-    "axisMargin": "Biên lợi nhuận"
+    "axisMargin": "Biên lợi nhuận",
+    "tooltip": {
+      "growth": "Tăng trưởng: {value}",
+      "margin": "Biên lợi nhuận: {value}",
+      "revenue": "Doanh thu: {value}"
+    }
   }
 }
