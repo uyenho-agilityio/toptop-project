@@ -1225,6 +1225,8 @@ export const threshold = pgTable(
     problemDropRate: doublePrecision().notNull().default(0.3),
     problemReturnRate: doublePrecision().notNull().default(0.1),
     problemCoverDays: integer().notNull().default(7),
+    abcAShare: doublePrecision().notNull().default(0.8),
+    abcBShare: doublePrecision().notNull().default(0.15),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -1236,6 +1238,10 @@ export const threshold = pgTable(
     check(
       'threshold_problem_check',
       sql`${table.problemMinOrders} >= 0 and (${table.problemDropRate} between 0 and 1) and (${table.problemReturnRate} between 0 and 1) and ${table.problemCoverDays} >= 0`,
+    ),
+    check(
+      'threshold_abc_check',
+      sql`(${table.abcAShare} between 0 and 1) and (${table.abcBShare} between 0 and 1) and ${table.abcAShare} + ${table.abcBShare} <= 1`,
     ),
     businessIsolation('threshold_business_isolation'),
   ],

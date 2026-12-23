@@ -1665,5 +1665,26 @@
     "empty": "No products with problems right now.",
     "asOf": "As of",
     "window": "Window: {from} to {to}. Previous: {priorFrom} to {priorTo}."
+  },
+  "AbcProducts": {
+    "title": "ABC classification",
+    "window": "Period: {from} to {to}. Items are grouped by share of net revenue: A first, then B, then C.",
+    "extended": "The period is shorter than 30 days, so the last 30 days are used (from {from}).",
+    "actions": {
+      "push": "Push",
+      "discount_or_promote": "Discount or promote",
+      "stop": "Stop",
+      "clear_out": "Clear out"
+    },
+    "columns": {
+      "product": "Product",
+      "group": "Group",
+      "revenue": "Net revenue",
+      "cumulative": "Cumulative share",
+      "stock": "Stock",
+      "action": "Suggested action"
+    },
+    "empty": "No stock items with sales in this period.",
+    "excludedTitle": "Zero or negative revenue ({count})"
   }
 }
