@@ -1,12 +1,8 @@
 import { setRequestLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { GrowthMatrix } from '@/components';
-import {
-  CUSTOM_PERIOD,
-  INVENTORY_PAGE_SIZE_DEFAULT,
-  INVENTORY_PAGE_SIZES,
-} from '@/constants';
-import { salesByItemSearchSchema } from '@/schemas';
+import { CUSTOM_PERIOD } from '@/constants';
+import { growthMatrixSearchSchema } from '@/schemas';
 import {
   loadGrowthMatrixForUser,
   permittedModulesFor,
@@ -51,24 +47,17 @@ const MatrixPage = async ({ params, searchParams }: MatrixPageProps) => {
     mode === CUSTOM_PERIOD
       ? getCustomPeriodRange(query.from, query.to, today)
       : getPeriodRange(mode, today);
-  const { platform } = salesByItemSearchSchema.parse({
-    platform: query.platform,
-  });
-  const size = Number(query.matrixPageSize);
-  const request = {
-    page:
-      Number.isInteger(Number(query.matrixPage)) && Number(query.matrixPage) > 0
-        ? Number(query.matrixPage)
-        : 1,
-    pageSize: (INVENTORY_PAGE_SIZES as readonly number[]).includes(size)
-      ? size
-      : INVENTORY_PAGE_SIZE_DEFAULT,
-  };
+  const { platform, matrixPage, matrixPageSize } =
+    growthMatrixSearchSchema.parse({
+      platform: query.platform,
+      matrixPage: query.matrixPage,
+      matrixPageSize: query.matrixPageSize,
+    });
   const page = await loadGrowthMatrixForUser(
     access.session.user.id,
     { current: range.current, previous: range.previous },
     { platform: platform || undefined },
-    request,
+    { page: matrixPage, pageSize: matrixPageSize },
   );
 
   return <GrowthMatrix page={page} />;
