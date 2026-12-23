@@ -1635,5 +1635,35 @@
     "empty": "No slow-selling products right now.",
     "asOf": "As of",
     "window": "Window: {from} to {to}. Previous: {priorFrom} to {priorTo}."
+  },
+  "ProblemProducts": {
+    "title": "Products with problems",
+    "reasons": {
+      "high_cancel_return": "{rate}% cancelled or returned, mostly {outcome}",
+      "sharp_drop": "Revenue down {percent}% vs previous period",
+      "out_of_stock": "Out of stock, sold {units} in 30 days",
+      "nearly_out": "{days} days of stock left"
+    },
+    "outcomes": {
+      "buyer_cancel": "buyer cancel",
+      "seller_cancel": "seller cancel",
+      "failed_delivery": "failed delivery",
+      "return_refund": "return/refund",
+      "unclassified": "unclassified"
+    },
+    "columns": {
+      "product": "Product",
+      "reasons": "Reason",
+      "placed": "Orders (30 days)",
+      "ended": "Cancelled or returned (30 days)",
+      "revenueNow": "Net revenue (30 days)",
+      "revenuePrior": "Net revenue (previous 30 days)",
+      "stock": "Stock",
+      "cover": "Days of cover"
+    },
+    "noSales": "No sales in 30 days",
+    "empty": "No products with problems right now.",
+    "asOf": "As of",
+    "window": "Window: {from} to {to}. Previous: {priorFrom} to {priorTo}."
   }
 }

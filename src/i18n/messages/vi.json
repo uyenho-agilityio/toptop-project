@@ -1635,5 +1635,35 @@
     "empty": "Hiện không có sản phẩm bán chậm.",
     "asOf": "Tính đến ngày",
     "window": "Kỳ này: {from} đến {to}. Kỳ trước: {priorFrom} đến {priorTo}."
+  },
+  "ProblemProducts": {
+    "title": "Sản phẩm có vấn đề",
+    "reasons": {
+      "high_cancel_return": "{rate}% bị huỷ hoặc hoàn, chủ yếu do {outcome}",
+      "sharp_drop": "Doanh thu giảm {percent}% so với kỳ trước",
+      "out_of_stock": "Hết hàng, đã bán {units} trong 30 ngày",
+      "nearly_out": "Còn {days} ngày hàng"
+    },
+    "outcomes": {
+      "buyer_cancel": "người mua huỷ",
+      "seller_cancel": "người bán huỷ",
+      "failed_delivery": "giao hàng thất bại",
+      "return_refund": "trả hàng/hoàn tiền",
+      "unclassified": "chưa phân loại"
+    },
+    "columns": {
+      "product": "Sản phẩm",
+      "reasons": "Lý do",
+      "placed": "Đơn (30 ngày)",
+      "ended": "Huỷ hoặc hoàn (30 ngày)",
+      "revenueNow": "Doanh thu thuần (30 ngày)",
+      "revenuePrior": "Doanh thu thuần (30 ngày trước)",
+      "stock": "Tồn kho",
+      "cover": "Số ngày tồn"
+    },
+    "noSales": "Không bán trong 30 ngày",
+    "empty": "Hiện không có sản phẩm nào có vấn đề.",
+    "asOf": "Tính đến",
+    "window": "Khoảng: {from} đến {to}. Kỳ trước: {priorFrom} đến {priorTo}."
   }
 }
