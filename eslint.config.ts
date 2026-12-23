@@ -35,6 +35,8 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     '.open-next/**',
     '.wrangler/**',
+    // Other sessions' git worktrees, not part of this repo's source.
+    '.claude/worktrees/**',
   ]),
 ]);
 

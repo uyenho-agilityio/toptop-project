@@ -1602,5 +1602,17 @@
     "exportBackup": "Export backup",
     "previewFailed": "Could not load the counts. Try again.",
     "creating": "Creating items..."
+  },
+  "TopProducts": {
+    "title": "Top products",
+    "byRevenue": "Top products by revenue",
+    "byQuantity": "Top products by quantity",
+    "rowsToShow": "Rows to show",
+    "columns": {
+      "product": "Product",
+      "revenue": "Revenue",
+      "quantity": "Quantity"
+    },
+    "empty": "No sales in this period yet."
   }
 }
