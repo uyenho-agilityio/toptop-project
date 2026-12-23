@@ -1665,5 +1665,26 @@
     "empty": "Hiện không có sản phẩm nào có vấn đề.",
     "asOf": "Tính đến",
     "window": "Khoảng: {from} đến {to}. Kỳ trước: {priorFrom} đến {priorTo}."
+  },
+  "AbcProducts": {
+    "title": "Phân loại ABC",
+    "window": "Kỳ: {from} đến {to}. Mặt hàng được nhóm theo tỷ trọng doanh thu thuần: A trước, rồi B, rồi C.",
+    "extended": "Kỳ ngắn hơn 30 ngày nên dùng 30 ngày gần nhất (từ {from}).",
+    "actions": {
+      "push": "Đẩy bán",
+      "discount_or_promote": "Giảm giá hoặc khuyến mãi",
+      "stop": "Dừng bán",
+      "clear_out": "Xả hàng"
+    },
+    "columns": {
+      "product": "Sản phẩm",
+      "group": "Nhóm",
+      "revenue": "Doanh thu thuần",
+      "cumulative": "Tỷ trọng lũy kế",
+      "stock": "Tồn kho",
+      "action": "Hành động gợi ý"
+    },
+    "empty": "Chưa có mặt hàng nào có doanh thu trong kỳ này.",
+    "excludedTitle": "Doanh thu bằng 0 hoặc âm ({count})"
   }
 }

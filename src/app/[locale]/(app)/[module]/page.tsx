@@ -28,6 +28,7 @@ import {
   SupplierAnalysis,
   SupplierList,
   SupplierTabs,
+  AbcProducts,
   SalesOverview,
   ProblemProducts,
   SlowProducts,
@@ -38,6 +39,7 @@ import {
   CUSTOM_PERIOD,
   DEFAULT_LOCALE,
   INVENTORY_PAGE_SIZE_DEFAULT,
+  INVENTORY_PAGE_SIZES,
   LOCALES,
   SLOW_MOVING_WINDOW_DEFAULT,
 } from '@/constants';
@@ -53,6 +55,7 @@ import {
 } from '@/schemas';
 import {
   hasPermission,
+  loadAbcProductsForUser,
   loadFilterShopsForUser,
   loadInventoryOverview,
   loadOrderListPageForUser,
@@ -104,6 +107,8 @@ type OverviewQuery = {
   section?: string;
   top?: string;
   asOf?: string;
+  abcPage?: string;
+  abcPageSize?: string;
 };
 
 type ModulePageProps = {
@@ -337,11 +342,23 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const { top } = topProductsSearchSchema.parse({ top: query.top });
     // The day the slow-selling windows end on: from the URL, today by default (T-52).
     const slowAsOf = resolveSlowAsOf(query.asOf, today);
+    // The ABC list (T-141): its page and rows per page come from the URL (list-pagination rule).
+    const abcSize = Number(query.abcPageSize);
+    const abcRequest = {
+      page:
+        Number.isInteger(Number(query.abcPage)) && Number(query.abcPage) > 0
+          ? Number(query.abcPage)
+          : 1,
+      pageSize: (INVENTORY_PAGE_SIZES as readonly number[]).includes(abcSize)
+        ? abcSize
+        : INVENTORY_PAGE_SIZE_DEFAULT,
+    };
     const [
       overview,
       topProducts,
       slowProducts,
       problemProducts,
+      abcProducts,
       page,
       canEdit,
     ] = await Promise.all([
@@ -354,6 +371,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
       loadTopProductsForUser(userId, range.current, salesFilters, top),
       loadSlowProductsForUser(userId, slowAsOf),
       loadProblemProductsForUser(userId, slowAsOf),
+      loadAbcProductsForUser(userId, range.current, salesFilters, abcRequest),
       loadOrderListPageForUser(userId, orderQuery),
       hasPermission(access, 'admin'),
     ]);
@@ -381,6 +399,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         <TopProducts page={topProducts} />
         <SlowProducts page={slowProducts} asOf={slowAsOf} today={today} />
         <ProblemProducts page={problemProducts} asOf={slowAsOf} today={today} />
+        <AbcProducts page={abcProducts} />
         <OrderList
           key={JSON.stringify(orderQuery)}
           page={page}

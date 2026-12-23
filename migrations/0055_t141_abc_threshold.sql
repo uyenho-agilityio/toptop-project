@@ -1,0 +1,3 @@
+ALTER TABLE "threshold" ADD COLUMN "abc_a_share" double precision DEFAULT 0.8 NOT NULL;--> statement-breakpoint
+ALTER TABLE "threshold" ADD COLUMN "abc_b_share" double precision DEFAULT 0.15 NOT NULL;--> statement-breakpoint
+ALTER TABLE "threshold" ADD CONSTRAINT "threshold_abc_check" CHECK (("threshold"."abc_a_share" between 0 and 1) and ("threshold"."abc_b_share" between 0 and 1) and "threshold"."abc_a_share" + "threshold"."abc_b_share" <= 1);

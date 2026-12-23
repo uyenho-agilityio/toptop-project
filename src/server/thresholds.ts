@@ -2,6 +2,8 @@ import 'server-only';
 
 import { eq } from 'drizzle-orm';
 import {
+  ABC_A_SHARE_DEFAULT,
+  ABC_B_SHARE_DEFAULT,
   PROBLEM_COVER_DAYS_DEFAULT,
   PROBLEM_DROP_RATE_DEFAULT,
   PROBLEM_MIN_ORDERS_DEFAULT,
@@ -10,7 +12,12 @@ import {
   SLOW_DROP_RATE_DEFAULT,
   SLOW_MIN_ORDERS_DEFAULT,
 } from '@/constants';
-import type { BusinessScope, ProblemThresholds, SlowThresholds } from '@/types';
+import type {
+  AbcThresholds,
+  BusinessScope,
+  ProblemThresholds,
+  SlowThresholds,
+} from '@/types';
 import { withBusiness, type TenantDatabase } from './database';
 import { threshold } from './database/tables';
 
@@ -29,6 +36,22 @@ export const loadSlowThresholds = (
       minOrders: row?.slowMinOrders ?? SLOW_MIN_ORDERS_DEFAULT,
       dropRate: row?.slowDropRate ?? SLOW_DROP_RATE_DEFAULT,
       coverDays: row?.slowCoverDays ?? SLOW_COVER_DAYS_DEFAULT,
+    };
+  });
+
+// The ABC thresholds (T-141, spec Q-SAL-7): the shares of A and B; C is the rest.
+export const loadAbcThresholds = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+): Promise<AbcThresholds> =>
+  withBusiness(db, scope, async context => {
+    const [row] = await context.tx
+      .select()
+      .from(threshold)
+      .where(eq(threshold.businessId, context.businessId));
+    return {
+      aShare: row?.abcAShare ?? ABC_A_SHARE_DEFAULT,
+      bShare: row?.abcBShare ?? ABC_B_SHARE_DEFAULT,
     };
   });
 
