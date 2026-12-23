@@ -60,3 +60,4 @@ export * from './SalesOverview';
 export * from './CostSettings';
 export * from './TopProducts';
 export * from './SlowProducts';
+export * from './ProblemProducts';

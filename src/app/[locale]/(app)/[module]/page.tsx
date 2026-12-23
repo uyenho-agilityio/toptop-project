@@ -29,6 +29,7 @@ import {
   SupplierList,
   SupplierTabs,
   SalesOverview,
+  ProblemProducts,
   SlowProducts,
   TopProducts,
 } from '@/components';
@@ -56,6 +57,7 @@ import {
   loadInventoryOverview,
   loadOrderListPageForUser,
   loadSalesOverviewForUser,
+  loadProblemProductsForUser,
   loadSlowProductsForUser,
   loadTopProductsForUser,
   loadInventoryPage,
@@ -335,19 +337,26 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     const { top } = topProductsSearchSchema.parse({ top: query.top });
     // The day the slow-selling windows end on: from the URL, today by default (T-52).
     const slowAsOf = resolveSlowAsOf(query.asOf, today);
-    const [overview, topProducts, slowProducts, page, canEdit] =
-      await Promise.all([
-        loadSalesOverviewForUser(
-          userId,
-          range.current,
-          salesFilters,
-          range.previous,
-        ),
-        loadTopProductsForUser(userId, range.current, salesFilters, top),
-        loadSlowProductsForUser(userId, slowAsOf),
-        loadOrderListPageForUser(userId, orderQuery),
-        hasPermission(access, 'admin'),
-      ]);
+    const [
+      overview,
+      topProducts,
+      slowProducts,
+      problemProducts,
+      page,
+      canEdit,
+    ] = await Promise.all([
+      loadSalesOverviewForUser(
+        userId,
+        range.current,
+        salesFilters,
+        range.previous,
+      ),
+      loadTopProductsForUser(userId, range.current, salesFilters, top),
+      loadSlowProductsForUser(userId, slowAsOf),
+      loadProblemProductsForUser(userId, slowAsOf),
+      loadOrderListPageForUser(userId, orderQuery),
+      hasPermission(access, 'admin'),
+    ]);
     const { attention, changes, ...summary } = overview;
     // The period and filters of this page, so the attention card keeps them when it opens a list.
     const periodParams = new URLSearchParams();
@@ -371,6 +380,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         />
         <TopProducts page={topProducts} />
         <SlowProducts page={slowProducts} asOf={slowAsOf} today={today} />
+        <ProblemProducts page={problemProducts} asOf={slowAsOf} today={today} />
         <OrderList
           key={JSON.stringify(orderQuery)}
           page={page}

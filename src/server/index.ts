@@ -49,3 +49,4 @@ export * from './sales-by-item';
 export * from './top-products';
 export * from './thresholds';
 export * from './slow-products';
+export * from './problem-products';

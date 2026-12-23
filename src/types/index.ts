@@ -96,3 +96,4 @@ export type {
   SlowReason,
   SlowThresholds,
 } from './slow-products';
+export * from './problem-products';
