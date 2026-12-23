@@ -29,6 +29,7 @@ import {
   SupplierList,
   SupplierTabs,
   SalesOverview,
+  TopProducts,
 } from '@/components';
 import {
   APP_MODULES,
@@ -41,6 +42,7 @@ import {
 import {
   filterParamsSchema,
   orderListSearchSchema,
+  topProductsSearchSchema,
   inventoryListSearchSchema,
   movementFilterSchema,
   reportPagingSchema,
@@ -53,6 +55,7 @@ import {
   loadInventoryOverview,
   loadOrderListPageForUser,
   loadSalesOverviewForUser,
+  loadTopProductsForUser,
   loadInventoryPage,
   loadMovementHistory,
   loadActiveItemOptions,
@@ -94,6 +97,7 @@ type OverviewQuery = {
   status?: string;
   slow?: string;
   section?: string;
+  top?: string;
 };
 
 type ModulePageProps = {
@@ -319,16 +323,20 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
       parsedQuery.from || parsedQuery.to
         ? parsedQuery
         : { ...parsedQuery, from: range.current.from, to: range.current.to };
-    const [overview, page, canEdit] = await Promise.all([
+    const salesFilters = filterParamsSchema.parse({
+      platform: query.platform,
+      shop: query.shop,
+    });
+    // The top-products lists (T-51): N from the URL, the same period and filters as the overview.
+    const { top } = topProductsSearchSchema.parse({ top: query.top });
+    const [overview, topProducts, page, canEdit] = await Promise.all([
       loadSalesOverviewForUser(
         userId,
         range.current,
-        filterParamsSchema.parse({
-          platform: query.platform,
-          shop: query.shop,
-        }),
+        salesFilters,
         range.previous,
       ),
+      loadTopProductsForUser(userId, range.current, salesFilters, top),
       loadOrderListPageForUser(userId, orderQuery),
       hasPermission(access, 'admin'),
     ]);
@@ -353,6 +361,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           changes={changes}
           periodQuery={periodParams.toString()}
         />
+        <TopProducts page={topProducts} />
         <OrderList
           key={JSON.stringify(orderQuery)}
           page={page}

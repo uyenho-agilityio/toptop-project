@@ -1602,5 +1602,17 @@
     "exportBackup": "Xuất sao lưu",
     "previewFailed": "Không tải được số liệu. Thử lại.",
     "creating": "Đang tạo hàng hoá..."
+  },
+  "TopProducts": {
+    "title": "Sản phẩm bán chạy",
+    "byRevenue": "Sản phẩm bán chạy theo doanh thu",
+    "byQuantity": "Sản phẩm bán chạy theo số lượng",
+    "rowsToShow": "Số dòng hiển thị",
+    "columns": {
+      "product": "Sản phẩm",
+      "revenue": "Doanh thu",
+      "quantity": "Số lượng"
+    },
+    "empty": "Chưa có đơn bán trong kỳ này."
   }
 }
