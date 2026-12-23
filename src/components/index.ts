@@ -59,3 +59,4 @@ export * from './SalesPlatforms';
 export * from './SalesOverview';
 export * from './CostSettings';
 export * from './TopProducts';
+export * from './SlowProducts';

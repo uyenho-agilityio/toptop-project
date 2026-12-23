@@ -89,3 +89,10 @@ export type {
   TopProductsMetric,
   TopProductsPage,
 } from './top-products';
+export type {
+  SlowProductRow,
+  SlowProductStats,
+  SlowProductsPage,
+  SlowReason,
+  SlowThresholds,
+} from './slow-products';

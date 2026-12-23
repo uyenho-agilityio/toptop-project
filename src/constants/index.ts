@@ -46,3 +46,4 @@ export * from './order-list';
 export * from './order-channel';
 export * from './province';
 export * from './cost-method';
+export * from './thresholds';

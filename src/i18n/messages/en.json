@@ -1614,5 +1614,24 @@
       "quantity": "Quantity"
     },
     "empty": "No sales in this period yet."
+  },
+  "SlowProducts": {
+    "title": "Slow-selling products",
+    "reasons": {
+      "few_orders": "Few orders",
+      "down": "Down vs previous period",
+      "long_stock": "Long-held stock"
+    },
+    "columns": {
+      "product": "Product",
+      "reasons": "Reason",
+      "orders": "Orders (30 days)",
+      "revenueNow": "Net revenue (30 days)",
+      "revenuePrior": "Net revenue (previous 30 days)",
+      "stock": "Stock",
+      "cover": "Days of cover"
+    },
+    "noSales": "No sales in 30 days",
+    "empty": "No slow-selling products right now."
   }
 }
