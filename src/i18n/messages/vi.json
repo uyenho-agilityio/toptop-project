@@ -1632,6 +1632,8 @@
       "cover": "Số ngày đủ bán"
     },
     "noSales": "Không bán được trong 30 ngày",
-    "empty": "Hiện không có sản phẩm bán chậm."
+    "empty": "Hiện không có sản phẩm bán chậm.",
+    "asOf": "Tính đến ngày",
+    "window": "Kỳ này: {from} đến {to}. Kỳ trước: {priorFrom} đến {priorTo}."
   }
 }

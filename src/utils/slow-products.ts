@@ -52,3 +52,18 @@ export const rankSlowProducts = (
       if (a.revenueNow !== b.revenueNow) return a.revenueNow - b.revenueNow;
       return a.itemName.localeCompare(b.itemName);
     });
+
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// The day the slow-selling windows end on (T-52, plan change of 2026-12-23). A missing value, a
+// value that is not a real yyyy-mm-dd day, or a day after today falls back to today.
+export const resolveSlowAsOf = (
+  value: string | null | undefined,
+  today: string,
+): string => {
+  if (!value || !DAY_PATTERN.test(value)) return today;
+  const isRealDay =
+    new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+  if (!isRealDay || value > today) return today;
+  return value;
+};

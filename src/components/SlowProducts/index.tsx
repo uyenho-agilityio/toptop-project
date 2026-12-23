@@ -1,7 +1,12 @@
+'use client';
+
 import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useId, type ChangeEvent } from 'react';
 import {
   Card,
   Heading,
+  Input,
   Table,
   TableBody,
   TableCell,
@@ -10,22 +15,67 @@ import {
   TableRow,
   Text,
 } from '@/components/commons';
+import { usePathname, useRouter } from '@/i18n';
 import type { Locale, SlowProductsPage } from '@/types';
-import { formatMoney, formatNumber } from '@/utils';
+import { addDays, formatMoney, formatNumber } from '@/utils';
 
 type SlowProductsProps = {
   page: SlowProductsPage;
+  // The day the windows end on (yyyy-mm-dd), from the URL or today.
+  asOf: string;
+  // Today (yyyy-mm-dd): the latest day that can be chosen.
+  today: string;
 };
 
-// The slow-selling base items (T-52, plan R2): each item with the reasons it is slow, its
-// figures for the 30-day window and the prior 30 days, and its stock cover.
-export const SlowProducts = ({ page }: SlowProductsProps) => {
+// The slow-selling base items (T-52): each item with its reasons, its figures for the 30 days up to
+// the chosen day and the 30 days before, and its stock cover. The day is in the URL (`asOf`).
+export const SlowProducts = ({ page, asOf, today }: SlowProductsProps) => {
   const t = useTranslations('SlowProducts');
   const locale = useLocale() as Locale;
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const dayId = useId();
+
+  const handleDayChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const next = new URLSearchParams(params.toString());
+      next.set('asOf', event.target.value);
+      router.push(`${pathname}?${next.toString()}`);
+    },
+    [params, pathname, router],
+  );
+
+  const windows = {
+    from: addDays(asOf, -29),
+    to: asOf,
+    priorFrom: addDays(asOf, -59),
+    priorTo: addDays(asOf, -30),
+  };
 
   return (
     <Card className="flex flex-col gap-md p-lg">
-      <Heading level={2}>{t('title')}</Heading>
+      <div className="flex flex-wrap items-end justify-between gap-md">
+        <div className="flex flex-col gap-xs">
+          <Heading level={2}>{t('title')}</Heading>
+          <Text className="text-sm text-muted-foreground">
+            {t('window', windows)}
+          </Text>
+        </div>
+        <div className="flex flex-col gap-xs text-sm">
+          <label htmlFor={dayId} className="text-muted-foreground">
+            {t('asOf')}
+          </label>
+          <Input
+            id={dayId}
+            type="date"
+            value={asOf}
+            max={today}
+            onChange={handleDayChange}
+            className="w-44"
+          />
+        </div>
+      </div>
       {page.rows.length === 0 ? (
         <Text>{t('empty')}</Text>
       ) : (

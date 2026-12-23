@@ -1,8 +1,17 @@
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SlowProductRow, SlowProductsPage } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
 import { SlowProducts } from '.';
+
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams('period=weekly'),
+}));
+
+vi.mock('@/i18n', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => '/sales',
+}));
 
 // The slow-selling list (T-52, plan R2): each item with the reasons it is slow, its figures and
 // its stock cover. No rows gives the empty message.
@@ -28,7 +37,9 @@ describe('SlowProducts', () => {
   it('should show the reason for each slow-selling item', () => {
     const page: SlowProductsPage = { rows: [row({})] };
 
-    renderWithIntl(<SlowProducts page={page} />);
+    renderWithIntl(
+      <SlowProducts page={page} asOf="2026-12-23" today="2026-12-23" />,
+    );
 
     expect(screen.getByText('Ao AO-1')).toBeTruthy();
     expect(screen.getByText('Few orders')).toBeTruthy();
@@ -52,16 +63,42 @@ describe('SlowProducts', () => {
       ],
     };
 
-    renderWithIntl(<SlowProducts page={page} />);
+    renderWithIntl(
+      <SlowProducts page={page} asOf="2026-12-23" today="2026-12-23" />,
+    );
 
     expect(screen.getByText('No sales in 30 days')).toBeTruthy();
   });
 
   it('should show the empty message when no item is slow-selling', () => {
-    renderWithIntl(<SlowProducts page={{ rows: [] }} />);
+    renderWithIntl(
+      <SlowProducts page={{ rows: [] }} asOf="2026-12-23" today="2026-12-23" />,
+    );
 
     expect(
       screen.getByText('No slow-selling products right now.'),
+    ).toBeTruthy();
+  });
+
+  it('should show the day field with today as the latest day', () => {
+    renderWithIntl(
+      <SlowProducts page={{ rows: [] }} asOf="2026-11-11" today="2026-12-23" />,
+    );
+
+    const field = screen.getByLabelText('As of');
+    expect((field as HTMLInputElement).value).toBe('2026-11-11');
+    expect((field as HTMLInputElement).max).toBe('2026-12-23');
+  });
+
+  it('should show the current and previous windows for the chosen day', () => {
+    renderWithIntl(
+      <SlowProducts page={{ rows: [] }} asOf="2026-11-11" today="2026-12-23" />,
+    );
+
+    expect(
+      screen.getByText(
+        'Window: 2026-10-13 to 2026-11-11. Previous: 2026-09-13 to 2026-10-12.',
+      ),
     ).toBeTruthy();
   });
 });

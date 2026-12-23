@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, gte, inArray, lt, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm';
 import { APP_UTC_OFFSET, LISTING_STATUS_LINKED } from '@/constants';
 import type {
   BusinessScope,
@@ -77,7 +77,12 @@ export const loadSlowProducts = async (
         stock: sql<number>`coalesce(sum(${stockMovement.quantity}), 0)::int`,
       })
       .from(stockMovement)
-      .where(eq(stockMovement.businessId, businessId))
+      .where(
+        and(
+          eq(stockMovement.businessId, businessId),
+          lte(stockMovement.effectiveDate, today),
+        ),
+      )
       .groupBy(stockMovement.skuId);
     const stockBySku = new Map(stockRows.map(row => [row.skuId, row.stock]));
     const candidateIds = [...stockBySku.entries()]

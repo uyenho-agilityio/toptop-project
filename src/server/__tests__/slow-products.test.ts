@@ -165,6 +165,15 @@ beforeEach(async () => {
       effectiveDate: '2026-10-01',
       createdBy: 'user-sales',
     },
+    {
+      businessId: 'biz-a',
+      skuId: SKU_NON,
+      locationId: location.id,
+      movementType: 'receipt',
+      quantity: 30,
+      effectiveDate: '2026-11-20',
+      createdBy: 'user-sales',
+    },
   ]);
 
   const [listingAo, listingQuan, listingCombo] = await testDb.db
@@ -375,10 +384,32 @@ describe('loadSlowProducts', () => {
       itemName: 'Non NON-1',
       ordersNow: 0,
       unitsNow: 0,
-      stock: 50,
+      stock: 80,
       reasons: ['few_orders', 'long_stock'],
       daysOfCover: null,
     });
+  });
+
+  it('should end the windows and count the stock on the chosen day', async () => {
+    // As of 2026-11-11: the current window is 2026-10-13 to 2026-11-11, the prior one
+    // 2026-09-13 to 2026-10-12. CUR-3 to CUR-6 (November 12 to 15) and the 30 units received on
+    // November 20 are after that day, so they are left out.
+    const page = await loadSlowProducts(testDb.db, scopeSales, '2026-11-11');
+
+    expect(page.rows.map(row => row.itemName)).toEqual([
+      'Quan QUAN-1',
+      'Ao AO-1',
+      'Non NON-1',
+    ]);
+    expect(page.rows[0]).toMatchObject({
+      ordersNow: 0,
+      revenueNow: 0,
+      revenuePrior: 300_000,
+      unitsNow: 0,
+      stock: 500,
+      reasons: ['few_orders', 'down', 'long_stock'],
+    });
+    expect(page.rows[2]).toMatchObject({ stock: 50 });
   });
 
   it('should refuse a scope without the Sales grant', async () => {

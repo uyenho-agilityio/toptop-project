@@ -1632,6 +1632,8 @@
       "cover": "Days of cover"
     },
     "noSales": "No sales in 30 days",
-    "empty": "No slow-selling products right now."
+    "empty": "No slow-selling products right now.",
+    "asOf": "As of",
+    "window": "Window: {from} to {to}. Previous: {priorFrom} to {priorTo}."
   }
 }

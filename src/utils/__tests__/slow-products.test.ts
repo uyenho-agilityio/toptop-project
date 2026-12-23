@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { SlowProductStats, SlowThresholds } from '@/types';
-import { classifySlowProduct, rankSlowProducts } from '../slow-products';
+import {
+  classifySlowProduct,
+  rankSlowProducts,
+  resolveSlowAsOf,
+} from '../slow-products';
 
 // Hand-worked examples (m4 T-52, design.md and plan.md R1). Defaults: under 3 orders, down 30%
 // or more on net revenue against the prior 30 days, stock covering over 90 days.
@@ -186,5 +190,26 @@ describe('rankSlowProducts', () => {
     );
 
     expect(row.daysOfCover).toBe(90);
+  });
+});
+
+describe('resolveSlowAsOf', () => {
+  const TODAY = '2026-12-23';
+
+  it('should return the chosen day when it is a valid day on or before today', () => {
+    expect(resolveSlowAsOf('2026-11-11', TODAY)).toBe('2026-11-11');
+  });
+
+  it('should return today when the value is missing', () => {
+    expect(resolveSlowAsOf(undefined, TODAY)).toBe(TODAY);
+  });
+
+  it('should return today when the value is not a day', () => {
+    expect(resolveSlowAsOf('11/11/2026', TODAY)).toBe(TODAY);
+    expect(resolveSlowAsOf('2026-02-30', TODAY)).toBe(TODAY);
+  });
+
+  it('should return today when the day is in the future', () => {
+    expect(resolveSlowAsOf('2026-12-24', TODAY)).toBe(TODAY);
   });
 });
