@@ -1614,5 +1614,26 @@
       "quantity": "Số lượng"
     },
     "empty": "Chưa có đơn bán trong kỳ này."
+  },
+  "SlowProducts": {
+    "title": "Sản phẩm bán chậm",
+    "reasons": {
+      "few_orders": "Ít đơn",
+      "down": "Giảm so với kỳ trước",
+      "long_stock": "Tồn lâu"
+    },
+    "columns": {
+      "product": "Sản phẩm",
+      "reasons": "Lý do",
+      "orders": "Đơn (30 ngày)",
+      "revenueNow": "Doanh thu thuần (30 ngày)",
+      "revenuePrior": "Doanh thu thuần (30 ngày trước)",
+      "stock": "Tồn kho",
+      "cover": "Số ngày đủ bán"
+    },
+    "noSales": "Không bán được trong 30 ngày",
+    "empty": "Hiện không có sản phẩm bán chậm.",
+    "asOf": "Tính đến ngày",
+    "window": "Kỳ này: {from} đến {to}. Kỳ trước: {priorFrom} đến {priorTo}."
   }
 }

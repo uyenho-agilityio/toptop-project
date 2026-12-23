@@ -47,3 +47,5 @@ export * from './province-summary';
 export * from './sales-overview';
 export * from './sales-by-item';
 export * from './top-products';
+export * from './thresholds';
+export * from './slow-products';

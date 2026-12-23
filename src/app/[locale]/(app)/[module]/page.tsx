@@ -29,6 +29,7 @@ import {
   SupplierList,
   SupplierTabs,
   SalesOverview,
+  SlowProducts,
   TopProducts,
 } from '@/components';
 import {
@@ -55,6 +56,7 @@ import {
   loadInventoryOverview,
   loadOrderListPageForUser,
   loadSalesOverviewForUser,
+  loadSlowProductsForUser,
   loadTopProductsForUser,
   loadInventoryPage,
   loadMovementHistory,
@@ -83,6 +85,7 @@ import {
   parsePeriodMode,
   sumVariableCosts,
   resolveShopFilter,
+  resolveSlowAsOf,
   vietnamToday,
 } from '@/utils';
 
@@ -98,6 +101,7 @@ type OverviewQuery = {
   slow?: string;
   section?: string;
   top?: string;
+  asOf?: string;
 };
 
 type ModulePageProps = {
@@ -329,17 +333,21 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     });
     // The top-products lists (T-51): N from the URL, the same period and filters as the overview.
     const { top } = topProductsSearchSchema.parse({ top: query.top });
-    const [overview, topProducts, page, canEdit] = await Promise.all([
-      loadSalesOverviewForUser(
-        userId,
-        range.current,
-        salesFilters,
-        range.previous,
-      ),
-      loadTopProductsForUser(userId, range.current, salesFilters, top),
-      loadOrderListPageForUser(userId, orderQuery),
-      hasPermission(access, 'admin'),
-    ]);
+    // The day the slow-selling windows end on: from the URL, today by default (T-52).
+    const slowAsOf = resolveSlowAsOf(query.asOf, today);
+    const [overview, topProducts, slowProducts, page, canEdit] =
+      await Promise.all([
+        loadSalesOverviewForUser(
+          userId,
+          range.current,
+          salesFilters,
+          range.previous,
+        ),
+        loadTopProductsForUser(userId, range.current, salesFilters, top),
+        loadSlowProductsForUser(userId, slowAsOf),
+        loadOrderListPageForUser(userId, orderQuery),
+        hasPermission(access, 'admin'),
+      ]);
     const { attention, changes, ...summary } = overview;
     // The period and filters of this page, so the attention card keeps them when it opens a list.
     const periodParams = new URLSearchParams();
@@ -362,6 +370,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           periodQuery={periodParams.toString()}
         />
         <TopProducts page={topProducts} />
+        <SlowProducts page={slowProducts} asOf={slowAsOf} today={today} />
         <OrderList
           key={JSON.stringify(orderQuery)}
           page={page}

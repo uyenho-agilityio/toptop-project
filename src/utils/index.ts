@@ -81,3 +81,5 @@ export * from './listing-combo';
 export * from './unit-cost-estimate';
 export * from './sales-by-item';
 export * from './top-products';
+
+export * from './slow-products';

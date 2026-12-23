@@ -1210,6 +1210,29 @@ export const costSetting = pgTable(
   ],
 );
 
+// The Business thresholds (T-52, spec m4-profit-engine Q-THR-1). One row per Business; a Business
+// with no row reads the defaults. The Admin changes them in M5 (setthr).
+export const threshold = pgTable(
+  'threshold',
+  {
+    businessId: text()
+      .primaryKey()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    slowMinOrders: integer().notNull().default(3),
+    slowDropRate: doublePrecision().notNull().default(0.3),
+    slowCoverDays: integer().notNull().default(90),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    check(
+      'threshold_slow_check',
+      sql`${table.slowMinOrders} >= 0 and (${table.slowDropRate} between 0 and 1) and ${table.slowCoverDays} >= 0`,
+    ),
+    businessIsolation('threshold_business_isolation'),
+  ],
+);
+
 // The Business cost-method setting (T-27, spec m4-profit-engine Q-PRF-4). One row per Business.
 // Lot cost is the first option; the check keeps the stored value inside the known list.
 export const costMethodSetting = pgTable(
