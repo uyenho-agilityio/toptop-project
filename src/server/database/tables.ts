@@ -1782,10 +1782,7 @@ export const claimWindow = pgTable(
       'claim_window_platform_check',
       sql`${table.platformCode} in ('tiktok_shop', 'shopee')`,
     ),
-    check(
-      'claim_window_hours_check',
-      sql`${table.hours} between 1 and 720`,
-    ),
+    check('claim_window_hours_check', sql`${table.hours} between 1 and 720`),
     businessIsolation('claim_window_business_isolation'),
   ],
 );
@@ -1817,8 +1814,10 @@ export const claim = pgTable(
       table.businessId,
       table.salesOrderId,
     ),
-    check('claim_note_check', sql`${table.note} is null or length(${table.note}) <= 500`),
+    check(
+      'claim_note_check',
+      sql`${table.note} is null or length(${table.note}) <= 500`,
+    ),
     businessIsolation('claim_business_isolation'),
   ],
 );
-

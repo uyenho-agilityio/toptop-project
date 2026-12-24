@@ -30,3 +30,6 @@ export type ClaimListPage = {
   pageSize: number;
   counts: Record<ClaimTab, number>;
 };
+
+// The Response window of each platform, in hours (T-143, Q-CLM-2).
+export type ClaimWindows = Record<ShopPlatformCode, number>;

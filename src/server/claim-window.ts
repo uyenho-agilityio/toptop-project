@@ -7,7 +7,7 @@ import {
   type ShopPlatformCode,
 } from '@/constants';
 import { claimWindowInputSchema } from '@/schemas';
-import type { BusinessScope } from '@/types';
+import type { BusinessScope, ClaimWindows } from '@/types';
 import { withBusiness, type TenantDatabase } from './database';
 import { claimWindow } from './database/tables';
 import { recordChange } from './change-log';
@@ -15,8 +15,6 @@ import { assertAdmin } from './module-access';
 
 // The Response window per platform, in hours (T-143, spec Q-CLM-2). A platform with no row
 // reads the default. Only an Admin saves, and each save is logged (Q-CLM-3 style change log).
-
-export type ClaimWindows = Record<ShopPlatformCode, number>;
 
 type WindowRow = { platformCode: string; hours: number };
 

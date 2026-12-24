@@ -24,3 +24,4 @@ export * from './order-detail';
 export * from './inventory-overview';
 export * from './supplier-analysis';
 export * from './unit-cost-estimate';
+export * from './claims';

@@ -293,7 +293,12 @@ describe('loadClaimListPage', () => {
     await testDb.actAsApp();
 
     // With 96 hours, the nearest deadline is 2 days and 6 hours away: none is under 48 hours.
-    const page = await loadClaimListPage(testDb.db, salesA, query({ tab: 'needs_action' }), NOW);
+    const page = await loadClaimListPage(
+      testDb.db,
+      salesA,
+      query({ tab: 'needs_action' }),
+      NOW,
+    );
 
     expect(page.total).toBe(0);
   });

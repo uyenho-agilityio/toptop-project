@@ -55,3 +55,4 @@ export * from './growth-matrix';
 export * from './claim-window';
 export * from './claim-list-api';
 export * from './claim-mark';
+export * from './claim-api';

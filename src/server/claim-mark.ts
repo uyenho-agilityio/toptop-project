@@ -3,7 +3,11 @@ import 'server-only';
 import { and, eq } from 'drizzle-orm';
 import { claimMarkInputSchema } from '@/schemas';
 import type { BusinessScope } from '@/types';
-import { withBusiness, type BusinessContext, type TenantDatabase } from './database';
+import {
+  withBusiness,
+  type BusinessContext,
+  type TenantDatabase,
+} from './database';
 import { claim, salesOrder } from './database/tables';
 import { recordChange } from './change-log';
 import { assertAdmin } from './module-access';
@@ -30,10 +34,15 @@ const claimableOrder = async (tx: Tx, businessId: string, orderId: string) => {
   const [order] = await tx
     .select({ id: salesOrder.id, outcome: salesOrder.outcome })
     .from(salesOrder)
-    .where(and(eq(salesOrder.businessId, businessId), eq(salesOrder.id, orderId)));
+    .where(
+      and(eq(salesOrder.businessId, businessId), eq(salesOrder.id, orderId)),
+    );
   if (!order) throw new ClaimMarkError('Order not found', 404);
   if (order.outcome !== 'return_refund' && order.outcome !== 'failed_delivery')
-    throw new ClaimMarkError('Only a return or a failed delivery can be claimed', 400);
+    throw new ClaimMarkError(
+      'Only a return or a failed delivery can be claimed',
+      400,
+    );
   return order;
 };
 
@@ -88,7 +97,9 @@ export const unmarkClaimed = (
 
     const removed = await tx
       .delete(claim)
-      .where(and(eq(claim.businessId, businessId), eq(claim.salesOrderId, orderId)))
+      .where(
+        and(eq(claim.businessId, businessId), eq(claim.salesOrderId, orderId)),
+      )
       .returning({ id: claim.id });
     if (removed.length === 0) return false;
 
