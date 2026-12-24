@@ -38,3 +38,31 @@ export const checkFeeDifference = ({
     difference,
   };
 };
+
+export type ShippingFeeInput = {
+  /** The seller shipping fee charged on the order, in VND. */
+  charged: number;
+  /** The configured shipping rate per order, in VND. */
+  rate: number;
+  toleranceVnd: number;
+  /** The charged package weight from the settlement file, shown with the flag. */
+  weightKg: number | null;
+};
+
+export type ShippingFeeResult = {
+  flagged: boolean;
+  excess: number;
+  weightKg: number | null;
+};
+
+// The seller shipping fee above the configured rate is flagged only when the excess is over
+// the VND tolerance (T-144 design Q4).
+export const checkShippingFee = ({
+  charged,
+  rate,
+  toleranceVnd,
+  weightKg,
+}: ShippingFeeInput): ShippingFeeResult => {
+  const excess = charged - rate;
+  return { flagged: excess > toleranceVnd, excess, weightKg };
+};
