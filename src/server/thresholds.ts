@@ -2,6 +2,8 @@ import 'server-only';
 
 import { eq } from 'drizzle-orm';
 import {
+  FEE_TOLERANCE_POINTS_DEFAULT,
+  FEE_TOLERANCE_VND_DEFAULT,
   MATRIX_MARGIN_TARGET_DEFAULT,
   ABC_A_SHARE_DEFAULT,
   ABC_B_SHARE_DEFAULT,
@@ -16,6 +18,7 @@ import {
 import type {
   AbcThresholds,
   BusinessScope,
+  FeeThresholds,
   MatrixThresholds,
   ProblemThresholds,
   SlowThresholds,
@@ -88,5 +91,21 @@ export const loadMatrixThresholds = (
       .where(eq(threshold.businessId, context.businessId));
     return {
       marginTarget: row?.marginTarget ?? MATRIX_MARGIN_TARGET_DEFAULT,
+    };
+  });
+
+// The fee check tolerances (T-144, spec m4-finance Q-FEE-2). A Business with no row gets the defaults.
+export const loadFeeThresholds = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+): Promise<FeeThresholds> =>
+  withBusiness(db, scope, async context => {
+    const [row] = await context.tx
+      .select()
+      .from(threshold)
+      .where(eq(threshold.businessId, context.businessId));
+    return {
+      tolerancePoints: row?.feeTolerancePoints ?? FEE_TOLERANCE_POINTS_DEFAULT,
+      toleranceVnd: row?.feeToleranceVnd ?? FEE_TOLERANCE_VND_DEFAULT,
     };
   });
