@@ -10,7 +10,7 @@ import {
   type FeeCheckPaging,
   type FeeCheckRange,
 } from './fee-check';
-import { invitationScopeFor } from './invitations';
+import { InvitationError, invitationScopeFor } from './invitations';
 
 // The fee check API (T-144). The route checks the finance grant; the service checks the Admin role.
 
@@ -45,6 +45,9 @@ export const getFeeCheckRoute = async (
   } catch (error) {
     if (error instanceof FeeCheckForbiddenError)
       return json({ error: error.message }, 403);
+    // An account with no Business is refused with the invitation status (403), not a 500.
+    if (error instanceof InvitationError)
+      return json({ error: error.message }, error.status);
     throw error;
   }
 };

@@ -10,6 +10,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/commons';
+import { InventoryPagination } from '@/components/InventoryPagination';
 import type { FeeCheckPage, FeeCheckRow, Locale } from '@/types';
 import { formatMoney } from '@/utils';
 
@@ -27,8 +28,9 @@ export const FeeCheck = ({ page }: FeeCheckProps) => {
   return (
     <Card>
       <p>{t('hint')}</p>
+      {page.unavailable > 0 && <p>{t('notAvailable')}</p>}
       {page.rows.length === 0 ? (
-        <p>{t('empty')}</p>
+        page.unavailable === 0 && <p>{t('empty')}</p>
       ) : (
         <Table>
           <TableHead>
@@ -52,6 +54,7 @@ export const FeeCheck = ({ page }: FeeCheckProps) => {
           </TableBody>
         </Table>
       )}
+      <InventoryPagination paging={page.paging} />
     </Card>
   );
 };

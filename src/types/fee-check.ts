@@ -1,3 +1,5 @@
+import type { InventoryPaging } from './inventory';
+
 // The fee check tolerances (T-144, Q-THR-1): a fraction of the order value, and whole VND.
 export type FeeThresholds = {
   tolerancePoints: number;
@@ -19,4 +21,7 @@ export type FeeCheckPage = {
   to: string;
   rows: FeeCheckRow[];
   total: number;
+  /** Settled orders not checked because no fee rate is configured. */
+  unavailable: number;
+  paging: InventoryPaging;
 };

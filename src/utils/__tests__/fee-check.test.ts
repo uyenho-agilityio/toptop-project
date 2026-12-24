@@ -37,3 +37,38 @@ describe('checkShippingFee', () => {
     });
   });
 });
+
+describe('checkFeeDifference limits', () => {
+  it('should not flag when only the percentage points are over the limit', () => {
+    // Order 100,000 VND. Difference 4,000: 4 points, but under 5,000 VND.
+    const result = checkFeeDifference({
+      ...TOLERANCE,
+      orderValue: 100_000,
+      lines: [{ name: 'platform', expected: 10_000, actual: 14_000 }],
+    });
+
+    expect(result.flagged).toBe(false);
+  });
+
+  it('should not flag when only the VND amount is over the limit', () => {
+    // Order 10,000,000 VND. Difference 60,000: over 5,000 VND, but only 0.6 points.
+    const result = checkFeeDifference({
+      ...TOLERANCE,
+      orderValue: 10_000_000,
+      lines: [{ name: 'platform', expected: 2_000_000, actual: 2_060_000 }],
+    });
+
+    expect(result.flagged).toBe(false);
+  });
+
+  it('should not flag a difference exactly at 2 points', () => {
+    // Order 1,000,000 VND. Difference 20,000 is exactly 2 points: not over the limit.
+    const result = checkFeeDifference({
+      ...TOLERANCE,
+      orderValue: 1_000_000,
+      lines: [{ name: 'platform', expected: 200_000, actual: 220_000 }],
+    });
+
+    expect(result.flagged).toBe(false);
+  });
+});

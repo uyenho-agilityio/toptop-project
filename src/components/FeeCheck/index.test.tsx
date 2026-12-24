@@ -1,11 +1,31 @@
-import { screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FeeCheckPage } from '@/types';
 import { renderWithIntl } from '../__tests__/intl';
 import { FeeCheck } from '.';
 
-// The fee check list (T-144). Flagged orders with the check, and an empty state. Fake data only.
+// The fee check list (T-144). Flagged orders with the check, the not-available state when no fee
+// rate is configured, and the empty state. Fake data only.
+
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(''),
+}));
+
+vi.mock('@/i18n', async () => {
+  const React = await import('react');
+  return {
+    Link: ({
+      href,
+      children,
+      ...rest
+    }: {
+      href: string;
+      children: React.ReactNode;
+    }) => React.createElement('a', { href, ...rest }, children),
+    useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+    usePathname: () => '/finance/fee-check',
+  };
+});
 
 afterEach(() => {
   cleanup();
@@ -16,6 +36,8 @@ const emptyPage: FeeCheckPage = {
   to: '2026-11-16',
   rows: [],
   total: 0,
+  unavailable: 0,
+  paging: { page: 1, pageSize: 20, pageCount: 1, total: 0, from: 0, to: 0 },
 };
 
 describe('FeeCheck', () => {
@@ -25,6 +47,19 @@ describe('FeeCheck', () => {
     expect(
       screen.getByText('No flagged orders in this period.'),
     ).toBeInTheDocument();
+  });
+
+  it('should show not available yet when settled orders have no fee rate configured', () => {
+    renderWithIntl(<FeeCheck page={{ ...emptyPage, unavailable: 2 }} />);
+
+    expect(
+      screen.getByText(
+        'Not available yet: set the fee and shipping rates in Cost settings.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('No flagged orders in this period.'),
+    ).not.toBeInTheDocument();
   });
 
   it('should list a flagged shipping order with its order ID and check', () => {
@@ -44,6 +79,14 @@ describe('FeeCheck', () => {
               topLine: 'shipping',
             },
           ],
+          paging: {
+            page: 1,
+            pageSize: 20,
+            pageCount: 1,
+            total: 1,
+            from: 1,
+            to: 1,
+          },
         }}
       />,
     );

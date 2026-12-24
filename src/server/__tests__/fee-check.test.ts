@@ -200,3 +200,71 @@ describe('loadFeeCheck', () => {
     ).rejects.toThrow(FeeCheckForbiddenError);
   });
 });
+
+describe('loadFeeCheck across Businesses', () => {
+  it('should not return the flagged orders of another Business', async () => {
+    const SHOP_B = '00000000-0000-4000-8000-0000000000c1';
+    const ORDER_B = '00000000-0000-4000-8000-0000000000c2';
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(shop).values({
+      id: SHOP_B,
+      businessId: 'biz-b',
+      name: 'Shop B',
+      platformCode: 'tiktok_shop',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(costSetting).values({
+      businessId: 'biz-b',
+      platform: 'tiktok_shop',
+      totalRate: 0.2,
+      shippingPerOrder: 20_000,
+    });
+    await testDb.db.insert(salesOrder).values({
+      id: ORDER_B,
+      businessId: 'biz-b',
+      shopId: SHOP_B,
+      platformOrderId: 'ORD-B-1',
+      orderTime: new Date('2026-11-12T10:00:00+07:00'),
+      status: 'completed',
+      outcome: 'valid',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-b',
+      salesOrderId: ORDER_B,
+      lineNo: 1,
+      sku: 'SKU-B',
+      quantity: 1,
+      unitPrice: 1_000_000,
+      discount: 0,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(settlementLine).values({
+      businessId: 'biz-b',
+      shopId: SHOP_B,
+      settlementId: 'S-B',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-B-1',
+      platformFee: -300_000,
+      transactionFee: 0,
+      shippingFee: -20_000,
+      netAmount: 680_000,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.actAsApp();
+
+    const adminA = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+    const adminB = await loadFeeCheck(
+      testDb.db,
+      { businessId: 'biz-b', userId: 'user-b' },
+      RANGE,
+      PAGING,
+    );
+
+    expect(adminA.rows.map(row => row.platformOrderId)).not.toContain(
+      'ORD-B-1',
+    );
+    expect(adminB.rows.map(row => row.platformOrderId)).toEqual(['ORD-B-1']);
+  });
+});

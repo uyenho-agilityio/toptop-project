@@ -95,6 +95,13 @@ export const loadMatrixThresholds = (
   });
 
 // The fee check tolerances (T-144, spec m4-finance Q-FEE-2). A Business with no row gets the defaults.
+export const feeThresholdsOf = (
+  row: { feeTolerancePoints: number; feeToleranceVnd: number } | undefined,
+): FeeThresholds => ({
+  tolerancePoints: row?.feeTolerancePoints ?? FEE_TOLERANCE_POINTS_DEFAULT,
+  toleranceVnd: row?.feeToleranceVnd ?? FEE_TOLERANCE_VND_DEFAULT,
+});
+
 export const loadFeeThresholds = (
   db: TenantDatabase,
   scope: BusinessScope,
@@ -104,8 +111,5 @@ export const loadFeeThresholds = (
       .select()
       .from(threshold)
       .where(eq(threshold.businessId, context.businessId));
-    return {
-      tolerancePoints: row?.feeTolerancePoints ?? FEE_TOLERANCE_POINTS_DEFAULT,
-      toleranceVnd: row?.feeToleranceVnd ?? FEE_TOLERANCE_VND_DEFAULT,
-    };
+    return feeThresholdsOf(row);
   });

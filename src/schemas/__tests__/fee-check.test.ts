@@ -22,6 +22,12 @@ describe('feeCheckSearchSchema', () => {
     ).toThrow();
   });
 
+  it('should reject a day that does not exist', () => {
+    expect(() =>
+      feeCheckSearchSchema.parse({ from: '2026-13-45', to: '2026-11-16' }),
+    ).toThrow();
+  });
+
   it('should fall back to page 1 when the page is not a positive number', () => {
     expect(
       feeCheckSearchSchema.parse({

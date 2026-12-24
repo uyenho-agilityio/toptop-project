@@ -5,7 +5,18 @@ import { z } from 'zod';
 
 const FEE_CHECK_PAGE_SIZE_DEFAULT = 20;
 
-const dayParam = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+// A day as YYYY-MM-DD that exists (2026-02-30 does not).
+const isRealDay = (value: string) => {
+  const day = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value
+  );
+};
+
+const dayParam = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isRealDay);
 
 export const feeCheckSearchSchema = z.object({
   from: dayParam,

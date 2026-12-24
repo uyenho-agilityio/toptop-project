@@ -17,9 +17,10 @@ import {
   salesOrder,
   settlementLine,
   shop,
+  threshold,
 } from './database/tables';
 import { isAdmin } from './module-access';
-import { loadFeeThresholds } from './thresholds';
+import { feeThresholdsOf } from './thresholds';
 
 // The fee check (T-144, spec m4-finance Q-FEE-1 to Q-FEE-3). Admin only. An order is checked when
 // it is settled (a settlement row with status `settled`) and was not a failed delivery or a return.
@@ -128,11 +129,16 @@ export const loadFeeCheck = async (
   range: FeeCheckRange,
   paging: FeeCheckPaging,
 ): Promise<FeeCheckPage> => {
-  const thresholds = await loadFeeThresholds(db, scope);
-
   return withBusiness(db, scope, async context => {
     if (!(await isAdmin(context))) throw new FeeCheckForbiddenError();
     const { tx, businessId } = context;
+
+    // Read after the Admin check, so a person without the role gets nothing from this query.
+    const [thresholdRow] = await tx
+      .select()
+      .from(threshold)
+      .where(eq(threshold.businessId, businessId));
+    const thresholds = feeThresholdsOf(thresholdRow);
 
     const orders = await tx
       .select({
@@ -162,7 +168,21 @@ export const loadFeeCheck = async (
       order =>
         !(EXCLUDED_OUTCOMES as readonly string[]).includes(order.outcome),
     );
-    if (checked.length === 0) return { ...range, rows: [], total: 0 };
+    if (checked.length === 0)
+      return {
+        ...range,
+        rows: [],
+        total: 0,
+        unavailable: 0,
+        paging: {
+          page: 1,
+          pageSize: paging.pageSize,
+          pageCount: 1,
+          total: 0,
+          from: 0,
+          to: 0,
+        },
+      };
 
     const lines = await tx
       .select()
@@ -207,6 +227,8 @@ export const loadFeeCheck = async (
     }
 
     const rows: FeeCheckRow[] = [];
+    // Settled orders that cannot be checked because no fee rate is configured.
+    let unavailable = 0;
     for (const order of checked) {
       const orderLines = linesByOrder.get(order.id) ?? [];
       const rates = ratesByPlatform.get(order.platform);
@@ -215,20 +237,29 @@ export const loadFeeCheck = async (
           keyOf(row.shopId, row.platformOrderId ?? '') ===
           keyOf(order.shopId, order.platformOrderId),
       );
-      if (orderLines.length === 0 || settledRows.length === 0 || !rates)
+      if (orderLines.length === 0 || settledRows.length === 0) continue;
+      if (!rates || (rates.totalRate == null && rates.split == null)) {
+        unavailable += 1;
         continue;
+      }
 
       const lineValues = orderLines.map(line =>
         lineValueOf(line.unitPrice, line.quantity, line.discount),
       );
       const orderValue = sumOf(lineValues);
+      // A blank fee cell is unknown, never 0: such an order is not compared (T-144 review).
+      const hasBlankFee = settledRows.some(
+        row => row.platformFee == null || row.transactionFee == null,
+      );
       const settled = {
         platformFee: sumOf(settledRows.map(row => row.platformFee ?? 0)),
         transactionFee: sumOf(settledRows.map(row => row.transactionFee ?? 0)),
         shippingFee: sumOf(settledRows.map(row => row.shippingFee ?? 0)),
       };
 
-      const feeLines = feeLinesOf(rates, orderValue, lineValues, settled);
+      const feeLines = hasBlankFee
+        ? null
+        : feeLinesOf(rates, orderValue, lineValues, settled);
       if (feeLines) {
         const fee = checkFeeDifference({
           orderValue,
@@ -248,7 +279,8 @@ export const loadFeeCheck = async (
           });
       }
 
-      if (rates.shippingPerOrder != null) {
+      const hasBlankShipping = settledRows.some(row => row.shippingFee == null);
+      if (rates.shippingPerOrder != null && !hasBlankShipping) {
         const charged = -settled.shippingFee;
         const shipping = checkShippingFee({
           charged,
@@ -269,11 +301,24 @@ export const loadFeeCheck = async (
       }
     }
 
-    const start = Math.max(0, (paging.page - 1) * paging.pageSize);
+    const total = rows.length;
+    const pageCount = Math.max(1, Math.ceil(total / paging.pageSize));
+    const page = Math.min(Math.max(1, paging.page), pageCount);
+    const offset = (page - 1) * paging.pageSize;
+    const shown = Math.max(0, Math.min(paging.pageSize, total - offset));
     return {
       ...range,
-      rows: rows.slice(start, start + paging.pageSize),
-      total: rows.length,
+      rows: rows.slice(offset, offset + paging.pageSize),
+      total,
+      unavailable,
+      paging: {
+        page,
+        pageSize: paging.pageSize,
+        pageCount,
+        total,
+        from: total === 0 ? 0 : offset + 1,
+        to: total === 0 ? 0 : offset + shown,
+      },
     };
   });
 };
