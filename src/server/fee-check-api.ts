@@ -4,7 +4,12 @@ import { feeCheckSearchSchema } from '@/schemas';
 import type { FeeCheckPage } from '@/types';
 import { createDb, type TenantDatabase } from './database';
 import { getServerEnv } from './env';
-import { FeeCheckForbiddenError, loadFeeCheck } from './fee-check';
+import {
+  FeeCheckForbiddenError,
+  loadFeeCheck,
+  type FeeCheckPaging,
+  type FeeCheckRange,
+} from './fee-check';
 import { invitationScopeFor } from './invitations';
 
 // The fee check API (T-144). The route checks the finance grant; the service checks the Admin role.
@@ -43,3 +48,13 @@ export const getFeeCheckRoute = async (
     throw error;
   }
 };
+
+/** The fee check for the signed-in person's Business (Admin only). */
+export const loadFeeCheckForUser = (
+  userId: string,
+  range: FeeCheckRange,
+  paging: FeeCheckPaging,
+) =>
+  withDb(async db =>
+    loadFeeCheck(db, await invitationScopeFor(db, userId), range, paging),
+  );

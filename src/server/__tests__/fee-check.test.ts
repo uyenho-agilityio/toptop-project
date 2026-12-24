@@ -43,7 +43,11 @@ afterAll(async () => {
   await testDb.client.close();
 });
 
-const orderOf = (platformOrderId: string, value: number, outcome = 'valid') => ({
+const orderOf = (
+  platformOrderId: string,
+  value: number,
+  outcome = 'valid',
+) => ({
   id: ORDER_IDS[platformOrderId],
   businessId: 'biz-a',
   shopId: SHOP,

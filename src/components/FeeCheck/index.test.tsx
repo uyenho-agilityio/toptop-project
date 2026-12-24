@@ -11,13 +11,20 @@ afterEach(() => {
   cleanup();
 });
 
-const emptyPage: FeeCheckPage = { from: '2026-11-10', to: '2026-11-16', rows: [], total: 0 };
+const emptyPage: FeeCheckPage = {
+  from: '2026-11-10',
+  to: '2026-11-16',
+  rows: [],
+  total: 0,
+};
 
 describe('FeeCheck', () => {
   it('should show the empty state when no order is flagged in the period', () => {
     renderWithIntl(<FeeCheck page={emptyPage} />);
 
-    expect(screen.getByText('No flagged orders in this period.')).toBeInTheDocument();
+    expect(
+      screen.getByText('No flagged orders in this period.'),
+    ).toBeInTheDocument();
   });
 
   it('should list a flagged shipping order with its order ID and check', () => {
@@ -42,6 +49,8 @@ describe('FeeCheck', () => {
     );
 
     const row = screen.getByRole('row', { name: /ORD-SHIP-1/ });
-    expect(within(row).getByText('Shipping', { selector: 'td:nth-child(2)' })).toBeInTheDocument();
+    expect(
+      within(row).getByText('Shipping', { selector: 'td:nth-child(2)' }),
+    ).toBeInTheDocument();
   });
 });
