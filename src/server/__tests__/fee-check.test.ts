@@ -390,6 +390,61 @@ describe('loadFeeCheck', () => {
     expect(page.unavailable).toBe(0);
   });
 
+  it('should not check the fee when the shipping cell is blank', async () => {
+    // The platform column includes the shipping part; with a blank shipping cell the part is
+    // unknown, so the platform fee cannot be compared (T-144 review).
+    const SHOP_NOSHIP = '00000000-0000-4000-8000-0000000000a5';
+    const ORDER_NOSHIP = '00000000-0000-4000-8000-0000000000ba';
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(shop).values({
+      id: SHOP_NOSHIP,
+      businessId: 'biz-a',
+      name: 'Shop Blank Shipping',
+      platformCode: 'tiktok_shop',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(salesOrder).values({
+      id: ORDER_NOSHIP,
+      businessId: 'biz-a',
+      shopId: SHOP_NOSHIP,
+      platformOrderId: 'ORD-NOSHIP-1',
+      orderTime: new Date('2026-11-12T10:00:00+07:00'),
+      status: 'completed',
+      outcome: 'valid',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-a',
+      salesOrderId: ORDER_NOSHIP,
+      lineNo: 1,
+      sku: 'SKU-NOSHIP-1',
+      unitPrice: 1_000_000,
+      quantity: 1,
+      discount: 0,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(settlementLine).values({
+      businessId: 'biz-a',
+      shopId: SHOP_NOSHIP,
+      settlementId: 'S-6',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-NOSHIP-1',
+      platformFee: -260_000,
+      transactionFee: 0,
+      shippingFee: null,
+      netAmount: 740_000,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.actAsApp();
+
+    const page = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+
+    expect(page.rows.map(row => row.platformOrderId)).not.toContain(
+      'ORD-NOSHIP-1',
+    );
+  });
+
   it('should not check a returned or cancelled order', async () => {
     const ORDER_RETURN = '00000000-0000-4000-8000-0000000000b8';
     const ORDER_CANCEL = '00000000-0000-4000-8000-0000000000b9';

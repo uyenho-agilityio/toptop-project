@@ -267,8 +267,12 @@ export const loadFeeCheck = async (
       );
       const orderValue = sumOf(lineValues);
       // A blank fee cell is unknown, never 0: such an order is not compared (T-144 review).
+      // A blank shipping cell is unknown too: the platform column includes that part (Q7).
       const hasBlankFee = settledRows.some(
-        row => row.platformFee == null || row.transactionFee == null,
+        row =>
+          row.platformFee == null ||
+          row.transactionFee == null ||
+          row.shippingFee == null,
       );
       const settled = {
         platformFee: sumOf(settledRows.map(row => row.platformFee ?? 0)),
