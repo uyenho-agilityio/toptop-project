@@ -186,6 +186,8 @@ export const loadClaimListRows = (
         claimed: order.claimedAt !== null,
         claimedAt: order.claimedAt?.toISOString() ?? null,
         netShippingLoss: null,
+        sku: own[0]?.sku ?? null,
+        startFromOrderTime: start.fromOrderTime,
       };
     });
 

@@ -1760,7 +1760,15 @@
     "markClaimed": "Đánh dấu đã yêu cầu",
     "unmark": "Bỏ đánh dấu",
     "claimed": "Đã yêu cầu",
-    "markFailed": "Không lưu được yêu cầu. Vui lòng thử lại."
+    "markFailed": "Không lưu được yêu cầu. Vui lòng thử lại.",
+    "platforms": {
+      "all": "Mọi gian hàng"
+    },
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "startLabel": "Bắt đầu {start} ({source})",
+    "startFromOrderTime": "thời gian đặt hàng",
+    "startFromCancelTime": "thời gian hủy/hoàn"
   },
   "ClaimCopy": {
     "title": "Nội dung yêu cầu",

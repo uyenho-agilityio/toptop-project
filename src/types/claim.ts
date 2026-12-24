@@ -20,6 +20,10 @@ export type ClaimRow = {
   claimed: boolean;
   claimedAt: string | null;
   netShippingLoss: null;
+  /** The SKU of the first line of the order. */
+  sku: string | null;
+  /** True when the start is the order time, not the file's Cancelled Time. */
+  startFromOrderTime: boolean;
 };
 
 // One page of the claim list, with the count of each tab for the same filters.

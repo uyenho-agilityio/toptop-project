@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button, Card, Heading, Text } from '@/components/commons';
 import type { ClaimRow, Locale } from '@/types';
-import { buildClaimMessage } from '@/utils';
-import { formatMoney } from '@/utils';
+import { buildClaimMessage, formatMoney } from '@/utils';
+import { translateClaimMessage } from './claim-message-text';
 
 type ClaimCopyDialogProps = {
   row: ClaimRow;
@@ -15,7 +15,6 @@ type ClaimCopyDialogProps = {
 // The claim message for one order (T-143, Q-CLM-7). Three checks must be ticked before the copy
 // button works. Copy writes to the clipboard only; nothing is sent to TikTok Shop.
 export const ClaimCopyDialog = ({ row, onClose }: ClaimCopyDialogProps) => {
-  const t = useTranslations('ClaimMessage');
   const tCopy = useTranslations('ClaimCopy');
   const locale = useLocale() as Locale;
   const [checks, setChecks] = useState([false, false, false]);
@@ -26,14 +25,17 @@ export const ClaimCopyDialog = ({ row, onClose }: ClaimCopyDialogProps) => {
     {
       orderId: row.platformOrderId,
       shopName: row.shopName,
-      date: new Date(row.startAt).toLocaleDateString('en-GB', {
-        timeZone: 'Asia/Ho_Chi_Minh',
-      }),
+      // The date is left out when the start is the order time: it is not the return date (Q-CLM-7).
+      date: row.startFromOrderTime
+        ? null
+        : new Date(row.startAt).toLocaleDateString('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+          }),
       value: formatMoney(row.value, locale),
       reason: row.reason,
       netShippingLoss: null,
     },
-    (key, values) => t(key, values),
+    translateClaimMessage,
   );
   const allChecked = checks.every(Boolean);
 

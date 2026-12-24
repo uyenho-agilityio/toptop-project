@@ -302,4 +302,18 @@ describe('loadClaimListPage', () => {
 
     expect(page.total).toBe(0);
   });
+
+  it('should report the SKU and whether the start is the order time', async () => {
+    const page = await loadClaimListPage(
+      testDb.db,
+      salesA,
+      query({ kind: 'failed_delivery' }),
+      NOW,
+    );
+
+    expect(page.rows[0]).toMatchObject({
+      sku: 'FAKE-SKU-1',
+      startFromOrderTime: false,
+    });
+  });
 });

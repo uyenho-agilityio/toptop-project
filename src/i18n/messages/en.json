@@ -1760,7 +1760,15 @@
     "markClaimed": "Mark claimed",
     "unmark": "Unmark",
     "claimed": "Claimed",
-    "markFailed": "The claim could not be saved. Try again."
+    "markFailed": "The claim could not be saved. Try again.",
+    "platforms": {
+      "all": "All platforms"
+    },
+    "fromDate": "From",
+    "toDate": "To",
+    "startLabel": "Start {start} ({source})",
+    "startFromOrderTime": "order time",
+    "startFromCancelTime": "cancel time"
   },
   "ClaimCopy": {
     "title": "Claim message",

@@ -58,6 +58,8 @@ const failedRow: ClaimRow = {
   claimed: false,
   claimedAt: null,
   netShippingLoss: null,
+  sku: 'FAKE-SKU-1',
+  startFromOrderTime: false,
 };
 
 const overdueRow: ClaimRow = {
@@ -150,5 +152,56 @@ describe('ClaimList', () => {
     cleanup();
     renderList([failedRow], true);
     expect(screen.getByRole('button', { name: 'Mark claimed' })).toBeTruthy();
+  });
+
+  it('should write the claim message in Vietnamese whatever the screen language', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    renderList([failedRow]);
+
+    await user.click(screen.getByRole('button', { name: 'Copy message' }));
+    for (const box of screen.getAllByRole('checkbox')) await user.click(box);
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(writeText.mock.calls[0][0]).toContain('Mã đơn: FAKE-CLM-1');
+    expect(writeText.mock.calls[0][0]).toContain(
+      'Lý do: package delivery failed',
+    );
+  });
+
+  it('should leave the date out of the message when the start is the order time', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    renderList([{ ...failedRow, startFromOrderTime: true }]);
+
+    await user.click(screen.getByRole('button', { name: 'Copy message' }));
+    for (const box of screen.getAllByRole('checkbox')) await user.click(box);
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(writeText.mock.calls[0][0]).not.toContain('Ngày:');
+  });
+
+  it('should show the SKU and the window start of each order', () => {
+    renderList([failedRow]);
+
+    expect(screen.getByText('FAKE-SKU-1')).toBeTruthy();
+    expect(screen.getByText(/Start/)).toBeTruthy();
+  });
+
+  it('should offer the platform and period filters in the URL', () => {
+    renderList([failedRow]);
+
+    expect(screen.getByRole('link', { name: 'TikTok Shop' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Shopee' })).toBeTruthy();
+    expect(document.querySelector('input[name="from"]')).not.toBeNull();
+    expect(document.querySelector('input[name="to"]')).not.toBeNull();
   });
 });

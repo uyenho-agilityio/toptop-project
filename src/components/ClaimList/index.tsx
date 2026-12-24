@@ -23,6 +23,8 @@ import {
   CLAIM_PAYMENTS,
   CLAIM_TABS,
   SHOP_PLATFORM_LABELS,
+  SHOP_PLATFORMS,
+  type ShopPlatformCode,
   type ClaimKind,
   type ClaimPayment,
   type ClaimTab,
@@ -37,8 +39,7 @@ import type {
   InventoryPaging,
   Locale,
 } from '@/types';
-import { formatMoney } from '@/utils';
-import { cn } from '@/utils';
+import { cn, formatDateTime, formatMoney } from '@/utils';
 
 type ClaimListProps = {
   /** The page of claim rows, loaded on the server for the URL's tab, search and filters. */
@@ -49,6 +50,15 @@ type ClaimListProps = {
   /** True for the Admin, who may mark a claim and change the Response window. */
   canEdit: boolean;
 };
+
+// The platform filter: All, then each platform (Q-CLM-8 filters by platform in the URL).
+const PLATFORM_CHIPS: { platform?: ShopPlatformCode; label: string }[] = [
+  { label: 'all' },
+  ...SHOP_PLATFORMS.map(platform => ({
+    platform,
+    label: SHOP_PLATFORM_LABELS[platform],
+  })),
+];
 
 // The rows and range shown, as the footer reads them.
 const pagingOf = ({
@@ -163,18 +173,49 @@ export const ClaimList = ({
         ))}
       </div>
 
-      <form method="get" action={pathname} className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
+        {PLATFORM_CHIPS.map(chip => (
+          <Link
+            key={chip.label}
+            href={claimHref(pathname, query, {
+              platform: chip.platform,
+              page: 1,
+            })}
+            className={cn(
+              'rounded-md border px-2 py-1 text-sm',
+              query.platform === chip.platform && 'font-semibold',
+            )}
+          >
+            {chip.platform ? chip.label : t('platforms.all')}
+          </Link>
+        ))}
+      </div>
+
+      <form method="get" action={pathname} className="flex flex-wrap gap-2">
         <input type="hidden" name="tab" value={query.tab} />
         <input type="hidden" name="kind" value={query.kind} />
         <input type="hidden" name="payment" value={query.payment} />
         {query.platform && (
           <input type="hidden" name="platform" value={query.platform} />
         )}
-        <input type="hidden" name="kind" value={query.kind} />
-        <input type="hidden" name="payment" value={query.payment} />
-        {query.platform && (
-          <input type="hidden" name="platform" value={query.platform} />
-        )}
+        <label className="flex items-center gap-1 text-sm">
+          {t('fromDate')}
+          <input
+            type="date"
+            name="from"
+            defaultValue={query.from ?? ''}
+            className="rounded-md border px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="flex items-center gap-1 text-sm">
+          {t('toDate')}
+          <input
+            type="date"
+            name="to"
+            defaultValue={query.to ?? ''}
+            className="rounded-md border px-2 py-1 text-sm"
+          />
+        </label>
         <input
           name="q"
           defaultValue={query.q}
@@ -209,7 +250,10 @@ export const ClaimList = ({
           <TableBody>
             {page.rows.map(row => (
               <TableRow key={row.orderId}>
-                <TableCell>{row.platformOrderId}</TableCell>
+                <TableCell>
+                  <span className="block">{row.platformOrderId}</span>
+                  {row.sku && <span className="block text-xs">{row.sku}</span>}
+                </TableCell>
                 <TableCell>
                   {`${row.shopName} (${SHOP_PLATFORM_LABELS[row.platform]})`}
                 </TableCell>
@@ -218,7 +262,14 @@ export const ClaimList = ({
                 <TableCell>{formatMoney(row.value, locale)}</TableCell>
                 <TableCell>
                   <CountdownLabel row={row} />
-                  <span className="block text-xs">{t('estimate')}</span>
+                  <span className="block text-xs">
+                    {t('startLabel', {
+                      start: formatDateTime(row.startAt, locale),
+                      source: row.startFromOrderTime
+                        ? t('startFromOrderTime')
+                        : t('startFromCancelTime'),
+                    })}
+                  </span>
                 </TableCell>
                 <TableCell>
                   {row.kind === 'failed_delivery' && row.paymentMethod === 'cod'
