@@ -322,7 +322,7 @@ export const dataChangeLog = pgTable(
     ),
     check(
       'data_change_log_record_type_check',
-      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting', 'unit_cost_estimate')`,
+      sql`${table.recordType} in ('shop', 'connection', 'import', 'manual_entry', 'member', 'invitation', 'inventory_item', 'supplier', 'purchase_record', 'cost_setting', 'unit_cost_estimate', 'claim')`,
     ),
     businessRead('data_change_log_business_read'),
     businessInsert('data_change_log_business_insert'),
@@ -1762,3 +1762,63 @@ export const purchasePayment = pgTable(
     businessIsolation('purchase_payment_business_isolation'),
   ],
 );
+
+// The Response window of each platform, in hours (T-143, spec Q-CLM-2). One row per Business and
+// platform; a missing row means the default (24 hours).
+export const claimWindow = pgTable(
+  'claim_window',
+  {
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    platformCode: text().notNull(),
+    hours: integer().notNull().default(24),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    primaryKey({ columns: [table.businessId, table.platformCode] }),
+    check(
+      'claim_window_platform_check',
+      sql`${table.platformCode} in ('tiktok_shop', 'shopee')`,
+    ),
+    check(
+      'claim_window_hours_check',
+      sql`${table.hours} between 1 and 720`,
+    ),
+    businessIsolation('claim_window_business_isolation'),
+  ],
+);
+
+// The claimed mark of a return or failed-delivery order (T-143, spec Q-CLM-3). One row per order
+// while it is claimed; unmarking deletes the row and the change log keeps the history.
+export const claim = pgTable(
+  'claim',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    businessId: text()
+      .notNull()
+      .references(() => organization.id, { onDelete: 'restrict' }),
+    salesOrderId: uuid().notNull(),
+    claimedAt: timestamp({ withTimezone: true }).notNull(),
+    claimedBy: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    note: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  table => [
+    foreignKey({
+      columns: [table.businessId, table.salesOrderId],
+      foreignColumns: [salesOrder.businessId, salesOrder.id],
+    }).onDelete('restrict'),
+    uniqueIndex('claim_business_order_key').on(
+      table.businessId,
+      table.salesOrderId,
+    ),
+    check('claim_note_check', sql`${table.note} is null or length(${table.note}) <= 500`),
+    businessIsolation('claim_business_isolation'),
+  ],
+);
+
