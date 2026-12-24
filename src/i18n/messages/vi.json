@@ -1805,5 +1805,28 @@
     "save": "Lưu",
     "saved": "Đã lưu.",
     "failed": "Không lưu được thời hạn."
+  },
+  "FeeCheck": {
+    "title": "Kiểm tra phí",
+    "hint": "Đơn có phí lệch khỏi định mức đã nhập hơn 2 điểm và 5.000 VND, và phí vận chuyển người bán vượt định mức hơn 5.000 VND.",
+    "empty": "Không có đơn nào bị gắn cờ trong kỳ này.",
+    "notAvailable": "Chưa có sẵn: nhập định mức phí và vận chuyển trong Cài đặt chi phí.",
+    "checks": {
+      "fee": "Phí",
+      "shipping": "Vận chuyển"
+    },
+    "columns": {
+      "order": "Mã đơn",
+      "check": "Kiểm tra",
+      "expected": "Dự kiến",
+      "actual": "Thực tế",
+      "difference": "Chênh lệch",
+      "line": "Khoản lệch nhiều nhất"
+    },
+    "lines": {
+      "platform": "Phí nền tảng",
+      "transaction": "Phí giao dịch",
+      "shipping": "Vận chuyển"
+    }
   }
 }

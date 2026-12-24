@@ -1805,5 +1805,28 @@
     "save": "Save",
     "saved": "Saved.",
     "failed": "The window could not be saved."
+  },
+  "FeeCheck": {
+    "title": "Fee check",
+    "hint": "Orders whose fees differ from your configured rates by more than 2 points and 5,000 VND, and seller shipping above the rate by more than 5,000 VND.",
+    "empty": "No flagged orders in this period.",
+    "notAvailable": "Not available yet: set the fee and shipping rates in Cost settings.",
+    "checks": {
+      "fee": "Fees",
+      "shipping": "Shipping"
+    },
+    "columns": {
+      "order": "Order ID",
+      "check": "Check",
+      "expected": "Expected",
+      "actual": "Actual",
+      "difference": "Difference",
+      "line": "Line that differs most"
+    },
+    "lines": {
+      "platform": "Platform fee",
+      "transaction": "Transaction fee",
+      "shipping": "Shipping"
+    }
   }
 }
