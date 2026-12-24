@@ -15,12 +15,20 @@ import {
 // The URL params of the claim list (T-143). Each param falls back to its default; a bad value
 // never shows an error page.
 
+const dayParam = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .optional()
+  .catch(undefined);
+
 export const claimListSearchSchema = z.object({
   tab: z.enum(CLAIM_TABS).catch(CLAIM_TAB_DEFAULT),
   kind: z.enum(CLAIM_KINDS).catch('all'),
   payment: z.enum(CLAIM_PAYMENTS).catch('all'),
   platform: z.enum(SHOP_PLATFORMS).optional().catch(undefined),
   q: z.string().trim().catch(''),
+  from: dayParam,
+  to: dayParam,
   page: z
     .string()
     .regex(/^\d+$/)
