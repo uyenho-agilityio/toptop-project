@@ -143,6 +143,9 @@ export const OrderList = ({ page, query, canEdit }: OrderListProps) => {
         >
           {t('byPlatform')}
         </Link>
+        <Link href="/sales/matrix" className="text-sm font-medium text-primary">
+          {t('byMatrix')}
+        </Link>
       </div>
       <OrderListFilters query={query} />
       <div className="overflow-x-auto">

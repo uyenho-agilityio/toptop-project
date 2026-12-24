@@ -1576,7 +1576,8 @@
       "valid": "Đơn hợp lệ"
     },
     "saveFailed": "Không lưu được đơn",
-    "close": "Đóng"
+    "close": "Đóng",
+    "byMatrix": "Theo tăng trưởng và biên lợi nhuận"
   },
   "UnitCostEstimate": {
     "title": "Giá vốn ước tính",
@@ -1686,5 +1687,38 @@
     },
     "empty": "Chưa có mặt hàng nào có doanh thu trong kỳ này.",
     "excludedTitle": "Doanh thu bằng 0 hoặc âm ({count})"
+  },
+  "GrowthMatrix": {
+    "title": "Ma trận tăng trưởng và biên lợi nhuận",
+    "window": "{from} đến {to} so với {previousFrom} đến {previousTo}",
+    "beforeAds": "Biên lợi nhuận tính trước quảng cáo: file quảng cáo chưa ghi tên sản phẩm.",
+    "empty": "Không có sản phẩm nào để vẽ trong kỳ này.",
+    "quadrantsLabel": "Các nhóm",
+    "quadrantCount": "{name}: {count}",
+    "quadrants": {
+      "star": "Ngôi sao",
+      "cash_cow": "Bò sữa",
+      "question_mark": "Dấu hỏi",
+      "review": "Cần xem lại"
+    },
+    "reasons": {
+      "no_sales": "Không có doanh thu trong kỳ",
+      "unlinked": "Chưa liên kết với sản phẩm kho",
+      "no_cost": "Chưa có giá vốn",
+      "cost_incomplete": "Chi phí chưa đủ",
+      "no_previous_sales": "Không có doanh thu kỳ trước"
+    },
+    "excludedTitle": "Chưa vẽ được ({count})",
+    "columns": {
+      "product": "Sản phẩm",
+      "reason": "Lý do"
+    },
+    "axisGrowth": "Tăng trưởng doanh thu",
+    "axisMargin": "Biên lợi nhuận",
+    "tooltip": {
+      "growth": "Tăng trưởng: {value}",
+      "margin": "Biên lợi nhuận: {value}",
+      "revenue": "Doanh thu: {value}"
+    }
   }
 }

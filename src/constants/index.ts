@@ -49,3 +49,4 @@ export * from './cost-method';
 export * from './thresholds';
 export * from './problem-products';
 export * from './abc';
+export * from './matrix';

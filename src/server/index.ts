@@ -51,3 +51,4 @@ export * from './thresholds';
 export * from './slow-products';
 export * from './problem-products';
 export * from './abc-products';
+export * from './growth-matrix';

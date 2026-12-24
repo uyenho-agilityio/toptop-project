@@ -35,4 +35,5 @@ export * from './province-search';
 export * from './cost-setting';
 export * from './cost-method';
 export * from './sales-by-item-search';
+export * from './growth-matrix-search';
 export * from './top-products-search';
