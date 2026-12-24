@@ -98,4 +98,42 @@ describe('FeeCheck', () => {
     ).toBeInTheDocument();
     expect(within(row).getByText('1.5 kg')).toBeInTheDocument();
   });
+
+  it('should show the expected, actual and difference amounts and the line that differs', () => {
+    renderWithIntl(
+      <FeeCheck
+        page={{
+          ...emptyPage,
+          total: 1,
+          rows: [
+            {
+              platformOrderId: 'ORD-FEE-1',
+              platform: 'tiktok_shop',
+              check: 'fee',
+              expected: 200000,
+              actual: 240000,
+              difference: 40000,
+              topLine: 'platform',
+              weightKg: null,
+            },
+          ],
+          paging: {
+            page: 1,
+            pageSize: 20,
+            pageCount: 1,
+            total: 1,
+            from: 1,
+            to: 1,
+          },
+        }}
+      />,
+    );
+
+    const row = screen.getByRole('row', { name: /ORD-FEE-1/ });
+    expect(within(row).getByText('Fees')).toBeInTheDocument();
+    expect(within(row).getByText('200,000 ₫')).toBeInTheDocument();
+    expect(within(row).getByText('240,000 ₫')).toBeInTheDocument();
+    expect(within(row).getByText('40,000 ₫')).toBeInTheDocument();
+    expect(within(row).getByText('Platform fee')).toBeInTheDocument();
+  });
 });
