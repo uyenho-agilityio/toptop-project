@@ -1577,7 +1577,8 @@
     },
     "saveFailed": "Không lưu được đơn",
     "close": "Đóng",
-    "byMatrix": "Theo tăng trưởng và biên lợi nhuận"
+    "byMatrix": "Theo tăng trưởng và biên lợi nhuận",
+    "byClaims": "Yêu cầu bồi hoàn"
   },
   "UnitCostEstimate": {
     "title": "Giá vốn ước tính",

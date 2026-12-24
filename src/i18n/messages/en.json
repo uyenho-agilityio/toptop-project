@@ -1577,7 +1577,8 @@
     },
     "saveFailed": "The order could not be saved",
     "close": "Close",
-    "byMatrix": "By growth and margin"
+    "byMatrix": "By growth and margin",
+    "byClaims": "Claims"
   },
   "UnitCostEstimate": {
     "title": "Estimated unit cost",

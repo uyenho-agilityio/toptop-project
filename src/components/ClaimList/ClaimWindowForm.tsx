@@ -7,6 +7,7 @@ import { Button, Card, Heading, Text } from '@/components/commons';
 import {
   CLAIM_WINDOW_HOURS_MAX,
   CLAIM_WINDOW_HOURS_MIN,
+  SHOP_PLATFORM_LABELS,
   SHOP_PLATFORMS,
 } from '@/constants';
 import { saveClaimWindow } from '@/services';
@@ -28,7 +29,8 @@ export const ClaimWindowForm = ({ windows }: ClaimWindowFormProps) => {
     setMessage(null);
     try {
       for (const platform of SHOP_PLATFORMS) {
-        await saveClaimWindow(platform, values[platform]);
+        if (values[platform] !== windows[platform])
+          await saveClaimWindow(platform, values[platform]);
       }
       setMessage(t('saved'));
       router.refresh();
@@ -43,7 +45,7 @@ export const ClaimWindowForm = ({ windows }: ClaimWindowFormProps) => {
       <Text>{t('help')}</Text>
       {SHOP_PLATFORMS.map(platform => (
         <label key={platform} className="flex items-center gap-2 text-sm">
-          {t('platformHours', { platform })}
+          {t('platformHours', { platform: SHOP_PLATFORM_LABELS[platform] })}
           <input
             type="number"
             min={CLAIM_WINDOW_HOURS_MIN}

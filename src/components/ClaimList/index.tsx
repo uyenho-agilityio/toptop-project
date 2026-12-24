@@ -165,6 +165,16 @@ export const ClaimList = ({
 
       <form method="get" action={pathname} className="flex gap-2">
         <input type="hidden" name="tab" value={query.tab} />
+        <input type="hidden" name="kind" value={query.kind} />
+        <input type="hidden" name="payment" value={query.payment} />
+        {query.platform && (
+          <input type="hidden" name="platform" value={query.platform} />
+        )}
+        <input type="hidden" name="kind" value={query.kind} />
+        <input type="hidden" name="payment" value={query.payment} />
+        {query.platform && (
+          <input type="hidden" name="platform" value={query.platform} />
+        )}
         <input
           name="q"
           defaultValue={query.q}
