@@ -138,4 +138,26 @@ describe('claim row-level security', () => {
 
     expect(rows.map(row => row.businessId)).toEqual(['biz-b']);
   });
+
+  it('should force row-level security on both claim tables', async () => {
+    await testDb.client.exec('reset role;');
+    const { rows } = await testDb.client.query<{
+      relname: string;
+      relrowsecurity: boolean;
+      relforcerowsecurity: boolean;
+    }>(
+      `select relname, relrowsecurity, relforcerowsecurity from pg_class
+       where relname in ('claim', 'claim_window') order by relname`,
+    );
+    await testDb.actAsApp();
+
+    expect(rows).toEqual([
+      { relname: 'claim', relrowsecurity: true, relforcerowsecurity: true },
+      {
+        relname: 'claim_window',
+        relrowsecurity: true,
+        relforcerowsecurity: true,
+      },
+    ]);
+  });
 });
