@@ -64,3 +64,4 @@ export * from './SlowProducts';
 export * from './ProblemProducts';
 export * from './AbcProducts';
 export * from './ClaimList';
+export * from './FeeCheck';

@@ -1228,6 +1228,8 @@ export const threshold = pgTable(
     abcAShare: doublePrecision().notNull().default(0.8),
     abcBShare: doublePrecision().notNull().default(0.15),
     marginTarget: doublePrecision().notNull().default(0.1),
+    feeTolerancePoints: doublePrecision().notNull().default(0.02),
+    feeToleranceVnd: integer().notNull().default(5000),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -1245,6 +1247,10 @@ export const threshold = pgTable(
       sql`(${table.abcAShare} between 0 and 1) and (${table.abcBShare} between 0 and 1) and ${table.abcAShare} + ${table.abcBShare} <= 1`,
     ),
     check('threshold_margin_check', sql`${table.marginTarget} between 0 and 1`),
+    check(
+      'threshold_fee_check',
+      sql`(${table.feeTolerancePoints} between 0 and 1) and ${table.feeToleranceVnd} >= 0`,
+    ),
     businessIsolation('threshold_business_isolation'),
   ],
 );

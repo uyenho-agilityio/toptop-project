@@ -268,6 +268,9 @@ const Overview = async ({ locale, userId, modules, query }: OverviewProps) => {
               <Link href="/finance/cost-settings" className="text-primary-text">
                 {t('platformCostsSettings')}
               </Link>
+              <Link href="/finance/fee-check" className="text-primary-text">
+                {t('feeCheckLink')}
+              </Link>
             </>
           ) : undefined
         }

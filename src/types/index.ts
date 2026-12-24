@@ -100,3 +100,4 @@ export * from './problem-products';
 export * from './abc';
 export * from './matrix';
 export * from './claim';
+export * from './fee-check';

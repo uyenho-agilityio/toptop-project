@@ -38,3 +38,4 @@ export * from './sales-by-item-search';
 export * from './growth-matrix-search';
 export * from './top-products-search';
 export * from './claim';
+export * from './fee-check';

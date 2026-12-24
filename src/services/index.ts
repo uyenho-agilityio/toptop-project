@@ -25,3 +25,4 @@ export * from './inventory-overview';
 export * from './supplier-analysis';
 export * from './unit-cost-estimate';
 export * from './claims';
+export * from './fee-check';

@@ -414,6 +414,13 @@
       "when": 1798083428334,
       "tag": "0058_t143_claim_force_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798098206558,
+      "tag": "0059_t144_fee_threshold",
+      "breakpoints": true
     }
   ]
 }
