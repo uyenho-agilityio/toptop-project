@@ -38,6 +38,32 @@ describe('checkShippingFee', () => {
   });
 });
 
+describe('checkFeeDifference at the VND limit', () => {
+  it('should not flag a fee difference of exactly 5,000 VND', () => {
+    // Order 100,000 VND: 5,000 is 5 points (over 2) but exactly 5,000 VND, not over it.
+    const result = checkFeeDifference({
+      ...TOLERANCE,
+      orderValue: 100_000,
+      lines: [{ name: 'platform', expected: 10_000, actual: 15_000 }],
+    });
+
+    expect(result.flagged).toBe(false);
+  });
+});
+
+describe('checkShippingFee at the VND limit', () => {
+  it('should not flag a shipping excess of exactly 5,000 VND', () => {
+    const result = checkShippingFee({
+      ...TOLERANCE,
+      charged: 25_000,
+      rate: 20_000,
+      weightKg: null,
+    });
+
+    expect(result.flagged).toBe(false);
+  });
+});
+
 describe('checkFeeDifference limits', () => {
   it('should not flag when only the percentage points are over the limit', () => {
     // Order 100,000 VND. Difference 4,000: 4 points, but under 5,000 VND.
