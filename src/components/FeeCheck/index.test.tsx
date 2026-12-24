@@ -7,25 +7,12 @@ import { FeeCheck } from '.';
 // The fee check list (T-144). Flagged orders with the check, the not-available state when no fee
 // rate is configured, and the empty state. Fake data only.
 
-vi.mock('next/navigation', () => ({
+vi.mock('next/navigation', async importOriginal => ({
+  ...(await importOriginal<typeof import('next/navigation')>()),
   useSearchParams: () => new URLSearchParams(''),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => '/finance/fee-check',
 }));
-
-vi.mock('@/i18n', async () => {
-  const React = await import('react');
-  return {
-    Link: ({
-      href,
-      children,
-      ...rest
-    }: {
-      href: string;
-      children: React.ReactNode;
-    }) => React.createElement('a', { href, ...rest }, children),
-    useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
-    usePathname: () => '/finance/fee-check',
-  };
-});
 
 afterEach(() => {
   cleanup();
