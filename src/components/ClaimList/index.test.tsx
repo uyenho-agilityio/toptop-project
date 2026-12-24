@@ -204,4 +204,17 @@ describe('ClaimList', () => {
     expect(document.querySelector('input[name="from"]')).not.toBeNull();
     expect(document.querySelector('input[name="to"]')).not.toBeNull();
   });
+
+  it('should show the copy panel above the table, where the Admin can see it', async () => {
+    const user = userEvent.setup();
+    renderList([failedRow]);
+
+    await user.click(screen.getByRole('button', { name: 'Copy message' }));
+
+    const heading = screen.getByText('Claim message');
+    const table = document.querySelector('table')!;
+    expect(
+      heading.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

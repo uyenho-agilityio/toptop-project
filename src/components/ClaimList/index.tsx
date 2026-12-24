@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -118,6 +118,13 @@ export const ClaimList = ({
   const router = useRouter();
   const [openRow, setOpenRow] = useState<ClaimRow | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The copy panel sits above the table; opening a row brings it into view.
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (openRow)
+      panelRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [openRow]);
 
   const toggleClaimed = async (row: ClaimRow) => {
     setError(null);
@@ -227,6 +234,11 @@ export const ClaimList = ({
         </Button>
       </form>
 
+      {openRow && (
+        <div ref={panelRef}>
+          <ClaimCopyDialog row={openRow} onClose={() => setOpenRow(null)} />
+        </div>
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
 
       {page.rows.length === 0 ? (
@@ -301,10 +313,6 @@ export const ClaimList = ({
             ))}
           </TableBody>
         </Table>
-      )}
-
-      {openRow && (
-        <ClaimCopyDialog row={openRow} onClose={() => setOpenRow(null)} />
       )}
 
       <InventoryPagination paging={pagingOf(page)} sizes={CLAIM_PAGE_SIZES} />
