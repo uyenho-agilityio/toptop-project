@@ -12,6 +12,7 @@ import {
   salesOrder,
   settlementLine,
   shop,
+  threshold,
   user,
 } from '../database/tables';
 import { FeeCheckForbiddenError, loadFeeCheck } from '../fee-check';
@@ -263,6 +264,237 @@ describe('loadFeeCheck', () => {
       topLine: 'shipping',
       weightKg: null,
     });
+  });
+
+  it('should flag a platform fee over the split rate, with both split lines summed', async () => {
+    // Shopee split rates: platform 10% and transaction 2% of 1,000,000 = 100,000 and 20,000.
+    // The settlement charged 130,000 platform and 20,000 transaction: 30,000 over, more than 2 points.
+    const SHOP_SPLIT = '00000000-0000-4000-8000-0000000000a3';
+    const ORDER_SPLIT = '00000000-0000-4000-8000-0000000000b6';
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(shop).values({
+      id: SHOP_SPLIT,
+      businessId: 'biz-a',
+      name: 'Shop Split',
+      platformCode: 'shopee',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(costSetting).values({
+      businessId: 'biz-a',
+      platform: 'shopee',
+      splitPlatformFeeRate: 0.1,
+      splitTransactionFeeRate: 0.02,
+      splitTransactionFeeFixed: 0,
+      splitOtherFeeRate: 0,
+    });
+    await testDb.db.insert(salesOrder).values({
+      id: ORDER_SPLIT,
+      businessId: 'biz-a',
+      shopId: SHOP_SPLIT,
+      platformOrderId: 'ORD-SPLIT-1',
+      orderTime: new Date('2026-11-12T10:00:00+07:00'),
+      status: 'completed',
+      outcome: 'valid',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-a',
+      salesOrderId: ORDER_SPLIT,
+      lineNo: 1,
+      sku: 'SKU-SPLIT-1',
+      unitPrice: 1_000_000,
+      quantity: 1,
+      discount: 0,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(settlementLine).values({
+      businessId: 'biz-a',
+      shopId: SHOP_SPLIT,
+      settlementId: 'S-3',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-SPLIT-1',
+      platformFee: -130_000,
+      transactionFee: -20_000,
+      shippingFee: 0,
+      netAmount: 850_000,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.actAsApp();
+
+    const page = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+
+    expect(page.rows).toContainEqual({
+      platformOrderId: 'ORD-SPLIT-1',
+      platform: 'shopee',
+      check: 'fee',
+      expected: 120_000,
+      actual: 150_000,
+      difference: 30_000,
+      topLine: 'platform',
+      weightKg: null,
+    });
+  });
+
+  it('should skip an order with a blank fee cell instead of reading it as 0', async () => {
+    const SHOP_BLANK = '00000000-0000-4000-8000-0000000000a4';
+    const ORDER_BLANK = '00000000-0000-4000-8000-0000000000b7';
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(shop).values({
+      id: SHOP_BLANK,
+      businessId: 'biz-a',
+      name: 'Shop Blank',
+      platformCode: 'tiktok_shop',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(salesOrder).values({
+      id: ORDER_BLANK,
+      businessId: 'biz-a',
+      shopId: SHOP_BLANK,
+      platformOrderId: 'ORD-BLANK-1',
+      orderTime: new Date('2026-11-12T10:00:00+07:00'),
+      status: 'completed',
+      outcome: 'valid',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-a',
+      salesOrderId: ORDER_BLANK,
+      lineNo: 1,
+      sku: 'SKU-BLANK-1',
+      unitPrice: 1_000_000,
+      quantity: 1,
+      discount: 0,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(settlementLine).values({
+      businessId: 'biz-a',
+      shopId: SHOP_BLANK,
+      settlementId: 'S-4',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-BLANK-1',
+      platformFee: null,
+      transactionFee: 0,
+      shippingFee: 0,
+      netAmount: 0,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.actAsApp();
+
+    const page = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+
+    expect(page.rows.map(row => row.platformOrderId)).not.toContain(
+      'ORD-BLANK-1',
+    );
+    expect(page.unavailable).toBe(0);
+  });
+
+  it('should not check a returned or cancelled order', async () => {
+    const ORDER_RETURN = '00000000-0000-4000-8000-0000000000b8';
+    const ORDER_CANCEL = '00000000-0000-4000-8000-0000000000b9';
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(salesOrder).values([
+      {
+        id: ORDER_RETURN,
+        businessId: 'biz-a',
+        shopId: SHOP,
+        platformOrderId: 'ORD-RETURN-1',
+        orderTime: new Date('2026-11-12T10:00:00+07:00'),
+        status: 'completed',
+        outcome: 'return_refund',
+        sourceCode: 'manual_entry',
+      },
+      {
+        id: ORDER_CANCEL,
+        businessId: 'biz-a',
+        shopId: SHOP,
+        platformOrderId: 'ORD-CANCEL-1',
+        orderTime: new Date('2026-11-12T10:00:00+07:00'),
+        status: 'cancelled',
+        outcome: 'valid',
+        sourceCode: 'manual_entry',
+      },
+    ]);
+    await testDb.db.insert(orderLine).values([
+      {
+        businessId: 'biz-a',
+        salesOrderId: ORDER_RETURN,
+        lineNo: 1,
+        sku: 'SKU-RETURN-1',
+        unitPrice: 1_000_000,
+        quantity: 1,
+        discount: 0,
+        sourceCode: 'manual_entry',
+      },
+      {
+        businessId: 'biz-a',
+        salesOrderId: ORDER_CANCEL,
+        lineNo: 1,
+        sku: 'SKU-CANCEL-1',
+        unitPrice: 1_000_000,
+        quantity: 1,
+        discount: 0,
+        sourceCode: 'manual_entry',
+      },
+    ]);
+    // Both would be flagged (fee 400,000 on 1,000,000) if they were checked.
+    await testDb.db.insert(settlementLine).values([
+      {
+        businessId: 'biz-a',
+        shopId: SHOP,
+        settlementId: 'S-5',
+        settledDate: '2026-11-20',
+        settlementStatus: 'settled',
+        platformOrderId: 'ORD-RETURN-1',
+        platformFee: -400_000,
+        transactionFee: 0,
+        shippingFee: 0,
+        netAmount: -400_000,
+        sourceCode: 'manual_entry',
+      },
+      {
+        businessId: 'biz-a',
+        shopId: SHOP,
+        settlementId: 'S-5',
+        settledDate: '2026-11-20',
+        settlementStatus: 'settled',
+        platformOrderId: 'ORD-CANCEL-1',
+        platformFee: -400_000,
+        transactionFee: 0,
+        shippingFee: 0,
+        netAmount: -400_000,
+        sourceCode: 'manual_entry',
+      },
+    ]);
+    await testDb.actAsApp();
+
+    const page = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+
+    expect(page.rows.map(row => row.platformOrderId)).not.toContain(
+      'ORD-RETURN-1',
+    );
+    expect(page.rows.map(row => row.platformOrderId)).not.toContain(
+      'ORD-CANCEL-1',
+    );
+  });
+
+  it('should use the saved tolerance of the Business when it is set', async () => {
+    // Saved tolerance 50 points: the 4-point fee difference of ORD-FEE-1 is no longer flagged.
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(threshold).values({
+      businessId: 'biz-a',
+      feeTolerancePoints: 0.5,
+      feeToleranceVnd: 5_000,
+    });
+    await testDb.actAsApp();
+
+    const page = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+
+    expect(page.rows.map(row => row.platformOrderId)).not.toContain(
+      'ORD-FEE-1',
+    );
+    expect(page.rows.map(row => row.platformOrderId)).toContain('ORD-SHIP-1');
   });
 
   it('should refuse a person who is not an Admin', async () => {
