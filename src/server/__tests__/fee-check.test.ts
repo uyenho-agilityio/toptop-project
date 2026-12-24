@@ -1,0 +1,198 @@
+// @vitest-environment node
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  createTestDb,
+  seedTwoBusinesses,
+  type TestDb,
+} from '../database/__tests__/test-db';
+import {
+  costSetting,
+  member,
+  orderLine,
+  salesOrder,
+  settlementLine,
+  shop,
+  user,
+} from '../database/tables';
+import { FeeCheckForbiddenError, loadFeeCheck } from '../fee-check';
+
+// The fee check (T-144, spec m4-finance Q-FEE-1 to Q-FEE-3). Fake data only; expected numbers
+// are worked out by hand. Rates: total fee 20% of the order value, shipping 20,000 VND per order.
+// Settlement fees are signed (negative when charged). The platform fee column includes the seller
+// shipping fee (Q7), so the actual platform fee is the column less the shipping part.
+
+const ORDER_IDS: Record<string, string> = {
+  'ORD-FEE-1': '00000000-0000-4000-8000-0000000000b1',
+  'ORD-SHIP-1': '00000000-0000-4000-8000-0000000000b2',
+  'ORD-UNSET-1': '00000000-0000-4000-8000-0000000000b3',
+  'ORD-FAIL-1': '00000000-0000-4000-8000-0000000000b4',
+};
+const SHOP = '00000000-0000-4000-8000-0000000000a1';
+const RANGE = { from: '2026-11-10', to: '2026-11-16' };
+const PAGING = { page: 1, pageSize: 20 };
+const scopeAdmin = { businessId: 'biz-a', userId: 'user-a' };
+const scopeUser = { businessId: 'biz-a', userId: 'user-u' };
+
+let testDb: TestDb;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+}, 30_000);
+
+afterAll(async () => {
+  await testDb.client.close();
+});
+
+const orderOf = (platformOrderId: string, value: number, outcome = 'valid') => ({
+  id: ORDER_IDS[platformOrderId],
+  businessId: 'biz-a',
+  shopId: SHOP,
+  platformOrderId,
+  orderTime: new Date('2026-11-12T10:00:00+07:00'),
+  status: 'completed',
+  outcome,
+  sourceCode: 'manual_entry',
+  value,
+});
+
+beforeEach(async () => {
+  await testDb.client.exec(`
+    reset role;
+    truncate member, session, shop, organization, "user", sales_order, order_line, settlement_line, cost_setting cascade;
+  `);
+  await seedTwoBusinesses(testDb.db);
+  await testDb.db.insert(user).values({
+    id: 'user-u',
+    name: 'Plain User',
+    email: 'user@example.com',
+  });
+  await testDb.db.insert(member).values({
+    id: 'member-u',
+    organizationId: 'biz-a',
+    userId: 'user-u',
+    role: 'user',
+  });
+  await testDb.db.insert(shop).values({
+    id: SHOP,
+    businessId: 'biz-a',
+    name: 'Shop TikTok',
+    platformCode: 'tiktok_shop',
+    sourceCode: 'manual_entry',
+  });
+  await testDb.db.insert(costSetting).values({
+    businessId: 'biz-a',
+    platform: 'tiktok_shop',
+    totalRate: 0.2,
+    shippingPerOrder: 20_000,
+  });
+
+  const orders = [
+    orderOf('ORD-FEE-1', 1_000_000),
+    orderOf('ORD-SHIP-1', 500_000),
+    orderOf('ORD-UNSET-1', 1_000_000),
+    orderOf('ORD-FAIL-1', 1_000_000, 'failed_delivery'),
+  ];
+  await testDb.db.insert(salesOrder).values(orders);
+  await testDb.db.insert(orderLine).values(
+    orders.map(order => ({
+      businessId: 'biz-a',
+      salesOrderId: order.id,
+      lineNo: 1,
+      sku: `SKU-${order.platformOrderId}`,
+      unitPrice: order.value,
+      quantity: 1,
+      discount: 0,
+      sourceCode: 'manual_entry',
+    })),
+  );
+  await testDb.db.insert(settlementLine).values([
+    // Platform column includes shipping: 240,000 platform + 20,000 shipping = 260,000.
+    {
+      businessId: 'biz-a',
+      shopId: SHOP,
+      settlementId: 'S-1',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-FEE-1',
+      platformFee: -260_000,
+      transactionFee: 0,
+      shippingFee: -20_000,
+      netAmount: 720_000,
+      sourceCode: 'manual_entry',
+    },
+    // 100,000 platform + 32,000 shipping charged: the shipping part is 12,000 over the rate.
+    {
+      businessId: 'biz-a',
+      shopId: SHOP,
+      settlementId: 'S-1',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-SHIP-1',
+      platformFee: -132_000,
+      transactionFee: 0,
+      shippingFee: -32_000,
+      netAmount: 368_000,
+      sourceCode: 'manual_entry',
+    },
+    // Not settled yet: an unsettled row is never checked.
+    {
+      businessId: 'biz-a',
+      shopId: SHOP,
+      platformOrderId: 'ORD-UNSET-1',
+      settlementStatus: 'unsettled',
+      platformFee: -900_000,
+      transactionFee: 0,
+      shippingFee: 0,
+      netAmount: 100_000,
+      sourceCode: 'manual_entry',
+    },
+    // A failed delivery is excluded even when it is settled.
+    {
+      businessId: 'biz-a',
+      shopId: SHOP,
+      settlementId: 'S-1',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-FAIL-1',
+      platformFee: -900_000,
+      transactionFee: 0,
+      shippingFee: 0,
+      netAmount: -900_000,
+      sourceCode: 'manual_entry',
+    },
+  ]);
+  await testDb.actAsApp();
+});
+
+describe('loadFeeCheck', () => {
+  it('should flag the fee difference and the shipping excess, and skip unsettled and failed orders', async () => {
+    const page = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+
+    expect(page.rows).toEqual([
+      {
+        platformOrderId: 'ORD-FEE-1',
+        platform: 'tiktok_shop',
+        check: 'fee',
+        expected: 200_000,
+        actual: 240_000,
+        difference: 40_000,
+        topLine: 'platform',
+      },
+      {
+        platformOrderId: 'ORD-SHIP-1',
+        platform: 'tiktok_shop',
+        check: 'shipping',
+        expected: 20_000,
+        actual: 32_000,
+        difference: 12_000,
+        topLine: 'shipping',
+      },
+    ]);
+  });
+
+  it('should refuse a person who is not an Admin', async () => {
+    await expect(
+      loadFeeCheck(testDb.db, scopeUser, RANGE, PAGING),
+    ).rejects.toThrow(FeeCheckForbiddenError);
+  });
+});

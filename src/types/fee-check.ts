@@ -3,3 +3,20 @@ export type FeeThresholds = {
   tolerancePoints: number;
   toleranceVnd: number;
 };
+
+export type FeeCheckRow = {
+  platformOrderId: string;
+  platform: string;
+  check: 'fee' | 'shipping';
+  expected: number;
+  actual: number;
+  difference: number;
+  topLine: string;
+};
+
+export type FeeCheckPage = {
+  from: string;
+  to: string;
+  rows: FeeCheckRow[];
+  total: number;
+};
