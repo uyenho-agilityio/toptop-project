@@ -1577,7 +1577,8 @@
     },
     "saveFailed": "The order could not be saved",
     "close": "Close",
-    "byMatrix": "By growth and margin"
+    "byMatrix": "By growth and margin",
+    "byClaims": "Claims"
   },
   "UnitCostEstimate": {
     "title": "Estimated unit cost",
@@ -1720,5 +1721,89 @@
       "margin": "Net margin: {value}",
       "revenue": "Revenue: {value}"
     }
+  },
+  "ClaimList": {
+    "tabsLabel": "Claim tabs",
+    "searchPlaceholder": "Search by order ID",
+    "search": "Search",
+    "empty": "No orders in this tab for these filters.",
+    "tabs": {
+      "needs_action": "Needs your action",
+      "claimable": "Claimable",
+      "claimed": "Claimed"
+    },
+    "kinds": {
+      "all": "All",
+      "return_refund": "Return/refund",
+      "failed_delivery": "Failed delivery"
+    },
+    "payments": {
+      "all": "All payments",
+      "cod": "COD",
+      "prepaid": "Prepaid"
+    },
+    "columns": {
+      "order": "Order ID",
+      "shop": "Shop",
+      "type": "Type",
+      "reason": "Reason",
+      "value": "Value",
+      "timeLeft": "Time left",
+      "loss": "Net shipping loss",
+      "claim": "Claim"
+    },
+    "hoursLeft": "{hours} h left",
+    "overdueBy": "Overdue by {hours} h",
+    "estimate": "Estimate",
+    "notAvailableYet": "Not available yet",
+    "copyMessage": "Copy message",
+    "markClaimed": "Mark claimed",
+    "unmark": "Unmark",
+    "claimed": "Claimed",
+    "markFailed": "The claim could not be saved. Try again.",
+    "platforms": {
+      "all": "All platforms"
+    },
+    "fromDate": "From",
+    "toDate": "To",
+    "startLabel": "Start {start} ({source})",
+    "startFromOrderTime": "order time",
+    "startFromCancelTime": "cancel time"
+  },
+  "ClaimCopy": {
+    "title": "Claim message",
+    "copyOnly": "Copy only. Nothing is sent to the platform.",
+    "checkOrderId": "The order ID is right",
+    "checkValueDate": "The value and the date are right",
+    "checkReason": "The reason is right",
+    "copy": "Copy",
+    "close": "Close",
+    "copied": "Copied to the clipboard."
+  },
+  "ClaimMessage": {
+    "claim": {
+      "failed_delivery": {
+        "title": "Failed delivery claim, TikTok Shop support"
+      },
+      "return_refund": {
+        "title": "Return/refund claim, TikTok Shop support"
+      },
+      "line": {
+        "orderId": "Order ID: {orderId}",
+        "shop": "Shop: {shopName}",
+        "date": "Date: {date}",
+        "value": "Value: {value}",
+        "reason": "Reason: {reason}",
+        "netShippingLoss": "Net shipping loss: {netShippingLoss}"
+      }
+    }
+  },
+  "ClaimWindow": {
+    "title": "Response window",
+    "help": "The claim deadline for each platform, counted from the return or cancel time. Seller Center shows the same window.",
+    "platformHours": "{platform} (hours)",
+    "save": "Save",
+    "saved": "Saved.",
+    "failed": "The window could not be saved."
   }
 }

@@ -1577,7 +1577,8 @@
     },
     "saveFailed": "Không lưu được đơn",
     "close": "Đóng",
-    "byMatrix": "Theo tăng trưởng và biên lợi nhuận"
+    "byMatrix": "Theo tăng trưởng và biên lợi nhuận",
+    "byClaims": "Yêu cầu bồi hoàn"
   },
   "UnitCostEstimate": {
     "title": "Giá vốn ước tính",
@@ -1720,5 +1721,89 @@
       "margin": "Biên lợi nhuận: {value}",
       "revenue": "Doanh thu: {value}"
     }
+  },
+  "ClaimList": {
+    "tabsLabel": "Các tab yêu cầu bồi hoàn",
+    "searchPlaceholder": "Tìm theo mã đơn",
+    "search": "Tìm",
+    "empty": "Không có đơn nào trong tab này với bộ lọc đã chọn.",
+    "tabs": {
+      "needs_action": "Cần bạn xử lý",
+      "claimable": "Có thể yêu cầu",
+      "claimed": "Đã yêu cầu"
+    },
+    "kinds": {
+      "all": "Tất cả",
+      "return_refund": "Hoàn trả/hoàn tiền",
+      "failed_delivery": "Giao hàng thất bại"
+    },
+    "payments": {
+      "all": "Mọi thanh toán",
+      "cod": "COD",
+      "prepaid": "Trả trước"
+    },
+    "columns": {
+      "order": "Mã đơn",
+      "shop": "Gian hàng",
+      "type": "Loại",
+      "reason": "Lý do",
+      "value": "Giá trị",
+      "timeLeft": "Thời gian còn lại",
+      "loss": "Thiệt hại phí vận chuyển ròng",
+      "claim": "Yêu cầu"
+    },
+    "hoursLeft": "Còn {hours} giờ",
+    "overdueBy": "Quá hạn {hours} giờ",
+    "estimate": "Ước tính",
+    "notAvailableYet": "Chưa có",
+    "copyMessage": "Sao chép nội dung",
+    "markClaimed": "Đánh dấu đã yêu cầu",
+    "unmark": "Bỏ đánh dấu",
+    "claimed": "Đã yêu cầu",
+    "markFailed": "Không lưu được yêu cầu. Vui lòng thử lại.",
+    "platforms": {
+      "all": "Mọi gian hàng"
+    },
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
+    "startLabel": "Bắt đầu {start} ({source})",
+    "startFromOrderTime": "thời gian đặt hàng",
+    "startFromCancelTime": "thời gian hủy/hoàn"
+  },
+  "ClaimCopy": {
+    "title": "Nội dung yêu cầu",
+    "copyOnly": "Chỉ sao chép. Không gửi đi đâu cả.",
+    "checkOrderId": "Mã đơn đúng",
+    "checkValueDate": "Giá trị và ngày đúng",
+    "checkReason": "Lý do đúng",
+    "copy": "Sao chép",
+    "close": "Đóng",
+    "copied": "Đã sao chép vào bộ nhớ tạm."
+  },
+  "ClaimMessage": {
+    "claim": {
+      "failed_delivery": {
+        "title": "Yêu cầu giao hàng thất bại gửi hỗ trợ TikTok Shop"
+      },
+      "return_refund": {
+        "title": "Yêu cầu hoàn trả/hoàn tiền gửi hỗ trợ TikTok Shop"
+      },
+      "line": {
+        "orderId": "Mã đơn: {orderId}",
+        "shop": "Gian hàng: {shopName}",
+        "date": "Ngày: {date}",
+        "value": "Giá trị: {value}",
+        "reason": "Lý do: {reason}",
+        "netShippingLoss": "Thiệt hại phí vận chuyển ròng: {netShippingLoss}"
+      }
+    }
+  },
+  "ClaimWindow": {
+    "title": "Thời hạn phản hồi",
+    "help": "Hạn yêu cầu của từng sàn, tính từ lúc hàng hoàn về hoặc lúc hủy. Seller Center hiển thị cùng thời hạn.",
+    "platformHours": "{platform} (giờ)",
+    "save": "Lưu",
+    "saved": "Đã lưu.",
+    "failed": "Không lưu được thời hạn."
   }
 }

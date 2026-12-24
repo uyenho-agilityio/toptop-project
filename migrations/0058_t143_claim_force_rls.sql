@@ -1,0 +1,2 @@
+ALTER TABLE "claim" FORCE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE "claim_window" FORCE ROW LEVEL SECURITY;
