@@ -197,6 +197,74 @@ describe('loadFeeCheck', () => {
     ]);
   });
 
+  it('should flag a shipping excess when only the shipping rate is set', async () => {
+    // Shopee has a shipping rate but no fee rate: the fee check is not available, the shipping
+    // check still runs on its own rate (T-144 review).
+    const SHOP_SHOPEE = '00000000-0000-4000-8000-0000000000a2';
+    const ORDER_SHOPEE = '00000000-0000-4000-8000-0000000000b5';
+    await testDb.client.exec('reset role');
+    await testDb.db.insert(shop).values({
+      id: SHOP_SHOPEE,
+      businessId: 'biz-a',
+      name: 'Shop Shopee',
+      platformCode: 'shopee',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(costSetting).values({
+      businessId: 'biz-a',
+      platform: 'shopee',
+      shippingPerOrder: 20_000,
+    });
+    await testDb.db.insert(salesOrder).values({
+      id: ORDER_SHOPEE,
+      businessId: 'biz-a',
+      shopId: SHOP_SHOPEE,
+      platformOrderId: 'ORD-SHOPEE-1',
+      orderTime: new Date('2026-11-12T10:00:00+07:00'),
+      status: 'completed',
+      outcome: 'valid',
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(orderLine).values({
+      businessId: 'biz-a',
+      salesOrderId: ORDER_SHOPEE,
+      lineNo: 1,
+      sku: 'SKU-SHOPEE-1',
+      unitPrice: 500_000,
+      quantity: 1,
+      discount: 0,
+      sourceCode: 'manual_entry',
+    });
+    await testDb.db.insert(settlementLine).values({
+      businessId: 'biz-a',
+      shopId: SHOP_SHOPEE,
+      settlementId: 'S-2',
+      settledDate: '2026-11-20',
+      settlementStatus: 'settled',
+      platformOrderId: 'ORD-SHOPEE-1',
+      platformFee: -100_000,
+      transactionFee: 0,
+      shippingFee: -32_000,
+      netAmount: 368_000,
+      sourceCode: 'manual_entry',
+    });
+
+    await testDb.actAsApp();
+    const page = await loadFeeCheck(testDb.db, scopeAdmin, RANGE, PAGING);
+
+    expect(page.unavailable).toBe(1);
+    expect(page.rows).toContainEqual({
+      platformOrderId: 'ORD-SHOPEE-1',
+      platform: 'shopee',
+      check: 'shipping',
+      expected: 20_000,
+      actual: 32_000,
+      difference: 12_000,
+      topLine: 'shipping',
+      weightKg: null,
+    });
+  });
+
   it('should refuse a person who is not an Admin', async () => {
     await expect(
       loadFeeCheck(testDb.db, scopeUser, RANGE, PAGING),

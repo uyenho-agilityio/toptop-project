@@ -250,9 +250,16 @@ export const loadFeeCheck = async (
           keyOf(order.shopId, order.platformOrderId),
       );
       if (orderLines.length === 0 || settledRows.length === 0) continue;
-      if (!rates || (rates.totalRate == null && rates.split == null)) {
+      if (!rates) {
         unavailable += 1;
         continue;
+      }
+      // Without a fee rate the fee check is not available; the shipping check still runs on its own
+      // rate, so the order is skipped only when there is no shipping rate either (T-144 review).
+      const hasFeeRate = rates.totalRate != null || rates.split != null;
+      if (!hasFeeRate) {
+        unavailable += 1;
+        if (rates.shippingPerOrder == null) continue;
       }
 
       const lineValues = orderLines.map(line =>
@@ -269,9 +276,10 @@ export const loadFeeCheck = async (
         shippingFee: sumOf(settledRows.map(row => row.shippingFee ?? 0)),
       };
 
-      const feeLines = hasBlankFee
-        ? null
-        : feeLinesOf(rates, orderValue, lineValues, settled);
+      const feeLines =
+        hasBlankFee || !hasFeeRate
+          ? null
+          : feeLinesOf(rates, orderValue, lineValues, settled);
       if (feeLines) {
         const fee = checkFeeDifference({
           orderValue,
