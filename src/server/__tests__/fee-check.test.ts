@@ -132,6 +132,7 @@ beforeEach(async () => {
       settledDate: '2026-11-20',
       settlementStatus: 'settled',
       platformOrderId: 'ORD-SHIP-1',
+      raw: { 'Trọng lượng kiện hàng được tính phí': '1.5' },
       platformFee: -132_000,
       transactionFee: 0,
       shippingFee: -32_000,
@@ -181,6 +182,7 @@ describe('loadFeeCheck', () => {
         actual: 240_000,
         difference: 40_000,
         topLine: 'platform',
+        weightKg: null,
       },
       {
         platformOrderId: 'ORD-SHIP-1',
@@ -190,6 +192,7 @@ describe('loadFeeCheck', () => {
         actual: 32_000,
         difference: 12_000,
         topLine: 'shipping',
+        weightKg: 1.5,
       },
     ]);
   });

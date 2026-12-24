@@ -1822,7 +1822,8 @@
       "expected": "Dự kiến",
       "actual": "Thực tế",
       "difference": "Chênh lệch",
-      "line": "Khoản lệch nhiều nhất"
+      "line": "Khoản lệch nhiều nhất",
+      "weight": "Cân nặng tính phí"
     },
     "lines": {
       "platform": "Phí nền tảng",

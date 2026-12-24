@@ -14,6 +14,8 @@ export type FeeCheckRow = {
   actual: number;
   difference: number;
   topLine: string;
+  /** The charged package weight in kg; null when the file has none (fee rows and blank cells). */
+  weightKg: number | null;
 };
 
 export type FeeCheckPage = {

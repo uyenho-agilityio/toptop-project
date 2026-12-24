@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { and, eq, gte, inArray, lt } from 'drizzle-orm';
-import { APP_UTC_OFFSET } from '@/constants';
+import { APP_UTC_OFFSET, CHARGED_WEIGHT_COLUMN } from '@/constants';
 import type { BusinessScope, FeeCheckPage, FeeCheckRow } from '@/types';
 import {
   checkFeeDifference,
@@ -54,6 +54,18 @@ const lineValueOf = (unitPrice: number, quantity: number, discount: number) =>
 
 const keyOf = (shopId: string, platformOrderId: string) =>
   `${shopId}:${platformOrderId}`;
+
+// The charged weight from the settlement rows' raw columns: the first readable value, or null.
+const chargedWeightOf = (rows: readonly { raw: unknown }[]): number | null => {
+  for (const row of rows) {
+    const raw = row.raw as Record<string, unknown> | null;
+    const value = raw?.[CHARGED_WEIGHT_COLUMN];
+    if (value === undefined || value === null || value === '') continue;
+    const kg = Number(String(value).replace(',', '.'));
+    if (Number.isFinite(kg)) return kg;
+  }
+  return null;
+};
 
 const sumOf = (values: readonly number[]) =>
   values.reduce((total, value) => total + value, 0);
@@ -276,6 +288,7 @@ export const loadFeeCheck = async (
             actual: fee.actual,
             difference: fee.difference,
             topLine: topLineOf(feeLines),
+            weightKg: null,
           });
       }
 
@@ -286,7 +299,7 @@ export const loadFeeCheck = async (
           charged,
           rate: rates.shippingPerOrder,
           toleranceVnd: thresholds.toleranceVnd,
-          weightKg: null,
+          weightKg: chargedWeightOf(settledRows),
         });
         if (shipping.flagged)
           rows.push({
@@ -297,6 +310,7 @@ export const loadFeeCheck = async (
             actual: charged,
             difference: shipping.excess,
             topLine: 'shipping',
+            weightKg: shipping.weightKg,
           });
       }
     }

@@ -1822,7 +1822,8 @@
       "expected": "Expected",
       "actual": "Actual",
       "difference": "Difference",
-      "line": "Line that differs most"
+      "line": "Line that differs most",
+      "weight": "Charged weight"
     },
     "lines": {
       "platform": "Platform fee",

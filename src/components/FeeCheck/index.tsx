@@ -41,6 +41,7 @@ export const FeeCheck = ({ page }: FeeCheckProps) => {
               <TableHeaderCell>{t('columns.actual')}</TableHeaderCell>
               <TableHeaderCell>{t('columns.difference')}</TableHeaderCell>
               <TableHeaderCell>{t('columns.line')}</TableHeaderCell>
+              <TableHeaderCell>{t('columns.weight')}</TableHeaderCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -71,6 +72,9 @@ const FeeCheckRowView = ({ row, locale }: FeeCheckRowViewProps) => {
       <TableCell>{formatMoney(row.actual, locale)}</TableCell>
       <TableCell>{formatMoney(row.difference, locale)}</TableCell>
       <TableCell>{t(`lines.${row.topLine}`)}</TableCell>
+      <TableCell>
+        {row.weightKg === null ? '—' : `${row.weightKg} kg`}
+      </TableCell>
     </TableRow>
   );
 };

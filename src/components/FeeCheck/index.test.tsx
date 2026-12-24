@@ -77,6 +77,7 @@ describe('FeeCheck', () => {
               actual: 32000,
               difference: 12000,
               topLine: 'shipping',
+              weightKg: 1.5,
             },
           ],
           paging: {
@@ -95,5 +96,6 @@ describe('FeeCheck', () => {
     expect(
       within(row).getByText('Shipping', { selector: 'td:nth-child(2)' }),
     ).toBeInTheDocument();
+    expect(within(row).getByText('1.5 kg')).toBeInTheDocument();
   });
 });
