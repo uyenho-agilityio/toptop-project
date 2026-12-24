@@ -21,8 +21,12 @@ const withDb = <T>(run: (db: TenantDatabase) => Promise<T>) => {
   return run(createDb(env.DATABASE_URL));
 };
 
-/** The flagged orders of the period for the caller's Business (Admin only). */
+/**
+ * The fee check route's answer for a database. The route passes its own database; a test passes
+ * the test database, so every status is checked without environment access.
+ */
 export const getFeeCheckRoute = async (
+  db: TenantDatabase,
   userId: string,
   url: URL,
 ): Promise<Response> => {
@@ -33,13 +37,11 @@ export const getFeeCheckRoute = async (
     return json({ error: 'Check the period: from and to as YYYY-MM-DD' }, 400);
   const { from, to, page, pageSize } = parsed.data;
   try {
-    const result: FeeCheckPage = await withDb(async db =>
-      loadFeeCheck(
-        db,
-        await invitationScopeFor(db, userId),
-        { from, to },
-        { page, pageSize },
-      ),
+    const result: FeeCheckPage = await loadFeeCheck(
+      db,
+      await invitationScopeFor(db, userId),
+      { from, to },
+      { page, pageSize },
     );
     return json(result);
   } catch (error) {
@@ -51,6 +53,10 @@ export const getFeeCheckRoute = async (
     throw error;
   }
 };
+
+/** The fee check route's answer for the signed-in person, with the route's own database. */
+export const getFeeCheckForRequest = (userId: string, url: URL) =>
+  withDb(db => getFeeCheckRoute(db, userId, url));
 
 /** The fee check for the signed-in person's Business (Admin only). */
 export const loadFeeCheckForUser = (
