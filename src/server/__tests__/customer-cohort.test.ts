@@ -1,0 +1,254 @@
+// @vitest-environment node
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  createTestDb,
+  seedTwoBusinesses,
+  type TestDb,
+} from '../database/__tests__/test-db';
+import {
+  member,
+  memberPermission,
+  orderLine,
+  salesOrder,
+  shop,
+  user,
+} from '../database/tables';
+import {
+  CustomerCohortForbiddenError,
+  loadCustomerCohort,
+} from '../customer-cohort';
+
+// The customer cohort read (T-150, spec m4-customers Q-CUS-3, Q-CUS-4). Fake data only.
+// Expected numbers are worked out by hand from the dates below.
+
+const SHOP_TIKTOK = '00000000-0000-4000-8000-0000000000a1';
+const SHOP_B = '00000000-0000-4000-8000-0000000000b1';
+const months = { from: '2026-01', to: '2026-06' };
+const scopeSales = { businessId: 'biz-a', userId: 'user-sales' };
+const scopeNone = { businessId: 'biz-a', userId: 'user-none' };
+
+let testDb: TestDb;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+}, 30_000);
+
+afterAll(async () => {
+  await testDb.client.close();
+});
+
+type OrderSeed = {
+  shopId: string;
+  businessId?: string;
+  platformOrderId: string;
+  orderTime: string;
+  outcome: string;
+  buyerKey: string | null;
+  sku: string;
+};
+
+const addOrder = async (seed: OrderSeed) => {
+  const businessId = seed.businessId ?? 'biz-a';
+  const [row] = await testDb.db
+    .insert(salesOrder)
+    .values({
+      businessId,
+      shopId: seed.shopId,
+      platformOrderId: seed.platformOrderId,
+      orderTime: new Date(seed.orderTime),
+      status: seed.outcome === 'valid' ? 'completed' : 'cancelled',
+      outcome: seed.outcome,
+      buyerKey: seed.buyerKey,
+      sourceCode: 'import_file',
+    })
+    .returning();
+  await testDb.db.insert(orderLine).values({
+    businessId,
+    salesOrderId: row.id,
+    lineNo: 1,
+    sku: seed.sku,
+    quantity: 1,
+    unitPrice: 100_000,
+    sourceCode: 'import_file',
+  });
+};
+
+beforeEach(async () => {
+  await testDb.client.exec(`
+    reset role;
+    truncate member_permission, invitation, rate_limit, member, session, shop, organization, "user", sales_order, order_line cascade;
+  `);
+  await seedTwoBusinesses(testDb.db);
+  await testDb.db.insert(shop).values([
+    {
+      id: SHOP_TIKTOK,
+      businessId: 'biz-a',
+      name: 'Shop TikTok',
+      platformCode: 'tiktok_shop',
+      sourceCode: 'manual_entry',
+    },
+    {
+      id: SHOP_B,
+      businessId: 'biz-b',
+      name: 'Shop B',
+      platformCode: 'tiktok_shop',
+      sourceCode: 'manual_entry',
+    },
+  ]);
+  await testDb.db.insert(user).values([
+    { id: 'user-sales', name: 'Sales User', email: 'sales@example.com' },
+    { id: 'user-none', name: 'No Grant', email: 'none@example.com' },
+  ]);
+  await testDb.db.insert(member).values([
+    {
+      id: 'member-sales',
+      organizationId: 'biz-a',
+      userId: 'user-sales',
+      role: 'user',
+    },
+    {
+      id: 'member-none',
+      organizationId: 'biz-a',
+      userId: 'user-none',
+      role: 'user',
+    },
+  ]);
+  await testDb.db.insert(memberPermission).values({
+    businessId: 'biz-a',
+    memberId: 'member-sales',
+    moduleCode: 'sales',
+    levelCode: 'view',
+  });
+
+  const seeds: OrderSeed[] = [
+    // ka: first valid order Jan 5, a cancelled order Jan 6 (excluded), valid again Jan 20.
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-1',
+      orderTime: '2026-01-05T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'ka',
+      sku: 'FAKE-SKU-1',
+    },
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-2',
+      orderTime: '2026-01-06T10:00:00+07:00',
+      outcome: 'buyer_cancel',
+      buyerKey: 'ka',
+      sku: 'FAKE-SKU-1',
+    },
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-3',
+      orderTime: '2026-01-20T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'ka',
+      sku: 'FAKE-SKU-1',
+    },
+    // kb: valid Jan 10, then a return on Jan 15 (excluded): no repeat.
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-4',
+      orderTime: '2026-01-10T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kb',
+      sku: 'FAKE-SKU-2',
+    },
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-5',
+      orderTime: '2026-01-15T10:00:00+07:00',
+      outcome: 'return_refund',
+      buyerKey: 'kb',
+      sku: 'FAKE-SKU-2',
+    },
+    // kd: only an excluded order, so not a buyer at all.
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-6',
+      orderTime: '2026-01-12T10:00:00+07:00',
+      outcome: 'buyer_cancel',
+      buyerKey: 'kd',
+      sku: 'FAKE-SKU-2',
+    },
+    // Valid order with no buyer key (imported before buyerkey): not counted.
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-7',
+      orderTime: '2026-01-08T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: null,
+      sku: 'FAKE-SKU-1',
+    },
+    // kh: first valid order in December 2025, before the selected months (history is read).
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-8',
+      orderTime: '2025-12-20T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kh',
+      sku: 'FAKE-SKU-1',
+    },
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-9',
+      orderTime: '2026-01-10T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kh',
+      sku: 'FAKE-SKU-1',
+    },
+    // kz: June 30 sets the data end, so the January windows are closed.
+    {
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-10',
+      orderTime: '2026-06-30T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kz',
+      sku: 'FAKE-SKU-3',
+    },
+    // Business B: its own buyer must never be counted in Business A.
+    {
+      shopId: SHOP_B,
+      businessId: 'biz-b',
+      platformOrderId: 'B-1',
+      orderTime: '2026-01-03T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kx',
+      sku: 'FAKE-SKU-1',
+    },
+  ];
+  for (const seed of seeds) await addOrder(seed);
+});
+
+describe('loadCustomerCohort', () => {
+  it('should refuse a User without the Sales grant with CustomerCohortForbiddenError', async () => {
+    await expect(
+      loadCustomerCohort(testDb.db, scopeNone, months),
+    ).rejects.toBeInstanceOf(CustomerCohortForbiddenError);
+  });
+
+  it('should count only valid keyed orders of its own Business, with the first valid order as the cohort', async () => {
+    const page = await loadCustomerCohort(testDb.db, scopeSales, months);
+    const january = page.summary.byPlatform.tiktok_shop.find(
+      row => row.month === '2026-01',
+    );
+
+    // ka and kb only: kd has no valid order, the unkeyed order is ignored, kx is Business B.
+    // kh's first valid order is in December 2025, so it is not a January buyer.
+    expect(january?.buyers).toBe(2);
+    expect(january?.windows[30]).toEqual({
+      eligible: 2,
+      repeated: 1,
+      rate: 0.5,
+    });
+  });
+
+  it('should keep only the selected cohort months, and tell the first month that has keys', async () => {
+    const page = await loadCustomerCohort(testDb.db, scopeSales, months);
+    const rows = page.summary.byPlatform.tiktok_shop.map(row => row.month);
+
+    expect(rows).toEqual(['2026-01', '2026-06']);
+    expect(page.keysFrom).toBe('2025-12');
+  });
+});
