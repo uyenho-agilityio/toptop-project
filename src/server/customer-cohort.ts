@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { and, eq, isNotNull } from 'drizzle-orm';
+import type { FilterParams } from '@/schemas';
 import type { BusinessScope } from '@/types';
 import {
   summarizeCohorts,
@@ -59,6 +60,7 @@ const inMonths = (summary: CohortSummary, months: CustomerCohortMonths) => {
 const loadKeyedOrders = (
   db: TenantDatabase,
   scope: BusinessScope,
+  filters: FilterParams,
 ): Promise<{ orders: CohortOrder[]; keyedTimes: Date[] }> =>
   withBusiness(db, scope, async ({ tx, businessId }) => {
     const keyed = await tx
@@ -68,6 +70,7 @@ const loadKeyedOrders = (
         orderTime: salesOrder.orderTime,
         outcome: salesOrder.outcome,
         platformCode: shop.platformCode,
+        shopId: salesOrder.shopId,
       })
       .from(salesOrder)
       .innerJoin(
@@ -116,7 +119,13 @@ const loadKeyedOrders = (
       });
 
     const orders = keyed
-      .filter(row => row.outcome === 'valid' && row.buyerKey !== null)
+      .filter(
+        row =>
+          row.outcome === 'valid' &&
+          row.buyerKey !== null &&
+          (!filters.platform || row.platformCode === filters.platform) &&
+          (!filters.shop || row.shopId === filters.shop),
+      )
       .map(row => ({
         buyerKey: row.buyerKey as string,
         platform: row.platformCode,
@@ -130,13 +139,14 @@ export const loadCustomerCohort = async (
   db: TenantDatabase,
   scope: BusinessScope,
   months: CustomerCohortMonths,
+  filters: FilterParams = {},
 ): Promise<CustomerCohortPage> => {
   const canReadSales = await isBusinessPermitted(db, scope, {
     module: 'sales',
   });
   if (!canReadSales) throw new CustomerCohortForbiddenError();
 
-  const { orders, keyedTimes } = await loadKeyedOrders(db, scope);
+  const { orders, keyedTimes } = await loadKeyedOrders(db, scope, filters);
   // The data end is the latest keyed order of the Business, so a past period reads the same
   // after import (T-150 round 2, R2-2). Closed windows count only up to this instant.
   const dataEnd = keyedTimes.reduce<Date | null>(
@@ -161,10 +171,16 @@ export const loadCustomerCohort = async (
 export const loadCustomerCohortForUser = (
   userId: string,
   months: CustomerCohortMonths,
+  filters: FilterParams = {},
 ): Promise<CustomerCohortPage> => {
   const env = getServerEnv();
   return (async () => {
     const db = createDb(env.DATABASE_URL);
-    return loadCustomerCohort(db, await invitationScopeFor(db, userId), months);
+    return loadCustomerCohort(
+      db,
+      await invitationScopeFor(db, userId),
+      months,
+      filters,
+    );
   })();
 };

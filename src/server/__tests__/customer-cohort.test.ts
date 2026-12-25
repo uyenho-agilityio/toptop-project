@@ -22,6 +22,7 @@ import {
 // Expected numbers are worked out by hand from the dates below.
 
 const SHOP_TIKTOK = '00000000-0000-4000-8000-0000000000a1';
+const SHOP_SHOPEE = '00000000-0000-4000-8000-0000000000a2';
 const SHOP_B = '00000000-0000-4000-8000-0000000000b1';
 const months = { from: '2026-01', to: '2026-06' };
 const scopeSales = { businessId: 'biz-a', userId: 'user-sales' };
@@ -85,6 +86,13 @@ beforeEach(async () => {
       businessId: 'biz-a',
       name: 'Shop TikTok',
       platformCode: 'tiktok_shop',
+      sourceCode: 'manual_entry',
+    },
+    {
+      id: SHOP_SHOPEE,
+      businessId: 'biz-a',
+      name: 'Shop Shopee',
+      platformCode: 'shopee',
       sourceCode: 'manual_entry',
     },
     {
@@ -207,6 +215,15 @@ beforeEach(async () => {
       buyerKey: 'kz',
       sku: 'FAKE-SKU-3',
     },
+    // ks: a Shopee buyer in January, so the platform filter has something to hide.
+    {
+      shopId: SHOP_SHOPEE,
+      platformOrderId: 'A-11',
+      orderTime: '2026-01-07T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'ks',
+      sku: 'FAKE-SKU-1',
+    },
     // Business B: its own buyer must never be counted in Business A.
     {
       shopId: SHOP_B,
@@ -295,5 +312,18 @@ describe('loadCustomerCohort', () => {
       1,
     );
     expect(page.summary.byProduct.tiktok_shop['LATER-SKU']).toBeUndefined();
+  });
+
+  it('should count only the chosen platform when the platform filter is set', async () => {
+    const page = await loadCustomerCohort(testDb.db, scopeSales, months, {
+      platform: 'shopee',
+    });
+
+    expect(page.summary.byPlatform.tiktok_shop).toBeUndefined();
+    expect(
+      page.summary.byPlatform.shopee.find(row => row.month === '2026-01')
+        ?.buyers,
+    ).toBe(1);
+    expect(page.keysFrom).toBe('2025-12');
   });
 });

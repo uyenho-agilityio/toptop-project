@@ -379,7 +379,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         salesFilters,
         range.previous,
       ),
-      loadCustomerCohortForUser(userId, cohortMonths),
+      loadCustomerCohortForUser(userId, cohortMonths, salesFilters),
       loadTopProductsForUser(userId, range.current, salesFilters, top),
       loadSlowProductsForUser(userId, slowAsOf),
       loadProblemProductsForUser(userId, slowAsOf),
