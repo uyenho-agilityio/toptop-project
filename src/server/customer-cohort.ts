@@ -7,8 +7,10 @@ import {
   type CohortOrder,
   type CohortSummary,
 } from '@/utils';
-import { withBusiness, type TenantDatabase } from './database';
+import { createDb, withBusiness, type TenantDatabase } from './database';
 import { orderLine, salesOrder, shop } from './database/tables';
+import { getServerEnv } from './env';
+import { invitationScopeFor } from './invitations';
 import { isBusinessPermitted } from './permissions';
 
 // The customer cohort read (T-150, spec m4-customers Q-CUS-3, Q-CUS-4). Every keyed order of
@@ -146,4 +148,16 @@ export const loadCustomerCohort = async (
     summary: inMonths(summary, months),
     keysFrom: earliest ? vietnamMonth(earliest) : null,
   };
+};
+
+// The page read: the Business comes from the user's invitation scope, as the Sales overview does.
+export const loadCustomerCohortForUser = (
+  userId: string,
+  months: CustomerCohortMonths,
+): Promise<CustomerCohortPage> => {
+  const env = getServerEnv();
+  return (async () => {
+    const db = createDb(env.DATABASE_URL);
+    return loadCustomerCohort(db, await invitationScopeFor(db, userId), months);
+  })();
 };
