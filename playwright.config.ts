@@ -41,6 +41,10 @@ export default defineConfig({
       BETTER_AUTH_URL: BASE_URL,
       PLATFORM_CONNECTION_MODE: 'mock',
       PLATFORM_TOKEN_KEY: process.env.PLATFORM_TOKEN_KEY ?? E2E_TOKEN_KEY,
+      // Test value only: the repeat-buyer key secret the e2e server needs at startup (T-149).
+      BUYER_KEY_SECRET:
+        process.env.BUYER_KEY_SECRET ??
+        'e2e-buyer-key-secret-0123456789-abcdef',
     },
   },
 });

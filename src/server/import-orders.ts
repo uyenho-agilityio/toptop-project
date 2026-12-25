@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import {
   IMPORT_ACTION,
   IMPORT_FILE_ERRORS,
@@ -21,6 +21,7 @@ import type {
   StoredOrder,
 } from '@/types';
 import {
+  buyerKeyOf,
   checkOrderRows,
   checkRowCount,
   incomingOrdersOf,
@@ -200,8 +201,25 @@ const writePlan = async (
   incoming: IncomingOrder[],
   plan: ImportPlan,
   stored: StoredOrder[],
+  buyerKeySecret: string,
 ): Promise<ImportResult> => {
   const { tx, businessId, userId } = context;
+  // The repeat-buyer key of each order (T-149): a keyed hash, the username is not kept.
+  const buyerKeys = new Map(
+    await Promise.all(
+      incoming.map(
+        async order =>
+          [
+            order.platformOrderId,
+            await buyerKeyOf(buyerKeySecret, {
+              businessId,
+              platform: TIKTOK_ORDERS_FORMAT.platform,
+              username: order.buyerUsername ?? '',
+            }),
+          ] as const,
+      ),
+    ),
+  );
   const previousStatus = new Map(
     stored.map(order => [order.platformOrderId, order.header.status]),
   );
@@ -244,6 +262,7 @@ const writePlan = async (
           orderTime: new Date(order.header.orderTime),
           status: order.header.status,
           buyerNote: null,
+          buyerKey: buyerKeys.get(order.platformOrderId) ?? null,
           sourceCode: IMPORT_SOURCE_CODE,
           importId: batch.id,
           creatorHandle: order.creatorHandle,
@@ -280,6 +299,9 @@ const writePlan = async (
           ...orderOutcomeValues(order.outcome),
           creatorHandle: order.creatorHandle,
           orderChannel: order.orderChannel,
+          // A re-import fills the key of an order stored before it existed (T-149, Q-CUS-3):
+          // a stored key is kept, and a file with no username keeps the stored key too.
+          buyerKey: sql`coalesce(${salesOrder.buyerKey}, ${buyerKeys.get(order.platformOrderId) ?? null})`,
         })
         .where(
           and(
@@ -477,6 +499,7 @@ export const importTiktokOrders = (
   db: TenantDatabase,
   scope: BusinessScope,
   input: ImportOrdersInput,
+  buyerKeySecret: string,
 ): Promise<ImportResult> =>
   withBusiness(db, scope, async context => {
     const { rows, incoming, plan, stored } = await planFor(context, input);
@@ -486,5 +509,13 @@ export const importTiktokOrders = (
       input.confirmShop === true,
     );
     if (problem) throw new ImportError(422, problem);
-    return writePlan(context, input, rows.length, incoming, plan, stored);
+    return writePlan(
+      context,
+      input,
+      rows.length,
+      incoming,
+      plan,
+      stored,
+      buyerKeySecret,
+    );
   });

@@ -90,3 +90,4 @@ export * from './matrix';
 export * from './claim-deadline';
 export * from './claim-message';
 export * from './fee-check';
+export * from './buyer-key';

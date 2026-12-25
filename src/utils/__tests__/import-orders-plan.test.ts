@@ -30,6 +30,7 @@ const incomingOrder = (
   outcome,
   creatorHandle: null,
   orderChannel: null,
+  buyerUsername: null,
   lines: [
     {
       row: 3,

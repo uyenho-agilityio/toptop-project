@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { TEST_BUYER_KEY_SECRET } from '../database/__tests__/test-db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -61,14 +62,19 @@ let testDb: TestDb;
 let shopA = '';
 
 const importText = (text: string) =>
-  importTiktokOrders(testDb.db, adminA, {
-    shopId: shopA,
-    confirmShop: true,
-    fileName: 'orders.csv',
-    sheet: null,
-    fileSize: new TextEncoder().encode(text).length,
-    text,
-  });
+  importTiktokOrders(
+    testDb.db,
+    adminA,
+    {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'orders.csv',
+      sheet: null,
+      fileSize: new TextEncoder().encode(text).length,
+      text,
+    },
+    TEST_BUYER_KEY_SECRET,
+  );
 
 beforeAll(async () => {
   testDb = await createTestDb();

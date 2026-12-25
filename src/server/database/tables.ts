@@ -598,6 +598,8 @@ export const salesOrder = pgTable(
     creatorHandle: text(),
     // The file's Order Channel as written (T-55); normalized when shown.
     orderChannel: text(),
+    // Repeat-buyer key: HMAC of the buyer username, never the username itself (T-149, spec Q-CUS-1).
+    buyerKey: text(),
     paymentMethod: text(),
     outcome: text().notNull(),
     createdAt: createdAt(),

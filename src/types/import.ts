@@ -67,6 +67,8 @@ export type IncomingOrder = {
   creatorHandle: string | null;
   /** The file's Order Channel, trimmed; null when the file has none (T-55). */
   orderChannel: string | null;
+  /** The file's Buyer Username, trimmed, or null. Only the repeat-buyer key is computed from it; it is never stored (T-149). */
+  buyerUsername: string | null;
   lines: IncomingLine[];
 };
 

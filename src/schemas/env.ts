@@ -15,6 +15,8 @@ export const serverEnvSchema = z
   .object({
     DATABASE_URL: z.string().min(1),
     BETTER_AUTH_SECRET: z.string().min(32),
+    // Keys the repeat-buyer key of each imported order (T-149, spec m4-customers Q-CUS-1).
+    BUYER_KEY_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
     GOOGLE_CLIENT_ID: z.string().min(1),
     GOOGLE_CLIENT_SECRET: z.string().min(1),

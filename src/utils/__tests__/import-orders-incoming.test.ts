@@ -97,4 +97,13 @@ describe('incomingOrdersOf', () => {
     expect(order.lines[0].raw).toMatchObject({ 'Order ID': 'FAKE-1001' });
     expect(order.lines[0].raw).not.toHaveProperty('Recipient');
   });
+
+  it('should carry the trimmed buyer username, or null when it is blank (T-149)', () => {
+    const [withName, withBlank] = incomingOrdersOf([
+      row(2, { 'Order ID': 'FAKE-1', 'Buyer Username': '  buyer_fake_1 ' }),
+      row(3, { 'Order ID': 'FAKE-2', 'Buyer Username': '   ' }),
+    ]);
+    expect(withName.buyerUsername).toBe('buyer_fake_1');
+    expect(withBlank.buyerUsername).toBeNull();
+  });
 });
