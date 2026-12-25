@@ -133,6 +133,19 @@ describe('customer cohort row-level security', () => {
     expect(january?.buyers).toBe(1);
   });
 
+  it('should show an Admin of Business A only Business A buyers, as its own Admin', async () => {
+    const page = await loadCustomerCohort(
+      testDb.db,
+      { businessId: 'biz-a', userId: 'user-a' },
+      months,
+    );
+    const january = page.summary.byPlatform.tiktok_shop.find(
+      row => row.month === '2026-01',
+    );
+
+    expect(january?.buyers).toBe(1);
+  });
+
   it('should refuse to insert a sales order for another Business', async () => {
     await expect(
       withBusiness(testDb.db, scopeA, ({ tx }) =>

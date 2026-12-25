@@ -41,7 +41,9 @@ const inMonths = (summary: CohortSummary, months: CustomerCohortMonths) => {
     rows.filter(row => row.month >= months.from && row.month <= months.to);
   const filterGroups = (groups: CohortSummary['byPlatform']) =>
     Object.fromEntries(
-      Object.entries(groups).map(([key, rows]) => [key, keep(rows)]),
+      Object.entries(groups)
+        .map(([key, rows]) => [key, keep(rows)] as const)
+        .filter(([, rows]) => rows.length > 0),
     );
   return {
     byPlatform: filterGroups(summary.byPlatform),

@@ -32,6 +32,9 @@ export const CustomerCohort = ({ summary, keysFrom }: CustomerCohortProps) => {
           {t('keysFrom', { month: keysFrom })}
         </Text>
       )}
+      <Heading level={3} size="md">
+        {t('platformTitle')}
+      </Heading>
       {Object.entries(summary.byPlatform).map(([platform, rows]) => (
         <div key={`platform-${platform}`}>
           <Heading level={3} size="md">

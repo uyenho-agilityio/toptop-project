@@ -251,4 +251,47 @@ describe('loadCustomerCohort', () => {
     expect(rows).toEqual(['2026-01', '2026-06']);
     expect(page.keysFrom).toBe('2025-12');
   });
+  it('should take the SKU of the lowest line number as the first product', async () => {
+    const [order] = await testDb.db
+      .insert(salesOrder)
+      .values({
+        businessId: 'biz-a',
+        shopId: SHOP_TIKTOK,
+        platformOrderId: 'A-LINES',
+        orderTime: new Date('2026-03-02T10:00:00+07:00'),
+        status: 'completed',
+        outcome: 'valid',
+        buyerKey: 'kq',
+        sourceCode: 'import_file',
+      })
+      .returning();
+    await testDb.db.insert(orderLine).values([
+      {
+        businessId: 'biz-a',
+        salesOrderId: order.id,
+        lineNo: 2,
+        sku: 'LATER-SKU',
+        quantity: 1,
+        unitPrice: 100_000,
+        sourceCode: 'import_file',
+      },
+      {
+        businessId: 'biz-a',
+        salesOrderId: order.id,
+        lineNo: 1,
+        sku: 'FIRST-SKU',
+        quantity: 1,
+        unitPrice: 100_000,
+        sourceCode: 'import_file',
+      },
+    ]);
+
+    const page = await loadCustomerCohort(testDb.db, scopeSales, {
+      from: '2026-03',
+      to: '2026-03',
+    });
+
+    expect(page.summary.byProduct['FIRST-SKU']?.[0]?.buyers).toBe(1);
+    expect(page.summary.byProduct['LATER-SKU']).toBeUndefined();
+  });
 });
