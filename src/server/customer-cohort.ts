@@ -17,8 +17,10 @@ import { isBusinessPermitted } from './permissions';
 
 // The customer cohort read (T-150, spec m4-customers Q-CUS-3, Q-CUS-4). Every keyed order of
 // the Business is read, not only the selected months, so a returning buyer keeps the month of
-// their true first valid order. Only valid orders count (outcome 'valid'). The months select
-// which cohort rows are returned. Rows are computed in src/utils; the buyer key never leaves here.
+// their true first valid order. Only valid orders count (outcome 'valid'). When a shop is chosen,
+// only that shop's orders count, so its buyers' first order and first product are taken from that
+// shop. The months select which cohort rows are returned. Rows are computed in src/utils; the
+// buyer key never leaves here.
 
 export type CustomerCohortMonths = { from: string; to: string };
 
