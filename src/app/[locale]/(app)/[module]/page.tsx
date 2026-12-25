@@ -30,6 +30,7 @@ import {
   SupplierTabs,
   AbcProducts,
   SalesOverview,
+  CustomerCohort,
   ProblemProducts,
   SlowProducts,
   TopProducts,
@@ -56,6 +57,7 @@ import {
 import {
   hasPermission,
   loadAbcProductsForUser,
+  loadCustomerCohortForUser,
   loadFilterShopsForUser,
   loadInventoryOverview,
   loadOrderListPageForUser,
@@ -356,8 +358,14 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         ? abcSize
         : INVENTORY_PAGE_SIZE_DEFAULT,
     };
+    // The cohort section (T-150) covers the months of the period: the first order month of each buyer.
+    const cohortMonths = {
+      from: range.current.from.slice(0, 7),
+      to: range.current.to.slice(0, 7),
+    };
     const [
       overview,
+      cohort,
       topProducts,
       slowProducts,
       problemProducts,
@@ -371,6 +379,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         salesFilters,
         range.previous,
       ),
+      loadCustomerCohortForUser(userId, cohortMonths, salesFilters),
       loadTopProductsForUser(userId, range.current, salesFilters, top),
       loadSlowProductsForUser(userId, slowAsOf),
       loadProblemProductsForUser(userId, slowAsOf),
@@ -399,6 +408,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
           changes={changes}
           periodQuery={periodParams.toString()}
         />
+        <CustomerCohort summary={cohort.summary} keysFrom={cohort.keysFrom} />
         <TopProducts page={topProducts} />
         <SlowProducts page={slowProducts} asOf={slowAsOf} today={today} />
         <ProblemProducts page={problemProducts} asOf={slowAsOf} today={today} />
