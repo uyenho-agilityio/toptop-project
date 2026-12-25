@@ -146,6 +146,28 @@ describe('customer cohort row-level security', () => {
     expect(january?.buyers).toBe(1);
   });
 
+  it('should refuse the cohort read for a member of Business A asking for Business B', async () => {
+    // user-sales is a member of Business A only; Business B's buyers must not be read.
+    await expect(
+      loadCustomerCohort(
+        testDb.db,
+        { businessId: 'biz-b', userId: 'user-sales' },
+        months,
+      ),
+    ).rejects.toThrow('not a member of this Business');
+  });
+
+  it('should refuse the cohort read for a User who is not a member of Business A', async () => {
+    // user-b is an Admin of Business B only, so Business A's buyers must not be read.
+    await expect(
+      loadCustomerCohort(
+        testDb.db,
+        { businessId: 'biz-a', userId: 'user-b' },
+        months,
+      ),
+    ).rejects.toThrow('not a member of this Business');
+  });
+
   it('should refuse to insert a sales order for another Business', async () => {
     await expect(
       withBusiness(testDb.db, scopeA, ({ tx }) =>
