@@ -421,6 +421,13 @@
       "when": 1798098206558,
       "tag": "0059_t144_fee_threshold",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798163019218,
+      "tag": "0060_t148_import_period",
+      "breakpoints": true
     }
   ]
 }
