@@ -1833,5 +1833,21 @@
       "shipping": "Vận chuyển"
     },
     "choosePeriod": "Chọn kỳ để kiểm tra phí."
+  },
+  "CustomerCohort": {
+    "title": "Tỷ lệ mua lại theo nhóm khách hàng",
+    "keysFrom": "Mã khách có từ {month}. Đơn trước đó không có mã nên không được tính.",
+    "month": "Tháng đơn đầu tiên",
+    "buyers": "Số khách",
+    "window": "Đặt lại trong {days} ngày",
+    "platformTitle": "Theo sàn",
+    "productTitle": "Theo sản phẩm mua đầu tiên",
+    "littleData": "Ít dữ liệu",
+    "notYet": "Chưa có dữ liệu",
+    "unknownProduct": "Sản phẩm chưa rõ",
+    "platform": {
+      "tiktok_shop": "TikTok Shop",
+      "shopee": "Shopee"
+    }
   }
 }

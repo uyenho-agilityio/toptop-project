@@ -1833,5 +1833,21 @@
       "shipping": "Shipping"
     },
     "choosePeriod": "Choose a period to check fees."
+  },
+  "CustomerCohort": {
+    "title": "Repeat rate by customer cohort",
+    "keysFrom": "Buyer keys exist from {month}. Orders before that have no key and are not counted.",
+    "month": "First order month",
+    "buyers": "Buyers",
+    "window": "Ordered again within {days} days",
+    "platformTitle": "By platform",
+    "productTitle": "By first product bought",
+    "littleData": "Little data",
+    "notYet": "Not available yet",
+    "unknownProduct": "Unknown product",
+    "platform": {
+      "tiktok_shop": "TikTok Shop",
+      "shopee": "Shopee"
+    }
   }
 }
