@@ -18,3 +18,16 @@ export const periodOf = (days: (string | null)[]): ImportPeriod | null => {
   const sorted = [...known].sort();
   return { start: sorted[0], end: sorted[sorted.length - 1] };
 };
+
+// A yyyy-mm-dd day as dd/mm/yyyy, the way the period is shown (T-148).
+const shownDay = (day: string): string => {
+  const [year, month, dayOfMonth] = day.split('-');
+  return `${dayOfMonth}/${month}/${year}`;
+};
+
+/** The period as shown: `dd/mm/yyyy – dd/mm/yyyy`, one date when both days are the same. */
+export const formatPeriod = (period: ImportPeriod | null): string | null => {
+  if (!period) return null;
+  if (period.start === period.end) return shownDay(period.start);
+  return `${shownDay(period.start)} – ${shownDay(period.end)}`;
+};

@@ -42,6 +42,7 @@ const ordersImport: ImportBatchView = {
   unchangedRows: 0,
   importedByName: 'Lan Nguyen',
   importedByEmail: 'lan@example.com',
+  period: null,
 };
 
 const onePage: InventoryPaging = {
@@ -73,6 +74,31 @@ describe('ImportHistory', () => {
     ).toBeGreaterThan(0);
     expect(screen.getAllByText('Lan Nguyen').length).toBeGreaterThan(0);
     expect(screen.getAllByText('lan@example.com').length).toBeGreaterThan(0);
+  });
+
+  it('should show the period each file covers as dd/mm/yyyy', () => {
+    renderWithIntl(
+      <ImportHistory
+        page={page({
+          batches: [
+            {
+              ...ordersImport,
+              period: { start: '2026-12-01', end: '2026-12-31' },
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(
+      screen.getAllByText('01/12/2026 – 31/12/2026').length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('should show a dash for a file with no period', () => {
+    renderWithIntl(<ImportHistory page={page()} />);
+
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
 
   it('should show the time of each import', () => {

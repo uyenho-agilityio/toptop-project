@@ -495,6 +495,7 @@
     "confirmButton": "Confirm",
     "cancelButton": "Cancel",
     "previewSummary": "This import saves {total} lines: {new} new, {updated} updated, {unchanged} unchanged, {notInFile} not in this file.",
+    "previewPeriod": "The file covers",
     "previewColumns": {
       "row": "Row",
       "order": "Order",
@@ -534,6 +535,7 @@
       "when": "When",
       "kind": "Data type",
       "shop": "Shop",
+      "period": "Period",
       "file": "File",
       "rows": "Rows",
       "importedBy": "Imported by"

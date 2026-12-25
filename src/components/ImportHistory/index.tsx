@@ -13,7 +13,7 @@ import {
 import { InventoryPagination } from '@/components/InventoryPagination';
 import { APP_TIME_ZONE } from '@/constants';
 import type { ImportBatchView, ImportHistoryPage } from '@/types';
-import { cn } from '@/utils';
+import { cn, formatPeriod } from '@/utils';
 
 type ImportHistoryProps = {
   /** The imports of one page, from the server, newest first. */
@@ -72,6 +72,12 @@ export const ImportHistory = ({ page, className }: ImportHistoryProps) => {
                     scope="col"
                     className="px-lg py-md font-medium"
                   >
+                    {t('columns.period')}
+                  </TableHeaderCell>
+                  <TableHeaderCell
+                    scope="col"
+                    className="px-lg py-md font-medium"
+                  >
                     {t('columns.file')}
                   </TableHeaderCell>
                   <TableHeaderCell
@@ -104,6 +110,9 @@ export const ImportHistory = ({ page, className }: ImportHistoryProps) => {
                       <span className="block truncate" title={batch.shopName}>
                         {batch.shopName}
                       </span>
+                    </TableCell>
+                    <TableCell className="px-lg py-md whitespace-nowrap tabular-nums">
+                      <PeriodText batch={batch} />
                     </TableCell>
                     <TableCell className="px-lg py-md">
                       <span
@@ -141,6 +150,7 @@ export const ImportHistory = ({ page, className }: ImportHistoryProps) => {
                   <span className="block truncate" title={batch.shopName}>
                     {batch.shopName}
                   </span>
+                  <PeriodText batch={batch} />
                   <span
                     className="block truncate font-medium"
                     title={batch.fileName}
@@ -172,6 +182,11 @@ const CountsText = ({ batch, t }: { batch: ImportBatchView; t: Translate }) => (
       unchanged: batch.unchangedRows,
     })}
   </span>
+);
+
+// The period the file covers; a dash when the kind has none or the batch predates it (T-148).
+const PeriodText = ({ batch }: { batch: ImportBatchView }) => (
+  <span>{formatPeriod(batch.period) ?? '—'}</span>
 );
 
 const ImporterName = ({ batch }: { batch: ImportBatchView }) => (

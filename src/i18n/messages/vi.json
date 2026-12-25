@@ -495,6 +495,7 @@
     "confirmButton": "Xác nhận",
     "cancelButton": "Hủy",
     "previewSummary": "Lần nhập này lưu {total} dòng: {new} mới, {updated} cập nhật, {unchanged} không đổi, {notInFile} không có trong tệp này.",
+    "previewPeriod": "Tệp này bao gồm",
     "previewColumns": {
       "row": "Dòng",
       "order": "Đơn",
@@ -534,6 +535,7 @@
       "when": "Thời gian",
       "kind": "Loại dữ liệu",
       "shop": "Shop",
+      "period": "Khoảng thời gian",
       "file": "File",
       "rows": "Số dòng",
       "importedBy": "Người nhập"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayTextOf, periodOf } from '../import-period';
+import { dayTextOf, formatPeriod, periodOf } from '../import-period';
 
 // The period a file covers (T-148, spec m2-import-entry.md Q-IMP-12): the first and last
 // day of its rows, as yyyy-mm-dd days in Vietnam time. Rows with no day are skipped.
@@ -45,5 +45,23 @@ describe('dayTextOf', () => {
 
   it('should keep the day of a moment just before Vietnam midnight', () => {
     expect(dayTextOf(new Date('2026-12-31T16:29:59Z'))).toBe('2026-12-31');
+  });
+});
+
+describe('formatPeriod', () => {
+  it('should show the first and last day as dd/mm/yyyy with a dash between them', () => {
+    expect(formatPeriod({ start: '2026-12-01', end: '2026-12-31' })).toBe(
+      '01/12/2026 – 31/12/2026',
+    );
+  });
+
+  it('should show one day once when the first and last day are the same', () => {
+    expect(formatPeriod({ start: '2026-12-07', end: '2026-12-07' })).toBe(
+      '07/12/2026',
+    );
+  });
+
+  it('should return null when there is no period', () => {
+    expect(formatPeriod(null)).toBeNull();
   });
 });

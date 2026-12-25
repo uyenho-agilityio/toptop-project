@@ -46,6 +46,8 @@ export const listImportHistory = (
         unchangedRows: importBatch.unchangedRows,
         importedByName: user.name,
         importedByEmail: user.email,
+        periodStart: importBatch.periodStart,
+        periodEnd: importBatch.periodEnd,
       })
       .from(importBatch)
       .innerJoin(
@@ -62,11 +64,17 @@ export const listImportHistory = (
       .offset((paging.page - 1) * paging.pageSize);
 
     return {
-      batches: rows.map((row): ImportBatchView => ({
-        ...row,
-        fileKind: row.fileKind as ImportFileKind,
-        createdAt: row.createdAt.toISOString(),
-      })),
+      batches: rows.map(
+        ({ periodStart, periodEnd, ...row }): ImportBatchView => ({
+          ...row,
+          fileKind: row.fileKind as ImportFileKind,
+          createdAt: row.createdAt.toISOString(),
+          period:
+            periodStart && periodEnd
+              ? { start: periodStart, end: periodEnd }
+              : null,
+        }),
+      ),
       paging,
     };
   });

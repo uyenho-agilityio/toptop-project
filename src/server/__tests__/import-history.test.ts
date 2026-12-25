@@ -103,6 +103,7 @@ describe('listImportHistory', () => {
         unchangedRows: 0,
         importedByName: 'Admin A',
         importedByEmail: 'admin-a@example.com',
+        period: null,
       },
     ]);
     expect(page.paging).toEqual({
@@ -113,6 +114,24 @@ describe('listImportHistory', () => {
       from: 1,
       to: 1,
     });
+  });
+
+  it('should show the period of each import, and a dash (null) for a batch before the period', async () => {
+    await seed([
+      batch({
+        createdAt: new Date('2026-12-03T03:00:00Z'),
+        periodStart: '2026-12-01',
+        periodEnd: '2026-12-31',
+      }),
+      batch({ createdAt: new Date('2026-12-02T03:00:00Z') }),
+    ]);
+
+    const page = await list();
+
+    expect(page.batches.map(row => row.period)).toEqual([
+      { start: '2026-12-01', end: '2026-12-31' },
+      null,
+    ]);
   });
 
   it('should return the newest imports first', async () => {
