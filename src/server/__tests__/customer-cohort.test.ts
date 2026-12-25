@@ -326,4 +326,75 @@ describe('loadCustomerCohort', () => {
     ).toBe(1);
     expect(page.keysFrom).toBe('2025-12');
   });
+
+  it('should count only the chosen shop when the shop filter is set, with its first order and first product', async () => {
+    // kp: Shopee on Mar 2 (SKU-1), then TikTok on Mar 10 (SKU-2) and Mar 20 (SKU-2).
+    // kr: Shopee on Mar 4 (SKU-1), then TikTok on Mar 25 (SKU-3) only.
+    // Only TikTok counts: kp's first order is Mar 10 and it repeats on Mar 20 (10 days later);
+    // kr's first order is Mar 25 and it never repeats. Both are closed by the data end (Jun 30).
+    await addOrder({
+      shopId: SHOP_SHOPEE,
+      platformOrderId: 'S-KP-1',
+      orderTime: '2026-03-02T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kp',
+      sku: 'FAKE-SKU-1',
+    });
+    await addOrder({
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-KP-2',
+      orderTime: '2026-03-10T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kp',
+      sku: 'FAKE-SKU-2',
+    });
+    await addOrder({
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-KP-3',
+      orderTime: '2026-03-20T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kp',
+      sku: 'FAKE-SKU-2',
+    });
+    await addOrder({
+      shopId: SHOP_SHOPEE,
+      platformOrderId: 'S-KR-1',
+      orderTime: '2026-03-04T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kr',
+      sku: 'FAKE-SKU-1',
+    });
+    await addOrder({
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-KR-2',
+      orderTime: '2026-03-25T10:00:00+07:00',
+      outcome: 'valid',
+      buyerKey: 'kr',
+      sku: 'FAKE-SKU-3',
+    });
+
+    const page = await loadCustomerCohort(
+      testDb.db,
+      scopeSales,
+      { from: '2026-03', to: '2026-03' },
+      { shop: SHOP_TIKTOK },
+    );
+
+    expect(page.summary.byPlatform.shopee).toBeUndefined();
+    const march = page.summary.byPlatform.tiktok_shop;
+    expect(march).toHaveLength(1);
+    expect(march[0]?.buyers).toBe(2);
+    expect(march[0]?.windows[30]).toEqual({
+      eligible: 2,
+      repeated: 1,
+      rate: 0.5,
+    });
+    expect(page.summary.byProduct.tiktok_shop['FAKE-SKU-2']?.[0]?.buyers).toBe(
+      1,
+    );
+    expect(page.summary.byProduct.tiktok_shop['FAKE-SKU-3']?.[0]?.buyers).toBe(
+      1,
+    );
+    expect(page.summary.byProduct.tiktok_shop['FAKE-SKU-1']).toBeUndefined();
+  });
 });
