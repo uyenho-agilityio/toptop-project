@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import {
   IMPORT_ACTION,
   IMPORT_FILE_ERRORS,
@@ -299,9 +299,9 @@ const writePlan = async (
           ...orderOutcomeValues(order.outcome),
           creatorHandle: order.creatorHandle,
           orderChannel: order.orderChannel,
-          // A re-import fills the key of an order stored before it existed (T-149, Q-CUS-3);
-          // a file with no username keeps the stored key (undefined is left out of the update).
-          buyerKey: buyerKeys.get(order.platformOrderId) ?? undefined,
+          // A re-import fills the key of an order stored before it existed (T-149, Q-CUS-3):
+          // a stored key is kept, and a file with no username keeps the stored key too.
+          buyerKey: sql`coalesce(${salesOrder.buyerKey}, ${buyerKeys.get(order.platformOrderId) ?? null})`,
         })
         .where(
           and(
