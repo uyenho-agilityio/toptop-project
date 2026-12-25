@@ -32,6 +32,11 @@ export const CustomerCohort = ({ summary, keysFrom }: CustomerCohortProps) => {
           {t('keysFrom', { month: keysFrom })}
         </Text>
       )}
+      {Object.keys(summary.byPlatform).length === 0 && (
+        <Text size="sm" variant="muted">
+          {t('emptyState')}
+        </Text>
+      )}
       <Heading level={3} size="md">
         {t('platformTitle')}
       </Heading>

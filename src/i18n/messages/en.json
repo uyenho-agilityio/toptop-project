@@ -1844,6 +1844,7 @@
     "productTitle": "By first product bought",
     "littleData": "Little data",
     "notYet": "Not available yet",
+    "emptyState": "No data yet",
     "unknownProduct": "Unknown product",
     "platform": {
       "tiktok_shop": "TikTok Shop",

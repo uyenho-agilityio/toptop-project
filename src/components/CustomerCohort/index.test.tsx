@@ -72,6 +72,14 @@ describe('CustomerCohort', () => {
     ).toBeInTheDocument();
   });
 
+  it('should show an empty state under the title when there are no cohort rows', () => {
+    const emptySummary: CohortSummary = { byPlatform: {}, byProduct: {} };
+    renderWithIntl(<CustomerCohort summary={emptySummary} keysFrom={null} />);
+
+    expect(screen.getByText(t.title)).toBeInTheDocument();
+    expect(screen.getByText(t.emptyState)).toBeInTheDocument();
+  });
+
   it('should show the split by first product bought', () => {
     renderWithIntl(<CustomerCohort summary={summary} keysFrom="2025-12" />);
 

@@ -1844,6 +1844,7 @@
     "productTitle": "Theo sản phẩm mua đầu tiên",
     "littleData": "Ít dữ liệu",
     "notYet": "Chưa có dữ liệu",
+    "emptyState": "Chưa có dữ liệu",
     "unknownProduct": "Sản phẩm chưa rõ",
     "platform": {
       "tiktok_shop": "TikTok Shop",
