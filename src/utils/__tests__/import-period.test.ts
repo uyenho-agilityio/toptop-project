@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { periodOf } from '../import-period';
+
+// The period a file covers (T-148, spec m2-import-entry.md Q-IMP-12): the first and last
+// day of its rows, as yyyy-mm-dd days in Vietnam time. Rows with no day are skipped.
+
+describe('periodOf', () => {
+  it('should return the first and last day of rows in date order', () => {
+    expect(periodOf(['2026-12-01', '2026-12-15', '2026-12-31'])).toEqual({
+      start: '2026-12-01',
+      end: '2026-12-31',
+    });
+  });
+
+  it('should return the same first and last day of rows not in date order', () => {
+    expect(
+      periodOf(['2026-12-20', '2026-12-03', '2026-12-31', '2026-12-09']),
+    ).toEqual({ start: '2026-12-03', end: '2026-12-31' });
+  });
+
+  it('should return the same day as start and end for one row', () => {
+    expect(periodOf(['2026-12-07'])).toEqual({
+      start: '2026-12-07',
+      end: '2026-12-07',
+    });
+  });
+
+  it('should skip rows with no day', () => {
+    expect(periodOf([null, '2026-11-30', null, '2026-12-02'])).toEqual({
+      start: '2026-11-30',
+      end: '2026-12-02',
+    });
+  });
+
+  it('should return null when no row has a day', () => {
+    expect(periodOf([])).toBeNull();
+    expect(periodOf([null, null])).toBeNull();
+  });
+});
