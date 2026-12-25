@@ -46,6 +46,7 @@ import { importBatch, orderLine, salesOrder } from './database/tables';
 import { otherShopNameOf, requireShopConfirmed } from './import-shop-owner';
 import { assertAdmin } from './module-access';
 import { findShop } from './shops';
+import { dayTextOf, periodOf } from '@/utils';
 
 // The orders import (T-37, spec m2-import-entry, Q-IMP-3, Q-IMP-6, Q-DUP-2). Every
 // refusal happens before the first write: the file is checked as a whole, then the
@@ -175,6 +176,10 @@ const loadStoredOrders = async (
   }));
 };
 
+// The period of an orders file: the Vietnam days of the order times (spec Q-IMP-12).
+const periodOfOrders = (incoming: IncomingOrder[]) =>
+  periodOf(incoming.map(order => dayTextOf(new Date(order.header.orderTime))));
+
 // Writes the plan: the batch first (its id marks every row it touches), then each
 // order and line. Stored lines the file no longer has are not touched.
 // The outcome columns of an order, as the table stores them (spec Q-OUT-1).
@@ -201,6 +206,7 @@ const writePlan = async (
     stored.map(order => [order.platformOrderId, order.header.status]),
   );
   const stockOrders: OrderStockOrder[] = [];
+  const period = periodOfOrders(incoming);
   const [batch] = await tx
     .insert(importBatch)
     .values({
@@ -214,6 +220,8 @@ const writePlan = async (
       newRows: plan.counts.new,
       updatedRows: plan.counts.updated,
       unchangedRows: plan.counts.unchanged,
+      periodStart: period?.start ?? null,
+      periodEnd: period?.end ?? null,
       status: 'completed',
       importedBy: userId,
     })
@@ -462,7 +470,7 @@ export const previewTiktokOrdersImport = (
       )
       .sort((a, b) => a.row - b.row)
       .slice(0, IMPORT_PREVIEW_ROWS);
-    return { counts: plan.counts, rows };
+    return { counts: plan.counts, period: periodOfOrders(incoming), rows };
   });
 
 export const importTiktokOrders = (

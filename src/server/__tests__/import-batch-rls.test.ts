@@ -110,6 +110,46 @@ describe('import_batch row-level security', () => {
   });
 });
 
+describe('import_batch period columns', () => {
+  it('should store the period of a batch in the own Business', async () => {
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.insert(importBatch).values({
+        ...batch('biz-a', shopA, 'user-a'),
+        periodStart: '2026-12-01',
+        periodEnd: '2026-12-31',
+      }),
+    );
+
+    const rows = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          periodStart: importBatch.periodStart,
+          periodEnd: importBatch.periodEnd,
+        })
+        .from(importBatch)
+        .where(eq(importBatch.periodEnd, '2026-12-31')),
+    );
+
+    expect(rows).toEqual([
+      { periodStart: '2026-12-01', periodEnd: '2026-12-31' },
+    ]);
+  });
+
+  it('should keep a batch with no period as null, with no backfill', async () => {
+    const [row] = await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx
+        .select({
+          periodStart: importBatch.periodStart,
+          periodEnd: importBatch.periodEnd,
+        })
+        .from(importBatch)
+        .where(eq(importBatch.id, batchA)),
+    );
+
+    expect(row).toEqual({ periodStart: null, periodEnd: null });
+  });
+});
+
 describe('import_batch append-only grants', () => {
   it('should reject an update of a batch', async () => {
     await expect(

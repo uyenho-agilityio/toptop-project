@@ -117,6 +117,49 @@ beforeEach(async () => {
   await testDb.actAsApp();
 });
 
+describe('importTiktokOrders: the period of the file', () => {
+  const periodRows = [
+    { 'Order ID': '93001', 'Created Time': '28/12/2026 10:00:00' },
+    { 'Order ID': '93002', 'Created Time': '03/12/2026 08:15:00' },
+    { 'Order ID': '93003', 'Created Time': '31/12/2026 23:30:00' },
+  ];
+
+  it('should preview the first and last day of the rows, whatever their order', async () => {
+    const preview = await previewTiktokOrdersImport(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'orders.csv',
+      sheet: null,
+      fileSize: 1,
+      text: csvOf(periodRows.map(row => ({ ...baseRow, ...row }))),
+    });
+
+    expect(preview.period).toEqual({ start: '2026-12-03', end: '2026-12-31' });
+  });
+
+  it('should store the same period on the batch, with the day in Vietnam time', async () => {
+    await importText(
+      adminA,
+      shopA,
+      csvOf(periodRows.map(row => ({ ...baseRow, ...row }))),
+    );
+
+    const [batch] = await rowsOf(tx =>
+      tx
+        .select({
+          periodStart: importBatch.periodStart,
+          periodEnd: importBatch.periodEnd,
+        })
+        .from(importBatch),
+    );
+
+    expect(batch).toEqual({
+      periodStart: '2026-12-03',
+      periodEnd: '2026-12-31',
+    });
+  });
+});
+
 describe('importTiktokOrders: writing a file', () => {
   it('should save the orders and lines of the file, with the batch and its change-log entry', async () => {
     const result = await importText(adminA, shopA, fixture);

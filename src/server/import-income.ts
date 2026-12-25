@@ -12,6 +12,7 @@ import {
 } from '@/constants';
 import type {
   BusinessScope,
+  ImportPeriod,
   ImportPlanCounts,
   SettlementPreviewRow,
 } from '@/types';
@@ -19,6 +20,7 @@ import {
   checkIncomeRows,
   checkRowCount,
   incomeLinesOf,
+  periodOf,
   readFileType,
   readImportRows,
   type IncomeLine,
@@ -184,11 +186,16 @@ export const previewTiktokIncomeImport = (
   db: TenantDatabase,
   scope: BusinessScope,
   input: ImportOrdersInput,
-): Promise<{ counts: IncomeCounts; settlementRows: SettlementPreviewRow[] }> =>
+): Promise<{
+  counts: IncomeCounts;
+  period: ImportPeriod | null;
+  settlementRows: SettlementPreviewRow[];
+}> =>
   withBusiness(db, scope, async context => {
     const { lines, stored } = await planFor(context, input);
     return {
       counts: countsOf(lines, stored),
+      period: periodOf(lines.map(line => line.settledDate)),
       settlementRows: lines.slice(0, IMPORT_PREVIEW_ROWS).map(line => ({
         row: line.row,
         platformOrderId: line.platformOrderId,
@@ -218,6 +225,7 @@ export const importTiktokIncome = (
     );
     if (problem) throw new ImportError(422, problem);
     const counts = countsOf(lines, stored);
+    const period = periodOf(lines.map(line => line.settledDate));
 
     const [batch] = await tx
       .insert(importBatch)
@@ -229,6 +237,8 @@ export const importTiktokIncome = (
         fileSize: byteSizeOf(input.text),
         sheet: input.sheet,
         totalRows: rowCount,
+        periodStart: period?.start ?? null,
+        periodEnd: period?.end ?? null,
         newRows: counts.new,
         updatedRows: counts.updated,
         unchangedRows: counts.unchanged,

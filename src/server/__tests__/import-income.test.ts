@@ -109,6 +109,44 @@ beforeEach(async () => {
   await testDb.actAsApp();
 });
 
+describe('the period of a settlement file', () => {
+  const periodRows = [
+    ['93010', 'Đơn hàng', '2026/11/20', '2026/12/04', 'VND', '1000', '0', '0'],
+    ['93011', 'Đơn hàng', '2026/11/21', '2026/11/28', 'VND', '2000', '0', '0'],
+  ];
+
+  it('should preview the first and last settled day, whatever their order', async () => {
+    const preview = await previewTiktokIncomeImport(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'income_fake.csv',
+      fileSize: 1,
+      sheet: 'Chi tiết đơn hàng',
+      text: csvOf(periodRows),
+    });
+
+    expect(preview.period).toEqual({ start: '2026-11-28', end: '2026-12-04' });
+  });
+
+  it('should store the same period on the batch', async () => {
+    await importText(csvOf(periodRows));
+
+    const [batch] = await rowsOf(tx =>
+      tx
+        .select({
+          periodStart: importBatch.periodStart,
+          periodEnd: importBatch.periodEnd,
+        })
+        .from(importBatch),
+    );
+
+    expect(batch).toEqual({
+      periodStart: '2026-11-28',
+      periodEnd: '2026-12-04',
+    });
+  });
+});
+
 describe('importTiktokIncome: writing a file', () => {
   it('should save each row as a settled line, with the batch of the income kind', async () => {
     const result = await importText(csvOf([FIRST, SECOND]));

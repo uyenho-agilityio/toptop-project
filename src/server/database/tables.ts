@@ -546,6 +546,9 @@ export const importBatch = pgTable(
     newRows: integer().notNull(),
     updatedRows: integer().notNull(),
     unchangedRows: integer().notNull(),
+    // The first and last day the file covers (T-148, spec Q-IMP-12); null for products and older batches.
+    periodStart: date({ mode: 'string' }),
+    periodEnd: date({ mode: 'string' }),
     status: text().notNull(),
     importedBy: text()
       .notNull()

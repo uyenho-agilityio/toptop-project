@@ -103,6 +103,8 @@ export type AffiliateLine = {
   shopAdCommissionEstimate: number | null;
   shopAdCommissionActual: number | null;
   paidDate: string | null;
+  /** The day of the order time (`Thời gian đã tạo`), for the file period (T-148); null when blank. */
+  orderDay: string | null;
   raw: Record<string, string>;
 };
 
@@ -140,6 +142,7 @@ export const affiliateLinesOf = (
       shopAdCommissionActual: optionalAmountOf(
         textOf(values, 'Thanh toán hoa hồng Quảng cáo cửa hàng thực tế'),
       ),
+      orderDay: paidDayOf(textOf(values, 'Thời gian đã tạo')),
       paidDate: paidDayOf(textOf(values, 'Thời gian thanh toán')),
       raw: storedValuesOf(values),
     };

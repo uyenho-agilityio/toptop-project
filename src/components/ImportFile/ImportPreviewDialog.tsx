@@ -18,7 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui';
 import type { ImportChangedValue, ImportPreview } from '@/types';
-import { changedValuesOf } from '@/utils';
+import { changedValuesOf, formatPeriod } from '@/utils';
 
 // The preview of a file import (spec m2-import-entry, T-37): what the import would save,
 // row by row for the first rows. Nothing is written until the user confirms.
@@ -91,6 +91,14 @@ export const ImportPreviewDialog = ({
                   notInFile: preview.counts.notInFile,
                 })}
             </DialogDescription>
+            {preview && (
+              <p className="text-sm text-muted-foreground">
+                {t('previewPeriod')}{' '}
+                <span className="tabular-nums">
+                  {formatPeriod(preview.period) ?? '—'}
+                </span>
+              </p>
+            )}
           </div>
 
           {preview?.settlementRows && preview.settlementRows.length > 0 && (

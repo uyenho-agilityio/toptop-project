@@ -330,6 +330,28 @@ describe('ImportFile: previewing and importing the file', () => {
     ).toBeInTheDocument();
   });
 
+  it('should show the period the file covers in the preview, before the save', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          Response.json(
+            { ...preview, period: { start: '2026-12-01', end: '2026-12-31' } },
+            { status: 200 },
+          ),
+        ),
+    );
+    const user = userEvent.setup();
+    renderPage();
+    await pickFile(user);
+    await user.click(previewButton());
+
+    expect(
+      await screen.findByText('01/12/2026 – 31/12/2026'),
+    ).toBeInTheDocument();
+  });
+
   it('should show the preview first, and save only after the user confirms', async () => {
     const fetchMock = vi
       .fn()

@@ -1,5 +1,6 @@
 import type { ImportFileKind } from '@/constants';
 import type { InventoryPaging } from './inventory';
+import type { ImportPeriod } from './import';
 
 // One completed import as the history shows it (T-38, spec m2-import-entry).
 export type ImportBatchView = {
@@ -15,6 +16,8 @@ export type ImportBatchView = {
   unchangedRows: number;
   importedByName: string;
   importedByEmail: string;
+  /** The first and last day the file covers (T-148); null for products and older batches. */
+  period: ImportPeriod | null;
 };
 
 export type ImportHistoryPage = {
