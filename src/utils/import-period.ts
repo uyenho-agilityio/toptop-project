@@ -2,7 +2,14 @@
 // yyyy-mm-dd text in Vietnam time, so the first and last day are the smallest and largest
 // texts: the order of the rows in the file does not matter.
 
-export type ImportPeriod = { start: string; end: string };
+import type { ImportPeriod } from '@/types';
+import { vietnamDay } from './format';
+
+/** The Vietnam calendar day of a moment, as yyyy-mm-dd (the day a row counts toward). */
+export const dayTextOf = (moment: Date): string => {
+  const { year, month, day } = vietnamDay(moment);
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+};
 
 /** The first and last day of the rows that have one, or null when no row has a day. */
 export const periodOf = (days: (string | null)[]): ImportPeriod | null => {

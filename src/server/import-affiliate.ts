@@ -12,6 +12,7 @@ import {
 } from '@/constants';
 import type {
   BusinessScope,
+  ImportPeriod,
   ImportPlanCounts,
   SettlementPreviewRow,
 } from '@/types';
@@ -19,6 +20,7 @@ import {
   affiliateLinesOf,
   checkAffiliateRows,
   checkRowCount,
+  periodOf,
   readFileType,
   readImportRows,
   type AffiliateLine,
@@ -167,6 +169,7 @@ const countsOf = (
 
 type Planned = {
   rowCount: number;
+  period: ImportPeriod | null;
   lines: AffiliateLine[];
   stored: Map<string, Stored>;
 };
@@ -206,7 +209,12 @@ const planFor = async (
     input.shopId,
     lines.map(line => line.platformOrderId),
   );
-  return { rowCount: rows.length, lines, stored };
+  return {
+    rowCount: rows.length,
+    period: periodOf(lines.map(line => line.orderDay)),
+    lines,
+    stored,
+  };
 };
 
 // The commission a preview shows: the actual one when the file has it, else the estimate.
@@ -220,12 +228,14 @@ export const previewTiktokAffiliateImport = (
   input: ImportOrdersInput,
 ): Promise<{
   counts: ImportPlanCounts;
+  period: ImportPeriod | null;
   settlementRows: SettlementPreviewRow[];
 }> =>
   withBusiness(db, scope, async context => {
-    const { lines, stored } = await planFor(context, input);
+    const { lines, period, stored } = await planFor(context, input);
     return {
       counts: countsOf(lines, stored),
+      period,
       settlementRows: lines.slice(0, IMPORT_PREVIEW_ROWS).map(line => ({
         row: line.row,
         platformOrderId: line.platformOrderId,
@@ -243,7 +253,7 @@ export const importTiktokAffiliate = (
 ): Promise<{ batchId: string; counts: ImportPlanCounts }> =>
   withBusiness(db, scope, async context => {
     const { tx, businessId, userId } = context;
-    const { rowCount, lines, stored } = await planFor(context, input);
+    const { rowCount, period, lines, stored } = await planFor(context, input);
     const problem = await requireShopConfirmed(
       context,
       input.shopId,
@@ -258,6 +268,8 @@ export const importTiktokAffiliate = (
         businessId,
         shopId: input.shopId,
         fileKind: IMPORT_AFFILIATE_FILE_KIND,
+        periodStart: period?.start ?? null,
+        periodEnd: period?.end ?? null,
         fileName: input.fileName,
         fileSize: byteSizeOf(input.text),
         sheet: input.sheet,

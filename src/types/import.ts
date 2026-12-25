@@ -171,8 +171,13 @@ export type SettlementPreviewRow = {
 // A settlement or unsettled file lists its rows in `settlementRows` instead of `rows`.
 export type ImportPreview = {
   counts: ImportPlanCounts;
+  /** The first and last day the file covers (T-148); null when the kind has none. */
+  period: ImportPeriod | null;
   rows: ImportPreviewRow[];
   settlementRows?: SettlementPreviewRow[];
   /** True when the shop has no import yet: the Admin must confirm the shop (Q-IMP-9). */
   firstImport?: boolean;
 };
+
+// The first and last day a file covers, as yyyy-mm-dd in Vietnam time (T-148, spec Q-IMP-12).
+export type ImportPeriod = { start: string; end: string };

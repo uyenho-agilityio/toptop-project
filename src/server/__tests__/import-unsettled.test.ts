@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createTestDb,
@@ -14,7 +15,10 @@ import {
   user,
 } from '../database/tables';
 import { importTiktokIncome } from '../import-income';
-import { importTiktokUnsettled } from '../import-unsettled';
+import {
+  importTiktokUnsettled,
+  previewTiktokUnsettledImport,
+} from '../import-unsettled';
 import { ImportError } from '../import-orders';
 
 // The unsettled-orders import (T-37, spec m2-import-entry, Q-IMP-3, Q-DUP-2). Every
@@ -190,6 +194,74 @@ describe('importTiktokUnsettled: orders that already settled', () => {
     expect(result.counts).toMatchObject({ total: 0, new: 0 });
     const lines = await rowsOf(tx => tx.select().from(settlementLine));
     expect(lines.map(line => line.settlementStatus)).toEqual(['settled']);
+  });
+});
+
+describe('the period of an unsettled file', () => {
+  const EARLY = [
+    'Đơn hàng',
+    '94002',
+    '2026/11/29',
+    '4000',
+    '2026/12/02',
+    'Đã giao đơn hàng và đang chờ quyết toán',
+    '9837585452',
+    '1',
+    '8000',
+    '-4000',
+  ];
+  // Settled by an income import below, so its line is not written, but its date is in the file.
+  const SETTLED_EARLIER = [
+    'Đơn hàng',
+    '94003',
+    '2026/11/25',
+    '3000',
+    '2026/12/01',
+    'Đã giao đơn hàng và đang chờ quyết toán',
+    '9837585453',
+    '1',
+    '6000',
+    '-3000',
+  ];
+
+  it('should cover the lines of orders already settled, and the day order of the rows', async () => {
+    await importTiktokIncome(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'income_fake.csv',
+      fileSize: 1,
+      sheet: 'Chi tiết đơn hàng',
+      text: [
+        'ID đơn hàng/điều chỉnh,Loại giao dịch,Thời gian quyết toán đơn hàng,Tổng số tiền quyết toán',
+        '94003,Đơn hàng,2026/11/30,3000',
+      ].join('\n'),
+    });
+    const text = csvOf([FIRST, EARLY, SETTLED_EARLIER]);
+
+    const preview = await previewTiktokUnsettledImport(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'Onhold-unsettled-orders-fake.csv',
+      fileSize: 1,
+      sheet: 'Đơn hàng chưa quyết toán và kho',
+      text,
+    });
+    expect(preview.period).toEqual({ start: '2026-12-01', end: '2026-12-16' });
+
+    await importText(text);
+    const [batch] = await rowsOf(tx =>
+      tx
+        .select({
+          periodStart: importBatch.periodStart,
+          periodEnd: importBatch.periodEnd,
+        })
+        .from(importBatch)
+        .where(eq(importBatch.fileKind, 'tiktok_shop_unsettled')),
+    );
+    expect(batch).toEqual({
+      periodStart: '2026-12-01',
+      periodEnd: '2026-12-16',
+    });
   });
 });
 

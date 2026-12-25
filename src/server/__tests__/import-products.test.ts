@@ -278,6 +278,21 @@ describe('importTiktokProducts: refusing a file', () => {
   });
 });
 
+describe('the period of a products file', () => {
+  it('should show no period in the preview, since a products file has none (T-148)', async () => {
+    const preview = await previewTiktokProductsImport(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: '911211411110011799116115.csv',
+      fileSize: 10,
+      sheet: 'Template',
+      text: csvOf([FIRST]),
+    });
+
+    expect(preview.period).toBeNull();
+  });
+});
+
 describe('previewTiktokProductsImport', () => {
   it('should count the rows and write nothing', async () => {
     const preview = await previewTiktokProductsImport(testDb.db, adminA, {

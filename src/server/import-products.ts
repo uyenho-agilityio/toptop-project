@@ -170,10 +170,11 @@ export const previewTiktokProductsImport = (
   db: TenantDatabase,
   scope: BusinessScope,
   input: ImportOrdersInput,
-): Promise<{ counts: ImportPlanCounts }> =>
+): Promise<{ counts: ImportPlanCounts; period: null }> =>
   withBusiness(db, scope, async context => {
     const { changes } = await planFor(context, input);
-    return { counts: countsOf(changes) };
+    // A products file covers no period (spec Q-IMP-12).
+    return { counts: countsOf(changes), period: null };
   });
 
 export const importTiktokProducts = (

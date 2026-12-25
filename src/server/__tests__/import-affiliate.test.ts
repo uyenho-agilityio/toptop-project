@@ -107,6 +107,93 @@ beforeEach(async () => {
   await testDb.actAsApp();
 });
 
+describe('the period of an affiliate file', () => {
+  const withOrderTime = [
+    'ID đơn hàng',
+    'ID SKU',
+    'Tên sản phẩm',
+    'Tên SKU',
+    'Trạng thái đơn hàng',
+    'Tên người dùng nhà sáng tạo',
+    'Số tiền thanh toán',
+    'Thanh toán hoa hồng tiêu chuẩn ước tính',
+    'Thanh toán hoa hồng tiêu chuẩn thực tế',
+    'Thanh toán hoa hồng Quảng cáo cửa hàng ước tính',
+    'Thanh toán hoa hồng Quảng cáo cửa hàng thực tế',
+    'Thời gian đã tạo',
+    'Thời gian thanh toán',
+  ];
+  const withTime = (order: string, sku: string, created: string): string[] => [
+    order,
+    sku,
+    'FAKE product',
+    'FAKE variation',
+    'Đã quyết toán',
+    'fake_creator',
+    '2808750',
+    '84263',
+    '84263',
+    '',
+    '',
+    created,
+    '20/11/2026 22:13:04',
+  ];
+  const textWith = (rows: string[][]) =>
+    [withOrderTime.join(','), ...rows.map(row => row.join(','))].join('\n');
+
+  it('should preview the first and last day of the order times, whatever their order', async () => {
+    const preview = await previewTiktokAffiliateImport(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'affiliate_orders_fake.csv',
+      fileSize: 1,
+      sheet: 'Sheet1',
+      text: textWith([
+        withTime('96001', '9837585461', '02/12/2026 10:00:00'),
+        withTime('96002', '9837585462', '28/11/2026 09:00:00'),
+        withTime('96003', '9837585463', '31/12/2026 23:30:00'),
+      ]),
+    });
+
+    expect(preview.period).toEqual({ start: '2026-11-28', end: '2026-12-31' });
+  });
+
+  it('should skip a row with no order time and store the period on the batch', async () => {
+    const text = textWith([
+      withTime('96004', '9837585464', ''),
+      withTime('96005', '9837585465', '05/12/2026 12:00:00'),
+    ]);
+
+    await importText(text);
+
+    const [batch] = await rowsOf(tx =>
+      tx
+        .select({
+          periodStart: importBatch.periodStart,
+          periodEnd: importBatch.periodEnd,
+        })
+        .from(importBatch),
+    );
+    expect(batch).toEqual({
+      periodStart: '2026-12-05',
+      periodEnd: '2026-12-05',
+    });
+  });
+
+  it('should show no period when the file has no order time column', async () => {
+    const preview = await previewTiktokAffiliateImport(testDb.db, adminA, {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'affiliate_orders_fake.csv',
+      fileSize: 1,
+      sheet: 'Sheet1',
+      text: csvOf([FIRST]),
+    });
+
+    expect(preview.period).toBeNull();
+  });
+});
+
 describe('importTiktokAffiliate: writing a file', () => {
   it('should save each row as a commission line keyed by order and SKU, with the batch', async () => {
     const result = await importText(csvOf([FIRST, SECOND]));
