@@ -5,6 +5,7 @@ import type { BusinessScope } from '@/types';
 import {
   summarizeCohorts,
   type CohortOrder,
+  type CohortRow,
   type CohortSummary,
 } from '@/utils';
 import { createDb, withBusiness, type TenantDatabase } from './database';
@@ -39,7 +40,7 @@ const vietnamMonth = (date: Date) =>
 const inMonths = (summary: CohortSummary, months: CustomerCohortMonths) => {
   const keep = (rows: CohortSummary['byPlatform'][string]) =>
     rows.filter(row => row.month >= months.from && row.month <= months.to);
-  const filterGroups = (groups: CohortSummary['byPlatform']) =>
+  const filterGroups = (groups: Record<string, CohortRow[]>) =>
     Object.fromEntries(
       Object.entries(groups)
         .map(([key, rows]) => [key, keep(rows)] as const)
@@ -47,7 +48,11 @@ const inMonths = (summary: CohortSummary, months: CustomerCohortMonths) => {
     );
   return {
     byPlatform: filterGroups(summary.byPlatform),
-    byProduct: filterGroups(summary.byProduct),
+    byProduct: Object.fromEntries(
+      Object.entries(summary.byProduct)
+        .map(([platform, groups]) => [platform, filterGroups(groups)] as const)
+        .filter(([, groups]) => Object.keys(groups).length > 0),
+    ),
   };
 };
 

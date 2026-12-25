@@ -32,7 +32,9 @@ const may: CohortRow = {
 
 const summary: CohortSummary = {
   byPlatform: { tiktok_shop: [january, may] },
-  byProduct: { 'SKU-1': [{ ...january, buyers: 2, littleData: true }] },
+  byProduct: {
+    tiktok_shop: { 'SKU-1': [{ ...january, buyers: 2, littleData: true }] },
+  },
 };
 
 const t = en.CustomerCohort;

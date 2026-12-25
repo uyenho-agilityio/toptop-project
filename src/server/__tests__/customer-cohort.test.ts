@@ -291,7 +291,9 @@ describe('loadCustomerCohort', () => {
       to: '2026-03',
     });
 
-    expect(page.summary.byProduct['FIRST-SKU']?.[0]?.buyers).toBe(1);
-    expect(page.summary.byProduct['LATER-SKU']).toBeUndefined();
+    expect(page.summary.byProduct.tiktok_shop['FIRST-SKU']?.[0]?.buyers).toBe(
+      1,
+    );
+    expect(page.summary.byProduct.tiktok_shop['LATER-SKU']).toBeUndefined();
   });
 });

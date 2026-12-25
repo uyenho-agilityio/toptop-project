@@ -91,8 +91,10 @@ describe('summarizeCohorts', () => {
 
   it('should split the rates by the first product bought', () => {
     const { byProduct } = summarizeCohorts(SAMPLE, DATA_END);
-    const sku1January = byProduct['SKU-1'].find(row => row.month === '2026-01');
-    const sku1February = byProduct['SKU-1'].find(
+    const sku1January = byProduct.tiktok['SKU-1'].find(
+      row => row.month === '2026-01',
+    );
+    const sku1February = byProduct.shopee['SKU-1'].find(
       row => row.month === '2026-02',
     );
 
@@ -120,7 +122,7 @@ describe('summarizeCohorts', () => {
       DATA_END,
     );
 
-    expect(byProduct.unknown[0]?.buyers).toBe(1);
+    expect(byProduct.tiktok.unknown[0]?.buyers).toBe(1);
   });
 
   it('should mark a cohort with fewer than 20 buyers as little data', () => {

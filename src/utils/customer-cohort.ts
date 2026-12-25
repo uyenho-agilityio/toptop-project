@@ -30,7 +30,8 @@ export type CohortRow = {
 
 export type CohortSummary = {
   byPlatform: Record<string, CohortRow[]>;
-  byProduct: Record<string, CohortRow[]>;
+  /** Per platform, then per first product bought: products are never combined across platforms. */
+  byProduct: Record<string, Record<string, CohortRow[]>>;
 };
 
 type Buyer = {
@@ -124,10 +125,13 @@ export const summarizeCohorts = (
   const end = dataEnd.getTime();
   return {
     byPlatform: splitRows(buyers, buyer => buyer.platform, end),
-    byProduct: splitRows(
-      buyers,
-      buyer => buyer.firstSku ?? UNKNOWN_PRODUCT,
-      end,
+    byProduct: Object.fromEntries(
+      Object.entries(groupBy(buyers, buyer => buyer.platform)).map(
+        ([platform, members]) => [
+          platform,
+          splitRows(members, buyer => buyer.firstSku ?? UNKNOWN_PRODUCT, end),
+        ],
+      ),
     ),
   };
 };

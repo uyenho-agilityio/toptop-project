@@ -50,16 +50,23 @@ export const CustomerCohort = ({ summary, keysFrom }: CustomerCohortProps) => {
       <Heading level={3} size="md">
         {t('productTitle')}
       </Heading>
-      {Object.entries(summary.byProduct).map(([sku, rows]) => (
-        <div key={`product-${sku}`}>
-          <Text size="sm" variant="muted">
-            {productLabel(sku)}
-          </Text>
-          <CohortTable
-            rows={rows}
-            rowLabel={row => row.month}
-            caption={productLabel(sku)}
-          />
+      {Object.entries(summary.byProduct).map(([platform, products]) => (
+        <div key={`product-platform-${platform}`}>
+          <Heading level={4} size="sm">
+            {platformLabel(platform)}
+          </Heading>
+          {Object.entries(products).map(([sku, rows]) => (
+            <div key={`product-${platform}-${sku}`}>
+              <Text size="sm" variant="muted">
+                {productLabel(sku)}
+              </Text>
+              <CohortTable
+                rows={rows}
+                rowLabel={row => row.month}
+                caption={productLabel(sku)}
+              />
+            </div>
+          ))}
         </div>
       ))}
     </section>
