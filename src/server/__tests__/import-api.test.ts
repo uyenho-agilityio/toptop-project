@@ -23,7 +23,10 @@ import { importOrdersRoute, previewOrdersRoute } from '../import-api';
 // the route does, and the database is the test one.
 
 vi.mock('../env', () => ({
-  getServerEnv: () => ({ DATABASE_URL: 'postgres://test' }),
+  getServerEnv: () => ({
+    DATABASE_URL: 'postgres://test',
+    BUYER_KEY_SECRET: 'k'.repeat(32),
+  }),
 }));
 
 vi.mock('../database', async importOriginal => ({

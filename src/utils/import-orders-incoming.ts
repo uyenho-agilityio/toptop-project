@@ -101,6 +101,7 @@ export const incomingOrdersOf = (
         outcome: outcomeOf(row.values),
         creatorHandle: cellOf(row.values, 'Creator Handle'),
         orderChannel: cellOf(row.values, 'Order Channel'),
+        buyerUsername: cellOf(row.values, 'Buyer Username'),
         lines: [line],
       });
   }

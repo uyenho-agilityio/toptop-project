@@ -10,6 +10,7 @@ export const BASE_URL = 'http://localhost:3000';
 export const testEnv = {
   DATABASE_URL: 'postgres://unused',
   BETTER_AUTH_SECRET: 'x'.repeat(32),
+  BUYER_KEY_SECRET: 'k'.repeat(32),
   BETTER_AUTH_URL: BASE_URL,
   GOOGLE_CLIENT_ID: 'test-client-id',
   GOOGLE_CLIENT_SECRET: 'test-client-secret',

@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { TEST_BUYER_KEY_SECRET } from '../database/__tests__/test-db';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { and, eq } from 'drizzle-orm';
@@ -54,14 +55,19 @@ const baseRow = {
 };
 
 const importText = (text: string) =>
-  importTiktokOrders(testDb.db, adminA, {
-    shopId: shopA,
-    confirmShop: true,
-    fileName: 'orders.csv',
-    sheet: null,
-    fileSize: new TextEncoder().encode(text).length,
-    text,
-  });
+  importTiktokOrders(
+    testDb.db,
+    adminA,
+    {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'orders.csv',
+      sheet: null,
+      fileSize: new TextEncoder().encode(text).length,
+      text,
+    },
+    TEST_BUYER_KEY_SECRET,
+  );
 
 const storedOrder = (platformOrderId: string) =>
   withBusiness(testDb.db, adminA, async ({ tx }) => {

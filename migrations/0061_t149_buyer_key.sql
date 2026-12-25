@@ -1,0 +1,1 @@
+ALTER TABLE "sales_order" ADD COLUMN "buyer_key" text;

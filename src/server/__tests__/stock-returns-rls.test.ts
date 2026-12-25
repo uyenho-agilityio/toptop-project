@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { TEST_BUYER_KEY_SECRET } from '../database/__tests__/test-db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createTestDb,
@@ -44,14 +45,19 @@ const csv = (orderId: string) =>
 
 // A sold line of 2 units, then a waiting return of the same 2 units (inserted as the owner).
 const soldAndWaiting = async (orderId: string) => {
-  await importTiktokOrders(testDb.db, adminA, {
-    shopId: shopA,
-    confirmShop: true,
-    fileName: 'orders.csv',
-    sheet: null,
-    fileSize: 1,
-    text: csv(orderId),
-  });
+  await importTiktokOrders(
+    testDb.db,
+    adminA,
+    {
+      shopId: shopA,
+      confirmShop: true,
+      fileName: 'orders.csv',
+      sheet: null,
+      fileSize: 1,
+      text: csv(orderId),
+    },
+    TEST_BUYER_KEY_SECRET,
+  );
   await testDb.client.exec('reset role;');
   const [line] = await testDb.db.select().from(orderLine);
   await testDb.db.insert(stockReturn).values({

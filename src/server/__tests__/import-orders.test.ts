@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -22,6 +23,7 @@ import {
   importTiktokOrders,
   previewTiktokOrdersImport,
 } from '../import-orders';
+import { loadOrderDetail } from '../order-detail';
 
 // The orders import (T-37, spec m2-import-entry, Q-IMP-3, Q-IMP-10, Q-DUP-2). Every
 // test runs as the app role, so RLS is in force, as in production. The fixture is fake.
@@ -37,6 +39,9 @@ const headers = fixture
   .split(/\r?\n/)[0]
   .split(',')
   .map(header => header.trim());
+
+// The test secret of BUYER_KEY_SECRET (T-149, spec m4-customers Q-CUS-1).
+const TEST_SECRET = 'test-buyer-key-secret-0123456789-abcdef';
 
 const adminA = { businessId: 'biz-a', userId: 'user-a' };
 const adminB = { businessId: 'biz-b', userId: 'user-b' };
@@ -67,14 +72,19 @@ const baseRow = {
 };
 
 const importText = (scope: typeof adminA, shopId: string, text: string) =>
-  importTiktokOrders(testDb.db, scope, {
-    shopId,
-    confirmShop: true,
-    fileName: 'orders.csv',
-    sheet: null,
-    fileSize: new TextEncoder().encode(text).length,
-    text,
-  });
+  importTiktokOrders(
+    testDb.db,
+    scope,
+    {
+      shopId,
+      confirmShop: true,
+      fileName: 'orders.csv',
+      sheet: null,
+      fileSize: new TextEncoder().encode(text).length,
+      text,
+    },
+    TEST_SECRET,
+  );
 
 const rowsOf = <T>(
   run: (
@@ -274,6 +284,63 @@ describe('importTiktokOrders: writing a file', () => {
     expect(added?.lineNo).toBe(3);
   });
 
+  it('should store a keyed buyer hash and never the username', async () => {
+    await importText(
+      adminA,
+      shopA,
+      csvOf([{ ...baseRow, 'Buyer Username': 'buyer_fake_1' }]),
+    );
+
+    const [order] = await rowsOf(tx => tx.select().from(salesOrder));
+    const expected = createHmac('sha256', TEST_SECRET)
+      .update(JSON.stringify(['biz-a', 'tiktok_shop', 'buyer_fake_1']))
+      .digest('hex');
+    expect(order.buyerKey).toBe(expected);
+    const lines = await rowsOf(tx => tx.select().from(orderLine));
+    expect(JSON.stringify([order, lines])).not.toContain('buyer_fake_1');
+  });
+
+  it('should show no buyer key in the order detail', async () => {
+    await importText(
+      adminA,
+      shopA,
+      csvOf([{ ...baseRow, 'Buyer Username': 'buyer_fake_1' }]),
+    );
+
+    const [order] = await rowsOf(tx => tx.select().from(salesOrder));
+    const detail = await loadOrderDetail(testDb.db, adminA, order.id);
+    expect(JSON.stringify(detail)).not.toContain('buyerKey');
+    expect(JSON.stringify(detail)).not.toContain(
+      order.buyerKey ?? 'no-key-stored',
+    );
+  });
+
+  it('should fill the buyer key of a stored order on re-import and change nothing else', async () => {
+    const file = csvOf([{ ...baseRow, 'Buyer Username': 'buyer_fake_1' }]);
+    await importText(adminA, shopA, file);
+    // An order imported before the key existed: its key is empty.
+    await withBusiness(testDb.db, adminA, ({ tx }) =>
+      tx.update(salesOrder).set({ buyerKey: null }),
+    );
+    const [before] = await rowsOf(tx => tx.select().from(salesOrder));
+
+    await importText(adminA, shopA, file);
+
+    const [after] = await rowsOf(tx => tx.select().from(salesOrder));
+    expect(after.buyerKey).toBe(
+      createHmac('sha256', TEST_SECRET)
+        .update(JSON.stringify(['biz-a', 'tiktok_shop', 'buyer_fake_1']))
+        .digest('hex'),
+    );
+    // updatedAt moves with any write; every business field must stay as it was.
+    const businessFields = (row: typeof after) => ({
+      ...row,
+      buyerKey: null,
+      updatedAt: null,
+    });
+    expect(businessFields(after)).toEqual(businessFields(before));
+  });
+
   it('should save no buyer column in a stored row', async () => {
     await importText(adminA, shopA, csvOf([{ ...baseRow, Quantity: '2' }]));
 
@@ -315,14 +382,19 @@ describe('importTiktokOrders: refusing a file', () => {
     const oversized = `${fixture}${'x'.repeat(10 * 1024 * 1024)}`;
 
     await expect(
-      importTiktokOrders(testDb.db, adminA, {
-        shopId: shopA,
-        confirmShop: true,
-        fileName: 'orders.csv',
-        sheet: null,
-        fileSize: 1024,
-        text: oversized,
-      }),
+      importTiktokOrders(
+        testDb.db,
+        adminA,
+        {
+          shopId: shopA,
+          confirmShop: true,
+          fileName: 'orders.csv',
+          sheet: null,
+          fileSize: 1024,
+          text: oversized,
+        },
+        TEST_SECRET,
+      ),
     ).rejects.toMatchObject({
       status: 422,
       message: 'The file is larger than 10 MB',
@@ -331,14 +403,19 @@ describe('importTiktokOrders: refusing a file', () => {
   });
 
   it('should import an xlsx file as the CSV text of its sheet, and record the sheet on its batch', async () => {
-    const result = await importTiktokOrders(testDb.db, adminA, {
-      shopId: shopA,
-      confirmShop: true,
-      fileName: 'orders.xlsx',
-      fileSize: 1,
-      sheet: 'Orders',
-      text: fixture,
-    });
+    const result = await importTiktokOrders(
+      testDb.db,
+      adminA,
+      {
+        shopId: shopA,
+        confirmShop: true,
+        fileName: 'orders.xlsx',
+        fileSize: 1,
+        sheet: 'Orders',
+        text: fixture,
+      },
+      TEST_SECRET,
+    );
 
     expect(result.counts).toMatchObject({ new: 3 });
     const [batch] = await rowsOf(tx => tx.select().from(importBatch));
@@ -347,26 +424,36 @@ describe('importTiktokOrders: refusing a file', () => {
 
   it('should refuse an xlsx file that comes without a sheet', async () => {
     await expect(
-      importTiktokOrders(testDb.db, adminA, {
-        shopId: shopA,
-        confirmShop: true,
-        fileName: 'orders.xlsx',
-        fileSize: 1,
-        sheet: null,
-        text: fixture,
-      }),
+      importTiktokOrders(
+        testDb.db,
+        adminA,
+        {
+          shopId: shopA,
+          confirmShop: true,
+          fileName: 'orders.xlsx',
+          fileSize: 1,
+          sheet: null,
+          text: fixture,
+        },
+        TEST_SECRET,
+      ),
     ).rejects.toMatchObject({ status: 422 });
   });
 
   it('should store the measured size of the file on its batch, whatever size the client declared', async () => {
-    const result = await importTiktokOrders(testDb.db, adminA, {
-      shopId: shopA,
-      confirmShop: true,
-      fileName: 'orders.csv',
-      sheet: null,
-      fileSize: 1,
-      text: fixture,
-    });
+    const result = await importTiktokOrders(
+      testDb.db,
+      adminA,
+      {
+        shopId: shopA,
+        confirmShop: true,
+        fileName: 'orders.csv',
+        sheet: null,
+        fileSize: 1,
+        text: fixture,
+      },
+      TEST_SECRET,
+    );
 
     const [batch] = await rowsOf(tx => tx.select().from(importBatch));
     expect(batch.id).toBe(result.batchId);
@@ -375,14 +462,19 @@ describe('importTiktokOrders: refusing a file', () => {
 
   it('should refuse a file that is neither CSV nor Excel', async () => {
     await expect(
-      importTiktokOrders(testDb.db, adminA, {
-        shopId: shopA,
-        confirmShop: true,
-        fileName: 'orders.xls',
-        fileSize: 10,
-        sheet: null,
-        text: fixture,
-      }),
+      importTiktokOrders(
+        testDb.db,
+        adminA,
+        {
+          shopId: shopA,
+          confirmShop: true,
+          fileName: 'orders.xls',
+          fileSize: 10,
+          sheet: null,
+          text: fixture,
+        },
+        TEST_SECRET,
+      ),
     ).rejects.toMatchObject({ status: 422 });
   });
 

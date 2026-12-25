@@ -103,3 +103,6 @@ export const seedTwoBusinesses = async (db: TestDb['db']) => {
     },
   ]);
 };
+
+// The test value of BUYER_KEY_SECRET (T-149). Test-only; never a real secret.
+export const TEST_BUYER_KEY_SECRET = 'test-buyer-key-secret-0123456789-abcdef';

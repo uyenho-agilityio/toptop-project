@@ -185,7 +185,12 @@ export const importOrdersRoute = (userId: string, request: Request) =>
         case 'products':
           return importTiktokProducts(db, scope, read.body);
         case 'orders':
-          return importTiktokOrders(db, scope, read.body);
+          return importTiktokOrders(
+            db,
+            scope,
+            read.body,
+            getServerEnv().BUYER_KEY_SECRET,
+          );
       }
     });
     return json(result, 201);

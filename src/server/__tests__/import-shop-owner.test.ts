@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { TEST_BUYER_KEY_SECRET } from '../database/__tests__/test-db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   createTestDb,
@@ -162,14 +163,19 @@ describe('shop owner check (Q-IMP-8 step 2)', () => {
       '97005,Đã hoàn tất,9837585459,1,100000,20/11/2026 10:00:00',
     ].join('\n');
 
-    const error = await importTiktokOrders(testDb.db, adminA, {
-      shopId: shopA,
-      confirmShop: true,
-      fileName: 'orders_fake.csv',
-      fileSize: new TextEncoder().encode(text).length,
-      sheet: null,
-      text,
-    }).catch((caught: unknown) => caught);
+    const error = await importTiktokOrders(
+      testDb.db,
+      adminA,
+      {
+        shopId: shopA,
+        confirmShop: true,
+        fileName: 'orders_fake.csv',
+        fileSize: new TextEncoder().encode(text).length,
+        sheet: null,
+        text,
+      },
+      TEST_BUYER_KEY_SECRET,
+    ).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ImportError);
     expect((error as ImportError).message).toContain('A Shopee');
