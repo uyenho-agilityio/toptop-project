@@ -10,6 +10,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
 import { Link } from '@/i18n';
+import { Tabs } from '@/components/commons';
 import {
   ComingSoon,
   InventoryList,
@@ -52,6 +53,7 @@ import {
   movementFilterSchema,
   reportPagingSchema,
   reportSectionSchema,
+  salesViewSchema,
   slowMovingWindowSchema,
 } from '@/schemas';
 import {
@@ -363,32 +365,44 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
       from: range.current.from.slice(0, 7),
       to: range.current.to.slice(0, 7),
     };
-    const [
-      overview,
-      cohort,
-      topProducts,
-      slowProducts,
-      problemProducts,
-      abcProducts,
-      page,
-      canEdit,
-    ] = await Promise.all([
-      loadSalesOverviewForUser(
-        userId,
-        range.current,
-        salesFilters,
-        range.previous,
-      ),
-      loadCustomerCohortForUser(userId, cohortMonths, salesFilters),
-      loadTopProductsForUser(userId, range.current, salesFilters, top),
-      loadSlowProductsForUser(userId, slowAsOf),
-      loadProblemProductsForUser(userId, slowAsOf),
-      loadAbcProductsForUser(userId, range.current, salesFilters, abcRequest),
-      loadOrderListPageForUser(userId, orderQuery),
+    // Only the data of the open tab is loaded (spec m4-sales.md, Q-SAL-12).
+    const { view } = salesViewSchema.parse({ view: query.view });
+    const [overview, cohort, products, page, canEdit] = await Promise.all([
+      view === 'overview'
+        ? loadSalesOverviewForUser(
+            userId,
+            range.current,
+            salesFilters,
+            range.previous,
+          )
+        : null,
+      view === 'customers'
+        ? loadCustomerCohortForUser(userId, cohortMonths, salesFilters)
+        : null,
+      view === 'products'
+        ? Promise.all([
+            loadTopProductsForUser(userId, range.current, salesFilters, top),
+            loadSlowProductsForUser(userId, slowAsOf),
+            loadProblemProductsForUser(userId, slowAsOf),
+            loadAbcProductsForUser(
+              userId,
+              range.current,
+              salesFilters,
+              abcRequest,
+            ),
+          ]).then(
+            ([topProducts, slowProducts, problemProducts, abcProducts]) => ({
+              topProducts,
+              slowProducts,
+              problemProducts,
+              abcProducts,
+            }),
+          )
+        : null,
+      view === 'orders' ? loadOrderListPageForUser(userId, orderQuery) : null,
       hasPermission(access, 'admin'),
     ]);
-    const { attention, changes, ...summary } = overview;
-    // The period and filters of this page, so the attention card keeps them when it opens a list.
+    // The period and filters of this page, so the tabs and the attention card keep them.
     const periodParams = new URLSearchParams();
     for (const [key, value] of Object.entries({
       period: query.period,
@@ -399,26 +413,60 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     })) {
       if (value) periodParams.set(key, value);
     }
-    // The overview cards and the order table are stacked with a real gap, not touching.
+    const tabLabels = await getTranslations('SalesTabs');
+    const tabItems = (
+      ['overview', 'products', 'customers', 'orders'] as const
+    ).map(key => {
+      const params = new URLSearchParams(periodParams);
+      params.set('view', key);
+      return { key, label: tabLabels(key), href: `/sales?${params}` };
+    });
+    const overviewParts =
+      overview &&
+      (({ attention, changes, ...summary }) => ({
+        attention,
+        changes,
+        summary,
+      }))(overview);
+    // The overview cards, the cohort, the product lists and the order table are stacked with a gap.
     return (
       <div className="flex flex-col gap-6">
-        <SalesOverview
-          summary={summary}
-          attention={attention}
-          changes={changes}
-          periodQuery={periodParams.toString()}
-        />
-        <CustomerCohort summary={cohort.summary} keysFrom={cohort.keysFrom} />
-        <TopProducts page={topProducts} />
-        <SlowProducts page={slowProducts} asOf={slowAsOf} today={today} />
-        <ProblemProducts page={problemProducts} asOf={slowAsOf} today={today} />
-        <AbcProducts page={abcProducts} />
-        <OrderList
-          key={JSON.stringify(orderQuery)}
-          page={page}
-          query={orderQuery}
-          canEdit={canEdit}
-        />
+        <Tabs items={tabItems} activeKey={view} />
+        {overviewParts && (
+          <SalesOverview
+            summary={overviewParts.summary}
+            attention={overviewParts.attention}
+            changes={overviewParts.changes}
+            periodQuery={periodParams.toString()}
+          />
+        )}
+        {cohort && (
+          <CustomerCohort summary={cohort.summary} keysFrom={cohort.keysFrom} />
+        )}
+        {products && (
+          <>
+            <TopProducts page={products.topProducts} />
+            <SlowProducts
+              page={products.slowProducts}
+              asOf={slowAsOf}
+              today={today}
+            />
+            <ProblemProducts
+              page={products.problemProducts}
+              asOf={slowAsOf}
+              today={today}
+            />
+            <AbcProducts page={products.abcProducts} />
+          </>
+        )}
+        {page && (
+          <OrderList
+            key={JSON.stringify(orderQuery)}
+            page={page}
+            query={orderQuery}
+            canEdit={canEdit}
+          />
+        )}
       </div>
     );
   }

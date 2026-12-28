@@ -145,6 +145,7 @@ describe('SalesOverview', () => {
     expect(link.getAttribute('href')).toContain('to=2026-11-30');
     expect(link.getAttribute('href')).toContain('cancelledBy=System');
     expect(link.getAttribute('href')).toContain('status=cancelled');
+    expect(link.getAttribute('href')).toContain('view=orders');
   });
 
   it('should explain the system cancelled card with an info hint', () => {

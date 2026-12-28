@@ -1850,5 +1850,11 @@
       "tiktok_shop": "TikTok Shop",
       "shopee": "Shopee"
     }
+  },
+  "SalesTabs": {
+    "overview": "Tổng quan",
+    "products": "Sản phẩm",
+    "customers": "Khách hàng",
+    "orders": "Đơn hàng"
   }
 }

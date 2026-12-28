@@ -1850,5 +1850,11 @@
       "tiktok_shop": "TikTok Shop",
       "shopee": "Shopee"
     }
+  },
+  "SalesTabs": {
+    "overview": "Overview",
+    "products": "Products",
+    "customers": "Customers",
+    "orders": "Orders"
   }
 }
