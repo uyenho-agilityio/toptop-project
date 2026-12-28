@@ -45,7 +45,7 @@ describe('CustomerCohort', () => {
   it('should show the repeat rate of each window for a platform cohort', () => {
     renderWithIntl(<CustomerCohort summary={summary} keysFrom="2025-12" />);
 
-    const row = screen.getAllByRole('row', { name: /2026-01/ })[0];
+    const row = screen.getAllByRole('row', { name: /Jan 2026/ })[0];
     expect(within(row).getByText('50.0%')).toBeInTheDocument();
     expect(within(row).getAllByText('75.0%')).toHaveLength(2);
   });
@@ -53,22 +53,37 @@ describe('CustomerCohort', () => {
   it('should mark a cohort with fewer than 20 buyers as little data', () => {
     renderWithIntl(<CustomerCohort summary={summary} keysFrom="2025-12" />);
 
-    const row = screen.getAllByRole('row', { name: /2026-01/ })[0];
+    const row = screen.getAllByRole('row', { name: /Jan 2026/ })[0];
     expect(within(row).getAllByText(t.littleData).length).toBeGreaterThan(0);
   });
 
   it('should show not available yet for a window with no closed buyers', () => {
     renderWithIntl(<CustomerCohort summary={summary} keysFrom="2025-12" />);
 
-    const row = screen.getAllByRole('row', { name: /2026-05/ })[0];
+    const row = screen.getAllByRole('row', { name: /May 2026/ })[0];
     expect(within(row).getAllByText(t.notYet)).toHaveLength(2);
+  });
+
+  it('should show the cohort month as m/yyyy in Vietnamese', () => {
+    const november: CohortRow = { ...january, month: '2026-11' };
+    const novemberSummary: CohortSummary = {
+      byPlatform: { tiktok_shop: [november] },
+      byProduct: {},
+    };
+    renderWithIntl(
+      <CustomerCohort summary={novemberSummary} keysFrom="2026-11" />,
+      'vi',
+    );
+
+    expect(screen.getByRole('cell', { name: '11/2026' })).toBeInTheDocument();
+    expect(screen.getByText(/Mã khách có từ 11\/2026\./)).toBeInTheDocument();
   });
 
   it('should say from which month the buyer keys exist', () => {
     renderWithIntl(<CustomerCohort summary={summary} keysFrom="2025-12" />);
 
     expect(
-      screen.getByText(t.keysFrom.replace('{month}', '2025-12')),
+      screen.getByText(t.keysFrom.replace('{month}', 'Dec 2025')),
     ).toBeInTheDocument();
   });
 

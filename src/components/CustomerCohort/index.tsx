@@ -1,5 +1,7 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Heading, Text } from '@/components/commons';
+import type { Locale } from '@/types';
+import { formatMonth } from '@/utils';
 import type { CohortSummary } from '@/utils';
 import { CohortTable } from './cohort-table';
 
@@ -15,6 +17,8 @@ const PLATFORM_LABEL_KEYS = ['tiktok_shop', 'shopee'] as const;
 // server summary; nothing is calculated here.
 export const CustomerCohort = ({ summary, keysFrom }: CustomerCohortProps) => {
   const t = useTranslations('CustomerCohort');
+  const locale = useLocale() as Locale;
+  const monthLabel = (month: string) => formatMonth(`${month}-01`, locale);
   const platformLabel = (code: string) =>
     (PLATFORM_LABEL_KEYS as readonly string[]).includes(code)
       ? t(`platform.${code as 'tiktok_shop' | 'shopee'}`)
@@ -29,7 +33,7 @@ export const CustomerCohort = ({ summary, keysFrom }: CustomerCohortProps) => {
       </Heading>
       {keysFrom && (
         <Text size="sm" variant="muted">
-          {t('keysFrom', { month: keysFrom })}
+          {t('keysFrom', { month: monthLabel(keysFrom) })}
         </Text>
       )}
       {Object.keys(summary.byPlatform).length === 0 && (
@@ -47,7 +51,7 @@ export const CustomerCohort = ({ summary, keysFrom }: CustomerCohortProps) => {
           </Heading>
           <CohortTable
             rows={rows}
-            rowLabel={row => row.month}
+            rowLabel={row => monthLabel(row.month)}
             caption={platformLabel(platform)}
           />
         </div>
@@ -67,7 +71,7 @@ export const CustomerCohort = ({ summary, keysFrom }: CustomerCohortProps) => {
               </Text>
               <CohortTable
                 rows={rows}
-                rowLabel={row => row.month}
+                rowLabel={row => monthLabel(row.month)}
                 caption={productLabel(sku)}
               />
             </div>
