@@ -46,6 +46,7 @@ export * from './inventory-overview-api';
 export * from './province-summary';
 export * from './sales-overview';
 export * from './customer-cohort';
+export * from './customer-rfm';
 export * from './sales-by-item';
 export * from './top-products';
 export * from './thresholds';

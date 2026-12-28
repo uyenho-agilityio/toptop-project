@@ -32,6 +32,7 @@ import {
   AbcProducts,
   SalesOverview,
   CustomerCohort,
+  CustomerRfm,
   ProblemProducts,
   SlowProducts,
   TopProducts,
@@ -60,6 +61,7 @@ import {
   hasPermission,
   loadAbcProductsForUser,
   loadCustomerCohortForUser,
+  loadCustomerRfmForUser,
   loadFilterShopsForUser,
   loadInventoryOverview,
   loadOrderListPageForUser,
@@ -367,7 +369,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
     };
     // Only the data of the open tab is loaded (spec m4-sales.md, Q-SAL-12).
     const { view } = salesViewSchema.parse({ view: query.view });
-    const [overview, cohort, products, page, canEdit] = await Promise.all([
+    const [overview, cohort, rfm, products, page, canEdit] = await Promise.all([
       view === 'overview'
         ? loadSalesOverviewForUser(
             userId,
@@ -378,6 +380,10 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         : null,
       view === 'customers'
         ? loadCustomerCohortForUser(userId, cohortMonths, salesFilters)
+        : null,
+      // The RFM and CLV section (T-151) counts valid orders up to the end of the period.
+      view === 'customers'
+        ? loadCustomerRfmForUser(userId, { to: range.current.to }, salesFilters)
         : null,
       view === 'products'
         ? Promise.all([
@@ -443,6 +449,7 @@ const ModulePage = async ({ params, searchParams }: ModulePageProps) => {
         {cohort && (
           <CustomerCohort summary={cohort.summary} keysFrom={cohort.keysFrom} />
         )}
+        {rfm && <CustomerRfm rfm={rfm.rfm} clv={rfm.clv} />}
         {products && (
           <>
             <TopProducts page={products.topProducts} />
