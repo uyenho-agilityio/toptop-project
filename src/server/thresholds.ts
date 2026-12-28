@@ -2,6 +2,13 @@ import 'server-only';
 
 import { eq } from 'drizzle-orm';
 import {
+  RFM_CHAMP_F_DEFAULT,
+  RFM_CHAMP_R_DEFAULT,
+  RFM_LOST_F_DEFAULT,
+  RFM_LOST_R_DEFAULT,
+  RFM_LOYAL_F_DEFAULT,
+  RFM_RISK_F_DEFAULT,
+  RFM_RISK_R_DEFAULT,
   FEE_TOLERANCE_POINTS_DEFAULT,
   FEE_TOLERANCE_VND_DEFAULT,
   MATRIX_MARGIN_TARGET_DEFAULT,
@@ -21,6 +28,7 @@ import type {
   FeeThresholds,
   MatrixThresholds,
   ProblemThresholds,
+  RfmThresholds,
   SlowThresholds,
 } from '@/types';
 import { withBusiness, type TenantDatabase } from './database';
@@ -112,4 +120,25 @@ export const loadFeeThresholds = (
       .from(threshold)
       .where(eq(threshold.businessId, context.businessId));
     return feeThresholdsOf(row);
+  });
+
+// The RFM segment cut-offs (T-151, spec m4-customers Q-CUS-5). A Business with no row gets the defaults.
+export const loadRfmThresholds = (
+  db: TenantDatabase,
+  scope: BusinessScope,
+): Promise<RfmThresholds> =>
+  withBusiness(db, scope, async context => {
+    const [row] = await context.tx
+      .select()
+      .from(threshold)
+      .where(eq(threshold.businessId, context.businessId));
+    return {
+      championRecency: row?.rfmChampionRecency ?? RFM_CHAMP_R_DEFAULT,
+      championFrequency: row?.rfmChampionFrequency ?? RFM_CHAMP_F_DEFAULT,
+      loyalFrequency: row?.rfmLoyalFrequency ?? RFM_LOYAL_F_DEFAULT,
+      atRiskRecency: row?.rfmAtRiskRecency ?? RFM_RISK_R_DEFAULT,
+      atRiskFrequency: row?.rfmAtRiskFrequency ?? RFM_RISK_F_DEFAULT,
+      lostRecency: row?.rfmLostRecency ?? RFM_LOST_R_DEFAULT,
+      lostFrequency: row?.rfmLostFrequency ?? RFM_LOST_F_DEFAULT,
+    };
   });
