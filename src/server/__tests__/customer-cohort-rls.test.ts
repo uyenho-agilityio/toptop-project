@@ -157,6 +157,31 @@ describe('customer cohort row-level security', () => {
     ).rejects.toThrow('not a member of this Business');
   });
 
+  it('should refuse the cohort read for an Admin of Business A asking for Business B', async () => {
+    // user-a is the Admin of Business A only; an Admin does not reach another Business.
+    await expect(
+      loadCustomerCohort(
+        testDb.db,
+        { businessId: 'biz-b', userId: 'user-a' },
+        months,
+      ),
+    ).rejects.toThrow('not a member of this Business');
+  });
+
+  it('should count no buyer of Business A when the shop filter is a Business B shop', async () => {
+    // Business B's shop id, passed as the filter inside Business A's scope, matches no order of A.
+    const page = await loadCustomerCohort(testDb.db, scopeA, months, {
+      shop: '00000000-0000-4000-8000-0000000000c2',
+    });
+    const buyers =
+      page.summary.byPlatform.tiktok_shop?.reduce(
+        (total, row) => total + row.buyers,
+        0,
+      ) ?? 0;
+
+    expect(buyers).toBe(0);
+  });
+
   it('should refuse the cohort read for a User who is not a member of Business A', async () => {
     // user-b is an Admin of Business B only, so Business A's buyers must not be read.
     await expect(
