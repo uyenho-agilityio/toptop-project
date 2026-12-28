@@ -11,3 +11,4 @@ export * from './Table';
 export * from './Textarea';
 export * from './LoadingIndicator';
 export * from './Text';
+export * from './Tabs';
