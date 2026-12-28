@@ -101,3 +101,4 @@ export * from './abc';
 export * from './matrix';
 export * from './claim';
 export * from './fee-check';
+export * from './rfm';

@@ -92,3 +92,4 @@ export * from './claim-message';
 export * from './fee-check';
 export * from './buyer-key';
 export * from './customer-cohort';
+export * from './rfm';
