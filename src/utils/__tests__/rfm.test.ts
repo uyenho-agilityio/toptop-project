@@ -148,6 +148,15 @@ describe('summarizeRfm', () => {
     expect(tiktokSummary.littleData).toBe(true);
   });
 
+  it('should not mark a platform with exactly 20 buyers as little data', () => {
+    const twenty = Array.from({ length: 20 }, (_, index) =>
+      buyer(`k-${index}`, 'SHOPEE', index + 1, (index % 5) + 1, 100),
+    );
+    const [shopee] = summarizeRfm(twenty, DEFAULTS);
+    expect(shopee.buyers).toBe(20);
+    expect(shopee.littleData).toBe(false);
+  });
+
   it('should show a zero revenue share when the platform has no net revenue', () => {
     const [zero] = summarizeRfm(
       [

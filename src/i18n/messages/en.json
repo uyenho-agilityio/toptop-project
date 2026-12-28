@@ -1877,6 +1877,7 @@
     "clv": {
       "estimate": "Estimate",
       "perBuyer": "Estimated CLV per buyer",
+      "buyers": "Buyers",
       "averageOrderValue": "Average order value",
       "ordersPerYear": "Orders per buyer per year",
       "lifetime": "Average lifetime (years)",

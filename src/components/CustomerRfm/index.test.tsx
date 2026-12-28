@@ -67,10 +67,47 @@ describe('CustomerRfm', () => {
   it('should show each segment with its rule-based suggestion', () => {
     renderWithIntl(<CustomerRfm rfm={[tiktok]} clv={[]} />);
 
-    const atRisk = screen.getByRole('row', {
-      name: new RegExp(t.segment.atRisk),
+    const segments = [
+      'champions',
+      'loyal',
+      'atRisk',
+      'lost',
+      'regular',
+    ] as const;
+    segments.forEach(segment => {
+      const row = screen.getByRole('row', {
+        name: new RegExp(t.segment[segment]),
+      });
+      expect(within(row).getByText(t.advice[segment])).toBeInTheDocument();
     });
-    expect(within(atRisk).getByText(t.advice.atRisk)).toBeInTheDocument();
+  });
+
+  it('should show the buyer count as a CLV input', () => {
+    renderWithIntl(
+      <CustomerRfm
+        rfm={[tiktok]}
+        clv={[{ platform: 'tiktok_shop', estimate: available }]}
+      />,
+    );
+
+    expect(screen.getAllByText(t.clv.buyers).length).toBeGreaterThan(1);
+    expect(screen.getByText('5')).toBeInTheDocument();
+  });
+
+  it('should say no buyer has two valid orders yet when the lifetime is missing', () => {
+    const noRepeat: ClvEstimate = {
+      available: false,
+      reason: 'no-repeat-buyers',
+      keyedDays: 171,
+    };
+    renderWithIntl(
+      <CustomerRfm
+        rfm={[tiktok]}
+        clv={[{ platform: 'tiktok_shop', estimate: noRepeat }]}
+      />,
+    );
+
+    expect(screen.getByText(t.clv.noRepeat)).toBeInTheDocument();
   });
 
   it('should mark a platform with fewer than 20 buyers as little data', () => {

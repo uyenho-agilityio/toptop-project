@@ -31,6 +31,14 @@ export const ClvCard = ({ platformLabel, estimate }: ClvCardProps) => {
           </Text>
           <div className="flex justify-between">
             <Text size="sm" variant="muted">
+              {t('clv.buyers')}
+            </Text>
+            <Text size="sm">
+              {formatNumber(estimate.inputs.buyers, locale)}
+            </Text>
+          </div>
+          <div className="flex justify-between">
+            <Text size="sm" variant="muted">
               {t('clv.averageOrderValue')}
             </Text>
             <Text size="sm">

@@ -275,6 +275,15 @@ describe('loadCustomerRfm', () => {
     expect(page.rfm.map(row => row.platform)).toEqual(['shopee']);
   });
 
+  it('should filter by shop, so only the chosen shop buyers are scored', async () => {
+    const page = await loadCustomerRfm(testDb.db, scope, period, {
+      shop: SHOP_SHOPEE,
+    });
+    // Only the Shopee buyer remains; the five TikTok Shop buyers are left out.
+    expect(page.rfm.map(row => row.platform)).toEqual(['shopee']);
+    expect(page.rfm[0].buyers).toBe(1);
+  });
+
   it('should never return a buyer key', async () => {
     const page = await loadCustomerRfm(testDb.db, scope, period);
     expect(JSON.stringify(page)).not.toContain('buyer-key');

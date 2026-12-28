@@ -1877,6 +1877,7 @@
     "clv": {
       "estimate": "Ước tính",
       "perBuyer": "CLV ước tính mỗi khách",
+      "buyers": "Số khách",
       "averageOrderValue": "Giá trị đơn trung bình",
       "ordersPerYear": "Số đơn mỗi khách mỗi năm",
       "lifetime": "Thời gian gắn bó trung bình (năm)",
