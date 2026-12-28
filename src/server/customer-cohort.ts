@@ -134,7 +134,13 @@ const loadKeyedOrders = (
         orderTime: row.orderTime,
         sku: firstSku.get(row.id) ?? null,
       }));
-    return { orders, keyedTimes: keyed.map(row => row.orderTime) };
+    // Only valid orders set the data end and the first key month (Q-CUS-4).
+    return {
+      orders,
+      keyedTimes: keyed
+        .filter(row => row.outcome === 'valid')
+        .map(row => row.orderTime),
+    };
   });
 
 export const loadCustomerCohort = async (

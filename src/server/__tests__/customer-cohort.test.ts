@@ -268,6 +268,50 @@ describe('loadCustomerCohort', () => {
     expect(rows).toEqual(['2026-01', '2026-06']);
     expect(page.keysFrom).toBe('2025-12');
   });
+  it('should not let a cancelled or returned order move the first key month back', async () => {
+    // kv: a cancelled order on Oct 5, 2025, before the first valid key (Dec 20, 2025).
+    // Only valid orders count (Q-CUS-4), so keysFrom stays 2025-12.
+    await addOrder({
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-KV-1',
+      orderTime: '2025-10-05T10:00:00+07:00',
+      outcome: 'buyer_cancel',
+      buyerKey: 'kv',
+      sku: 'FAKE-SKU-1',
+    });
+
+    const page = await loadCustomerCohort(testDb.db, scopeSales, months);
+
+    expect(page.keysFrom).toBe('2025-12');
+  });
+
+  it('should not let a cancelled or returned order move the data end forward', async () => {
+    // kw: a cancelled order on Aug 15, 2026, after the valid data end of Jun 30, 2026.
+    // The data end comes from valid orders only, so it stays Jun 30.
+    // kz's first valid order is Jun 30, so its 30-day window closes Jul 30 and is not closed
+    // by Jun 30: June has 1 buyer and 0 eligible at 30 days, with no rate.
+    await addOrder({
+      shopId: SHOP_TIKTOK,
+      platformOrderId: 'A-KW-1',
+      orderTime: '2026-08-15T10:00:00+07:00',
+      outcome: 'buyer_cancel',
+      buyerKey: 'kw',
+      sku: 'FAKE-SKU-1',
+    });
+
+    const page = await loadCustomerCohort(testDb.db, scopeSales, months);
+    const june = page.summary.byPlatform.tiktok_shop.find(
+      row => row.month === '2026-06',
+    );
+
+    expect(june?.buyers).toBe(1);
+    expect(june?.windows[30]).toEqual({
+      eligible: 0,
+      repeated: 0,
+      rate: null,
+    });
+  });
+
   it('should take the SKU of the lowest line number as the first product', async () => {
     const [order] = await testDb.db
       .insert(salesOrder)
