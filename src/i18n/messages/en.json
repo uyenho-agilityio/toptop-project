@@ -1851,6 +1851,46 @@
       "shopee": "Shopee"
     }
   },
+  "CustomerRfm": {
+    "title": "Customer segments and lifetime value",
+    "segmentTitle": "RFM segments",
+    "clvTitle": "Estimated customer lifetime value (CLV)",
+    "buyers": "Buyers",
+    "revenueShare": "Share of net revenue",
+    "suggestedAction": "Suggested action",
+    "littleData": "Little data",
+    "emptyState": "No data yet",
+    "segment": {
+      "champions": "Champions",
+      "loyal": "Loyal",
+      "atRisk": "At risk",
+      "lost": "Lost",
+      "regular": "Regular"
+    },
+    "advice": {
+      "champions": "Frequent, recent buyers: keep them with early access or a loyalty offer.",
+      "loyal": "Steady buyers: suggest related products and a points programme.",
+      "atRisk": "Buyers who have not ordered for a while: send a voucher to bring them back.",
+      "lost": "Long gone: one large offer at most, not a costly campaign.",
+      "regular": "Occasional buyers: encourage a second order with a small offer."
+    },
+    "clv": {
+      "estimate": "Estimate",
+      "perBuyer": "Estimated CLV per buyer",
+      "buyers": "Buyers",
+      "averageOrderValue": "Average order value",
+      "ordersPerYear": "Orders per buyer per year",
+      "lifetime": "Average lifetime (years)",
+      "keyedDays": "Days of keyed orders",
+      "notYet": "Not available yet",
+      "shortHistory": "Needs at least {min} days of keyed orders; there are {days} so far.",
+      "noRepeat": "No buyer has two valid orders yet."
+    },
+    "platform": {
+      "tiktok_shop": "TikTok Shop",
+      "shopee": "Shopee"
+    }
+  },
   "SalesTabs": {
     "overview": "Overview",
     "products": "Products",

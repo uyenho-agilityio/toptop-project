@@ -53,3 +53,4 @@ export * from './matrix';
 export * from './claim';
 export * from './fee-check';
 export * from './cohort';
+export * from './rfm';

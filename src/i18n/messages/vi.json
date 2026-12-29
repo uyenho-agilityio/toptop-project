@@ -1851,6 +1851,46 @@
       "shopee": "Shopee"
     }
   },
+  "CustomerRfm": {
+    "title": "Phân nhóm khách hàng và giá trị trọn đời",
+    "segmentTitle": "Phân nhóm RFM",
+    "clvTitle": "Giá trị trọn đời ước tính của khách (CLV)",
+    "buyers": "Số khách",
+    "revenueShare": "Tỷ trọng doanh thu thuần",
+    "suggestedAction": "Gợi ý",
+    "littleData": "Ít dữ liệu",
+    "emptyState": "Chưa có dữ liệu",
+    "segment": {
+      "champions": "Khách tốt nhất",
+      "loyal": "Khách thân thiết",
+      "atRisk": "Sắp rời bỏ",
+      "lost": "Đã rời bỏ",
+      "regular": "Khách thường"
+    },
+    "advice": {
+      "champions": "Khách mua thường xuyên, mua gần đây: giữ chân bằng ưu đãi riêng hoặc quyền truy cập sớm.",
+      "loyal": "Khách mua đều: gợi ý sản phẩm liên quan và chương trình tích điểm.",
+      "atRisk": "Khách lâu chưa mua lại: gửi voucher để quay lại.",
+      "lost": "Khách đã lâu không quay lại: chỉ gửi một ưu đãi lớn, không chạy chiến dịch tốn kém.",
+      "regular": "Khách mua thỉnh thoảng: khuyến khích đơn thứ hai bằng ưu đãi nhỏ."
+    },
+    "clv": {
+      "estimate": "Ước tính",
+      "perBuyer": "CLV ước tính mỗi khách",
+      "buyers": "Số khách",
+      "averageOrderValue": "Giá trị đơn trung bình",
+      "ordersPerYear": "Số đơn mỗi khách mỗi năm",
+      "lifetime": "Thời gian gắn bó trung bình (năm)",
+      "keyedDays": "Số ngày có mã khách",
+      "notYet": "Chưa có",
+      "shortHistory": "Cần ít nhất {min} ngày đơn có mã khách; hiện có {days} ngày.",
+      "noRepeat": "Chưa có khách nào mua từ hai đơn hợp lệ trở lên."
+    },
+    "platform": {
+      "tiktok_shop": "TikTok Shop",
+      "shopee": "Shopee"
+    }
+  },
   "SalesTabs": {
     "overview": "Tổng quan",
     "products": "Sản phẩm",

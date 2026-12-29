@@ -1,6 +1,5 @@
 import 'server-only';
 
-import { and, eq, isNotNull } from 'drizzle-orm';
 import type { FilterParams } from '@/schemas';
 import type { BusinessScope } from '@/types';
 import {
@@ -9,8 +8,8 @@ import {
   type CohortRow,
   type CohortSummary,
 } from '@/utils';
-import { createDb, withBusiness, type TenantDatabase } from './database';
-import { orderLine, salesOrder, shop } from './database/tables';
+import { createDb, type TenantDatabase } from './database';
+import { loadKeyedOrderRows } from './customer-orders';
 import { getServerEnv } from './env';
 import { invitationScopeFor } from './invitations';
 import { isBusinessPermitted } from './permissions';
@@ -59,89 +58,34 @@ const inMonths = (summary: CohortSummary, months: CustomerCohortMonths) => {
   };
 };
 
-const loadKeyedOrders = (
+const loadKeyedOrders = async (
   db: TenantDatabase,
   scope: BusinessScope,
   filters: FilterParams,
-): Promise<{ orders: CohortOrder[]; keyedTimes: Date[] }> =>
-  withBusiness(db, scope, async ({ tx, businessId }) => {
-    const keyed = await tx
-      .select({
-        id: salesOrder.id,
-        buyerKey: salesOrder.buyerKey,
-        orderTime: salesOrder.orderTime,
-        outcome: salesOrder.outcome,
-        platformCode: shop.platformCode,
-        shopId: salesOrder.shopId,
-      })
-      .from(salesOrder)
-      .innerJoin(
-        shop,
-        and(
-          eq(shop.businessId, salesOrder.businessId),
-          eq(shop.id, salesOrder.shopId),
-        ),
-      )
-      .where(
-        and(
-          eq(salesOrder.businessId, businessId),
-          isNotNull(salesOrder.buyerKey),
-        ),
-      );
-
-    const lines = await tx
-      .select({
-        salesOrderId: orderLine.salesOrderId,
-        lineNo: orderLine.lineNo,
-        sku: orderLine.sku,
-      })
-      .from(orderLine)
-      .innerJoin(
-        salesOrder,
-        and(
-          eq(salesOrder.businessId, orderLine.businessId),
-          eq(salesOrder.id, orderLine.salesOrderId),
-        ),
-      )
-      .where(
-        and(
-          eq(orderLine.businessId, businessId),
-          eq(salesOrder.outcome, 'valid'),
-          isNotNull(salesOrder.buyerKey),
-        ),
-      );
-
-    // The SKU of the lowest line number of each order (T-150 design, product identity).
-    const firstSku = new Map<string, string>();
-    [...lines]
-      .sort((a, b) => a.lineNo - b.lineNo)
-      .forEach(line => {
-        if (!firstSku.has(line.salesOrderId))
-          firstSku.set(line.salesOrderId, line.sku);
-      });
-
-    const orders = keyed
-      .filter(
-        row =>
-          row.outcome === 'valid' &&
-          row.buyerKey !== null &&
-          (!filters.platform || row.platformCode === filters.platform) &&
-          (!filters.shop || row.shopId === filters.shop),
-      )
-      .map(row => ({
-        buyerKey: row.buyerKey as string,
-        platform: row.platformCode,
-        orderTime: row.orderTime,
-        sku: firstSku.get(row.id) ?? null,
-      }));
-    // Only valid orders set the data end and the first key month (Q-CUS-4).
-    return {
-      orders,
-      keyedTimes: keyed
-        .filter(row => row.outcome === 'valid')
-        .map(row => row.orderTime),
-    };
-  });
+): Promise<{ orders: CohortOrder[]; keyedTimes: Date[] }> => {
+  const keyed = await loadKeyedOrderRows(db, scope);
+  // Only valid orders set the data end and the first key month (Q-CUS-4).
+  const orders = keyed
+    .filter(
+      row =>
+        row.outcome === 'valid' &&
+        row.buyerKey !== null &&
+        (!filters.platform || row.platformCode === filters.platform) &&
+        (!filters.shop || row.shopId === filters.shop),
+    )
+    .map(row => ({
+      buyerKey: row.buyerKey as string,
+      platform: row.platformCode,
+      orderTime: row.orderTime,
+      sku: row.firstSku,
+    }));
+  return {
+    orders,
+    keyedTimes: keyed
+      .filter(row => row.outcome === 'valid')
+      .map(row => row.orderTime),
+  };
+};
 
 export const loadCustomerCohort = async (
   db: TenantDatabase,
